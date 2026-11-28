@@ -7,7 +7,12 @@ ol.timeline {
 	position: relative;
 }
 
+/* The title's line box and the marker size are defined once here so the marker and
+   connector offsets below stay centered on the title's first line if either changes. */
 li.timeline-item {
+	--timeline-title-size: var(--step-0, 1.125rem);
+	--timeline-title-line: calc(var(--timeline-title-size) * 1.35);
+	--timeline-marker-size: 14px;
 	position: relative;
 	padding-inline-start: 2.25rem;
 	padding-bottom: var(--space-l, 2.25rem);
@@ -19,7 +24,7 @@ li.timeline-item::before {
 	content: "";
 	position: absolute;
 	inset-inline-start: 6px;
-	top: calc((var(--step-0, 1.125rem) * 1.35 + 14px) / 2);
+	top: calc((var(--timeline-title-line) + var(--timeline-marker-size)) / 2);
 	bottom: 0;
 	width: 0;
 	border-inline-start: 2px solid var(--color-border);
@@ -38,9 +43,9 @@ li.timeline-item:last-child::before {
 li.timeline-item .timeline-marker {
 	position: absolute;
 	inset-inline-start: 0;
-	top: calc((var(--step-0, 1.125rem) * 1.35 - 14px) / 2);
-	width: 14px;
-	height: 14px;
+	top: calc((var(--timeline-title-line) - var(--timeline-marker-size)) / 2);
+	width: var(--timeline-marker-size);
+	height: var(--timeline-marker-size);
 	border-radius: 50%;
 	border: none;
 	background-color: var(--color-hyperlinks, var(--color-primary));
@@ -56,9 +61,9 @@ li.timeline-item .timeline-content {
 
 /* Headline / Title — accent colored to match the marker */
 li.timeline-item .timeline-title {
-	font-size: var(--step-0, 1.125rem);
+	font-size: var(--timeline-title-size);
 	font-weight: 700;
-	line-height: 1.35;
+	line-height: var(--timeline-title-line);
 	margin: 0 0 0.25rem 0;
 	color: var(--color-hyperlinks, var(--color-primary));
 	letter-spacing: -0.01em;
