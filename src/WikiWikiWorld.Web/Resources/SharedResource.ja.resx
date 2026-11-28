@@ -779,6 +779,7 @@
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
   <data name="Show fewer" xml:space="preserve"><value>少なく表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Show more" xml:space="preserve"><value>もっと見る</value></data>
   <data name="Showing {0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}件を表示</value></data>
   <data name="Sign in" xml:space="preserve"><value>ログイン</value></data>
   <data name="Sign in to bookmark articles." xml:space="preserve"><value>記事をブックマークするにはログインしてください。</value></data>
