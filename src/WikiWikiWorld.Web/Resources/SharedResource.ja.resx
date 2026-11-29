@@ -295,6 +295,7 @@
   <data name="Edit note" xml:space="preserve"><value>メモを編集</value></data>
   <data name="Edit note for {0}" xml:space="preserve"><value>{0} のメモを編集</value></data>
   <data name="Edit profile" xml:space="preserve"><value>プロフィールを編集</value></data>
+  <data name="Edit summary" xml:space="preserve"><value>編集の要約</value></data>
   <data name="Edit the article" xml:space="preserve"><value>記事を編集</value></data>
   <data name="EditArticle.Suffix" xml:space="preserve"><value></value></data>
   <data name="Edited" xml:space="preserve"><value>編集</value></data>
@@ -608,6 +609,7 @@
   <data name="Opening cancelled or timed out. Try a local file." xml:space="preserve"><value>読み込みが取り消されたか、時間切れになりました。端末内のファイルを試してください。</value></data>
   <data name="Opening picture…" xml:space="preserve"><value>画像を開いています…</value></data>
   <data name="Optional multi-line title with custom formatting" xml:space="preserve"><value>任意：書式付きの複数行タイトル</value></data>
+  <data name="Optional: briefly describe your changes. It appears in the article's history." xml:space="preserve"><value>任意：変更内容を簡潔に説明してください。記事の履歴に表示されます。</value></data>
   <data name="Optional: Choose a new image file (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB) to replace the current version. The previous version will be preserved in the file history." xml:space="preserve"><value>任意：現在の版と置き換える新しい画像ファイル（JPG、PNG、GIF、WebP、AVIF、SVG、最大10MB）を選びます。以前の版はファイルの履歴に残ります。</value></data>
   <data name="Optional: Custom display title with formatting" xml:space="preserve"><value>任意：書式付きの表示タイトル</value></data>
   <data name="Optional: Upload a featured image (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB)" xml:space="preserve"><value>任意：アイキャッチ画像をアップロード（JPG、PNG、GIF、WebP、AVIF、SVG、最大10MB）</value></data>
@@ -858,6 +860,7 @@
   <data name="The chosen URL slug conflicts with a reserved system path and cannot be used." xml:space="preserve"><value>選んだURLスラッグはシステムの予約パスと重なるため使えません。</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>現在の版は{0}に公開されました。</value></data>
   <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve"><value>デプロイしたアプリケーションでは Development 環境を有効にしないでください。</value></data>
+  <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>編集の要約は最大{0}文字までです。</value></data>
   <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>つくられていく百科事典</value></data>
   <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve"><value>{0}は{1}文字以内で入力してください。</value></data>
   <data name="The field {0} must be a string with a minimum length of {2} and a maximum length of {1}." xml:space="preserve"><value>{0}は{2}文字以上{1}文字以内で入力してください。</value></data>

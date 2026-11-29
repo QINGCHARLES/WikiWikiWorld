@@ -330,6 +330,7 @@
   <data name="Edit note" xml:space="preserve"><value>تحرير الملاحظة</value></data>
   <data name="Edit note for {0}" xml:space="preserve"><value>تحرير الملاحظة في {0}</value></data>
   <data name="Edit profile" xml:space="preserve"><value>تحرير الملف الشخصي</value></data>
+  <data name="Edit summary" xml:space="preserve"><value>ملخص التعديل</value></data>
   <data name="Edit the article" xml:space="preserve"><value>تحرير المقالة</value></data>
   <data name="EditArticle.Suffix" xml:space="preserve"><value> المقالة</value></data>
   <data name="Edited" xml:space="preserve"><value>حرّر</value></data>
@@ -703,6 +704,7 @@
   <data name="Opening cancelled or timed out. Try a local file." xml:space="preserve"><value>أُلغي الفتح أو انتهت مهلته. جرّب ملفًا محليًا.</value></data>
   <data name="Opening picture…" xml:space="preserve"><value>جارٍ فتح الصورة…</value></data>
   <data name="Optional multi-line title with custom formatting" xml:space="preserve"><value>عنوان اختياري متعدد الأسطر بتنسيق مخصص</value></data>
+  <data name="Optional: briefly describe your changes. It appears in the article's history." xml:space="preserve"><value>اختياري: صف تغييراتك باختصار. يظهر في سجل المقالة.</value></data>
   <data name="Optional: Choose a new image file (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB) to replace the current version. The previous version will be preserved in the file history." xml:space="preserve"><value>اختياري: اختر ملف صورة جديدًا (JPG وPNG وGIF وWebP وAVIF وSVG - حتى 10 ميغابايت) ليحل محل النسخة الحالية. ستُحفظ النسخة السابقة في سجل الملف.</value></data>
   <data name="Optional: Custom display title with formatting" xml:space="preserve"><value>اختياري: عنوان عرض مخصص بتنسيق</value></data>
   <data name="Optional: Upload a featured image (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB)" xml:space="preserve"><value>اختياري: ارفع صورة مميزة (JPG وPNG وGIF وWebP وAVIF وSVG - حتى 10 ميغابايت)</value></data>
@@ -1003,6 +1005,7 @@
   <data name="The chosen URL slug conflicts with a reserved system path and cannot be used." xml:space="preserve"><value>يتعارض المعرّف النصي المختار مع مسار محجوز للنظام ولا يمكن استخدامه.</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>نُشرت النسخة الحالية في {0}.</value></data>
   <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve"><value>لا ينبغي تفعيل بيئة التطوير في التطبيقات المنشورة.</value></data>
+  <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>يمكن أن يتكون ملخص التعديل من {0} حرف على الأكثر.</value></data>
   <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>الموسوعة قيد الصنع</value></data>
   <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve"><value>يجب ألا يتجاوز طول الحقل {0} {1} حرفًا.</value></data>
   <data name="The field {0} must be a string with a minimum length of {2} and a maximum length of {1}." xml:space="preserve"><value>يجب أن يكون طول الحقل {0} بين {2} و{1} حرفًا.</value></data>

@@ -181,6 +181,15 @@
 					<span class="form-help">@HL["Use Markdown formatting for rich text. Embed a video with {0}.", new Microsoft.AspNetCore.Html.HtmlString("<code>{{YouTube VIDEO_URL |#| Title=Video title}}</code>")]</span>
 					<span class="form-help">@HL["{0} (opens in a new tab).", new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<a href=\"/wiki:header-helper\" target=\"_blank\" rel=\"noopener\">").Append(L["Prepare a header image"].Value).AppendHtml("</a>")]</span>
 				</div>
+
+				<div class="form-group-full">
+					<div class="md3-field md3-filled">
+						<input asp-for="EditSummary" placeholder=" " maxlength="@WikiWikiWorld.Web.Pages.Article.CreateEditModel.MaxEditSummaryLength" autocomplete="off" aria-describedby="EditSummaryHelp" />
+						<label asp-for="EditSummary">@L["Edit summary"]</label>
+						<span class="md-line"></span>
+					</div>
+					<span class="form-help" id="EditSummaryHelp">@L["Optional: briefly describe your changes. It appears in the article's history."]</span>
+				</div>
 			</div>
 
 			<div class="form-actions">

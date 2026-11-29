@@ -76,6 +76,21 @@ public sealed class CreateEditModel(
     public ArticleType SelectedType { get; set; } = ArticleType.Article;
 
     /// <summary>
+    /// The longest edit summary accepted, in characters; the form's <c>maxlength</c> and the server check share it.
+    /// </summary>
+    public const int MaxEditSummaryLength = 500;
+
+    /// <summary>
+    /// Gets or sets the editor's optional summary of this change, stored as the new revision's reason.
+    /// </summary>
+    /// <remarks>
+    /// Never prefilled from the current revision, so one editor's reason cannot carry over to the next save. When left
+    /// blank, each save path stores its own fixed reason instead (see <see cref="ResolveRevisionReason"/>).
+    /// </remarks>
+    [BindProperty]
+    public string? EditSummary { get; set; }
+
+    /// <summary>
     /// Gets or sets an optional file upload.
     /// </summary>
     [BindProperty]
@@ -233,6 +248,13 @@ public sealed class CreateEditModel(
 			ErrorMessage = SharedResource.Text("The chosen URL slug conflicts with a reserved system path and cannot be used.");
 			return Page();
 		}
+		EditSummary = EditSummary?.Trim();
+		if (EditSummary?.Length > MaxEditSummaryLength)
+		{
+			ErrorMessage = SharedResource.Format("The edit summary can be at most {0} characters.", MaxEditSummaryLength);
+			if (IsEditMode) await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
+			return Page();
+		}
 
 		return IsEditMode
 			? await HandleEditAsync(CurrentUserId.Value, CancellationToken)
@@ -381,7 +403,7 @@ public sealed class CreateEditModel(
                     Type = SelectedType,
                     CanonicalFileId = CanonicalFileId,
                     Text = ArticleText,
-                    RevisionReason = "New article creation",
+                    RevisionReason = ResolveRevisionReason("New article creation"),
                     CreatedByUserId = CurrentUserId,
                     DateCreated = DateTimeOffset.UtcNow,
                     IsCurrent = true
@@ -445,7 +467,7 @@ public sealed class CreateEditModel(
                     Type: SelectedType,
                     CanonicalFileId: null,
                     Text: ArticleText,
-                    RevisionReason: "User edit",
+                    RevisionReason: ResolveRevisionReason("User edit"),
                     CreatedByUserId: CurrentUserId);
 
                 await ArticleRevisionService.UpdateArticleAsync(Command, CancellationToken);
@@ -605,7 +627,7 @@ public sealed class CreateEditModel(
                     Type = SelectedType,
                     CanonicalFileId = TargetCanonicalFileId,
                     Text = ArticleText,
-                    RevisionReason = "Updated image file and article",
+                    RevisionReason = ResolveRevisionReason("Updated image file and article"),
                     CreatedByUserId = CurrentUserId,
                     DateCreated = DateTimeOffset.UtcNow,
                     IsCurrent = true
@@ -685,6 +707,15 @@ public sealed class CreateEditModel(
             }
         }
     }
+
+    /// <summary>
+    /// Chooses the reason stored on the new article revision: the editor's trimmed summary, or the save path's fixed
+    /// reason when the summary is blank. Revision reasons are required, so blank never reaches the database.
+    /// </summary>
+    /// <param name="FallbackReason">The save path's fixed, untranslated reason, such as "User edit".</param>
+    /// <returns>The summary the editor wrote, or <paramref name="FallbackReason"/>.</returns>
+    private string ResolveRevisionReason(string FallbackReason)
+        => string.IsNullOrWhiteSpace(EditSummary) ? FallbackReason : EditSummary.Trim();
 
     /// <summary>
     /// Gets the current user's ID from the UserManager.
