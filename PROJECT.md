@@ -252,6 +252,20 @@ Title=Acquisition by Reader's Digest |#| Date=October 1998 |#| Description=Rodal
 
 The prompts in [prompts/](prompts/README.md) are the only instructions for writing or rewriting Magazedia articles: [magazedia-common.md](prompts/magazedia-common.md) for every article, plus [magazedia-magazine.md](prompts/magazedia-magazine.md) for a publication or [magazedia-issue.md](prompts/magazedia-issue.md) for a single issue. Any agent writing an article reads the common file and the matching prompt, then publishes through [`scripts/wiki_api.py`](scripts/wiki_api.py) as `MaggieTheBot` and fixes every save warning; [prompts/README.md](prompts/README.md) explains the workflow and how to change the prompts. Do not add article-writing rules here or anywhere else: change the prompts, and update them in the same commit as any change to the directives, infobox schema or API they describe.
 
+## Help pages
+
+The `wiki:` help pages are written in [`scripts/seed_wiki_docs.py`](scripts/seed_wiki_docs.py) (`wiki:issue-credits` takes its text from [doc/issue-credits.md](doc/issue-credits.md)) but are served from the database, so deploying changes nothing that readers see.
+
+- **With the code:** any change to what authors can type, or to how it renders, updates the affected help page text and [MARKDIG_EXTENSIONS.md](MARKDIG_EXTENSIONS.md) in the same commit. A new help page also gets its line in `wiki:formatting`.
+- **With the release:** after deploying, run `python scripts/check_wiki_docs.py prod`. A release is not finished until every page is **Current**; record the result in its `doc/release-*.md`.
+  - **Behind:** commit any seed change, then run it again with `--publish`, which saves with the production token (`MaggieTheBot`).
+  - **Missing:** create the page from its seed entry with `scripts/wiki_api.py` (Type `Info`, `--prompts skip`).
+  - **Edited on site:** someone changed the page on the wiki, or this checkout is older than what was published. Merge the difference into the seed, commit it, and update the page; never overwrite it unmerged.
+- **Between releases:** edit the seed first, commit, then publish, so live text always matches a committed version.
+- `scripts/publish_wiki_docs.py` is the host-side fallback that writes to the database directly. It overwrites whatever is live, so run the check first.
+
+The script covers the seeded English Magazedia pages only.
+
 ## 📋 Multi-Site Follow-Up Work List
 
 The following items were deferred during the Cinepedia (`SiteId = 4`) bootstrap and are tracked here for future work:

@@ -157,7 +157,7 @@ Directives placed near the top of an article to define page metadata and heading
 ### Media & Embeds
 Directives that embed interactive or rich media into article content:
 
-* [**Embedded Images** `{{Image}}`](/wiki:images) — Embeds file articles with width options (`full`, `breakout`, `max`), alt text, and captions.
+* [**Embedded Images** `{{Image}}`](/wiki:images) — Embeds file articles with placement, width, size, and frame options, plus alt text, captions, and credits.
 * [**YouTube Video Player** `{{YouTube}}`](/wiki:youtube) — Privacy-preserving click-to-load responsive video player.
 * [**YouTube Link** `{{YouTubeLink}}`](/wiki:youtube#linking-to-youtube-in-text) — Names a YouTube video, channel or handle in running text.
 * [**Downloads Box** `{{DownloadsBox}}`](/wiki:downloads) — Digital issue download card with file size and SHA-256 hash lookup.
@@ -442,7 +442,9 @@ Use `|#|` to separate the display label from the outbound link.
         "slug": "wiki:images",
         "title": "Wiki: Image Directive",
         "display_title": "Wiki: Image Directive",
-        "text": """The `{{Image}}` directive embeds an image from an existing file article into an article. Placed on its own line, it renders a semantic figure with optional framing, caption, and credit.
+        "text": """The `{{Image}}` directive embeds an image from an existing file article into an article. Placed on its own line, it renders a semantic figure with optional framing, caption, and credit. Written inside a paragraph, it renders a plain inline image: `Alt` and `Link` still work, but the layout, size, frame, caption, and credit options have no visible effect.
+
+The file article must be on the same site and in the same language as the article that uses it.
 
 ## Syntax
 
@@ -487,6 +489,8 @@ or simply by slug:
 
 > [!TIP]
 > If a referenced file article does not exist or has no file attached, the site renders a graceful `missing-image.png` placeholder.
+
+Saving an article shows a warning for an unknown property, an unsupported value, `Size` combined with `full`, `breakout`, or `max`, or `CaptionPosition=top` without a `Caption`.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
