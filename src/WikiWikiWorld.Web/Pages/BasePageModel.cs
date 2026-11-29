@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -62,19 +64,33 @@ public abstract class BasePageModel : PageModel
 	/// </summary>
 	protected virtual bool AllowsCultureSelectorRootDomain => false;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Resolves the site and content culture for the page. On a culture-selector root domain (such as the bare
+	/// <c>magazedia.com</c>) with no default culture, a page that has not opted in through
+	/// <see cref="AllowsCultureSelectorRootDomain"/> has no content to show, so the request ends as a plain-text 404.
+	/// </summary>
+	/// <remarks>
+	/// Crawlers and attack scanners probe such domains for paths like <c>/wp-login.php</c> and <c>/.env</c>; before this,
+	/// each probe threw in <see cref="SiteResolverService.ResolveSiteAndCulture"/> and answered 500. The 404 is written here,
+	/// with status-code re-execution switched off, because the site's not-found page needs a content culture too.
+	/// </remarks>
+	/// <param name="Context">The page handler context; its <c>Result</c> is set to the 404 when the page cannot run.</param>
+	/// <exception cref="InvalidOperationException">Thrown when the host matches no configured site, or a culture subdomain is missing on a site that has no culture selector or default culture.</exception>
 	public override void OnPageHandlerExecuting(PageHandlerExecutingContext Context)
 	{
 		base.OnPageHandlerExecuting(Context);
 
-		if (AllowsCultureSelectorRootDomain)
+		(int ResolvedSiteId, string ResolvedCulture, bool IsCultureSelectorRootDomain) = this.SiteResolverService.ResolveSiteAndCultureWithRootCheck();
+		if (IsCultureSelectorRootDomain && string.IsNullOrEmpty(ResolvedCulture) && !AllowsCultureSelectorRootDomain)
 		{
-			(this.SiteId, this.Culture, _) = this.SiteResolverService.ResolveSiteAndCultureWithRootCheck();
-			this.SiteName = this.SiteResolverService.GetSite(this.SiteId)?.SiteName ?? string.Empty;
+			if (Context.HttpContext.Features.Get<IStatusCodePagesFeature>() is { } StatusCodePages)
+				StatusCodePages.Enabled = false;
+			Context.Result = new ContentResult { StatusCode = StatusCodes.Status404NotFound, Content = "Not found.", ContentType = "text/plain; charset=utf-8" };
 			return;
 		}
 
-		(this.SiteId, this.Culture) = this.SiteResolverService.ResolveSiteAndCulture();
+		this.SiteId = ResolvedSiteId;
+		this.Culture = ResolvedCulture;
 		this.SiteName = this.SiteResolverService.GetSite(this.SiteId)?.SiteName ?? string.Empty;
 	}
 }
