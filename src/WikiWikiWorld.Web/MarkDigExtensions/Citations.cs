@@ -223,20 +223,11 @@ public sealed class CitationsRenderer : HtmlObjectRenderer<CitationsBlock>
 			if (Citation.ReferencedBy.Count > 0)
 			{
 				Renderer.Write("<div class=\"citation-references\">");
-				Renderer.WriteEscape(SharedResource.Text("Referenced by:")).Write(" ");
+				Renderer.Write("<span>").WriteEscape(SharedResource.Text("Referenced by:")).Write("</span>");
 
 				for (int i = 0; i < Citation.ReferencedBy.Count; i++)
 				{
-					if (i > 0) Renderer.Write(", ");
-
-					string RefId = Citation.ReferencedBy[i];
-					Renderer.Write($"<a href=\"#{RefId}\" class=\"citation-backref\">†{Citation.Number}");
-					
-					if (Citation.ReferencedBy.Count > 1)
-					{
-						Renderer.Write($"<sup>{i + 1}</sup>");
-					}
-					Renderer.Write("</a>");
+					Renderer.Write($" <a href=\"#{Citation.ReferencedBy[i]}\" class=\"citation-backref\">{GetBackReferenceLabel(i)}</a>");
 				}
 
 				Renderer.Write("</div>");
@@ -247,6 +238,22 @@ public sealed class CitationsRenderer : HtmlObjectRenderer<CitationsBlock>
 
 		Renderer.Write("</ol>");
 		Renderer.Write("</div>");
+	}
+
+	/// <summary>
+	/// Labels the back-references from one citation to its places in the text as a, b, … z, aa, ab, …
+	/// The citation's own number is already the list marker, so the letters only tell its uses apart.
+	/// </summary>
+	/// <param name="Index">Zero-based position of the reference among this citation's uses.</param>
+	/// <returns>The lowercase Latin letter sequence for that position.</returns>
+	private static string GetBackReferenceLabel(int Index)
+	{
+		string Label = string.Empty;
+		for (int Remaining = Index + 1; Remaining > 0; Remaining = (Remaining - 1) / 26)
+		{
+			Label = (char)('a' + ((Remaining - 1) % 26)) + Label;
+		}
+		return Label;
 	}
 
 	/// <summary>

@@ -101,6 +101,15 @@ public sealed class InlineAwarePrettyFormatter : PrettyMarkupFormatter
             return Plain.Text(Text);
         }
 
+        // A block with mixed children (an <li> holding prose and a nested list or <div>) is
+        // formatted as a block, and the pretty formatter trims trailing whitespace from its text.
+        // Before an inline element that space is part of the sentence ("Title. <em>Journal</em>"),
+        // so keep the text verbatim there.
+        if (Text.NextSibling is not null && IsInline(Text.NextSibling))
+        {
+            return Plain.Text(Text);
+        }
+
         return base.Text(Text);
     }
 

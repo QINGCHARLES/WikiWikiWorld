@@ -112,6 +112,64 @@ article h2:is(:hover, :target) > a.heading-anchor {
     }
 }
 
+/* {{Citations}}: the numbered source list at the end of an article (Citations.cs). Under each entry,
+   back-references lettered a, b, c… lead to every place the text cites it. They sit on their own line
+   in small, muted sans type so they read as navigation rather than as part of the source. Following
+   a link either way highlights where it landed. */
+ol.citation-list {
+    line-height: 1.45;
+
+    & > li + li {
+        margin-block-start: 0.65rem;
+    }
+
+    & > li::marker {
+        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    & > li:target {
+        border-radius: var(--shape-xs);
+        background-color: var(--color-brand-lime-surface);
+        box-shadow: 0 0 0 0.3rem var(--color-brand-lime-surface);
+    }
+}
+
+.citation-references {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.1rem;
+    margin-block-start: 0.15rem;
+    font-family: var(--font-family-san-serif);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+
+    & > span {
+        margin-inline-end: 0.3rem;
+    }
+
+    & > a.citation-backref {
+        padding: 0.05rem 0.3rem;
+        border-radius: var(--shape-xs);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+            background-color: var(--color-brand-lime-surface);
+        }
+    }
+}
+
+sup.citation-ref:target {
+    border-radius: var(--shape-xs);
+    background-color: var(--color-brand-lime-surface);
+    box-shadow: 0 0 0 0.15rem var(--color-brand-lime-surface);
+}
+
 /* How far floated asides pull into the right margin. --grid-max-width is in ch, and ch resolves
    in each element's own font, so asides that switch to the sans font used to float to a different
    right edge than serif ones. Registering the property makes it compute once on the article (in
