@@ -318,6 +318,7 @@
   <data name="Encyclopedia articles and publication entries" xml:space="preserve"><value>百科事典の記事と刊行物の項目</value></data>
   <data name="Enter a domain, such as example.com." xml:space="preserve"><value>example.com のようなドメインを入力してください。</value></data>
   <data name="Enter a full domain, such as example.com or example.gov.uk, not just a top-level domain." xml:space="preserve"><value>トップレベルドメインだけでなく、example.com や example.gov.uk のような完全なドメインを入力してください。</value></data>
+  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>www.gov.uk など、英国政府の具体的なホスト名を入力してください。gov.uk を信頼すると、その配下のすべてのホストが対象になります。</value></data>
   <data name="Enter a name for the list." xml:space="preserve"><value>リスト名を入力してください。</value></data>
   <data name="Enter a search term to find articles." xml:space="preserve"><value>記事を探すには検索語を入力してください。</value></data>
   <data name="Enter an HTTP or HTTPS image URL." xml:space="preserve"><value>HTTP または HTTPS の画像URLを入力してください。</value></data>

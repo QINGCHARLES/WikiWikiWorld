@@ -64,6 +64,9 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 	/// <summary>The longest hostname DNS allows, in characters.</summary>
 	private const int MaxDomainLength = 253;
 
+	/// <summary>The shared UK government namespace. Its public portal uses the host <c>www.gov.uk</c>.</summary>
+	private const string GovUkSuffix = "gov.uk";
+
 	/// <summary>SQLite's extended result code for a UNIQUE constraint violation.</summary>
 	private const int SqliteConstraintUniqueErrorCode = 2067;
 
@@ -92,10 +95,11 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 
 	/// <summary>
 	/// Turns what a person typed (a bare domain or a pasted address) into the stored form: lowercase ASCII host,
-	/// IDN names in punycode, without scheme, port, path, trailing dot or a leading <c>www.</c>.
+	/// IDN names in punycode, without scheme, port, path or trailing dot. A leading <c>www.</c> is removed
+	/// except for <c>www.gov.uk</c>, where dropping it would broaden trust to the shared namespace.
 	/// </summary>
 	/// <param name="Input">The typed text, such as <c>https://www.Vogue.com/fashion</c>.</param>
-	/// <returns>The normalized domain, or a refusal explaining what is wrong (empty, an IP address, a bare top-level domain, or not a hostname).</returns>
+	/// <returns>The normalized host, or a refusal for invalid input or the shared <c>gov.uk</c> namespace.</returns>
 	public static TrustedDomainOutcome NormalizeDomain(string? Input)
 	{
 		string Text = Input?.Trim() ?? string.Empty;
@@ -118,10 +122,12 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 		}
 
 		string Host = Parsed.IdnHost.TrimEnd('.').ToLowerInvariant();
-		if (Host.StartsWith("www.", StringComparison.Ordinal))
+		if (Host.StartsWith("www.", StringComparison.Ordinal) && Host != "www." + GovUkSuffix)
 		{
 			Host = Host[4..];
 		}
+
+		if (Host == GovUkSuffix) return GovUkSuffixRefusal();
 
 		if (!Host.Contains('.'))
 		{
@@ -135,6 +141,11 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 
 		return new TrustedDomainChanged(Host);
 	}
+
+	/// <summary>Explains why trust must target a specific host within the UK government's shared namespace.</summary>
+	/// <returns>A refusal with examples of hosts that can be proposed.</returns>
+	private static TrustedDomainRefused GovUkSuffixRefusal() => new(SharedResource.Text(
+		"Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace."));
 
 	/// <summary>
 	/// Records a member's proposal that links to a domain be followed. It stays untrusted until an administrator confirms it.
@@ -207,11 +218,11 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 	/// <param name="ReviewerUserId">The administrator confirming it.</param>
 	/// <param name="ReviewNote">An optional note, at most <see cref="MaxNoteLength"/> characters.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>The confirmed domain, or a refusal when the row is no longer pending or the note is too long.</returns>
+	/// <returns>The confirmed domain, or a refusal when the row is ineligible, no longer pending, or the note is too long.</returns>
 	public Task<TrustedDomainOutcome> ConfirmAsync(int Id, Guid ReviewerUserId, string? ReviewNote, CancellationToken CancellationToken) =>
 		ReviewAsync(Id, ReviewerUserId, ReviewNote, TrustedLinkDomainStatus.Trusted, CancellationToken);
 
-	/// <summary>Confirms the selected proposals that are still pending and refreshes the live trust list once.</summary>
+	/// <summary>Confirms the selected eligible proposals that are still pending and refreshes the live trust list once.</summary>
 	/// <param name="Ids">The selected proposal identifiers.</param>
 	/// <param name="ReviewerUserId">The administrator confirming them.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
@@ -329,7 +340,7 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 	/// <param name="ReviewNote">An optional note, at most <see cref="MaxNoteLength"/> characters.</param>
 	/// <param name="Decision">Trusted or Denied.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>The domain, or a refusal when the row is no longer pending or the note is too long.</returns>
+	/// <returns>The domain, or a refusal for an ineligible confirmation, a reviewed row, or a note that is too long.</returns>
 	private async Task<TrustedDomainOutcome> ReviewAsync(int Id, Guid ReviewerUserId, string? ReviewNote, TrustedLinkDomainStatus Decision, CancellationToken CancellationToken)
 	{
 		string? Note = string.IsNullOrWhiteSpace(ReviewNote) ? null : ReviewNote.Trim();
@@ -343,13 +354,19 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 
 		if (Updated == 0)
 		{
+			if (Decision == TrustedLinkDomainStatus.Trusted && await Context.TrustedLinkDomains.AnyAsync(
+				Row => Row.Id == Id && Row.Status == TrustedLinkDomainStatus.Pending && Row.Domain == GovUkSuffix, CancellationToken))
+			{
+				return GovUkSuffixRefusal();
+			}
+
 			return new TrustedDomainRefused(SharedResource.Text("That proposal has already been reviewed. The list has been refreshed."));
 		}
 
 		return new TrustedDomainChanged(await GetDomainAsync(Id, CancellationToken));
 	}
 
-	/// <summary>Records a review decision atomically for the selected rows that are still pending.</summary>
+	/// <summary>Records a decision atomically for selected pending rows, excluding the shared namespace from confirmations.</summary>
 	/// <param name="Selection">The query identifying the proposals to review.</param>
 	/// <param name="ReviewerUserId">The administrator recording the decision.</param>
 	/// <param name="Note">The validated review note or null.</param>
@@ -361,7 +378,8 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 	{
 		DateTimeOffset Now = DateTimeOffset.UtcNow;
 		int Updated = await Selection
-			.Where(Row => Row.Status == TrustedLinkDomainStatus.Pending)
+			.Where(Row => Row.Status == TrustedLinkDomainStatus.Pending &&
+				(Decision != TrustedLinkDomainStatus.Trusted || Row.Domain != GovUkSuffix))
 			.ExecuteUpdateAsync(Setters => Setters
 				.SetProperty(Row => Row.Status, Decision)
 				.SetProperty(Row => Row.ReviewedByUserId, (Guid?)ReviewerUserId)

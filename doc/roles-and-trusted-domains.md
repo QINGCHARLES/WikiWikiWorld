@@ -107,7 +107,8 @@ External links get `rel="nofollow noopener"` unless their host is trusted, in wh
 Trusting `example.com` also trusts every subdomain (`LinkDomainHelper.IsApprovedDomain`). Trust is global across sites.
 
 **Workflow.** Any member proposes a domain with a required reason at `/wiki:trusted-domains`, or through `POST /api/trusted-domains` (see [the API](api.md#trusted-domains-api); the article prompts tell MaggieTheBot to propose the official sites it links). A pasted address is
-reduced to its host: lowercase, punycode for IDN names, no `www.`. IP addresses, bare top-level domains, domains already
+reduced to its host: lowercase, punycode for IDN names, and usually without `www.`. The GOV.UK portal keeps its full
+host `www.gov.uk`; proposals and confirmations for the shared suffix `gov.uk` are refused. IP addresses, bare top-level domains, domains already
 trusted (directly or through a parent) and domains already waiting are refused. Administrators see a count on their
 avatar and on the **Admin** account-menu link. **Trusted domains** in the workspace opens the review queue.
 Administrators can confirm selected proposals together without notes, or review a single proposal to confirm or

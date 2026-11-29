@@ -353,6 +353,7 @@
   <data name="Encyclopedia articles and publication entries" xml:space="preserve"><value>مقالات الموسوعة ومداخل الإصدارات</value></data>
   <data name="Enter a domain, such as example.com." xml:space="preserve"><value>أدخل نطاقًا، مثل example.com.</value></data>
   <data name="Enter a full domain, such as example.com or example.gov.uk, not just a top-level domain." xml:space="preserve"><value>أدخل نطاقًا كاملًا، مثل example.com أو example.gov.uk، وليس نطاقًا من المستوى الأعلى فقط.</value></data>
+  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>أدخل اسم مضيف محددًا تابعًا للحكومة البريطانية، مثل www.gov.uk. توثيق gov.uk يشمل جميع النطاقات الفرعية التابعة له.</value></data>
   <data name="Enter a name for the list." xml:space="preserve"><value>أدخل اسمًا للقائمة.</value></data>
   <data name="Enter a search term to find articles." xml:space="preserve"><value>أدخل عبارة بحث للعثور على المقالات.</value></data>
   <data name="Enter an HTTP or HTTPS image URL." xml:space="preserve"><value>أدخل رابط صورة يبدأ بـ HTTP أو HTTPS.</value></data>

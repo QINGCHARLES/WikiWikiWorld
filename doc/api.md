@@ -202,10 +202,10 @@ Base Path: `/api/trusted-domains`. Requires a Bearer token. Trust is global acro
 
 ### Propose a Domain
 - **Endpoint**: `POST /api/trusted-domains`
-- **Body** (`application/json`): `{ "Domain": "https://www.vogue.com/about", "Reason": "Official site of Vogue magazine" }`. `Domain` may be a bare domain or any address on the site; it is reduced to the host, lowercase, without `www.`. `Reason` is required and at most 1,000 characters.
+- **Body** (`application/json`): `{ "Domain": "https://www.vogue.com/about", "Reason": "Official site of Vogue magazine" }`. `Domain` may be a bare domain or any address on the site; it is reduced to the lowercase host. A leading `www.` is removed except for the GOV.UK portal, which keeps `www.gov.uk`. `Reason` is required and at most 1,000 characters.
 - **Responses**:
   - `200 OK`: `{ "Domain": "vogue.com", "Status": "Pending" }`.
-  - `400 Bad Request`: the domain is not valid (an IP address, a bare top-level domain such as `gov`, or not a hostname), or the reason is missing or too long.
+  - `400 Bad Request`: the domain is invalid or too broad (for example, an IP address, a bare top-level domain, or `gov.uk`), or the reason is missing or too long. Use `www.gov.uk` for the GOV.UK portal.
   - `409 Conflict`: the domain is already trusted, directly or through a parent domain, or is already waiting for review. There is nothing to do.
 - Messages are in English on every culture.
 
