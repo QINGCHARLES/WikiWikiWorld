@@ -151,7 +151,6 @@ public sealed class ArticleRenderer(
 
 		FootnoteExtension.ReprocessFootnotes(Document, Pipeline);
 		CitationExtension.ReprocessCitations(Document);
-		PullQuoteExtension.AttachCitations(Document);
 		BoxSources.Attach(Document);
 		if (IncludeHeadingAnchors)
 		{

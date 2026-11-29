@@ -4,7 +4,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 12 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 13 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 31 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 12 | An article about one issue of a publication, usually from page scans |
@@ -41,7 +41,9 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 
 ## Change log
 
-- **29 November 2026 — common 12.** Optional citations on the line directly after a pull quote now appear beside its attribution. The same words still need their citation in the section's prose.
+- **29 November 2026 — common 13.** Restored version 11's guidance to cite the quotation in the section's prose after rolling back the pull-quote release.
+
+- **29 November 2026 — common 12.** Optional citations on the line directly after a pull quote appeared beside its attribution in the release that was rolled back.
 
 - **28 November 2026 — magazine 31.** The infobox `Website` of a closed title is an archive capture of its own former site, or the official place its issues now live; never an unofficial copy of its issues. Version 30 still said "wherever its issues now live" and gave `[archive.org](https://archive.org/details/theweeklystandard)` as its example, which the common rules' "Where to find copies" now forbids.
 

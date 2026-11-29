@@ -1,11 +1,11 @@
 # Pull-quote citations release, 2026-11-29
 
-Deployed at 11:23 a.m. CST from commit `581f38895a92` using the .NET 11 Linux x64 chiseled image. A standalone pull quote followed by citations in the same Markdown paragraph now shows their markers beside its attribution. The renderer reuses the numbered citations and backlinks. Existing article revisions render with the fix after deployment.
+Deployed at 11:23 a.m. CST from commit `581f38895a92` using the .NET 11 Linux x64 chiseled image. The release moved citation markers beside the pull-quote attribution.
 
 | Image | Registry tag | Digest |
 | --- | --- | --- |
-| Production | `release-20261129T171936Z-581f38895a92` and `latest` | `sha256:17875d1c18110ecda0f55829a9510b08017a1b83e6f3bc24dfc02d0ff97e360b` |
-| Rollback | `rollback-before-release-20261129T171936Z-581f38895a92` | `sha256:23caeecc0e9c384d265a9c42f8c59dd7a7e3c41c8f78c8edbe85067a8f796974` |
+| Reverted release | `release-20261129T171936Z-581f38895a92` | `sha256:17875d1c18110ecda0f55829a9510b08017a1b83e6f3bc24dfc02d0ff97e360b` |
+| Production after rollback | `rollback-before-release-20261129T171936Z-581f38895a92` and `latest` | `sha256:23caeecc0e9c384d265a9c42f8c59dd7a7e3c41c8f78c8edbe85067a8f796974` |
 
 ## Verification
 
@@ -17,9 +17,11 @@ Deployed at 11:23 a.m. CST from commit `581f38895a92` using the .NET 11 Linux x6
 
 ## Rollback
 
+Rolled back on November 29 after a cited pull quote in 032c № 14 inherited the black background and float of article sidebars. Chromium verified the restored layout at 1366 px and 375 px. The production container ran as UID 1654 with zero restarts and no application errors during verification.
+
 ```sh
 ssh magazedia '/home/deploy/update.sh ghcr.io/qingcharles/wikiwikiworld:rollback-before-release-20261129T171936Z-581f38895a92'
 ssh magazedia 'docker buildx imagetools create --prefer-index=false --tag ghcr.io/qingcharles/wikiwikiworld:latest ghcr.io/qingcharles/wikiwikiworld@sha256:23caeecc0e9c384d265a9c42f8c59dd7a7e3c41c8f78c8edbe85067a8f796974'
 ```
 
-The application release has no schema change. If the rollback stays in production, restore the previous pull-quote authoring help and prompt together.
+The rollback did not require a schema change. The repository revert restores the previous help text and authoring guidance.
