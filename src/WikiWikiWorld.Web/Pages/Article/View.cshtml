@@ -189,6 +189,7 @@ else if(Model.DisplayedRevision is not null)
 			</a>
 			@if (Model.CurrentRevision is not null)
 			{
+				bool MayDeleteCurrent = !Model.IsPriorRevision && await Permissions.MayDeleteArticleAsync(User, Model.CurrentRevision.UrlSlug, HttpContext.RequestAborted);
 				<details name="site-menu" class="dropdown-menu">
 					<summary aria-label="@L["More article actions"]">
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -235,10 +236,10 @@ else if(Model.DisplayedRevision is not null)
 							</svg>
 							<span>@L["Report article"]</span>
 						</a>
-						@if (!Model.IsPriorRevision && Model.CurrentRevision is { } Current && await Permissions.MayDeleteArticleAsync(User, Current.UrlSlug, HttpContext.RequestAborted))
+						@if (MayDeleteCurrent)
 						{
 							<hr />
-							<a href="@($"{Model.CurrentArticlePath}/delete")" class="menu-item-danger" rel="nofollow">
+							<a href="@($"{Model.CurrentArticlePath}/delete")" class="menu-item-danger" rel="nofollow" data-confirm-dialog="delete-article-dialog">
 								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 									<use href="@IconSpriteUrl#Delete"></use>
 								</svg>
@@ -247,6 +248,11 @@ else if(Model.DisplayedRevision is not null)
 						}
 					</div>
 				</details>
+				@if (MayDeleteCurrent)
+				{
+					WikiWikiWorld.Web.Pages.Article.DeleteArticleDialogModel DeleteDialog = new(Model.CurrentRevision.Title, Model.CurrentRevision.UrlSlug, $"{Model.CurrentArticlePath}/delete");
+					<partial name="_DeleteArticleDialog" model="DeleteDialog" />
+				}
 			}
 		</div>
 	</div>

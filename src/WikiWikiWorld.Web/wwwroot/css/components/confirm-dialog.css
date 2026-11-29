@@ -1,0 +1,35 @@
+/* Confirmation dialog for destructive actions (Pages/Article/_DeleteArticleDialog.cshtml): a small card over a dimmed
+   page. The native modal <dialog> traps focus, closes on Esc and returns focus to the control that opened it. */
+
+.confirm-dialog {
+    inline-size: min(100% - 2rem, 30rem);
+    max-block-size: calc(100% - 2rem);
+    padding: var(--space-m);
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: 0 1.5rem 4rem -1rem rgb(var(--color-shadow-ink-rgb) / 0.45);
+
+    &::backdrop {
+        background: rgb(var(--color-shadow-ink-rgb) / 0.45);
+    }
+
+    & h2 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+        text-wrap: balance;
+    }
+
+    & p {
+        margin: 0;
+    }
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0.5rem;
+    margin-block-start: var(--space-s);
+}

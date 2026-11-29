@@ -16,11 +16,16 @@
 	<form method="post">
 		<input type="hidden" asp-for="UrlSlug" />
 		<div class="form-actions">
-			<button type="submit" class="button" data-button-variant="negative">@L["Delete article"]</button>
+			<button type="submit" class="button" data-button-variant="negative" data-confirm-dialog="delete-article-dialog">@L["Delete article"]</button>
 			<a href="@Model.ArticlePath" class="button" data-button-variant="ghost">@L["Cancel"]</a>
 		</div>
 	</form>
 </article>
+
+@{
+	DeleteArticleDialogModel DeleteDialog = new(Model.ArticleTitle, Model.UrlSlug, HttpContext.Request.Path.Value ?? string.Empty);
+}
+<partial name="_DeleteArticleDialog" model="DeleteDialog" />
 
 <style>
 	.delete-article .form-actions {

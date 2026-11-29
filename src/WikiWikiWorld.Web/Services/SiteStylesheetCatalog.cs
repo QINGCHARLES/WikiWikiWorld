@@ -19,6 +19,7 @@ public sealed class SiteStylesheetCatalog
 		"components/buttons.css",
 		"components/tables.css",
 		"components/forms.css",
+		"components/confirm-dialog.css",
 		"components/cards.css",
 		"components/carousel.css",
 		"components/navigation.css",
