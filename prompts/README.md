@@ -4,10 +4,10 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 10 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
-| [magazedia-magazine.md](magazedia-magazine.md) | 29 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
+| [magazedia-common.md](magazedia-common.md) | 11 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-magazine.md](magazedia-magazine.md) | 30 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 11 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 12 | An article about one issue of a publication, usually from page scans |
 | [write-issue.md](write-issue.md) | 1 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **28 November 2026 — common 11, magazine 30, issue 12.** Common section 6 gains "Where to find copies": an article never tells readers where to get or read copies of a publication unless they come from the publisher or rights holder (its own site's archive, official reprints, licensed newsstands such as Zinio). Copies on the Internet Archive, scan and fan sites, galleries, file hosts and marketplaces are never named in prose, External links or the infobox. A Citation may still link the copy the writer read, as evidence. Wayback captures of dead websites are unaffected. The issue prompt's "later availability" research and External links row, the magazine prompt's External links row and issue-reading advice, and common final check 9 point to it.
 
 - **28 November 2026 — issue 11.** `{{IssueContents}}` entries take a `Kind` property for a genre or department tag printed with the entry, such as the 1953 *Playboy*'s "MISS GOLD-DIGGER OF 1953—*article*". It renders as a small label above the title. Such tags previously went into `Description`, where they read as an odd lowercase subtitle. A translation line now starts with the kind and an em dash. Requires the release that adds the property; until it is deployed, a block using it shows as an error.
 

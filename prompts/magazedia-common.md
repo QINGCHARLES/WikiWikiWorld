@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 10, 27 November 2026 (version 9 with a bold policy and whole-phrase bold in pull quotes). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 11, 28 November 2026 (version 10 with "Where to find copies" in section 6: no unofficial copies, such as the Internet Archive, listed in an article). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -163,6 +163,15 @@ When plain text contains Markdown punctuation, escape it with a backslash so it 
 - Write a website exactly as it was printed or used, `www.` included: `www.creative-process-films.net`. Bare `www.` text never becomes a link. Do not write it as a raw `http://` URL or in code formatting.
 - A live website may stay as plain text, or be linked where a link helps the reader: `[theasc.com](https://theasc.com)`.
 - A dead website, or one whose domain now belongs to someone else or redirects elsewhere, is linked only to an archive copy that works. Check `https://archive.org/wayback/available?url=<domain>&timestamp=<year>`, prefer a capture from the period the article describes, open it to confirm it loads and shows the publication's site, then make the **first** mention an explicit link to that capture: `[creative-process-films.com](https://web.archive.org/web/20110128113555/http://creative-process-films.com/)`. Later mentions stay plain. If there is no working capture, leave every mention unlinked.
+
+### Where to find copies
+
+An article never tells readers where to get or read copies of a publication, unless the copies come from its publisher or rights holder.
+
+- **Allowed:** the publisher's or rights holder's own archive or back-issue page on its own site, such as `playboy.com/magazine/issues`; official reprints and facsimiles; and licensed digital editions on established newsstands such as Zinio, Magzter, PressReader, Readly or Everand.
+- **Not allowed:** copies on the Internet Archive, scan-sharing and fan archive sites, collectors' galleries, file hosts, and marketplace listings. Do not write that an issue "is preserved at" or "can be read at" such a site, list it in External links, or name it anywhere in the prose or infobox as a place to find the publication.
+- **Citations are evidence, not listings:** when you read an issue on one of these sites and rely on it for a fact, the Citation may link the copy you read (section 9). Do not repeat that link in the prose or External links.
+- An archive capture of a dead website (Websites, above) is not a copy of the publication and stays allowed.
 
 ### YouTube
 
@@ -363,6 +372,6 @@ Before publishing, silently check and correct:
 6. Body paragraphs run 40 to 120 words, and any section over about 500 words, or spanning several eras or themes, is divided into named `###` subsections of at least two paragraphs (section 4).
 7. The article has two pull quotes, or one if it has fewer than three body sections, unless none qualifies. Each is verbatim, also appears with its citation in the prose of its section, is attributed, bolds one complete phrase rather than a fragment of it, and sits between body paragraphs away from other boxes (section 6). Two pull quotes have at least four body paragraphs between them.
 8. Any infobox follows section 8. All citations use the custom syntax with actual titles and real verified URLs (or the scan exception), use identical blocks for repeated sources, and point to no prohibited site, including hosts equal to or subdomains of `wikipedia.org`, `grokipedia.com`, `fandom.com`, `wikia.com`, or `reddit.com`.
-9. External links, if present, come before the single Citations marker; a Footnotes marker follows only when footnotes exist; Categories come last when used; no manual heading duplicates an automatic one.
+9. External links, if present, come before the single Citations marker, and no External link, prose sentence or infobox value points readers to an unofficial copy of the publication (section 6, "Where to find copies"); a Footnotes marker follows only when footnotes exist; Categories come last when used; no manual heading duplicates an automatic one.
 10. No math delimiters or TeX numeric formatting; ordinary numbers, units, and currency symbols are preserved.
 11. No ISSN, ISBN, barcode, catalogue or registration number, or company legal-form suffix appears in the lead or body prose, except where section 4 (“No catalogue data in prose”) allows it. Read the lead aloud: it should sound like the opening of a magazine feature, not a catalogue entry.

@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 29, 27 November 2026 (version 28 with the lead examples bolding the publication name). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 30, 28 November 2026 (version 29 with External links and archive reading limited by the common rules' "Where to find copies"). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -45,7 +45,7 @@ Use suitable optional sections such as Creation and development, Depiction in th
 
 Seek independent reporting about the magazine's history, publishing changes, editorial identity, and any documented reception or influence. Seek authoritative bibliographic and first-party records for basic publication facts and current status. Use targeted searches combining the magazine name with relevant terms such as `history`, `launch`, `acquired`, `editor interview`, or `circulation`, including searches within suitable newspapers and trade publications. Do not rely on a search for the name alone.
 
-Also look for the issues themselves, because they are the evidence for the editorial profile: digitized issues on eligible archival hosts (for example the Internet Archive), the publisher's own issue archive, and issue and story pages on established digital newsstands (common rules, section 3). Inspect several issues from different periods where available, such as the launch issue, a mid-run issue, and a late issue, and read their contents pages, mastheads, and editor's columns. An editor's column marking a renaming, relaunch, anniversary, or departure is often the best evidence for those events.
+Also look for the issues themselves, because they are the evidence for the editorial profile: digitized issues on eligible archival hosts (for example the Internet Archive), the publisher's own issue archive, and issue and story pages on established digital newsstands (common rules, section 3). Inspect several issues from different periods where available, such as the launch issue, a mid-run issue, and a late issue, and read their contents pages, mastheads, and editor's columns. An editor's column marking a renaming, relaunch, anniversary, or departure is often the best evidence for those events. Read and cite unofficial copies such as the Internet Archive's, but never list them as a place to find the magazine (common rules, section 6, "Where to find copies").
 
 When the local archive at `M:\Magazedia\Magazines (Sorted)\` holds the title, read early, middle, and late issues there as well, and cite them under the common rules' exception for inspected scans (section 3).
 
@@ -145,7 +145,7 @@ For real publications, select, combine, and order these topics according to the 
 | Notable covers | Imagery, context, and reaction discussed in independent secondary sources |
 | Reception and impact | Documented criticism, influence, awards, and controversies; never an assessment of whether this article has enough sources |
 | Notable contributors | Well-sourced people strongly associated with the publication; prose or a concise table; avoid indiscriminate lists or repetition of management details |
-| External links | Official site and only other distinct, highly relevant destinations; no redundant links to news, features, and reviews within the same site |
+| External links | Official site and only other distinct, highly relevant destinations; no redundant links to news, features, and reviews within the same site, and no unofficial copies of issues (common rules, section 6, "Where to find copies") |
 
 End in this order: External links if included, then `{{Citations}}`, then `{{Footnotes}}` only if explanatory footnotes exist. Do not add manual headings above either automatic end-matter block.
 

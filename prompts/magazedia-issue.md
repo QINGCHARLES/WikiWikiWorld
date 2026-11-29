@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 11, 28 November 2026 (version 10 with the IssueContents `Kind` property for a genre or department tag printed with an entry). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 12, 28 November 2026 (version 11 with later availability and External links limited to official copies, under the common rules' "Where to find copies"). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -228,7 +228,7 @@ Select, combine, and order body sections after examining the issue. The followin
 | Departments and reviews | Smaller editorial sections and critical coverage, summarized proportionately |
 | Advertising | Distinctive advertising or commercial material that warrants its own concise treatment |
 | Reception and significance | Documented responses, awards, disputes, sales and distribution figures, later assessments, rarity or collectibility, and influence specifically concerning this issue, supported by eligible external sources (section 7) |
-| External links | A verified official issue page or archive providing a distinct, useful destination |
+| External links | The publisher's own page for this issue, or a licensed digital edition, providing a distinct, useful destination; never an unofficial copy (common rules, section 6, "Where to find copies") |
 
 A short issue may need only a lead and a compact Contents section as its prose, followed by the applicable structured blocks. A substantial issue of roughly 200 pages will often support about 800–1,500 words of article prose, excluding structured metadata, IssueContents, IssueCredits, and citation metadata, but this is guidance rather than a quota. Use less for sparse or repetitive material and more only when the breadth or complexity warrants it. Do not add generic context to reach a length target or truncate the printed contents listing to meet it.
 
@@ -264,7 +264,7 @@ The scans show what the issue contained; they cannot show what happened to it af
 - **Notability and controversy:** bans, seizures, recalls, withdrawn or replaced covers, complaints, lawsuits, official reactions, awards, and claims that it was a first, a record or a turning point, each attributed to its source.
 - **Distribution and sales:** the print run, copies sold or sell-out reports, audited figures for this issue, the markets it was sold in, and reprints or second printings. A publication's average circulation is not this issue's figure.
 - **Rarity and collectibility:** whether collectors' guides, price guides, auction houses, or press reports describe it as rare, sought after or valuable, and prices realized at reported auctions. A marketplace listing's asking price, or a seller calling it rare, establishes nothing.
-- **Later availability:** official reprints, facsimiles, and digital editions or archives of this issue.
+- **Later availability:** official reprints, facsimiles, the publisher's own archive, and licensed digital editions of this issue. Copies on the Internet Archive or other unofficial hosts are never mentioned (common rules, section 6, "Where to find copies").
 
 Put launch circumstances in Publication and context, and reception, controversy, sales, later assessments and collectibility in Reception and significance (section 6). The issue's contents stay the core of the article: later coverage adds a section, it does not replace the summary, and general magazine history found on the way belongs in the publication's article. Never search for a substitute for reading the supplied issue.
 
