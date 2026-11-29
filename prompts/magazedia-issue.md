@@ -407,7 +407,7 @@ Readers must be able to read the listing. When a `Group`, `Title`, `Description`
 
 - **Printed text first, unchanged.** The translation is added after it; never replace, shorten or correct the printed text.
 - **Translate the meaning** of the printed words, plainly and in ordinary capitalization, even when the listing is in capitals. Do not use a translation to correct the listing or to name an article differently from it.
-- **Names are romanized, not translated:** a person's name in a non-Latin script takes its verified romanization in the form the prose uses (section 4). A name already in Latin script takes nothing. A department or feature name the prose romanizes (*Bizniskop*) takes the same romanization; one with a plain meaning is translated.
+- **Names are romanized, not translated:** a person's name in a non-Latin script takes its verified romanization in the form the prose uses (section 4), even when the listing spells it differently from the article page; the printed text stays as printed. A name already in Latin script takes nothing. A department or feature name the prose romanizes (*Bizniskop*) takes the same romanization; one with a plain meaning is translated.
 - **Values already in the article's language** take nothing: `Title=PLAYBOY PROMO`, `Title=STYLE`.
 - **Mixed values** are translated as a whole: `Title=СТРИП DICK LONG (Comic strip: Dick Long)`.
 - **Never translate `Pages`.** A value whose printed text already ends in parentheses keeps them, and the translation follows in a second pair.
