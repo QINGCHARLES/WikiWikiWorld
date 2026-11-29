@@ -33,6 +33,20 @@ WebApplicationBuilder Builder = WebApplication.CreateBuilder(args);
 
 Builder.Host.UseSystemd();
 
+string? LogWebApiKey = Builder.Configuration["LogWeb:ApiKey"];
+if (!string.IsNullOrWhiteSpace(LogWebApiKey))
+{
+	Builder.Services.AddHttpClient(LogWebErrorReporter.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(5))
+		.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+		.RemoveAllLoggers();
+	Builder.Services.AddSingleton(Services => new LogWebErrorReporter(
+		Services.GetRequiredService<IHttpClientFactory>(),
+		Services.GetRequiredService<IHostEnvironment>(),
+		Services.GetRequiredService<ILogger<LogWebErrorReporter>>(),
+		LogWebApiKey));
+	Builder.Services.AddHostedService(Services => Services.GetRequiredService<LogWebErrorReporter>());
+}
+
 Builder.Services.AddOptions<ApplicationStartupOptions>()
 	.Bind(Builder.Configuration.GetSection(ApplicationStartupOptions.SectionName))
 	.ValidateDataAnnotations()
@@ -389,6 +403,15 @@ if (App.Environment.IsDevelopment())
 }
 
 // Configure the HTTP request pipeline.
+if (App.Services.GetService<LogWebErrorReporter>() is { } ErrorReporter)
+{
+	App.Use((Context, Next) =>
+	{
+		ErrorReporter.ObserveResponse(Context);
+		return Next(Context);
+	});
+}
+
 if (!App.Environment.IsDevelopment())
 {
     App.UseExceptionHandler("/Error");

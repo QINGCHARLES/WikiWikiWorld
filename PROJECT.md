@@ -55,6 +55,12 @@
 - On a culture-selector root domain with no default culture (the bare `magazedia.com`), a page that has not opted in through `AllowsCultureSelectorRootDomain` answers a plain-text 404 from `BasePageModel` instead of throwing, so probes such as `/wp-login.php` no longer cause 500s. Deployed 2026-11-29 as `release-20261129T072950Z-683d5f7d2532`; see [verification and rollback](doc/release-bare-domain-404-2026-11-29.md).
 - The error page (`Pages/Error.cshtml`) is a standalone document without the shared layout, which needs a resolved site, so a genuine 500 shows the error message instead of an empty response. Deployed 2026-11-29 as `release-20261129T073942Z-ac02e1d0c38a`; see [verification and rollback](doc/release-error-page-2026-11-29.md).
 
+## HTTP 500 reporting
+
+- When `LogWeb__ApiKey` is set, completed HTTP 500 responses across all sites are submitted to `https://log.iloverats.lol/api/logevent` as `WikiWikiWorld` with severity `Error`. Events include the original host, path, method, request ID and the exception type when available. Query strings, request and response bodies, and exception messages stay out of the event.
+- Delivery runs in the background with a bounded, in-memory queue and one attempt per event. Timeouts, rejected submissions and a full queue are recorded in the container logs. Pending events may be lost when the process stops. Events cover 500s handled by the app's request pipeline.
+- From the checkout, run `pwsh -File deploy/set-logweb-api-key.ps1` to enter the key at a masked prompt. The script uses the existing `magazedia` SSH alias to set `LogWeb__ApiKey` in `/home/deploy/secrets/wikiwikiworld.env`. The [normal production deployment](doc/server-rebuild.md) recreates the container and loads the file. Running the installer again replaces the key for the next deployment.
+
 ## API tokens
 
 - `POST /api/auth/token` exchanges a username and password for a JWT: 24 hours by default, or `ExpiresInDays` (1–365) for a longer one. Each token carries the account's Identity security stamp, and the JWT bearer handler (`OnTokenValidated` in `Program.cs`) rejects it unless the account still exists, is not deleted, and still has that stamp. **To revoke all of an account's tokens, change its security stamp**: a password change does this, as does `UserManager.UpdateSecurityStampAsync`, or a reviewed `UPDATE Users SET SecurityStamp = …` through `deploy/db-update.sh`. Tokens issued before this check existed carry no stamp and are refused. Rotating the signing secret still revokes every token at once.
