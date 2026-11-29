@@ -141,14 +141,59 @@ public sealed class PullQuoteInlineRenderer : HtmlObjectRenderer<PullQuoteInline
 	protected override void Write(HtmlRenderer Renderer, PullQuoteInline InlineElement)
 	{
 		Renderer.Write("<blockquote class=\"pullquote\">");
-		Renderer.Write($"<p>\u201c{InlineEmphasis.ToHtml(InlineElement.QuoteText)}\u201d</p>");
-
-		if (!string.IsNullOrWhiteSpace(InlineElement.Attribution))
-		{
-			Renderer.Write($"<cite>{InlineEmphasis.ToHtml(InlineElement.Attribution)}</cite>");
-		}
-
+		WriteContents(Renderer, InlineElement, []);
 		Renderer.Write("</blockquote>");
+	}
+
+	/// <summary>Writes the quotation and groups its original reference links on the attribution line.</summary>
+	/// <param name="Renderer">The article HTML renderer.</param>
+	/// <param name="Quote">The quoted words and optional attribution.</param>
+	/// <param name="Citations">Citation occurrences already numbered in source order.</param>
+	internal static void WriteContents(HtmlRenderer Renderer, PullQuoteInline Quote, IReadOnlyList<CitationInline> Citations)
+	{
+		Renderer.Write($"<p>\u201c{InlineEmphasis.ToHtml(Quote.QuoteText)}\u201d</p>");
+		if (string.IsNullOrWhiteSpace(Quote.Attribution) && Citations.Count == 0) return;
+
+		Renderer.Write("<cite>");
+		bool HasAttribution = !string.IsNullOrWhiteSpace(Quote.Attribution);
+		if (HasAttribution)
+		{
+			Renderer.Write(InlineEmphasis.ToHtml(Quote.Attribution!));
+		}
+		for (int i = 0; i < Citations.Count; i++)
+		{
+			if (HasAttribution || i > 0)
+			{
+				Renderer.Write(' ');
+			}
+			Renderer.Write(Citations[i]);
+		}
+		Renderer.Write("</cite>");
+	}
+}
+
+/// <summary>A standalone pull quote with its original, already numbered citations.</summary>
+/// <param name="Quote">The parsed quote and its optional attribution.</param>
+/// <param name="Citations">The citation occurrences in source order.</param>
+internal sealed class CitedPullQuoteBlock(PullQuoteInline Quote, IReadOnlyList<CitationInline> Citations) : LeafBlock(null)
+{
+	/// <summary>Gets the quote and its optional attribution.</summary>
+	internal PullQuoteInline Quote { get; } = Quote;
+
+	/// <summary>Gets the original citation occurrences, which retain their bibliography and backlink identifiers.</summary>
+	internal IReadOnlyList<CitationInline> Citations { get; } = Citations;
+}
+
+/// <summary>Renders a cited pull quote as a callout with source links beside its attribution.</summary>
+internal sealed class CitedPullQuoteRenderer : HtmlObjectRenderer<CitedPullQuoteBlock>
+{
+	/// <inheritdoc/>
+	protected override void Write(HtmlRenderer Renderer, CitedPullQuoteBlock Block)
+	{
+		Renderer.EnsureLine();
+		Renderer.Write("<blockquote").WriteAttributes(Block).Write(">");
+		PullQuoteInlineRenderer.WriteContents(Renderer, Block.Quote, Block.Citations);
+		Renderer.WriteLine("</blockquote>");
 	}
 }
 
@@ -173,6 +218,61 @@ public sealed partial class PullQuoteExtension : IMarkdownExtension
 			!HtmlRenderer.ObjectRenderers.Any(r => r is PullQuoteInlineRenderer))
 		{
 			HtmlRenderer.ObjectRenderers.Add(new PullQuoteInlineRenderer());
+			HtmlRenderer.ObjectRenderers.Add(new CitedPullQuoteRenderer());
+		}
+	}
+
+	/// <summary>Groups a paragraph-leading pull quote with its adjacent citations, stopping at the first other inline.</summary>
+	/// <param name="Document">The article document after citation numbering and backlink assignment.</param>
+	internal static void AttachCitations(MarkdownDocument Document)
+	{
+		ParagraphBlock[] Candidates = [.. Document.Descendants<ParagraphBlock>()
+			.Where(Paragraph => Paragraph.Inline?.FirstChild is PullQuoteInline)];
+		foreach (ParagraphBlock Paragraph in Candidates)
+		{
+			if (Paragraph.Parent is not { } Parent || Paragraph.Inline?.FirstChild is not PullQuoteInline Quote)
+			{
+				continue;
+			}
+
+			List<CitationInline> Citations = [];
+			Inline? Item = Quote.NextSibling;
+			while (Item is not null)
+			{
+				if (Item is CitationInline Citation)
+				{
+					Citations.Add(Citation);
+				}
+				else if (Item is not LineBreakInline && !(Item is LiteralInline Literal && Literal.Content.IsEmptyOrWhitespace()))
+				{
+					break;
+				}
+				Item = Item.NextSibling;
+			}
+
+			if (Citations.Count == 0)
+			{
+				continue;
+			}
+
+			CitedPullQuoteBlock Block = new(Quote, Citations) { Span = Paragraph.Span, Line = Paragraph.Line, Column = Paragraph.Column };
+			HtmlAttributes Attributes = Block.GetAttributes();
+			int Index = Parent.IndexOf(Paragraph);
+			if (Item is null)
+			{
+				Paragraph.TryGetAttributes()?.CopyTo(Attributes);
+				Parent[Index] = Block;
+			}
+			else
+			{
+				// Keep the remaining prose and its references in the original paragraph.
+				while (Paragraph.Inline.FirstChild != Item)
+				{
+					Paragraph.Inline.FirstChild!.Remove();
+				}
+				Parent.Insert(Index, Block);
+			}
+			Attributes.AddClass("pullquote");
 		}
 	}
 
