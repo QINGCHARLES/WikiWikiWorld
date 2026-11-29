@@ -1005,6 +1005,7 @@
   <data name="Why is this in “{0}”?" xml:space="preserve"><value>なぜ「{0}」に入れたのですか？</value></data>
   <data name="Why should it be trusted?" xml:space="preserve"><value>信頼すべき理由</value></data>
   <data name="Width below 1,500 px may look soft on wide screens." xml:space="preserve"><value>幅が1,500 px 未満だと、ワイド画面でぼやけて見えることがあります。</value></data>
+  <data name="Wiki Help" xml:space="preserve"><value>ウィキのヘルプ</value></data>
   <data name="Wiki markup" xml:space="preserve"><value>ウィキのマークアップ</value></data>
   <data name="Wiki markup copied." xml:space="preserve"><value>ウィキのマークアップをコピーしました。</value></data>
   <data name="Withdraw" xml:space="preserve"><value>取り消し</value></data>

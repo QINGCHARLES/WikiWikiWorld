@@ -122,6 +122,13 @@ Always check the result against the printed page before saving.
         "display_title": "Wiki: Formatting & Extensions Guide",
         "text": """This guide documents the formatting features and wikitext extensions available on Magazedia. Articles are authored in CommonMark Markdown, enriched with GitHub-style alerts, pipe tables, auto-linked headings, and custom `{{...}}` wikitext directives designed for magazine archiving and documentation.
 
+## Wiki Tools
+
+* [Header Image Helper](/wiki:header-helper) — Prepares a hero image for an article header.
+* [Upload Tool](/wiki:upload) — Contribute images or point editors to a publication scan. Sign-in required.
+* [Trusted Domains](/wiki:trusted-domains) — View trusted link domains or propose a new one. Sign-in required.
+* [API Reference](/wiki:api-docs/) — Explore the endpoints for working with the wiki programmatically.
+
 ## Directive Syntax Conventions
 
 Magazedia wikitext directives follow consistent syntax patterns:

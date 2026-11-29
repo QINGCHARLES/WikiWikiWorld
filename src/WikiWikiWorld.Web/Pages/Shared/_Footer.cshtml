@@ -1,3 +1,7 @@
+@model BasePageModel
+@using WikiWikiWorld.Web.Configuration
+@using WikiWikiWorld.Web.Helpers
+@inject WikiWikiWorld.Web.Services.SiteResolverService Sites
 <footer>
 	<nav>
 		<ul class="footer-columns">
@@ -79,6 +83,12 @@
 					<li><a href="/dmca:">@L["Copyright & DMCA"] </a></li>
 					<li><a href="/terms:">@L["Terms of Use"]</a></li>
 					<li><a href="/privacy-policy:">@L["Privacy Policy"]</a></li>
+					@if (Model?.SiteId == 1 && Sites.GetSite(Model.SiteId) is SiteInfo Magazedia)
+					{
+						string RootDomain = SiteCultureHelper.GetRootDomain(Magazedia, Context.Request.Host.Host);
+						string EnglishOrigin = SiteCultureHelper.BuildCultureOrigin(Magazedia, RootDomain, Context.Request.Scheme, Context.Request.Host.Port, "en");
+						<li><a href="@(EnglishOrigin + "/wiki:formatting")" hreflang="en">@L["Wiki Help"]</a></li>
+					}
 					<li><a href="/info:sitemap">@L["Sitemap"]</a></li>
 					<li><a href="@(User?.Identity is { IsAuthenticated: true, Name: { } SettingsUserName } ? $"/@{Uri.EscapeDataString(SettingsUserName)}/settings" : "/settings/theme:")">@L["Theme"]</a></li>
 				</ul>
