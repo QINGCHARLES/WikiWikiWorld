@@ -61,12 +61,14 @@ public sealed class IssueContentsParser : BlockParser
 /// <param name="Description">Optional descriptive copy.</param>
 /// <param name="Credit">Optional contributor attribution.</param>
 /// <param name="Pages">Optional printed page label or range.</param>
-internal sealed record class IssueContentsEntry(string Title, string? Description, string? Credit, string? Pages);
+/// <param name="Translation">Optional author-supplied translation of the printed entry into the article's language, kept apart from the transcription.</param>
+internal sealed record class IssueContentsEntry(string Title, string? Description, string? Credit, string? Pages, string? Translation);
 
 /// <summary>Preserves an authored section and its entries in source order.</summary>
 /// <param name="Title">The section heading, or null for an ungrouped list.</param>
 /// <param name="Featured">Whether the section spans the available columns.</param>
-internal sealed record class IssueContentsGroup(string? Title, bool Featured)
+/// <param name="Translation">Optional translation of the printed section heading into the article's language.</param>
+internal sealed record class IssueContentsGroup(string? Title, bool Featured, string? Translation)
 {
 	/// <summary>Gets entries in their original order, including repeated titles.</summary>
 	public List<IssueContentsEntry> Entries { get; } = [];
@@ -75,6 +77,12 @@ internal sealed record class IssueContentsGroup(string? Title, bool Featured)
 /// <summary>Renders noninteractive issue contents with escaped text and semantic headings and lists.</summary>
 public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBlock>
 {
+	/// <summary>The properties a section header item accepts.</summary>
+	private static readonly HashSet<string> GroupKeys = [with(StringComparer.OrdinalIgnoreCase), "Group", "Featured", "Translation"];
+
+	/// <summary>The properties an entry item accepts.</summary>
+	private static readonly HashSet<string> EntryKeys = [with(StringComparer.OrdinalIgnoreCase), "Title", "Description", "Credit", "Pages", "Translation"];
+
 	/// <inheritdoc/>
 	protected override void Write(HtmlRenderer Renderer, IssueContentsBlock Block)
 	{
@@ -92,7 +100,12 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 		{
 			Renderer.Write(Group.Featured ? "<div class=\"issue-contents-group issue-contents-featured\">" : "<div class=\"issue-contents-group\">");
 			if (Group.Title is not null)
-				Renderer.Write("<h3>").WriteEscape(Group.Title).WriteLine("</h3>");
+			{
+				Renderer.Write("<h3>").WriteEscape(Group.Title);
+				if (Group.Translation is not null)
+					Renderer.Write(" <span class=\"issue-contents-translation\">").WriteEscape(Group.Translation).Write("</span>");
+				Renderer.WriteLine("</h3>");
+			}
 			Renderer.WriteLine("<ol role=\"list\">");
 			foreach (IssueContentsEntry Entry in Group.Entries)
 			{
@@ -107,6 +120,8 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 					Renderer.Write("<p class=\"issue-contents-description\">").WriteEscape(Entry.Description).WriteLine("</p>");
 				if (Entry.Credit is not null)
 					Renderer.Write("<p class=\"issue-contents-credit\">").WriteEscape(Entry.Credit).WriteLine("</p>");
+				if (Entry.Translation is not null)
+					Renderer.Write("<p class=\"issue-contents-translation\">").WriteEscape(Entry.Translation).WriteLine("</p>");
 				Renderer.WriteLine("</li>");
 			}
 			Renderer.WriteLine("</ol></div>");
@@ -138,23 +153,23 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 			if (Properties.TryGetValue("Group", out string? GroupTitle))
 			{
 				bool Featured = false;
-				if (Properties.Keys.Any(k => !k.Equals("Group", StringComparison.OrdinalIgnoreCase) && !k.Equals("Featured", StringComparison.OrdinalIgnoreCase)) ||
+				if (!Properties.Keys.All(GroupKeys.Contains) ||
 					(Properties.TryGetValue("Featured", out string? FeaturedText) && !bool.TryParse(FeaturedText, out Featured)))
 					return null;
-				Groups.Add(new(GroupTitle, Featured));
+				Properties.TryGetValue("Translation", out string? GroupTranslation);
+				Groups.Add(new(GroupTitle, Featured, GroupTranslation));
 			}
 			else
 			{
-				if (!Properties.TryGetValue("Title", out string? Title) || Properties.Keys.Any(k =>
-					!k.Equals("Title", StringComparison.OrdinalIgnoreCase) && !k.Equals("Description", StringComparison.OrdinalIgnoreCase) &&
-					!k.Equals("Credit", StringComparison.OrdinalIgnoreCase) && !k.Equals("Pages", StringComparison.OrdinalIgnoreCase)))
+				if (!Properties.TryGetValue("Title", out string? Title) || !Properties.Keys.All(EntryKeys.Contains))
 					return null;
 				if (Groups.Count == 0)
-					Groups.Add(new(null, true));
+					Groups.Add(new(null, true, null));
 				Properties.TryGetValue("Description", out string? Description);
 				Properties.TryGetValue("Credit", out string? Credit);
 				Properties.TryGetValue("Pages", out string? Pages);
-				Groups[^1].Entries.Add(new(Title, Description, Credit, Pages));
+				Properties.TryGetValue("Translation", out string? Translation);
+				Groups[^1].Entries.Add(new(Title, Description, Credit, Pages, Translation));
 			}
 		}
 		return Groups.Count > 0 && Groups.All(g => g.Entries.Count > 0) ? Groups : null;

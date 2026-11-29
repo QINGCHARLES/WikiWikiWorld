@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 6, 28 November 2026 (version 5 with the contents listing after the lead and translated, the credits beside early body text, covers uploaded from the supplied copy, and `№ N` issue designations). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 7, 28 November 2026 (version 6 with contents translations in the IssueContents `Translation` property instead of parentheses). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -170,14 +170,14 @@ Avoid hindsight, present-day value judgments, and generic claims that the issue 
 | Technical, practical, and hobby material | The problem, project, method, or equipment discussed; summarize without reproducing full instructions, recipes, patterns, or detailed specifications |
 | News briefs, listings, letters, and small departments | Their collective subjects and role, with selected examples only where useful; avoid item-by-item reproduction |
 
-For material in another language, write the encyclopedia prose in English unless requested otherwise. Preserve original publication and article titles in citation metadata. In IssueContents, keep each value's printed text in its printed language and add a translation after it (section 8, Translations). An English translation of a title may accompany its first prose mention when useful; do not imply that your translation is an official English title. Preserve names and diacritics, and do not guess at illegible or unfamiliar wording.
+For material in another language, write the encyclopedia prose in English unless requested otherwise. Preserve original publication and article titles in citation metadata. In IssueContents, keep each value's printed text in its printed language and give the translation in the item's `Translation` property (section 8, Translations). An English translation of a title may accompany its first prose mention when useful; do not imply that your translation is an official English title. Preserve names and diacritics, and do not guess at illegible or unfamiliar wording.
 
 ### Romanizing names and titles in non-Latin scripts
 
 Romanize names and titles in prose under the common rules (section 5), with these issue-specific points:
 
 - **Verify readings:** never guess a reading. Confirm it from the person's own romanization, a Latin-script credit, furigana or a reading printed in the issue, a catalogue reading field (such as the National Diet Library's 著者よみ), or reliable coverage. If no reading can be verified, refer to the person by role where that suffices; otherwise give the name in the original script alone and list it in the Notes for the editor as an unverified reading.
-- **Where romanization does not apply:** citation metadata keeps the printed form, so references stay findable. IssueContents values also start with the printed form; a name in a non-Latin script is followed by its verified romanization in parentheses (section 8, Translations). In IssueCredits, which is a display rather than a transcription, write each verified name as "Romanized Name (original script)"; keep an unverified name in the original script alone. Also romanize in captions and AltText.
+- **Where romanization does not apply:** citation metadata keeps the printed form, so references stay findable. IssueContents values keep the printed form too; names in non-Latin scripts are romanized in the item's `Translation` (section 8, Translations). In IssueCredits, which is a display rather than a transcription, write each verified name as "Romanized Name (original script)"; keep an unverified name in the original script alone. Also romanize in captions and AltText.
 
 ## 5. Cover, design, advertisements, and publication details
 
@@ -398,32 +398,35 @@ Normalize layout-only line wrapping into spaces and remove an unambiguous word s
 
 #### Translations
 
-Readers must be able to read the listing. When a `Group`, `Title`, `Description` or `Credit` value is not in the article's language, add your translation after the printed text, in parentheses, inside the same value:
+Readers must be able to read the listing. When it is printed in another language, give each section and entry that is not entirely in the article's language a `Translation`: your rendering of its printed text in the article's language. The printed values stay exactly as printed, and the translation shows on its own line beneath them.
 
 ```text
-|~| Title=ИНТЕРВЈУ (Interview) |#| Description=ГОРАН ПАНДЕВ (Goran Pandev) |#| Pages=42
-|~| Title=ВИНО (Wine) |#| Description=колумна (column) |#| Credit=Мишко Аниќ (Miško Anić) |#| Pages=38
+|~| Group=ВО ФОКУСОТ |#| Translation=In focus
+|~| Title=ИНТЕРВЈУ |#| Description=ГОРАН ПАНДЕВ |#| Translation=Interview: Goran Pandev |#| Pages=42
+|~| Title=ВИНО |#| Description=колумна |#| Credit=Мишко Аниќ |#| Translation=Wine: column, Miško Anić |#| Pages=38
+|~| Title=SEXTIPS |#| Description=Совети на Мајк Годински |#| Translation=Sex tips: advice from Mike Godinski |#| Pages=30
+|~| Title=PLAYBOY PROMO |#| Pages=21
 ```
 
-- **Printed text first, unchanged.** The translation is added after it; never replace, shorten or correct the printed text.
+- **One line for the whole item.** An entry's translation renders its printed text in order: the title, then a colon and the description, then a comma and the credit, including any part already in the article's language. A section's translation is its name.
+- **Printed values unchanged.** Never write a translation into `Group`, `Title`, `Description` or `Credit`, and never replace, shorten or correct the printed text.
 - **Translate the meaning** of the printed words, plainly and in ordinary capitalization, even when the listing is in capitals. Do not use a translation to correct the listing or to name an article differently from it.
-- **Names are romanized, not translated:** a person's name in a non-Latin script takes its verified romanization in the form the prose uses (section 4), even when the listing spells it differently from the article page; the printed text stays as printed. A name already in Latin script takes nothing. A department or feature name the prose romanizes (*Bizniskop*) takes the same romanization; one with a plain meaning is translated.
-- **Values already in the article's language** take nothing: `Title=PLAYBOY PROMO`, `Title=STYLE`.
-- **Mixed values** are translated as a whole: `Title=СТРИП DICK LONG (Comic strip: Dick Long)`.
-- **Never translate `Pages`.** A value whose printed text already ends in parentheses keeps them, and the translation follows in a second pair.
+- **Names are romanized, not translated:** a person's name in a non-Latin script takes its verified romanization in the form the prose uses (section 4), even when the listing spells it differently from the article page; the printed text stays as printed. A department or feature name the prose romanizes (*Bizniskop*) takes the same romanization; one with a plain meaning is translated.
+- **Only where needed:** an item entirely in the article's language has no `Translation` (`Title=PLAYBOY PROMO`). Page labels never appear in a translation.
 
 #### Groups, entries, and separators
 
-Use the exact, case-sensitive directive name `IssueContents`. Property names and Boolean values are case-insensitive, but author consistently with `Group`, `Featured`, `Title`, `Description`, `Credit`, `Pages`, and lowercase `true` or `false`.
+Use the exact, case-sensitive directive name `IssueContents`. Property names and Boolean values are case-insensitive, but author consistently with `Group`, `Featured`, `Title`, `Description`, `Credit`, `Pages`, `Translation`, and lowercase `true` or `false`.
 
 Place the directive on its own line with blank lines separating it from surrounding article text. Single-line and multiline blocks are supported; prefer multiline formatting for readability. Open with `{{IssueContents`, separate items with `|~|`, separate properties within an item with `|#|`, and close with `}}`. Line breaks are only whitespace: they do not replace either separator. Close the block explicitly before any citation, prose, heading, or other directive.
 
-Start a printed section with a separate `Group=Section title` item. Subsequent entries belong to that group until the next group item. Group items accept only `Group` and optional `Featured`; entry items accept only `Title`, `Description`, `Credit`, and `Pages`. Do not combine a group header and an entry in the same item. Every group must contain at least one entry.
+Start a printed section with a separate `Group=Section title` item. Subsequent entries belong to that group until the next group item. Group items accept only `Group` and optional `Featured` and `Translation`; entry items accept only `Title`, `Description`, `Credit`, `Pages`, and `Translation`. Do not combine a group header and an entry in the same item. Every group must contain at least one entry.
 
 | Group property | Rule |
 | --- | --- |
 | `Group` | Required for a group item. Use the section name printed in the contents listing; do not invent or rename sections |
 | `Featured` | Optional Boolean, `true` or `false`. `true` makes the group span the full available width; ordinary groups flow into columns where space allows. Omit when no featured treatment is warranted |
+| `Translation` | The section name in the article's language, when the printed name is in another language (Translations, above) |
 
 Mark the main feature group `Featured=true` when it is clearly identifiable from the printed contents; otherwise omit the flag. Any group can be featured, and multiple featured groups and repeated group names are valid. Preserve the source's order even when a featured group occurs later. The renderer preserves source order; it does not move featured groups to the beginning. Do not reorder the transcription for layout or infer featured status from the later fame of an entry's subject.
 
@@ -433,6 +436,7 @@ Mark the main feature group `Featured=true` when it is clearly identifiable from
 | `Description` | Optional descriptive text or subtitle printed with that entry. Do not write a new summary or copy the article's opening paragraph |
 | `Credit` | Optional printed attribution, preserving role wording such as `Photographs by Jane Doe`; do not convert a photographer, stylist, or interview subject into a writer |
 | `Pages` | Optional printed page number or range, such as `42`, `120–143`, `iv`, or `12, 46–48`. Use the listed pagination, not an image number, PDF viewer index, filename, or invented range |
+| `Translation` | Your translation of the whole printed entry into the article's language, when it is not entirely in that language (Translations, above). The only property that is not a transcription |
 
 The renderer supplies a `p.` prefix for `Pages`; supply the page label without an added `p.` or `pp.` prefix. Preserve Roman numerals and noncontiguous page labels. If the listing gives only a starting page, transcribe that page alone rather than calculating an end page from the next entry. Do not silently replace the listing's page label with a different article location; the prose and its citations can use the actual pages inspected. Omit an unknown optional property entirely rather than emitting an empty value or placeholder.
 
@@ -571,7 +575,7 @@ Before publishing, silently perform these checks, together with the common final
 5. **Evidence:** every factual claim matches the source and pages cited at that occurrence. Names, roles, titles, numerical claims, and page references have been checked against readable evidence. No unsupported statement has been rescued with an insufficient citation.
 6. **Citations:** scanned sources have accurate issue identifiers, page locators, and primary labels. Use the `issue` property only for numbering and `pages` only for actual printed pagination; date-only issue designations and unnumbered locators are factual title qualifiers. External sources have verified URLs and eligible provenance. No URL or source metadata has been invented. Repeated metadata is consistent; changing a locator is legitimate when support requires different pages.
 7. **Editing:** prose paragraphs add distinct information; empty headings, repetitive summaries, inventories duplicating IssueContents, extended prose quotations, promotional prose, and research commentary have been removed. Preserve the faithful contents transcription, including any promotional wording printed there. The lead and ShortDescription agree with the cited body.
-8. **Contents transcription:** the single IssueContents block, when applicable, sits at the end of the lead or after its first paragraph, not at the end of the article, and includes the full printed listing in source order, with accurate group boundaries and fields. Do not substitute article-body titles for contents titles, invent descriptions or credits, calculate unprinted page ranges, or omit entries to shorten the block. Every value not in the article's language keeps its printed text and adds a translation or romanization in parentheses, and no value in the article's language has one. All required text is resolved before final output.
+8. **Contents transcription:** the single IssueContents block, when applicable, sits at the end of the lead or after its first paragraph, not at the end of the article, and includes the full printed listing in source order, with accurate group boundaries and fields. Do not substitute article-body titles for contents titles, invent descriptions or credits, calculate unprinted page ranges, or omit entries to shorten the block. Every section and entry not entirely in the article's language has a `Translation`, no printed value has a translation written into it, and no item entirely in the article's language has one. All required text is resolved before final output.
 9. **Contents syntax:** every entry has exactly one nonempty `Title`; every group has a nonempty name and at least one entry; only the allowed properties appear on each item; no duplicate keys, empty values, invalid Booleans, nested directives, or reserved delimiters within values remain. Check both separators, preserve genuinely repeated group names, and confirm the block closes before its adjacent citations. Do not add a manual “In This Issue” heading.
 10. **Credits and media:** each IssueCredits group has entries and each entry has a verified Name; only Name repeats within an item. Roles and links are verified, and names are not split by punctuation. IssueCredits floats beside body text in an early section, away from the second infobox and pull quotes. When the supplied copy has a front cover, its File article exists (uploaded or reused) and the CoverCarousel shows it as the first box, above the infobox. Cover images are in CoverCarousel, not the infobox. No CoverCarousel, infobox, or DownloadsBox sits above the first paragraph, and an infobox longer than about a dozen rows is split into two blocks with no field in both. Every media slug resolves to the correct existing File article; any download hash is verified as registered. Missing optional media is omitted rather than represented by a guessed reference or placeholder.
 11. **Markup and order:** one single-line ShortDescription comes first, ideally 80–160 characters, followed by one Eyebrow and any justified Subtitle; the lead is unheaded. No HeaderImage has been added, and any existing HeaderImage line is unchanged. Publication names are italicized in prose; ordinary directive values are plain text, with only the documented Markdown exceptions. All structured components close before their citations. Follow section 8's article order, with one Citations marker, one Footnotes marker only when needed, Stub only when section 1 or the user calls for it, and Categories last if categories are used. No manual heading duplicates an automatic one (Citations, Footnotes, In This Issue, Credits, Categories), and no empty optional component, unsupported property, or invented slug remains. Every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject, and every non-Latin name in prose is romanized under the common rules (section 5) and section 4.

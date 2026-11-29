@@ -201,6 +201,31 @@
     font-style: italic;
 }
 
+/* An entry's translation follows its printed lines as a gloss: full-strength text so it reads
+   first for readers who cannot read the printed language, set apart by a thin rule. */
+.issue-contents li > .issue-contents-translation {
+    grid-column: 2;
+    max-inline-size: 60ch;
+    margin: 0.35rem 0 0;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 2px solid var(--contents-number);
+    font-family: var(--font-family-san-serif);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-foreground);
+}
+
+/* A section heading's translation sits under the printed label, out of its spaced capitals. */
+.issue-contents-group > h3 > .issue-contents-translation {
+    display: block;
+    font-family: var(--font-family-san-serif);
+    font-stretch: normal;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
 pre.issue-contents-error {
     padding: 1rem;
     border-inline-start: 3px solid var(--uchu-red-5);

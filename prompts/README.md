@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 10 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 29 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 6 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 7 | An article about one issue of a publication, usually from page scans |
 
 ## How an agent writes an article
 
@@ -38,6 +38,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **28 November 2026 — issue 7.** `{{IssueContents}}` now has a `Translation` property on sections and entries. Translations of a foreign-language contents listing go there, one line per item (title, then a colon and the description, then a comma and the credit), instead of in parentheses inside the printed values, which now stay exactly as printed. Requires the release that adds the property; until it is deployed, a block using it shows as an error.
 
 - **28 November 2026 — issue 6.** After the first full-scan article (*Playboy* (Macedonia) № 1):
   - IssueContents goes at the first natural break after the lead's first or second paragraph, normally at the end of the lead, instead of after the prose body. IssueCredits floats beside an early body section, after its first paragraph, away from the second infobox and pull quotes, instead of at the end.
