@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 14, 29 November 2026 (page locators without zero-padding). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 15, 29 November 2026 (writing from incomplete copies). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -88,6 +88,8 @@ All external sources still require a real, verified URL identifying the inspecte
 ## 4. Prose
 
 Write in neutral, third-person, encyclopedic prose with journalistic clarity. Avoid promotional language, peacock words (“prestigious,” “renowned”), vague attribution (“some say,” “many believe”), speculation, and unsupported causal or evaluative conclusions. Present documented disputes proportionately with specific attribution and strong citations.
+
+Write about the publication. Keep the mechanics of reading a PDF, running OCR, inspecting scans or counting available images out of the article, including captions and footnotes. With a damaged or incomplete copy, state the facts the evidence supports and omit details you cannot establish. A gap in one copy establishes nothing about what the publisher printed. Give a print page count only when verified independently of the scan count. Keep useful source locators in citations. Mention a copy’s condition only when omitting it would materially mislead readers about a documented fact, such as a publisher-issued abridged edition. In that case, identify the edition and the documented difference in one brief statement.
 
 ### Prose register
 
