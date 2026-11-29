@@ -185,7 +185,7 @@ public sealed class HomePageTests : IDisposable
 		await Context.SaveChangesAsync();
 
 		IndexModel Page = CreateHomePage("en.magazedia.test");
-		await Page.OnGetAsync(default);
+		await Page.OnGetAsync(0, CancellationToken.None);
 
 		Assert.Collection(
 			Page.ArticlesWithCovers,
