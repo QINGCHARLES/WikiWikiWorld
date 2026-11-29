@@ -50,7 +50,7 @@
 
 ## Signing out
 
-- The account menu's **Log Out** is a POST form to `/Account/Logout` (`Pages/Account/Logout`), protected by the usual antiforgery token, so another site cannot sign a visitor out with a link or image. A GET shows a confirmation button to a signed-in visitor and redirects anyone else home. Signing out clears only this browser's cookie; API tokens stay valid. Before 2026-11-28 the menu linked to that address with no page behind it, so Log Out returned 404.
+- The account menu's **Log Out** is a POST form to `/Account/Logout` (`Pages/Account/Logout`), protected by the usual antiforgery token, so another site cannot sign a visitor out with a link or image. A GET shows a confirmation button to a signed-in visitor and redirects anyone else home. Signing out clears only this browser's cookie; API tokens stay valid. Before 2026-11-28 the menu linked to that address with no page behind it, so Log Out returned 404. Fixed in production 2026-11-28 as `release-20261129T023800Z-4d9b8974a288`; see [verification and rollback](doc/release-logout-2026-11-28.md).
 
 ## API tokens
 
