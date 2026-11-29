@@ -450,6 +450,10 @@ Like the other side boxes (`CoverCarousel`, `DownloadsBox`), an infobox floats t
 - Never write an infobox before the first paragraph, or narrow screens open the article with the box. Put it after the first paragraph.
 - Split an infobox longer than about a dozen rows into two boxes of the same type: the first after the first paragraph, the second after a later paragraph. Divide the fields in schema order and never write a field in both. Phones then show text, box, text, box.
 
+#### Sources footer
+
+Citations cannot go inside an infobox, `IssueContents` or `IssueCredits`, so articles cite them in a paragraph straight after the block. On the article page (`ArticleRenderer`), a paragraph made only of citations that directly follows one of these blocks is moved inside it and rendered as a `<footer class="box-sources">` labelled "Sources" (`BoxSources.cs`). This happens after citations are numbered, so numbering and the bibliography do not change. A paragraph with any other text stays where it is, and previews that do not number citations keep it in place too. If the block itself is invalid and renders as an error, its citations render as an ordinary paragraph after it.
+
 #### Schemas
 
 Each site's types are defined in one JSON file in `src/WikiWikiWorld.Web/InfoboxSchemas/`, read once at startup. The file names its site by `SiteId`; the file name is only for people. Magazedia (`magazedia.json`, site 1) defines two types:
@@ -534,6 +538,7 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 - If a property repeats within one item, the last recognized value wins.
 - One resolved item renders a plain single-image aside without controls.
 - Multiple items render a scroll-snap carousel with previous/next buttons and position dots.
+- Each resolved cover links to its file article (`/file:slug`), with a zoom-in cursor on pointer devices. The link wraps only the image: the arrow and dot buttons are separate controls, and a swipe on a touch screen scrolls the carousel without following the link.
 - An unresolved cover renders `missing-image.png` instead of dropping the item.
 
 ### `Timeline`

@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 10 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 29 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 7 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 8 | An article about one issue of a publication, usually from page scans |
 
 ## How an agent writes an article
 
@@ -38,6 +38,11 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **28 November 2026 — issue 8.**
+  - Section 7 is now "Research beyond the issue" and no longer optional: every issue article searches online, in the issue's language and English, for coverage at the time and since: reviews, retrospectives, controversy, awards, print run and sales for that issue, rarity and collectibility (from guides, auction houses or reporting, never marketplace listings), and reprints or digital editions. Findings go in Reception and significance; a search that finds nothing is reported in the Notes for the editor.
+  - The display title reuses the publication article's `DisplayTitle` when it carries a logo token or line breaks: `[[Playboy|#|playboy-logo]]\nMacedonia\n№ 1\nOctober 2010`.
+  - The citations paragraph after an infobox, IssueContents or IssueCredits block now renders inside that box as a "Sources" footer, so it must hold only that box's citations.
 
 - **28 November 2026 — issue 7.** `{{IssueContents}}` now has a `Translation` property on sections and entries. Translations of a foreign-language contents listing go there, one line per item (title, then a colon and the description, then a comma and the credit), instead of in parentheses inside the printed values, which now stay exactly as printed. Requires the release that adds the property; until it is deployed, a block using it shows as an error.
 

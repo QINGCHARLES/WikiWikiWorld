@@ -102,6 +102,7 @@ Group=ВО ФОКУСОТ |#| Translation=In focus
 * An unknown property, a property repeated within one item, a missing title, an empty value, an invalid `true`/`false` value, or an empty section makes the whole block invalid. Invalid blocks are shown as an error box containing the source, so no entries are silently lost.
 * The delimiters `|#|`, `|~|`, `{{`, and `}}` cannot appear inside values. Nested directives are not supported.
 * Close every block with `}}`. An unclosed block takes in the rest of the article until a `}}` appears.
+* Cite the contents page in a paragraph of citations alone, directly after the closing `}}`. The article page shows those citations at the foot of the contents as a **Sources** strip.
 
 ## Transcribing with an AI Assistant
 
@@ -701,6 +702,8 @@ UPC=0 75490 08758 9{{Citation title=GQ Style (USA), Fall/Winter 2014: print edit
 
 Add a `{{Citations}}` block to the article so the bibliography is rendered.
 
+To cite the whole box at once, put a paragraph of citations alone on the line directly after the closing `}}`. The article page shows those citations inside the infobox as a **Sources** footer. A paragraph that also contains other text stays where it is written.
+
 ## Interactive Cover Carousel
 
 Place cover images in a separate `{{CoverCarousel CoverImage=file:front-cover |~| CoverImage=file:back-cover}}` block.
@@ -741,6 +744,8 @@ CoverImage=file:wired-issue-1-variant |#| AltText=Variant cover |#| Caption=Subs
 
 * **Single Cover:** Renders cleanly as `<aside class="cover-carousel single">` with no carousel arrows or dots.
 * **Multiple Covers:** Renders a full interactive slide carousel with previous/next buttons and indicator dots.
+
+Each cover links to its file article, so clicking or tapping a cover opens its file page. On a touch screen, a swipe moves between covers without opening the link, and the arrows and dots are separate buttons. A cover whose file is missing is shown as a placeholder without a link.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

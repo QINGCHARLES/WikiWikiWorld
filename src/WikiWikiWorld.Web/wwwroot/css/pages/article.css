@@ -188,15 +188,62 @@ article > aside:is(.downloads-box, .cover-carousel, .infobox) {
     filter: var(--extrusion);
 }
 
-/* Covers run edge to edge inside the card; the dots strip sits on the card colour. */
+/* Covers run edge to edge inside the card; the dots strip sits on the card colour. Each cover links to
+   its file page, so a pointer shows it can be opened; a swipe on touch screens still scrolls. */
 article > aside.cover-carousel {
     padding: 0;
 
-    & > img {
+    & > img,
+    & > a > img {
         display: block;
         inline-size: 100%;
         block-size: auto;
     }
+
+    & a {
+        display: block;
+        cursor: zoom-in;
+    }
+}
+
+/* Sources footer: the citations an article writes straight after an infobox, contents listing or
+   credits card, moved inside that box by BoxSources.cs. The reference marks sit on the baseline as a
+   list, after a label in the boxes' small wide capitals. Dark cards use these colours; the light
+   contents panel overrides them in issue-contents.css. */
+.box-sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.45rem;
+    margin-block-start: 1rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid rgb(var(--color-white-rgb) / 0.14);
+    font-family: var(--font-family-san-serif);
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    & > span {
+        font-family: var(--font-family-wide-grotesque);
+        font-stretch: 112%;
+        font-size: 0.64rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgb(var(--color-white-rgb) / 0.56);
+    }
+
+    & sup {
+        vertical-align: baseline;
+        font-size: inherit;
+    }
+
+    & a {
+        color: inherit;
+    }
+}
+
+article aside.issue-credits > .box-sources {
+    margin-block-end: 1rem;
 }
 
 article > aside.downloads-box {

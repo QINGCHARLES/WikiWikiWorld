@@ -807,6 +807,7 @@
   <data name="Source for {0}" xml:space="preserve"><value>「{0}」のソース</value></data>
   <data name="Source picture" xml:space="preserve"><value>元の画像</value></data>
   <data name="Source, scan quality, issue number, language, etc." xml:space="preserve"><value>入手元、スキャンの画質、号数、言語など</value></data>
+  <data name="Sources" xml:space="preserve"><value>出典</value></data>
   <data name="Sport &amp; Fitness" xml:space="preserve"><value>スポーツ・フィットネス</value></data>
   <data name="Start a new subject" xml:space="preserve"><value>新しい話題を始める</value></data>
   <data name="Start a page ↗" xml:space="preserve"><value>ページを作る ↗</value></data>

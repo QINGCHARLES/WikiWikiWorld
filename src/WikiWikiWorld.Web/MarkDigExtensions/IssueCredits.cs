@@ -107,6 +107,7 @@ public sealed class IssueCreditsRenderer(MarkdownPipeline NamePipeline) : HtmlOb
 		if (Groups is null)
 		{
 			Renderer.Write("<pre class=\"issue-credits-error\">").WriteEscape(Source).WriteLine("</pre>");
+			BoxSources.WriteParagraph(Renderer, Block);
 			return;
 		}
 
@@ -159,6 +160,7 @@ public sealed class IssueCreditsRenderer(MarkdownPipeline NamePipeline) : HtmlOb
 			}
 			Renderer.Write("</div>").WriteLine(Group.Featured ? "</section>" : "</details>");
 		}
+		BoxSources.WriteFooter(Renderer, Block);
 		Renderer.WriteLine("</aside>");
 	}
 

@@ -208,6 +208,7 @@ public sealed class InfoboxRenderer : HtmlObjectRenderer<InfoboxBlock>
 		{
 			Renderer.Write("<pre class=\"infobox-error\">").WriteEscape(Block.OpeningSource)
 				.WriteEscape(Block.RawContent.ToString()).Write("</pre>");
+			BoxSources.WriteParagraph(Renderer, Block);
 			return;
 		}
 		Renderer.Write("<aside class=\"infobox\">");
@@ -222,6 +223,7 @@ public sealed class InfoboxRenderer : HtmlObjectRenderer<InfoboxBlock>
 			}
 			Renderer.Write("</dl>");
 		}
+		BoxSources.WriteFooter(Renderer, Block);
 		Renderer.Write("</aside>");
 	}
 

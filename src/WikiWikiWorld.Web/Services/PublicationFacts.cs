@@ -76,7 +76,7 @@ public sealed partial record PublicationFacts(
 				Lead = Lead[..(Cut >= 100 ? Cut : 219)] + "…";
 			}
 		}
-		CoverCarouselImage? Cover = IsIssue ? Document.OfType<CoverCarouselBlock>().FirstOrDefault()?.CachedCoverImages.FirstOrDefault() : null;
+		CoverCarouselImage? Cover = Document.OfType<CoverCarouselBlock>().FirstOrDefault()?.CachedCoverImages.FirstOrDefault();
 		if (Cover is not null && (Cover.ImageUrl.EndsWith("/missing-image.png", StringComparison.OrdinalIgnoreCase)
 			|| Cover.AltText.Contains("back cover", StringComparison.OrdinalIgnoreCase)
 			|| Cover.Caption?.Contains("back cover", StringComparison.OrdinalIgnoreCase) == true))

@@ -92,6 +92,7 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 		if (Groups is null)
 		{
 			Renderer.Write("<pre class=\"issue-contents-error\">").WriteEscape(Source).WriteLine("</pre>");
+			BoxSources.WriteParagraph(Renderer, Block);
 			return;
 		}
 		Renderer.WriteLine($"<section class=\"issue-contents\"><h2>{WebUtility.HtmlEncode(SharedResource.Text("In This Issue"))}</h2>");
@@ -126,7 +127,9 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 			}
 			Renderer.WriteLine("</ol></div>");
 		}
-		Renderer.WriteLine("</div></section>");
+		Renderer.WriteLine("</div>");
+		BoxSources.WriteFooter(Renderer, Block);
+		Renderer.WriteLine("</section>");
 	}
 
 	/// <summary>Validates all items before rendering, preserving malformed source instead of dropping data.</summary>

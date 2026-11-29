@@ -132,10 +132,12 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		return [.. Alternates.OrderBy(Alternate => Alternate.Culture, StringComparer.OrdinalIgnoreCase)];
 	}
 
-	/// <summary>Chooses the first available JPEG rendition from the cover and article header.</summary>
+	/// <summary>Chooses the first available JPEG rendition from the cover and article header: the cover first for an
+	/// issue, whose cover is its picture, and the header first for a publication, whose header is chosen to represent
+	/// the whole title. The site's own card is the last resort.</summary>
 	/// <param name="Canonical">The article's URL, used to expand asset paths.</param>
 	/// <param name="Rendered">The resolved header and its descriptions.</param>
-	/// <param name="Facts">The optional issue cover.</param>
+	/// <param name="Facts">The subject type and its optional first cover.</param>
 	/// <param name="Title">The article title used in fallback descriptions.</param>
 	/// <param name="SiteName">The branding displayed in the fallback image.</param>
 	/// <returns>A crawler-accessible JPEG card.</returns>
@@ -143,8 +145,9 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	{
 		string? HeaderAlt = string.IsNullOrWhiteSpace(Rendered.HeaderImageAltText)
 			? Rendered.HeaderImageFileDescription : Rendered.HeaderImageAltText;
-		return GetShareImage(Canonical, Facts.Cover?.ImageUrl, Facts.Cover?.AltText ?? Title, IsCover: true)
-			?? GetShareImage(Canonical, Rendered.HeaderImage, HeaderAlt ?? Title, IsCover: false)
+		PublicationShareImage? Cover = GetShareImage(Canonical, Facts.Cover?.ImageUrl, Facts.Cover?.AltText ?? Title, IsCover: true);
+		PublicationShareImage? Header = GetShareImage(Canonical, Rendered.HeaderImage, HeaderAlt ?? Title, IsCover: false);
+		return (Facts.IsIssue ? Cover ?? Header : Header ?? Cover)
 			?? new PublicationShareImage(new Uri(Canonical, "/images/magazedia-share-v1.jpg").AbsoluteUri, SiteName, 1200, 630);
 	}
 

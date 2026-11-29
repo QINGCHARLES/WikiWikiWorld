@@ -6,6 +6,7 @@ using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
+using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
 using System.Net;
 
@@ -25,7 +26,8 @@ public sealed record CoverCarouselEntry(string Slug, string? AltText, string? Ca
 /// <param name="ImageUrl">The resolved file URL.</param>
 /// <param name="AltText">The alt text to write into the <c>&lt;img&gt;</c> tag.</param>
 /// <param name="Caption">Optional caption. Currently stored but not rendered.</param>
-public sealed record CoverCarouselImage(string ImageUrl, string AltText, string? Caption);
+/// <param name="FileArticlePath">The path of the cover's file article, which the rendered cover links to; null when the cover did not resolve.</param>
+public sealed record CoverCarouselImage(string ImageUrl, string AltText, string? Caption, string? FileArticlePath = null);
 
 /// <summary>
 /// A block element representing a standalone cover carousel.
@@ -143,16 +145,32 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 
 		if (Block.CachedCoverImages.Count == 1)
 		{
-			CoverCarouselImage Only = Block.CachedCoverImages[0];
-			Renderer.Write("<aside class=\"cover-carousel single\"><img src=\"")
-				.WriteEscapeUrl(Only.ImageUrl)
-				.Write("\" alt=\"")
-				.WriteEscape(Only.AltText)
-				.Write("\" /></aside>");
+			Renderer.Write("<aside class=\"cover-carousel single\">");
+			WriteCover(Renderer, Block.CachedCoverImages[0]);
+			Renderer.Write("</aside>");
 			return;
 		}
 
 		RenderCarousel(Renderer, Block.CachedCoverImages);
+	}
+
+	/// <summary>
+	/// Writes one cover image, wrapped in a link to its file article when the cover resolved, so a click or tap opens
+	/// the file page. The link holds only the image: the carousel's arrow and dot buttons stay separate controls.
+	/// </summary>
+	/// <param name="Renderer">The HTML renderer.</param>
+	/// <param name="Cover">The resolved cover.</param>
+	private static void WriteCover(HtmlRenderer Renderer, CoverCarouselImage Cover)
+	{
+		if (Cover.FileArticlePath is not null)
+			Renderer.Write("<a href=\"").WriteEscapeUrl(Cover.FileArticlePath).Write("\">");
+		Renderer.Write("<img src=\"")
+			.WriteEscapeUrl(Cover.ImageUrl)
+			.Write("\" alt=\"")
+			.WriteEscape(Cover.AltText)
+			.Write("\">");
+		if (Cover.FileArticlePath is not null)
+			Renderer.Write("</a>");
 	}
 
 	/// <summary>
@@ -173,11 +191,7 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 			CoverCarouselImage Img = Images[i];
 
 			Renderer.Write("<div class=\"slide\">");
-			Renderer.Write("<img src=\"")
-				.WriteEscapeUrl(Img.ImageUrl)
-				.Write("\" alt=\"")
-				.WriteEscape(Img.AltText)
-				.Write("\">");
+			WriteCover(Renderer, Img);
 
 			if (i > 0)
 			{
@@ -345,7 +359,8 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 				{
 					string ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, Article.CanonicalFileId.Value, File.Id, File.Filename);
 					string AltText = Entry.AltText ?? Article.Title ?? SharedResource.Text("Cover");
-					Block.CachedCoverImages.Add(new CoverCarouselImage(ImageUrl, AltText, Entry.Caption));
+					Block.CachedCoverImages.Add(new CoverCarouselImage(ImageUrl, AltText, Entry.Caption,
+						ArticleUrlHelper.BuildArticlePath(Entry.Slug, ArticleType.File)));
 				}
 				else
 				{

@@ -51,6 +51,7 @@ Names are never split on commas, slashes, or dots. Repeated `Name=` properties p
 - Invalid or unclosed blocks display their source in an error block instead of silently losing credits. Close every directive with `}}`; an unclosed directive collects the remaining article text.
 - The reserved delimiters `|#|`, `|~|`, and `}}` cannot appear inside values. Nested custom directives are unsupported.
 - Contributor names are intended for inline content. Block Markdown is displayed as plain text. Raw HTML is escaped; non-HTTP(S) absolute link targets and targets containing control characters are replaced with an empty target. External links follow the site's approved-domain policy.
+- Cite the credits in a paragraph of citations alone, directly after the closing `}}`. The article page shows those citations inside the card as a "Sources" footer.
 - This extension is enabled in articles, not talk posts. No JavaScript or new stylesheet is required for its expand/collapse behavior.
 
 *Return to the [Formatting Guide](/wiki:formatting).*
