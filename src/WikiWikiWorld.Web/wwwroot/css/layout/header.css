@@ -549,7 +549,8 @@ nav.header .header-b a.button[href="/Account/Register"] {
     font-size: 0.8em;
 }
 
-.account-menu > .menu-content a {
+/* .dropdown-menu raises specificity over navigation.css's generic dropdown button rule, which loads later. */
+.account-menu.dropdown-menu > .menu-content :is(a, form > button) {
     min-block-size: 3.25rem;
     box-sizing: border-box;
     padding: 0.8rem 1.15rem;
@@ -557,7 +558,7 @@ nav.header .header-b a.button[href="/Account/Register"] {
     font-size: 1rem;
 }
 
-.account-menu > .menu-content a > svg {
+.account-menu > .menu-content :is(a, form > button) > svg {
     inline-size: 1.5rem;
     block-size: 1.5rem;
     margin-inline: 0.25rem;

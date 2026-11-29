@@ -161,7 +161,9 @@
 							<hr />
 							<a href="@($"/@{Uri.EscapeDataString(UserName)}/settings")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Settings"></use></svg><span>@L["Settings"]</span></a>
 							<hr />
-							<a href="/Account/Logout"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#LogOut"></use></svg><span>@L["Log Out"]</span></a>
+							<form method="post" asp-page="/Account/Logout">
+								<button type="submit"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#LogOut"></use></svg><span>@L["Log Out"]</span></button>
+							</form>
 						</div>
 					</details>
 				}

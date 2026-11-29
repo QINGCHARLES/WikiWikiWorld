@@ -430,6 +430,7 @@ ul.categories a {
 }
 
 .dropdown-menu > .menu-content > div > button,
+.dropdown-menu > .menu-content > form > button,
 #article-bookmark-lists > .bookmark-list-row > button[role="checkbox"] {
     display: flex;
     align-items: center;
@@ -730,7 +731,8 @@ ul.categories a {
 
 @media (prefers-reduced-motion: reduce) {
     .dropdown-menu > .menu-content a,
-    .dropdown-menu > .menu-content > div > button {
+    .dropdown-menu > .menu-content > div > button,
+    .dropdown-menu > .menu-content > form > button {
         transition: none;
     }
 }

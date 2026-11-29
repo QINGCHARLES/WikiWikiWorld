@@ -786,6 +786,7 @@
   <data name="Sign in" xml:space="preserve"><value>ログイン</value></data>
   <data name="Sign in to bookmark articles." xml:space="preserve"><value>記事をブックマークするにはログインしてください。</value></data>
   <data name="Sign in to edit articles, upload covers and join the discussion." xml:space="preserve"><value>ログインすると、記事の編集、表紙のアップロード、議論への参加ができます。</value></data>
+  <data name="Sign out of {0} on this browser?" xml:space="preserve"><value>このブラウザーで{0}からログアウトしますか？</value></data>
   <data name="Sign Up" xml:space="preserve"><value>新規登録</value></data>
   <data name="Site" xml:space="preserve"><value>サイト</value></data>
   <data name="Site focus" xml:space="preserve"><value>サイトでのフォーカス</value></data>

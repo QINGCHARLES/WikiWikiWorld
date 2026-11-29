@@ -906,6 +906,7 @@
   <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="Sign in to bookmark articles." xml:space="preserve"><value>سجّل الدخول لحفظ المقالات.</value></data>
   <data name="Sign in to edit articles, upload covers and join the discussion." xml:space="preserve"><value>سجّل الدخول لتحرير المقالات ورفع الأغلفة والمشاركة في النقاش.</value></data>
+  <data name="Sign out of {0} on this browser?" xml:space="preserve"><value>هل تريد تسجيل الخروج من {0} على هذا المتصفح؟</value></data>
   <data name="Sign Up" xml:space="preserve"><value>إنشاء حساب</value></data>
   <data name="Site" xml:space="preserve"><value>الموقع</value></data>
   <data name="Site focus" xml:space="preserve"><value>تركيز الموقع</value></data>

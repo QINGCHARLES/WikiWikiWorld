@@ -1,0 +1,16 @@
+@page
+@model WikiWikiWorld.Web.Pages.Account.LogoutModel
+@{
+	ViewData["Title"] = L["Log Out"];
+}
+
+<section class="auth" aria-labelledby="AuthTitle">
+	<header class="auth-header">
+		<h1 id="AuthTitle">@L["Log Out"]</h1>
+		<p class="auth-lede">@L["Sign out of {0} on this browser?", Model.SiteName]</p>
+	</header>
+
+	<form class="auth-card" method="post">
+		<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Log Out"]</button>
+	</form>
+</section>
