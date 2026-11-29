@@ -454,6 +454,7 @@ public sealed class RedirectTests : IDisposable
 	private DefaultHttpContext CreateHttpContext()
 	{
 		DefaultHttpContext Http = new();
+		Http.Request.Scheme = "https";
 		Http.Request.Host = new("en.example.test");
 		Http.User = new(new ClaimsIdentity(
 			[new(ClaimTypes.NameIdentifier, EditorUser.Id.ToString()), new(ClaimTypes.Name, EditorUser.UserName!)],

@@ -9,15 +9,11 @@
 @section PageHead {
 	@if (Model.Head is { } Metadata)
 	{
-		<partial name="_PublicationHead" model="Metadata" />
+		<script type="application/ld+json">@Html.Raw(Metadata.JsonLd)</script>
 	}
 	@foreach (PublicationAlternate Alternate in Model.LanguageAlternates)
 	{
 		<link rel="alternate" hreflang="@Alternate.Culture" href="@Alternate.Url" />
-	}
-	@if (Model.Head is null && Model.LanguageAlternates.FirstOrDefault(Alternate => Alternate.Culture == Model.Culture) is { } Self)
-	{
-		<link rel="canonical" href="@Self.Url" />
 	}
 }
 @functions {

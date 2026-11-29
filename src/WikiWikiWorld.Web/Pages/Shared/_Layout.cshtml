@@ -47,6 +47,10 @@
 	{
 		<meta name="robots" content="noindex">
 	}
+	@if (Model.ShareCard is { } ShareCard)
+	{
+		<partial name="_SharePreview" model="ShareCard" />
+	}
 
 	@await RenderSectionAsync("PageHead", required: false)
 

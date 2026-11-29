@@ -131,6 +131,12 @@ public sealed class IndexModel(
 		{
 			AllowSearchEngineIndexingOfPage = false;
 		}
+		else if (SiteResolverService.GetSite(SiteId) is { } Site)
+		{
+			SharePreview Preview = SharePreview.ForHome(Site, Request);
+			MetaDescription = Preview.Description;
+			SetShareCard(Preview);
+		}
 
 		return Page();
 	}

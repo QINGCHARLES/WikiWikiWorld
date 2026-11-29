@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.ResponseCompression;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
@@ -318,8 +319,10 @@ Builder.Services.AddAuthentication(options =>
 
 Builder.Services.AddResponseCompression(options =>
 {
-    // Enable compression even for HTTPS requests
-    options.EnableForHttps = true;
+    // HTTPS pages opt in only when returning an anonymous public preview.
+    options.MimeTypes = ["text/html"];
+    options.Providers.Add<GzipCompressionProvider>();
+    options.Providers.Add<DeflateResponseCompressionProvider>();
 });
 
 // 308 matches the previous rewrite-rule behavior (default is 307)
@@ -607,6 +610,14 @@ App.UseStaticFiles(new StaticFileOptions
 });
 
 
+
+App.UseWhen(Context => HttpMethods.IsGet(Context.Request.Method)
+	&& Context.Request.IsHttps && Context.User.Identity?.IsAuthenticated != true
+	&& !Context.Request.QueryString.HasValue
+	&& !Context.Request.Headers.ContainsKey(HeaderNames.Cookie)
+	&& !Context.Request.Headers.ContainsKey(HeaderNames.Authorization)
+	&& !Context.Request.Headers.ContainsKey("Datastar-Request"),
+	Branch => Branch.UseResponseCompression());
 
 App.UseMiddleware<HtmlPrettifyMiddleware>();
 

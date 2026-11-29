@@ -28,6 +28,7 @@ namespace WikiWikiWorld.Web.Pages
 		public void OnGet()
 		{
 			SiteInfo CurrentSite = SiteConfiguration.Sites.First(Site => Site.SiteId == SiteId);
+			SetShareCard(SharePreview.ForHome(CurrentSite, Request));
 			string RootDomain = SiteCultureHelper.GetRootDomain(CurrentSite, Request.Host.Host);
 
 			CultureLinks = [.. CurrentSite.Domains

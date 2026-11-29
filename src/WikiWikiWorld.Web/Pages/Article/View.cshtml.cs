@@ -447,7 +447,7 @@ public sealed class ViewModel(
         HeaderImageFocus = RenderedArticle.HeaderImageFocus;
         HeaderImageAltText = RenderedArticle.HeaderImageAltText ?? string.Empty;
         MetaDescription = RenderedArticle.MetaDescription ?? string.Empty;
-		if (AllowSearchEngineIndexingOfPage && SiteId == 1 && RevisionToRender.Type == ArticleType.Article
+		if (AllowSearchEngineIndexingOfPage && RevisionToRender.Type == ArticleType.Article
 			&& SiteResolverService.GetSite(SiteId) is { } Site)
 		{
 			if (RenderedArticle.Publication is { } Publication)
@@ -455,8 +455,17 @@ public sealed class ViewModel(
 				Head = await PublicationHeadBuilder.BuildAsync(RevisionToRender, RenderedArticle, Publication, Site, Request, CancellationToken);
 				MetaDescription = Head.Description ?? string.Empty;
 				CitationFacts = Publication;
+				SetShareCard(new SharePreview(Head.CanonicalUrl, Head.Title, Head.Description ?? SharePreview.SiteDescription(Site),
+					Head.SiteName, Head.Image, "article"));
 			}
-			LanguageAlternates = await PublicationHeadBuilder.GetAlternatesAsync(RevisionToRender, Site, Request, CancellationToken);
+			else
+			{
+				SetShareCard(await PublicationHeadBuilder.BuildArticlePreviewAsync(RevisionToRender, RenderedArticle, Site, Request, CancellationToken));
+				if (string.IsNullOrWhiteSpace(MetaDescription))
+					MetaDescription = RenderedArticle.ShareLead ?? string.Empty;
+			}
+			if (SiteId == 1)
+				LanguageAlternates = await PublicationHeadBuilder.GetAlternatesAsync(RevisionToRender, Site, Request, CancellationToken);
 		}
         EyebrowLabel = RenderedArticle.EyebrowLabel;
         Eyebrow = RenderedArticle.Eyebrow;

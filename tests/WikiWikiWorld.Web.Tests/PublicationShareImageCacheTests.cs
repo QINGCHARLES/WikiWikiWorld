@@ -31,8 +31,8 @@ public sealed class PublicationShareImageCacheTests
 			CancellationToken CancellationToken = CancellationToken.None;
 			PublicationShareImage? First = await Cache.GetAsync(Canonical, UrlPath + Name, "Cover", true, null, CancellationToken);
 			Assert.NotNull(First);
-			Assert.EndsWith(".cover-social-v2.jpg", First.Url, StringComparison.Ordinal);
-			string JpegPath = Path.Combine(DirectoryPath, Name + ".cover-social-v2.jpg");
+			Assert.EndsWith(".cover-social-v3.jpg", First.Url, StringComparison.Ordinal);
+			string JpegPath = Path.Combine(DirectoryPath, Name + ".cover-social-v3.jpg");
 			using MagickImage Card = new(JpegPath);
 			Assert.Equal((1200u, 630u, MagickFormat.Jpeg), (Card.Width, Card.Height, Card.Format));
 			using IPixelCollection<byte> Pixels = Card.GetPixels();
@@ -70,14 +70,45 @@ public sealed class PublicationShareImageCacheTests
 			PublicationShareImage? Bottom = await Cache.GetAsync(Canonical, UrlPath + Name, "Header", false, "bottom", CancellationToken);
 			Assert.NotNull(Top);
 			Assert.NotNull(Bottom);
-			Assert.EndsWith(".header-top-social-v2.jpg", Top.Url, StringComparison.Ordinal);
-			Assert.EndsWith(".header-bottom-social-v2.jpg", Bottom.Url, StringComparison.Ordinal);
-			using MagickImage TopCard = new(Path.Combine(DirectoryPath, Name + ".header-top-social-v2.jpg"));
-			using MagickImage BottomCard = new(Path.Combine(DirectoryPath, Name + ".header-bottom-social-v2.jpg"));
+			Assert.EndsWith(".header-top-social-v3.jpg", Top.Url, StringComparison.Ordinal);
+			Assert.EndsWith(".header-bottom-social-v3.jpg", Bottom.Url, StringComparison.Ordinal);
+			using MagickImage TopCard = new(Path.Combine(DirectoryPath, Name + ".header-top-social-v3.jpg"));
+			using MagickImage BottomCard = new(Path.Combine(DirectoryPath, Name + ".header-bottom-social-v3.jpg"));
 			using IPixelCollection<byte> TopPixels = TopCard.GetPixels();
 			using IPixelCollection<byte> BottomPixels = BottomCard.GetPixels();
 			Assert.InRange(TopPixels.GetPixel(600, 315).GetChannel(0), 240, 255);
 			Assert.InRange(BottomPixels.GetPixel(600, 315).GetChannel(2), 240, 255);
+		}
+		finally
+		{
+			Root.Delete(recursive: true);
+		}
+	}
+
+	/// <summary>Checks that a JPEG too large on its first encode is reduced before it can enter the cache.</summary>
+	/// <returns>The asynchronous verification.</returns>
+	[Fact]
+	public async Task DenseArtworkIsReencodedToFitTheByteBudget()
+	{
+		DirectoryInfo Root = Directory.CreateTempSubdirectory();
+		try
+		{
+			(string DirectoryPath, string UrlPath, PublicationShareImageCache Cache) = CreateCache(Root);
+			const string Name = "325.png";
+			using MagickImage Source = new(MagickColors.Gray, 1200, 630);
+			Source.AddNoise(NoiseType.Random);
+			Source.Threshold(new Percentage(50));
+			Source.Strip();
+			Source.Quality = 86;
+			Assert.True(Source.ToByteArray(MagickFormat.Jpeg).Length > PublicationShareImageCache.MaxCardSizeBytes);
+			Source.Write(Path.Combine(DirectoryPath, Name), MagickFormat.Png);
+			PublicationShareImage? Card = await Cache.GetAsync(new Uri("https://en.magazedia.example/article"),
+				UrlPath + Name, "Dense artwork", false, "top", CancellationToken.None);
+			Assert.NotNull(Card);
+			string CardPath = Path.Combine(DirectoryPath, Name + ".header-top-social-v3.jpg");
+			Assert.InRange(new FileInfo(CardPath).Length, 1, PublicationShareImageCache.MaxCardSizeBytes);
+			using MagickImage CachedImage = new(CardPath);
+			Assert.Equal((1200u, 630u, MagickFormat.Jpeg), (CachedImage.Width, CachedImage.Height, CachedImage.Format));
 		}
 		finally
 		{

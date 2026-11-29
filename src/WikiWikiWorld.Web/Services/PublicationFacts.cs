@@ -64,6 +64,14 @@ public sealed partial record PublicationFacts(
 			}
 		}
 
+		return new PublicationFacts(IsIssue, ExtractLead(Document), Fields, ExtractCover(Document));
+	}
+
+	/// <summary>Extracts the first substantial top-level paragraph as a plain-text preview.</summary>
+	/// <param name="Document">The parsed article, including resolved directive nodes.</param>
+	/// <returns>A short excerpt without references or markup, when prose is available.</returns>
+	internal static string? ExtractLead(MarkdownDocument Document)
+	{
 		string? Lead = Document.OfType<ParagraphBlock>().Select(Paragraph => PlainText(Paragraph.Inline))
 			.FirstOrDefault(Value => Value.Length >= 30);
 		if (Lead is not null)
@@ -76,6 +84,14 @@ public sealed partial record PublicationFacts(
 				Lead = Lead[..(Cut >= 100 ? Cut : 219)] + "…";
 			}
 		}
+		return Lead;
+	}
+
+	/// <summary>Finds usable front artwork in the first resolved cover carousel.</summary>
+	/// <param name="Document">The parsed article after resolving uploaded media.</param>
+	/// <returns>The primary cover, excluding placeholders and labeled back covers.</returns>
+	internal static CoverCarouselImage? ExtractCover(MarkdownDocument Document)
+	{
 		CoverCarouselImage? Cover = Document.OfType<CoverCarouselBlock>().FirstOrDefault()?.CachedCoverImages.FirstOrDefault();
 		if (Cover is not null && (Cover.ImageUrl.EndsWith("/missing-image.png", StringComparison.OrdinalIgnoreCase)
 			|| Cover.AltText.Contains("back cover", StringComparison.OrdinalIgnoreCase)
@@ -83,7 +99,7 @@ public sealed partial record PublicationFacts(
 		{
 			Cover = null;
 		}
-		return new PublicationFacts(IsIssue, Lead, Fields, Cover);
+		return Cover;
 	}
 
 	/// <summary>Recognizes a closed, configured infobox that describes a publication subject.</summary>

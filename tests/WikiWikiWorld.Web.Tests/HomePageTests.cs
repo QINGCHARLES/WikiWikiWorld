@@ -349,6 +349,7 @@ public sealed class HomePageTests : IDisposable
 	private IndexModel CreateHomePage(string Host)
 	{
 		DefaultHttpContext Http = new();
+		Http.Request.Scheme = "https";
 		Http.Request.Host = new HostString(Host);
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
 		IndexModel Page = new(Context, Resolver)

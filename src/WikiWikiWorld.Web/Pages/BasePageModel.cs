@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -43,6 +44,20 @@ public abstract class BasePageModel : PageModel
 	/// Gets or sets the meta description for the page.
 	/// </summary>
 	public string MetaDescription { get; set; } = string.Empty;
+
+	/// <summary>Gets the sharing metadata for this public page, when the handler opts in.</summary>
+	public SharePreview? ShareCard { get; private set; }
+
+	/// <summary>Sets the share card and allows HTTPS compression if the anonymous request passed the middleware gate.</summary>
+	/// <param name="Preview">The canonical public preview for this page.</param>
+	protected void SetShareCard(SharePreview Preview)
+	{
+		ShareCard = Preview;
+		if (HttpContext.Features.Get<IHttpsCompressionFeature>() is { } Compression)
+		{
+			Compression.Mode = HttpsCompressionMode.Compress;
+		}
+	}
 
 	/// <summary>
 	/// Gets or sets a value indicating whether search engines should index this page.

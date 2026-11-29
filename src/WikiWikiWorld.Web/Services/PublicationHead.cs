@@ -30,7 +30,7 @@ public sealed record PublicationShareImage(string Url, string AltText, int? Widt
 /// <param name="Url">The alternate article's canonical URL.</param>
 public sealed record PublicationAlternate(string Culture, string Url);
 
-/// <summary>Builds publication metadata from parsed wiki facts and current public links.</summary>
+/// <summary>Builds public article previews and publication metadata from the parsed article.</summary>
 /// <param name="Context">The current site's article context.</param>
 /// <param name="PipelineFactory">The wiki Markdown parser.</param>
 /// <param name="InfoboxSchemas">The site's declared infobox types and field schemas.</param>
@@ -58,9 +58,29 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			? Facts.Lead ?? DescribeIssue(Facts)
 			: Rendered.MetaDescription.Trim();
 		string? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
-		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts, Title, Site.SiteName, CancellationToken);
+		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts.Cover, Facts.IsIssue, Title, Site, CancellationToken);
 		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent);
 		return new PublicationHead(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
+	}
+
+	/// <summary>Builds a preview for a current encyclopedia article without publication-specific facts.</summary>
+	/// <param name="Revision">The article revision whose URL and title will be shared.</param>
+	/// <param name="Rendered">The resolved descriptions and artwork from the existing parse.</param>
+	/// <param name="Site">The configured wiki serving this page.</param>
+	/// <param name="Request">The request on the canonical public host.</param>
+	/// <param name="CancellationToken">Cancels resolving the preview artwork.</param>
+	/// <returns>A shareable article preview for the resolved site.</returns>
+	public async Task<SharePreview> BuildArticlePreviewAsync(ArticleRevision Revision, RenderedArticle Rendered,
+		SiteInfo Site, HttpRequest Request, CancellationToken CancellationToken)
+	{
+		Uri Canonical = new(new UriBuilder(Request.Scheme, Request.Host.Host, Request.Host.Port ?? -1).Uri,
+			ArticleUrlHelper.BuildArticlePath(Revision));
+		string Title = DisplayTitleHelper.ToPlainText(null, Revision.Title);
+		string Description = string.IsNullOrWhiteSpace(Rendered.MetaDescription)
+			? Rendered.ShareLead ?? SharePreview.SiteDescription(Site) : Rendered.MetaDescription.Trim();
+		bool IsIssue = Rendered.Eyebrow is { } Eyebrow && EyebrowExtension.IsPublicationIssue(Eyebrow);
+		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Rendered.ShareCover, IsIssue, Title, Site, CancellationToken);
+		return new SharePreview(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, "article");
 	}
 
 	/// <summary>Summarizes a sparse issue using the publication name and printed designation in the article.</summary>
@@ -136,22 +156,23 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// the whole title. The site's own card is the last resort.</summary>
 	/// <param name="Canonical">The article's URL, used to expand asset paths.</param>
 	/// <param name="Rendered">The resolved header and its descriptions.</param>
-	/// <param name="Facts">The subject type and its optional first cover.</param>
+	/// <param name="FrontCover">The resolved first cover, if any.</param>
+	/// <param name="IsIssue">Whether this page's cover takes precedence over its header.</param>
 	/// <param name="Title">The article title used in fallback descriptions.</param>
-	/// <param name="SiteName">The branding displayed in the fallback image.</param>
+	/// <param name="Site">The site whose brand card is the final fallback.</param>
 	/// <param name="CancellationToken">Cancels card generation for this request.</param>
 	/// <returns>A crawler-accessible JPEG card.</returns>
-	private async Task<PublicationShareImage> SelectImageAsync(Uri Canonical, RenderedArticle Rendered, PublicationFacts Facts,
-		string Title, string SiteName, CancellationToken CancellationToken)
+	private async Task<PublicationShareImage> SelectImageAsync(Uri Canonical, RenderedArticle Rendered, CoverCarouselImage? FrontCover,
+		bool IsIssue, string Title, SiteInfo Site, CancellationToken CancellationToken)
 	{
 		string? HeaderAlt = string.IsNullOrWhiteSpace(Rendered.HeaderImageAltText)
 			? Rendered.HeaderImageFileDescription : Rendered.HeaderImageAltText;
 		(string? Path, string Alt, bool IsCover, string? Focus) Header = (Rendered.HeaderImage, HeaderAlt ?? Title, false, Rendered.HeaderImageFocus);
-		(string? Path, string Alt, bool IsCover, string? Focus) Cover = (Facts.Cover?.ImageUrl, Facts.Cover?.AltText ?? Title, true, null);
-		var (First, Second) = Facts.IsIssue ? (Cover, Header) : (Header, Cover);
+		(string? Path, string Alt, bool IsCover, string? Focus) Cover = (FrontCover?.ImageUrl, FrontCover?.AltText ?? Title, true, null);
+		var (First, Second) = IsIssue ? (Cover, Header) : (Header, Cover);
 		return await ShareImageCache.GetAsync(Canonical, First.Path, First.Alt, First.IsCover, First.Focus, CancellationToken)
 			?? await ShareImageCache.GetAsync(Canonical, Second.Path, Second.Alt, Second.IsCover, Second.Focus, CancellationToken)
-			?? new PublicationShareImage(new Uri(Canonical, "/images/magazedia-share-v1.jpg").AbsoluteUri, SiteName, 1200, 630);
+			?? SharePreview.SiteImage(Canonical, Site);
 	}
 
 	/// <summary>Serializes the wiki page and its primary subject as independent Schema.org records.</summary>

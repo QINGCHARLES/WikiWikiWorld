@@ -12,6 +12,7 @@ public sealed class PublicationShareImageCache(IOptions<FileStorageOptions> File
 	private const uint CardWidthPixels = 1200;
 	private const uint CardHeightPixels = 630;
 	private const ulong MaxSourceAreaPixels = 32_000_000;
+	internal const int MaxCardSizeBytes = 550_000;
 	private static readonly SemaphoreSlim GenerationGate = new(1);
 
 	/// <summary>Finds or generates a card for an uploaded raster image, with legacy JPEG fallbacks.</summary>
@@ -47,7 +48,7 @@ public sealed class PublicationShareImageCache(IOptions<FileStorageOptions> File
 			_ => null
 		};
 		string CropFocus = Focus is "center" or "bottom" ? Focus : "top";
-		string Suffix = IsCover ? ".cover-social-v2.jpg" : $".header-{CropFocus}-social-v2.jpg";
+		string Suffix = IsCover ? ".cover-social-v3.jpg" : $".header-{CropFocus}-social-v3.jpg";
 		string DestinationPath = SourcePath + Suffix;
 		if (File.Exists(DestinationPath) || (Format is { } RasterFormat && File.Exists(SourcePath)
 			&& await TryGenerateAsync(SourcePath, DestinationPath, RasterFormat, IsCover, CropFocus, CancellationToken)))
@@ -57,13 +58,30 @@ public sealed class PublicationShareImageCache(IOptions<FileStorageOptions> File
 		}
 
 		string LegacySuffix = IsCover ? ".cover-social-v1.jpg" : ".header-social-v1.jpg";
-		if (File.Exists(SourcePath + LegacySuffix))
+		if (IsSizedJpeg(SourcePath + LegacySuffix))
 		{
 			return new PublicationShareImage(new Uri(Canonical, ImagePath + LegacySuffix).AbsoluteUri, AltText,
 				(int)CardWidthPixels, (int)CardHeightPixels);
 		}
-		return Format == MagickFormat.Jpeg && File.Exists(SourcePath)
-			? new PublicationShareImage(new Uri(Canonical, ImagePath).AbsoluteUri, AltText) : null;
+		return Format == MagickFormat.Jpeg && IsSizedJpeg(SourcePath)
+			? new PublicationShareImage(new Uri(Canonical, ImagePath).AbsoluteUri, AltText,
+				(int)CardWidthPixels, (int)CardHeightPixels) : null;
+	}
+
+	/// <summary>Checks that a preexisting JPEG meets the same size and layout contract as generated cards.</summary>
+	/// <param name="Path">The expected local JPEG filename.</param>
+	/// <returns>Whether it is a suitable fallback.</returns>
+	private static bool IsSizedJpeg(string Path)
+	{
+		try
+		{
+			return new FileInfo(Path) is { Exists: true, Length: > 0 and <= MaxCardSizeBytes }
+				&& ImageDimensionReader.ReadDimensions(Path) == ((int)CardWidthPixels, (int)CardHeightPixels);
+		}
+		catch (Exception Error) when (Error is IOException or UnauthorizedAccessException)
+		{
+			return false;
+		}
 	}
 
 	/// <summary>Converts at most one image at a time and atomically publishes the completed JPEG.</summary>
@@ -96,10 +114,16 @@ public sealed class PublicationShareImageCache(IOptions<FileStorageOptions> File
 			string TemporaryPath = Path.Combine(Path.GetDirectoryName(DestinationPath)!, $".share-{Guid.NewGuid():N}.tmp");
 			try
 			{
-				await Image.WriteAsync(TemporaryPath, MagickFormat.Jpeg, CancellationToken);
-				CancellationToken.ThrowIfCancellationRequested();
-				File.Move(TemporaryPath, DestinationPath, overwrite: true);
-				return true;
+				foreach (uint Quality in (uint[])[86, 76, 66, 56, 46])
+				{
+					Image.Quality = Quality;
+					await Image.WriteAsync(TemporaryPath, MagickFormat.Jpeg, CancellationToken);
+					if (new FileInfo(TemporaryPath).Length > MaxCardSizeBytes) continue;
+					CancellationToken.ThrowIfCancellationRequested();
+					File.Move(TemporaryPath, DestinationPath, overwrite: true);
+					return true;
+				}
+				return false;
 			}
 			finally
 			{
@@ -143,6 +167,5 @@ public sealed class PublicationShareImageCache(IOptions<FileStorageOptions> File
 		}
 		Image.Alpha(AlphaAction.Remove);
 		Image.Strip();
-		Image.Quality = 86;
 	}
 }
