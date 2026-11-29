@@ -425,7 +425,8 @@ public sealed class ViewModel(
         }
         else
         {
-            AllowSearchEngineIndexingOfPage = DisplayedRevision?.Type != ArticleType.Redirect;
+            AllowSearchEngineIndexingOfPage = DisplayedRevision?.Type != ArticleType.Redirect
+				&& string.IsNullOrWhiteSpace(Revision);
         }
 
         ArticleRevision RevisionToRender = DisplayedRevision ?? throw new InvalidOperationException("Displayed revision was not loaded.");

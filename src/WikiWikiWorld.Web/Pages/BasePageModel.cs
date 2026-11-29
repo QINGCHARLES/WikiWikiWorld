@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Net.Http.Headers;
 
 namespace WikiWikiWorld.Web.Pages;
 
@@ -53,6 +54,7 @@ public abstract class BasePageModel : PageModel
 	protected void SetShareCard(SharePreview Preview)
 	{
 		ShareCard = Preview;
+		Response.Headers.AppendCommaSeparatedValues(HeaderNames.Vary, HeaderNames.AcceptEncoding);
 		if (HttpContext.Features.Get<IHttpsCompressionFeature>() is { } Compression)
 		{
 			Compression.Mode = HttpsCompressionMode.Compress;
