@@ -401,7 +401,8 @@ public sealed class RedirectTests : IDisposable
 		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
 		ArticleRenderer Renderer = new(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog);
 		ViewModel Viewer = new(Context, Resolver, Users, Renderer, Revisions, new(Context),
-			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context), Options.Create(new FileStorageOptions())))
+			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context),
+				new(Options.Create(new FileStorageOptions()), NullLogger<PublicationShareImageCache>.Instance)))
 		{ UrlSlug = Slug };
 		Viewer.PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() };
 		Viewer.TempData = new TempDataDictionary(Http, TempDataStore);

@@ -216,7 +216,7 @@ public sealed class UserArticleEditorTests : IDisposable
 		ViewModel Viewer = new(Context, Resolver, Users,
 			new ArticleRenderer(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog), Revisions, new(Context),
 			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context),
-				Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot })))
+				new(Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot }), NullLogger<PublicationShareImageCache>.Instance)))
 		{ UrlSlug = "@Owner" };
 		InitializePage(Viewer, Http);
 		EventHandler<SavingChangesEventArgs> FailProvisioning = (_, _) => throw new InvalidOperationException("Simulated provisioning save failure.");

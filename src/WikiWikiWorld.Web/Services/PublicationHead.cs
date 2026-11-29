@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Syntax;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
@@ -36,9 +35,9 @@ public sealed record PublicationAlternate(string Culture, string Url);
 /// <param name="PipelineFactory">The wiki Markdown parser.</param>
 /// <param name="InfoboxSchemas">The site's declared infobox types and field schemas.</param>
 /// <param name="LanguageService">The current article translation groups.</param>
-/// <param name="FileStorage">The configured uploaded-image storage.</param>
+/// <param name="ShareImageCache">The generator and cache for crawler-friendly artwork.</param>
 public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Context, IMarkdownPipelineFactory PipelineFactory,
-	InfoboxSchemaCatalog InfoboxSchemas, ArticleLanguageService LanguageService, IOptions<FileStorageOptions> FileStorage)
+	InfoboxSchemaCatalog InfoboxSchemas, ArticleLanguageService LanguageService, PublicationShareImageCache ShareImageCache)
 {
 	/// <summary>Builds the head metadata for a current article with a publication subject.</summary>
 	/// <param name="Revision">The current article revision.</param>
@@ -46,7 +45,7 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// <param name="Facts">The publication subject and its validated field candidates.</param>
 	/// <param name="Site">The configured site serving the article.</param>
 	/// <param name="Request">The request's resolved host, scheme and port.</param>
-	/// <param name="CancellationToken">Cancels article and translation queries.</param>
+	/// <param name="CancellationToken">Cancels article lookups and share image generation.</param>
 	/// <returns>Metadata for the encyclopedia page and its subject.</returns>
 	public async Task<PublicationHead> BuildAsync(ArticleRevision Revision, RenderedArticle Rendered, PublicationFacts Facts,
 		SiteInfo Site, HttpRequest Request, CancellationToken CancellationToken)
@@ -59,7 +58,7 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			? Facts.Lead ?? DescribeIssue(Facts)
 			: Rendered.MetaDescription.Trim();
 		string? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
-		PublicationShareImage Image = SelectImage(Canonical, Rendered, Facts, Title, Site.SiteName);
+		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts, Title, Site.SiteName, CancellationToken);
 		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent);
 		return new PublicationHead(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
 	}
@@ -140,40 +139,19 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// <param name="Facts">The subject type and its optional first cover.</param>
 	/// <param name="Title">The article title used in fallback descriptions.</param>
 	/// <param name="SiteName">The branding displayed in the fallback image.</param>
+	/// <param name="CancellationToken">Cancels card generation for this request.</param>
 	/// <returns>A crawler-accessible JPEG card.</returns>
-	private PublicationShareImage SelectImage(Uri Canonical, RenderedArticle Rendered, PublicationFacts Facts, string Title, string SiteName)
+	private async Task<PublicationShareImage> SelectImageAsync(Uri Canonical, RenderedArticle Rendered, PublicationFacts Facts,
+		string Title, string SiteName, CancellationToken CancellationToken)
 	{
 		string? HeaderAlt = string.IsNullOrWhiteSpace(Rendered.HeaderImageAltText)
 			? Rendered.HeaderImageFileDescription : Rendered.HeaderImageAltText;
-		PublicationShareImage? Cover = GetShareImage(Canonical, Facts.Cover?.ImageUrl, Facts.Cover?.AltText ?? Title, IsCover: true);
-		PublicationShareImage? Header = GetShareImage(Canonical, Rendered.HeaderImage, HeaderAlt ?? Title, IsCover: false);
-		return (Facts.IsIssue ? Cover ?? Header : Header ?? Cover)
+		(string? Path, string Alt, bool IsCover, string? Focus) Header = (Rendered.HeaderImage, HeaderAlt ?? Title, false, Rendered.HeaderImageFocus);
+		(string? Path, string Alt, bool IsCover, string? Focus) Cover = (Facts.Cover?.ImageUrl, Facts.Cover?.AltText ?? Title, true, null);
+		var (First, Second) = Facts.IsIssue ? (Cover, Header) : (Header, Cover);
+		return await ShareImageCache.GetAsync(Canonical, First.Path, First.Alt, First.IsCover, First.Focus, CancellationToken)
+			?? await ShareImageCache.GetAsync(Canonical, Second.Path, Second.Alt, Second.IsCover, Second.Focus, CancellationToken)
 			?? new PublicationShareImage(new Uri(Canonical, "/images/magazedia-share-v1.jpg").AbsoluteUri, SiteName, 1200, 630);
-	}
-
-	/// <summary>Uses a revision-specific prepared image, with original JPEG covers as a secondary option.</summary>
-	/// <param name="Canonical">The canonical article URL.</param>
-	/// <param name="ImagePath">The app-generated revision image path.</param>
-	/// <param name="AltText">The description to publish for that image.</param>
-	/// <param name="IsCover">Whether the composition should show the whole cover.</param>
-	/// <returns>A JPEG reference when the selected rendition is available.</returns>
-	private PublicationShareImage? GetShareImage(Uri Canonical, string? ImagePath, string AltText, bool IsCover)
-	{
-		const string Prefix = "/sitefiles/";
-		if (ImagePath is null || !ImagePath.StartsWith(Prefix, StringComparison.Ordinal)) return null;
-		string Suffix = IsCover ? ".cover-social-v1.jpg" : ".header-social-v1.jpg";
-		string Relative = Uri.UnescapeDataString(ImagePath[Prefix.Length..]);
-		if (Relative.Split('/') is not [string Site, "images", string FileId, string Name]
-			|| !int.TryParse(Site, CultureInfo.InvariantCulture, out _) || !Guid.TryParse(FileId, out _)
-			|| Path.GetFileName(Name) != Name || Name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-		{
-			return null;
-		}
-		string SourcePath = Path.Combine(FileStorage.Value.SiteFilesPath, Site, "images", FileId, Name);
-		if (File.Exists(SourcePath + Suffix))
-			return new PublicationShareImage(new Uri(Canonical, ImagePath + Suffix).AbsoluteUri, AltText, 1200, 630);
-		return Path.GetExtension(Name).ToLowerInvariant() is ".jpg" or ".jpeg" && File.Exists(SourcePath)
-			? new PublicationShareImage(new Uri(Canonical, ImagePath).AbsoluteUri, AltText) : null;
 	}
 
 	/// <summary>Serializes the wiki page and its primary subject as independent Schema.org records.</summary>

@@ -85,14 +85,16 @@ The implementation combines same-type infobox blocks when their fields are disjo
 
 Direct RIS downloads use `?handler=citation&kind=issue` on issue pages or `?handler=citation&kind=page` for the wiki entry. The issue's RIS uses the magazine item type and preserves a seasonal or combined cover designation in its notes. The encyclopedia citation uses the exact wiki revision URL. The article head carries the JSON-LD and share metadata.
 
-For publication headers, prepare a wide JPEG using the same vertical focus as the hero. For issue covers, prepare a wide JPEG with the full cover visible. Run the following from the checkout with PowerShell and ImageMagick, using a local copy of the revision image.
+When rendering a public article's head, the app generates a 1200 × 630 JPEG for the selected uploaded raster image if its cache file is missing. Issue covers fit within the card and remain fully visible. Headers fill the card using the authored top, center or bottom focus. The app supports JPEG, PNG, GIF, WebP and AVIF input up to 10 MiB and 32 megapixels, and uses the first frame for animated images. It serves the cached JPEG from the same upload directory under `<original-file>.cover-social-v2.jpg` or `<original-file>.header-<focus>-social-v2.jpg`. A new upload or a different header focus selects a fresh cache key. The app can fall back to an older prepared JPEG, a source JPEG, or the Magazedia card.
+
+The original rollout used the following manual workflow. Its `v1` renditions are still accepted as fallbacks.
 
 ```powershell
 pwsh -NoProfile -File scripts/build-share-image.ps1 -ImagePath 'data/sitefiles/1/images/<file-id>/200.avif' -Kind Header -Focus Center
 pwsh -NoProfile -File scripts/build-share-image.ps1 -ImagePath 'data/sitefiles/1/images/<file-id>/123.jpg' -Kind Cover
 ```
 
-The script writes a 1200 × 630 JPEG beside the source. The web app looks for `<original-file>.header-social-v1.jpg` or `<original-file>.cover-social-v1.jpg` alongside the corresponding file revision. Place the prepared rendition at that same relative path in the site's asset storage during an authorized rollout. A new upload has a new revision path and gets its own rendition. The app can also use a source JPEG as a share image. Pages without shareable artwork use the shipped Magazedia image, with the publication's title carried by `og:title`.
+The script writes `<original-file>.header-social-v1.jpg` or `<original-file>.cover-social-v1.jpg` beside the original image.
 
 ### First editorial backfill
 
