@@ -1,7 +1,7 @@
 /* Pullquote - Magazine-style pull quote framed by pinned zig-zag rules.
    Large serif quote text; **bold** words switch to a wide, heavy grotesque in caps. */
 
-blockquote.pullquote {
+.pullquote {
     --pullquote-color: var(--color-brand-lime-text);
     --pullquote-ornament-color: var(--uchu-yin-4);
     --pullquote-cite-color: var(--uchu-yin-7);
@@ -20,8 +20,8 @@ blockquote.pullquote {
     color: var(--pullquote-color);
 }
 
-blockquote.pullquote::before,
-blockquote.pullquote::after {
+.pullquote::before,
+.pullquote::after {
     content: "";
     display: block;
     flex-shrink: 0;
@@ -32,11 +32,11 @@ blockquote.pullquote::after {
 }
 
 /* The bottom rule is the top one flipped, so the pins point outward from the quote. */
-blockquote.pullquote::after {
+.pullquote::after {
     scale: 1 -1;
 }
 
-blockquote.pullquote p {
+:is(blockquote.pullquote, .pullquote > blockquote) > p {
     margin: 0;
     max-inline-size: 100%;
     font-family: var(--font-family-serif);
@@ -50,7 +50,7 @@ blockquote.pullquote p {
     overflow-wrap: break-word;
 }
 
-blockquote.pullquote p :is(strong, b) {
+:is(blockquote.pullquote, .pullquote > blockquote) > p :is(strong, b) {
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 125%;
     font-weight: 850;
@@ -60,13 +60,14 @@ blockquote.pullquote p :is(strong, b) {
     text-transform: uppercase;
 }
 
-blockquote.pullquote p :is(em, i) {
+:is(blockquote.pullquote, .pullquote > blockquote) > p :is(em, i) {
     font-style: italic;
 }
 
-blockquote.pullquote cite {
+.pullquote > :is(cite, .attribution) {
     display: block;
     max-inline-size: 34rem;
+    margin: 0;
     margin-block-start: calc(var(--space-2xs) - var(--space-m));
     font-family: var(--font-family-wide-grotesque);
     font-style: normal;
@@ -79,6 +80,10 @@ blockquote.pullquote cite {
     text-wrap: balance;
 }
 
-blockquote.pullquote cite :is(em, i) {
+.pullquote > :is(cite, .attribution) :is(em, i) {
     font-style: italic;
+}
+
+.pullquote > .attribution .citation-ref {
+    white-space: nowrap;
 }

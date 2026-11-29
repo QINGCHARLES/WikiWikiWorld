@@ -323,7 +323,10 @@ Renders a styled pull quote with optional attribution.
 
 ```markdown
 {{PullQuote "We are at ground zero of a worldwide revolution." |#| Louis Rossetto}}
+{{Citation author=Rossetto, Louis |#| title=Why Wired? |#| journal=Wired |#| year=1993}}
 ```
+
+On an article page, a standalone pull quote can take one or more `{{Citation ...}}` directives immediately after it in the same Markdown paragraph. Put the citations on the same line or the next line without a blank line. Their numbered links appear beside the attribution, or on their own line inside the callout if the attribution is omitted.
 
 | Parameter | Required | Features |
 | --- | --- | --- |

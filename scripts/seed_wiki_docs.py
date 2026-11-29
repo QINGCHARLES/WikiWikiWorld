@@ -859,6 +859,15 @@ or without attribution:
 * **Attribution:** Any text after the `|#|` separator renders as a styled `<cite>` attribution line beneath the quote.
 * **Placement:** Can be placed inline or as a standalone block between paragraphs to highlight key takeaways.
 
+## Citing a pull quote
+
+In a standalone pull quote, put one or more `{{Citation ...}}` directives directly after the quote on the same line or the next line without a blank line. The numbered links appear beside the attribution inside the callout.
+
+```markdown
+{{PullQuote "The print magazine is an enduring cultural medium." |#| Jane Doe, Founder}}
+{{Citation author=Doe, Jane |#| title=Founder's Letter |#| journal=Print Quarterly}}
+```
+
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
     },

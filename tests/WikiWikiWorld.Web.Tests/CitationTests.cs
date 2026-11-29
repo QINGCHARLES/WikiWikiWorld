@@ -173,6 +173,62 @@ public sealed class CitationTests
 		AssertInert(Document);
 	}
 
+	/// <summary>Pull quotes adopt only their own same-paragraph citations, preserving numbering and backlinks.</summary>
+	/// <param name="Separator">Whitespace between the quote and its citations, with a soft line break in the 032c article.</param>
+	/// <returns>Completion after the article renderer's callouts and bibliography are verified.</returns>
+	[Theory]
+	[InlineData(" ")]
+	[InlineData("\n")]
+	public async Task RendersPullQuoteCitationsBesideAttribution(string Separator)
+	{
+		const string Shared = "{{Citation title=Shared source}}";
+		const string Additional = "{{Citation title=Additional source}}";
+		string Source = $$$"""
+			Body text.{{{Shared}}}
+
+			{{PullQuote "Words from a **source**." |#| Jane Doe, *Archive*}}{{{Separator}}}{{{Shared}}} {{{Additional}}}
+
+			{{PullQuote "Words without named attribution."}}{{{Separator}}}{{{Additional}}}
+
+			{{PullQuote "Words separated from the next citation."}}
+
+			{{{Shared}}}
+
+			{{PullQuote "Words followed by prose."}}{{{Separator}}}{{{Shared}}} Ordinary prose.{{{Additional}}}
+
+			{{Citations}}
+			""";
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite("Data Source=:memory:").Options);
+		ArticleRenderer Renderer = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()),
+			Options.Create(new SiteConfiguration()), TestInfoboxSchemas.Catalog);
+		ArticleRevision Revision = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Pull quote citation test",
+			UrlSlug = "pull-quote-citations", Text = Source, RevisionReason = "Test fixture"
+		};
+		RenderedArticle Article = await Renderer.RenderAsync(Revision, 1, "en", "/pull-quote-citations/edit", default);
+		using IDocument Document = new HtmlParser().ParseDocument(Article.Html);
+		IHtmlCollection<IElement> Callouts = Document.QuerySelectorAll("aside.pullquote");
+		Assert.Equal(2, Callouts.Length);
+		Assert.Equal("source", Callouts[0].QuerySelector("blockquote strong")!.TextContent);
+		IElement Attribution = Callouts[0].QuerySelector(".attribution")!;
+		Assert.Equal("Archive", Attribution.QuerySelector("em")!.TextContent);
+		Assert.Equal("Jane Doe, Archive †1 †2", Attribution.TextContent);
+		Assert.Equal(["citref:1-2", "citref:2-1"], Attribution.QuerySelectorAll("sup").Select(s => s.Id!).ToArray());
+		Assert.Equal("†2", Callouts[1].QuerySelector(".attribution")!.TextContent);
+		Assert.Equal("citref:2-2", Callouts[1].QuerySelector("sup")!.Id);
+		Assert.Equal(2, Document.QuerySelectorAll(".citation-item").Length);
+		foreach (IElement Link in Document.QuerySelectorAll(".citation-backref"))
+		{
+			IElement Reference = Assert.IsAssignableFrom<IElement>(Document.GetElementById(Link.GetAttribute("href")![1..]));
+			Assert.Equal("#" + Link.Closest(".citation-item")!.Id, Reference.QuerySelector("a")!.GetAttribute("href"));
+		}
+		Assert.Null(Document.GetElementById("citref:1-3")!.Closest("aside"));
+		Assert.Null(Document.GetElementById("citref:1-4")!.Closest("aside"));
+		Assert.Null(Document.GetElementById("citref:2-3")!.Closest("aside"));
+	}
+
 	/// <summary>Final page formatting must not reactivate citation text already escaped by the article renderer.</summary>
 	/// <returns>Completion after the actual article and formatting middleware output passes DOM checks.</returns>
 	[Fact]
