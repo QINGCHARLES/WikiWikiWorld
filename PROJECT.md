@@ -171,7 +171,7 @@ The short-content renderer was renamed to `RenderUserContentMarkdown`, with matc
 
 #### Metadata-only (no visible HTML; consumed by Razor views via `Document.GetData(...)`)
 
-- **`{{Subtitle Your subtitle text}}`** — Sets the subtitle shown beneath the article title. First occurrence wins. Metadata key: `Subtitle`.
+- **`{{Subtitle Your subtitle text}}`** — Sets the subtitle shown beneath the article title. First occurrence wins. Metadata key: `Subtitle`. It is centred under the title at the text column's measure; before 2026-11-28 it was left-aligned in the wider heading group. Fixed in production as `release-20261129T040500Z-4db1714035fe`; see [verification and rollback](doc/release-subtitle-centred-2026-11-28.md).
 - **`{{ShortDescription One-line description}}`** — Short description used for SEO/meta tags. First occurrence wins. Metadata key: `ShortDescription`.
 - **`{{Eyebrow TYPE}}`** — Label shown above the title. `TYPE` is case-insensitive and must be `MAGAZINE`, `MAGAZINEISSUE`, `FRANCHISE`, `ZINE`, `ZINEISSUE`, `JOURNAL`, `JOURNALISSUE`, `NEWSLETTER`, `NEWSLETTERISSUE`, `PERSON`, `PUBLISHER`, `ORGANIZATION`, `MOVIE`, `SHORTFILM`, `SERIES`, `EPISODE`, `STUDIO`, `DISTRIBUTOR`, `FESTIVAL`, or `AWARD`. Replace removed `MAGAZINEFRANCHISE` values with `FRANCHISE`. Unknown types are silently consumed without setting a label; the first valid directive wins. Metadata key: `Eyebrow`.
 - **`{{Source Description |#| https://url}}`** — Cites the origin of a file/image. Three variants: text only (`{{Source Original print scan}}`), URL only (`{{Source https://example.com/file.jpg}}`), or text + URL via the `|#|` separator. First occurrence wins. Metadata keys: `SourceText`, `SourceUrl`.
