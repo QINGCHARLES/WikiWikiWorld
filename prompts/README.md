@@ -8,6 +8,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-magazine.md](magazedia-magazine.md) | 29 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 8 | An article about one issue of a publication, usually from page scans |
+| [write-issue.md](write-issue.md) | 1 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
 
@@ -35,9 +36,18 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Put a rule in `magazedia-common.md` when it applies to both kinds of article; put it in the magazine or issue prompt only when it is specific to that kind. Never copy a rule into both.
 - Bump the changed file's version and date in its header and in the table above, and add a line to the change log below. Keep the header's `Version N, ` form: `wiki_api.py` reads it, and a bump makes the tool refuse saves from drafts written under the older version until they are rechecked. Push the change, since the tool compares against `main` and `origin/main`. A version number belongs to one file; the common rules are versioned separately from the other two.
 - Keep section numbers stable where possible. If a common section is renumbered, update every "common rules, section N" reference in the other two files.
+- `write-issue.md` names sections and subsection headings of the common and issue prompts. When one of those is renumbered or renamed, update it in the same commit. `wiki_api.py` does not check its version, so nothing else will catch a stale reference.
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **28 November 2026 — write-issue 1.** The Antigravity procedure joins the prompts folder, reworked so that it points to sections of the common and issue prompts instead of copying their rules.
+  - Pages render at a fixed size (`-scale-to 2000`), and the rendered count is checked against `pdfinfo`. Dense pages and spreads get larger rerenders and crops in their own `crops/` folder.
+  - Before reading the issue, the agent checks that its file viewer (`view_file`) shows images. It stops if it cannot see them.
+  - Batches go to `self` subagents with standalone briefs and a control page. Their ledgers record each item's subject and angle, and only say where to look: the main agent views every page it cites and copies quotations from the image.
+  - The account, the publication's article (Title, DisplayTitle, Eyebrow) and the issue slug are checked before the pages are read. A `404` leads to `POST`, an authorized update and every later save use common section 11's `GET`/`PUT`, and an existing article is never `POST`ed again.
+  - The research step follows issue section 7. Covers are uploaded under issue section 8, except in a draft.
+  - Cleanup deletes only the run's own folder, after a clean save.
 
 - **28 November 2026 — issue 8.**
   - Section 7 is now "Research beyond the issue" and no longer optional: every issue article searches online, in the issue's language and English, for coverage at the time and since: reviews, retrospectives, controversy, awards, print run and sales for that issue, rarity and collectibility (from guides, auction houses or reporting, never marketplace listings), and reprints or digital editions. Findings go in Reception and significance; a search that finds nothing is reported in the Notes for the editor.

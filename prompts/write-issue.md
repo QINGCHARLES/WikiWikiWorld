@@ -1,0 +1,97 @@
+# Antigravity procedure: write a Magazedia issue article from scans or PDF
+
+Version 1, 28 November 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
+
+Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
+
+## 1. Read the prompts and check the account
+
+1. Read `prompts/magazedia-common.md`, then `prompts/magazedia-issue.md`, each from start to finish. If a read stops early, keep reading from where it stopped until the end of the file.
+2. Record the `Version N` in each header, for `--prompts common=N,issue=M` when saving.
+3. The target is `prod` unless the user asked for `dev`. Run `python scripts/wiki_api.py status <prod|dev>` now, even for a draft only, because the article checks in step 4 use the token too. If there is no valid token, stop and tell the user: a production token needs their password (`token prod --user MaggieTheBot`), which you must never ask for or type (common rules, section 11).
+
+## 2. Render the pages and check the count
+
+1. Choose a short run id of letters, digits and hyphens, and create `.local/issue-work/<run-id>/pages/` and `.local/issue-work/<run-id>/crops/`. `.local/` is Git-ignored.
+2. **If the user supplied a PDF:**
+   - Read its page count with `pdfinfo "<pdf-path>"` (the `Pages:` line).
+   - Render every page to JPEG at a fixed size: `pdftoppm -jpeg -jpegopt quality=85 -scale-to 2000 "<pdf-path>" ".local/issue-work/<run-id>/pages/page"`. Use `-scale-to`, not `-r`: scanned PDFs take their page size from the scan, so a resolution setting gives very different pixel sizes from one PDF to the next.
+   - Check that `pdftoppm` exited with code 0. Then, in Python, compare the page count with the numbers in the rendered filenames: they must run from 1 to the page count with none missing. The zero-padding width follows the page count (`page-01.jpg` for 92 pages, `page-001.jpg` for 120), so parse the number rather than matching a fixed width. If they differ, render again or stop and tell the user; never inspect a partial set.
+   - This is the count of PDF pages, not the issue's printed page count (issue prompt, section 2, "Account for the images").
+   - `pdftotext "<pdf-path>" ".local/issue-work/<run-id>/ocr.txt"` may help you find a name or title, nothing more. Archive PDFs are usually image-only, so an empty result is normal.
+3. **If the user supplied a folder of images:** list every image in sorted order and view them where they are. If the user gave a file count, compare it with the files found.
+4. **Dense pages:** for small print, such as contents pages, credits, captions, tables, or furigana, and for two-page spreads, make crops in `crops/`, never in `pages/`, so that they are not counted as pages. For a PDF, rerender the page larger, for example `pdftoppm -jpeg -jpegopt quality=85 -scale-to 4000 -f 5 -l 5 -singlefile "<pdf-path>" ".local/issue-work/<run-id>/crops/page-005-large"`, then cut it into halves or columns with Pillow. For a scan folder, crop the original image. A crop of part of a page shows that part in more detail than the whole page can.
+
+## 3. Check that you can see the pages
+
+Before reading the issue, open the front cover and one interior page with photographs and captions in the file viewer (`view_file`). Note a detail only the image can show, such as which photograph sits beside a particular caption, or what the cover illustration depicts.
+
+- If the viewer returns text, metadata, or nothing for a JPEG, stop and tell the user that this agent cannot view images. Do not continue from `pdftotext` or other extracted text.
+- If the page is visible but its small print cannot be read, use crops (step 2.4) for those pages.
+
+## 4. Identify the issue and check the articles it touches
+
+1. View the front and back covers, any spine or gatefold, every contents page, the masthead, colophon or imprint, and any editor's letter. Cross-check the user's metadata against them (issue prompt, section 2, "Establish identity").
+2. Stop and ask before drafting when the critical input exception applies (issue prompt, section 1). Keep `.local/issue-work/<run-id>/` so you need not render again after the user replies. Do not stop for optional details that are merely absent (same section).
+3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. Take three things from it:
+   - its exact `Title`, which begins the issue title (issue prompt, section 2);
+   - its `DisplayTitle`, which the issue's display title reuses when it carries a logo token or line breaks (issue prompt, section 2, "Logo");
+   - its Eyebrow, which decides the issue Eyebrow: `ZINE` gives `ZINEISSUE` (common rules, section 7).
+
+   If it returns 404, the publication has no article yet. Use its current or final name and propose the article in the Notes for the editor (issue prompt, section 2, "Publication part"). Choose the Eyebrow from the publication type (common rules, section 7), and use no logo.
+4. Choose the issue title and slug (issue prompt, section 2), then `GET api/article/<issue-slug>`:
+   - **404:** you will create the article in step 8.
+   - **200, and the user asked to update or rewrite this article:** you will update it in step 8. Read its current text now, and keep any `{{HeaderImage …}}` line exactly where it is (common rules, section 7).
+   - **200, and the user did not ask for an update:** stop and ask before doing more work.
+5. Check the other articles the draft may link to: neighbouring issues, contributors, the publisher, categories, and existing cover `file:` articles. Link only to slugs that exist; never write an unverified `Image` or `DownloadsBox` reference.
+
+## 5. View every page
+
+Account for every page image from first to last (issue prompt, section 2). Never sample the opening pages.
+
+1. **Up to about 35 pages:** view every page yourself.
+2. **More than about 35 pages:** split the pages into contiguous batches of 20 to 30, and give each batch to a `self` subagent through `invoke_subagent`. A `self` subagent has your own tools, so it can view images if you can; the `research` subagent is meant for codebase searches. Run batches in parallel where possible, otherwise one after another. If subagents cannot view images, view every batch yourself, one at a time.
+3. Subagents do not see this conversation, so each brief must stand alone. It gives the folder and the exact list of files, says to view every file with the file viewer without skipping any, and forbids `pdftotext` and other extracted text. Add to each batch one page you have already viewed, without saying which. If a subagent's entry for that page does not match what you saw, it could not see its images: view that batch yourself.
+4. Each brief asks for one ledger entry per file:
+   - the filename; the printed page number or an unnumbered locator; whether it is a single page, a spread, a foldout or an insert;
+   - its content type: cover, contents, masthead, editorial, ad, advertorial, insert, or blank;
+   - for editorial matter: the printed title and section heading, bylines and credits, one or two sentences on the subject and the piece's angle, what its photographs, illustrations or comics show, and any "continued on" or "continued from" notice;
+   - for an ad or a blank page: one short line;
+   - where a passage would make a strong pull quote, its page and position only. The exact words are copied later from the image.
+
+## 6. Reread what the article will rest on
+
+The ledgers tell you where to look; they are never evidence. Before writing about a page, view it yourself.
+
+1. Reconcile the ledgers into one page map (issue prompt, section 2). Check them against the contents pages you viewed: titles and printed page numbers should match. Where they do not, view those pages yourself.
+2. View every page the article will cite or describe: the covers; the masthead and credits pages; every page, continuations included, of each feature, editorial, interview, review, story, comic or portfolio summarised in the prose; and any page behind a sentence about departments, letters or advertising.
+3. Transcribe `{{IssueContents}}` from the contents page images and their crops. Check every group, title, description, credit, translation and page label character by character (issue prompt, section 8, "IssueContents").
+4. Copy every quotation, including pull quotes, from the page image, not from a ledger (common rules, section 6).
+5. Cite printed page numbers. For unnumbered pages, use a descriptive locator such as `(front cover)` or `(unnumbered masthead)`. Where a file name is needed (common rules, section 3), give the PDF page number, such as `(PDF page 4)`, because the rendered files are deleted at the end.
+
+## 7. Research beyond the issue
+
+Search the web (`search_web`) for what was written about this issue when it appeared and since, in the issue's language and in English, and read each source you would cite (`read_url_content` or the browser). Follow issue prompt section 7 for what to look for and where the findings go. Searching never replaces reading the issue.
+
+## 8. Covers, draft, check, and publish
+
+1. **Covers:** unless the user asked for a draft only, upload the front cover and any alternate or flip-book front covers before drafting the `CoverCarousel`, exactly as issue prompt section 8, "Covers from the supplied copy", describes. Take the image from the original PDF or supplied file as that section says, never from `pages/`, which is resized. In a draft, propose the cover File articles under "Files" in the Notes for the editor instead (issue prompt, section 10).
+2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13).
+3. Write the files with Python, using `encoding="utf-8"` and `newline="\n"`, never PowerShell `Get-Content` or `Set-Content`:
+   - `.local/issue-work/<run-id>/article.md`: the article;
+   - `.local/issue-work/<run-id>/display_title.txt`: the display title under issue prompt section 2, "Display title" and "Logo", with real newlines and no trailing newline. Without a logo on the publication article, that is `title.replace(" - ", "\n")`.
+4. **Draft only:** give the article in one `markdown` code block followed by the Notes for the editor (common rules, section 11), and skip to step 9.
+5. **Create** (the issue slug returned 404 in step 4):
+   `python scripts/wiki_api.py request <prod|dev> POST api/article/<slug> --form Title="<Title>" --form-file DisplayTitle=".local/issue-work/<run-id>/display_title.txt" --form Type=Article --form-file Text=".local/issue-work/<run-id>/article.md" --form RevisionReason="Create issue article" --prompts common=<N>,issue=<M>`
+   A `409 Conflict` means the article has been created since step 4: stop and ask the user.
+6. **Update** (the user asked to update an existing article), and **every later save**, including fixes for save warnings: follow "Update" in common rules, section 11. `GET` the article; write `.local/issue-work/<run-id>/update.json` with Python, holding `CanonicalArticleId`, `Title`, `DisplayTitle`, `Type`, `Text` and a `RevisionReason` that says what changed; `GET` again just before saving and merge if the revision changed; then run
+   `python scripts/wiki_api.py request <prod|dev> PUT api/article/<slug> --json ".local/issue-work/<run-id>/update.json" --prompts common=<N>,issue=<M>`
+   Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
+7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
+8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title, the CoverCarousel as the first box, the infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
+9. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
+
+## 9. Clean up and report
+
+1. After a clean save and page check, or once a draft has been given, delete exactly `.local/issue-work/<run-id>`. Resolve the path first, and delete only if the run id is not empty and the path is inside `.local/issue-work/` but is not that folder itself. Never delete `.local/issue-work/` or `.local/`, which holds the API tokens. If the save, the warnings or the page check failed, keep the folder and say where it is.
+2. Reply with the Notes for the editor (common rules, section 12; issue prompt, section 10).
