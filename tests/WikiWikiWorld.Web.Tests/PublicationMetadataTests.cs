@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Markdig;
 using Markdig.Syntax;
+using Microsoft.AspNetCore.WebUtilities;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using WikiWikiWorld.Web.Pages.Article;
@@ -114,6 +115,100 @@ public sealed class PublicationMetadataTests
 		Assert.Contains("TY  - WEB\r\n", PageCitation.Ris);
 		Assert.Contains("/revision/20261122120000\r\n", PageCitation.Ris);
 	}
+
+	/// <summary>Checks that the citation tags and COinS agree on the issue facts and preserve unknown precision.</summary>
+	[Fact]
+	public void IssueCitationUsesSharedFactsAndDoesNotInventADay()
+	{
+		PublicationFacts Facts = Assert.IsType<PublicationFacts>(Parse("""
+			{{Infobox PublicationIssue Publication=[*Example*](/example) |#| Issue=Volume 3 - Issue 2 |#| CoverDate=Fall 2016}}
+
+			This sufficiently long paragraph belongs to the page body only.
+			"""));
+		PublicationFacts Parent = Assert.IsType<PublicationFacts>(Parse("""
+			{{Infobox Publication Publisher=Example Press (2010–present) |#| ISSN=1084-662X}}
+			"""));
+		const string Url = "https://ja.example.test/issue";
+		const string Title = "東京 & \"Example\" #2";
+		PublicationHead Head = new(Url, Title, null, "Magazedia", new PublicationShareImage(Url, "Cover"), string.Empty);
+		CitationMetadata Citation = CitationMetadata.Create(Head, CreateRevision(), Facts, Parent);
+		Dictionary<string, string> Tags = Citation.GetMetaTags().ToDictionary(Tag => Tag.Name, Tag => Tag.Content);
+		Assert.Equal(Title, Tags["citation_title"]);
+		Assert.Equal(Title, Tags["DC.title"]);
+		Assert.Equal("Example", Tags["citation_journal_title"]);
+		Assert.Equal("Example", Tags["DC.source"]);
+		Assert.DoesNotContain("citation_publisher", Tags.Keys);
+		Assert.DoesNotContain("DC.publisher", Tags.Keys);
+		Assert.Equal("3", Tags["citation_volume"]);
+		Assert.Equal("2", Tags["citation_issue"]);
+		Assert.Equal("2016", Tags["citation_publication_date"]);
+		Assert.Equal("2016", Tags["citation_date"]);
+		Assert.Equal("2016", Tags["DC.date"]);
+		Assert.DoesNotContain("citation_language", Tags.Keys);
+		Assert.DoesNotContain("DC.language", Tags.Keys);
+		Assert.Equal("Text", Tags["DC.type"]);
+		Assert.Equal(Url, Tags["citation_abstract_html_url"]);
+		Assert.Equal(Url, Tags["citation_public_url"]);
+		Assert.Equal(Url, Tags["DC.identifier"]);
+		Assert.Equal("1084-662X", Tags["citation_issn"]);
+
+		string Context = Citation.BuildContextObject();
+		Assert.DoesNotContain(Facts.Lead!, Context);
+		Assert.Contains(Uri.EscapeDataString(Title), Context);
+		var Keys = QueryHelpers.ParseQuery(Context);
+		Assert.Equal("Z39.88-2004", Keys["ctx_ver"]);
+		Assert.Equal("info:ofi/fmt:kev:mtx:journal", Keys["rft_val_fmt"]);
+		Assert.Equal("issue", Keys["rft.genre"]);
+		Assert.Equal(Title, Keys["rft.atitle"]);
+		Assert.Equal("Example", Keys["rft.jtitle"]);
+		Assert.Equal("2016", Keys["rft.date"]);
+		Assert.Equal("3", Keys["rft.volume"]);
+		Assert.Equal("2", Keys["rft.issue"]);
+		Assert.Equal(Url, Keys["rft_id"]);
+	}
+
+	/// <summary>Checks the stable permalink and date of the cited wiki revision.</summary>
+	[Fact]
+	public void PageCitationUsesTheRevisionPermalinkAndItsDate()
+	{
+		ArticleRevision Revision = CreateRevision();
+		string Timestamp = ArticleHistoryModel.FormatRevisionTimestamp(Revision.DateCreated);
+		Assert.True(RevisionDateParser.TryParseRevisionDate(Timestamp, out DateTimeOffset Parsed));
+		Assert.Equal(Revision.DateCreated, Parsed);
+
+		const string Url = "https://ja.example.test/example";
+		PublicationHead Head = new(Url, "Example", null, "Magazedia", new PublicationShareImage(Url, "Cover"), string.Empty);
+		PublicationFacts Facts = Assert.IsType<PublicationFacts>(Parse("{{Infobox Publication Publisher=Example Press}}"));
+		CitationMetadata Citation = CitationMetadata.Create(Head, Revision, Facts);
+		Dictionary<string, string> Tags = Citation.GetMetaTags().ToDictionary(Tag => Tag.Name, Tag => Tag.Content);
+		string Permalink = Url + "/revision/20261122120000";
+		Assert.Equal(Permalink, Tags["citation_public_url"]);
+		Assert.Equal(Permalink, Tags["citation_abstract_html_url"]);
+		Assert.Equal(Permalink, Tags["DC.identifier"]);
+		Assert.DoesNotContain("citation_journal_title", Tags.Keys);
+		Assert.Equal("Magazedia", Tags["citation_publisher"]);
+		Assert.Equal("2026/11/22", Tags["citation_publication_date"]);
+		Assert.Equal("2026-11-22", Tags["DC.date"]);
+		Assert.DoesNotContain("citation_volume", Tags.Keys);
+		Assert.DoesNotContain("citation_issue", Tags.Keys);
+		Assert.DoesNotContain("citation_issn", Tags.Keys);
+	}
+
+	/// <summary>Protects calendar precision and rejects ambiguous cover dates.</summary>
+	/// <param name="Input">The date as written in the infobox.</param>
+	/// <param name="Expected">The supported ISO date, if any.</param>
+	[Theory]
+	[InlineData("1980-03-08", "1980-03-08")]
+	[InlineData("March 1980", "1980-03")]
+	[InlineData("1980-03", "1980-03")]
+	[InlineData("1980", "1980")]
+	[InlineData("Spring/Summer 1980", "1980")]
+	[InlineData("Winter 1984–85", null)]
+	[InlineData("1980-13", null)]
+	[InlineData("1981-02-29", null)]
+	[InlineData("0000", null)]
+	public void CitationDatesPreservePrecision(string Input, string? Expected) =>
+		Assert.Equal(Expected, CitationMetadata.NormalizeDate(Input));
 
 	/// <summary>Prevents examples, conflicting subject types and multiple main boxes from creating a false record.</summary>
 	/// <param name="Source">The article markup to classify.</param>

@@ -16,7 +16,11 @@ namespace WikiWikiWorld.Web.Services;
 /// <param name="Image">The selected social image and its description.</param>
 /// <param name="JsonLd">The HTML-safe serialized page and publication records.</param>
 public sealed record PublicationHead(string CanonicalUrl, string Title, string? Description, string SiteName,
-	PublicationShareImage Image, string JsonLd);
+	PublicationShareImage Image, string JsonLd)
+{
+	/// <summary>Gets the embedded citation for the article or its original issue.</summary>
+	public CitationMetadata? Citation { get; init; }
+}
 
 /// <summary>An image for use in a social link preview.</summary>
 /// <param name="Url">An absolute HTTPS image URL on the wiki.</param>
@@ -57,10 +61,11 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		string? Description = string.IsNullOrWhiteSpace(Rendered.MetaDescription)
 			? Facts.Lead ?? DescribeIssue(Facts)
 			: Rendered.MetaDescription.Trim();
-		string? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
+		(string Id, string Title, PublicationFacts Facts)? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
 		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts.Cover, Facts.IsIssue, Title, Site, CancellationToken);
-		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent);
-		return new PublicationHead(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
+		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent?.Id);
+		PublicationHead Head = new(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
+		return Head with { Citation = CitationMetadata.Create(Head, Revision, Facts, Parent?.Facts, Parent?.Title) };
 	}
 
 	/// <summary>Builds a preview for a current encyclopedia article without publication-specific facts.</summary>
@@ -98,8 +103,8 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// <param name="Facts">The source infobox facts.</param>
 	/// <param name="Canonical">The issue's absolute canonical address.</param>
 	/// <param name="CancellationToken">Cancels the parent query.</param>
-	/// <returns>The parent periodical ID only if the destination describes a current publication.</returns>
-	private async Task<string?> ResolveParentAsync(ArticleRevision Revision, PublicationFacts Facts, Uri Canonical,
+	/// <returns>The parent periodical identity, title and facts when the destination describes a current publication.</returns>
+	private async Task<(string Id, string Title, PublicationFacts Facts)?> ResolveParentAsync(ArticleRevision Revision, PublicationFacts Facts, Uri Canonical,
 		CancellationToken CancellationToken)
 	{
 		if (!Facts.IsIssue || Facts.Single("Publication")?.Link is not { } Link
@@ -116,14 +121,15 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		var Parent = await Context.ArticleRevisions.AsNoTracking()
 			.Where(Item => Item.SiteId == Revision.SiteId && Item.Culture == Revision.Culture && Item.IsCurrent
 				&& Item.Type == ArticleType.Article && Item.UrlSlug == Slug && Item.CanonicalArticleId != Revision.CanonicalArticleId)
-			.Select(Item => new { Item.UrlSlug, Item.Text }).FirstOrDefaultAsync(CancellationToken);
+			.Select(Item => new { Item.UrlSlug, Item.Title, Item.Text }).FirstOrDefaultAsync(CancellationToken);
 		if (Parent is null) return null;
 
 		MarkdownDocument Document = Markdown.Parse(Parent.Text, PipelineFactory.GetPipeline());
 		EyebrowExtension.Enrich(Document);
 		InfoboxExtension.Enrich(Document, InfoboxSchemas, Revision.SiteId, Revision.Culture);
-		return PublicationFacts.Extract(Document) is { IsIssue: false }
-			? new Uri(Canonical, ArticleUrlHelper.BuildArticlePath(Parent.UrlSlug, ArticleType.Article) + "#periodical").AbsoluteUri : null;
+		if (PublicationFacts.Extract(Document) is not { IsIssue: false } ParentFacts) return null;
+		string Id = new Uri(Canonical, ArticleUrlHelper.BuildArticlePath(Parent.UrlSlug, ArticleType.Article) + "#periodical").AbsoluteUri;
+		return (Id, DisplayTitleHelper.ToPlainText(null, Parent.Title), ParentFacts);
 	}
 
 	/// <summary>Produces reciprocal links from the article's active translation group.</summary>
@@ -223,9 +229,7 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		}
 		else
 		{
-			string[] Issns = [.. Facts.Fields.Where(Fact => Fact.Key.Equals("ISSN", StringComparison.OrdinalIgnoreCase))
-				.Select(Fact => Issn().Match(Fact.Value)).Where(Match => Match.Success)
-				.Select(Match => Match.Groups[1].Value.ToUpperInvariant()).Where(IsValidIssn).Distinct(StringComparer.Ordinal)];
+			string[] Issns = GetIssns(Facts);
 			if (Issns.Length > 0) Subject["issn"] = Issns;
 			string[] Languages = [.. Facts.Fields.Where(Fact => Fact.Key.Equals("Language", StringComparison.OrdinalIgnoreCase))
 				.Select(Fact => FindLanguage(Fact.Value)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)];
@@ -250,6 +254,14 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			["@context"] = "https://schema.org", ["@graph"] = new[] { Page, Subject }
 		});
 	}
+
+	/// <summary>Collects the stored serial identifiers at the same validation level for citations and structured data.</summary>
+	/// <param name="Facts">The facts from the publication or issue.</param>
+	/// <returns>The unique serial identifiers with valid checksums.</returns>
+	internal static string[] GetIssns(PublicationFacts Facts) =>
+		[.. Facts.Fields.Where(Fact => Fact.Key.Equals("ISSN", StringComparison.OrdinalIgnoreCase))
+			.Select(Fact => Issn().Match(Fact.Value)).Where(Match => Match.Success)
+			.Select(Match => Match.Groups[1].Value.ToUpperInvariant()).Where(IsValidIssn).Distinct(StringComparer.Ordinal)];
 
 	/// <summary>Separates a printed volume and issue where the designation can be read unambiguously.</summary>
 	/// <param name="Facts">The issue's visible facts.</param>

@@ -83,6 +83,8 @@ Emit one `application/ld+json` graph. Give the `WebPage` the canonical URL as it
 
 The implementation combines same-type infobox blocks when their fields are disjoint. The four publication examples use two such blocks each. Overlapping fields across boxes can indicate competing subjects, so those pages keep their ordinary metadata until the overlap is resolved.
 
+Current Magazedia publication and issue articles also expose Highwire and Dublin Core metadata. An issue cites the original issue at its canonical URL, with a COinS record when the parent title is known. A publication article cites its wiki revision at the revision permalink. The wiki language and revision date apply only to the wiki entry.
+
 Direct RIS downloads use `?handler=citation&kind=issue` on issue pages or `?handler=citation&kind=page` for the wiki entry. The issue's RIS uses the magazine item type and preserves a seasonal or combined cover designation in its notes. The encyclopedia citation uses the exact wiki revision URL. The article head carries the JSON-LD and share metadata.
 
 Current public articles, homepages and language selectors use the same server-rendered Open Graph and X Card template. Publication-specific JSON-LD and RIS citations remain separate. Anonymous HTTPS page responses support gzip and zlib-wrapped deflate when the request carries no query, cookies, authorization or Datastar headers.

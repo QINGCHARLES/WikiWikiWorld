@@ -9,6 +9,13 @@
 @section PageHead {
 	@if (Model.Head is { } Metadata)
 	{
+		@if (Metadata.Citation is { } Citation)
+		{
+			foreach ((string Name, string Content) in Citation.GetMetaTags())
+			{
+				<meta name="@Name" content="@Content" />
+			}
+		}
 		<script type="application/ld+json">@Html.Raw(Metadata.JsonLd)</script>
 	}
 	@foreach (PublicationAlternate Alternate in Model.LanguageAlternates)
@@ -267,6 +274,10 @@ else if(Model.DisplayedRevision is not null)
 }
 
 <article data-ignore="true" data-copied-text="@L["Link copied"]" data-copy-failed-text="@L["Copy failed"]" data-show-all-citations-text="@L["Show all citations"]">
+	@if (Model.Head?.Citation is { JournalTitle: not null } IssueCitation)
+	{
+		<span class="Z3988" title="@IssueCitation.BuildContextObject()" hidden></span>
+	}
 
 	@section Scripts {
 		<script src="~/js/article-view.js" asp-append-version="true"></script>
