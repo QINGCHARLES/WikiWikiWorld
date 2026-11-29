@@ -67,10 +67,11 @@ Any section can be featured, and several can be. Section names may repeat. Secti
 | Property | Required | Description |
 | :--- | :--- | :--- |
 | **`Title`** | Yes | Title as printed. |
+| **`Kind`** | No | A genre or department tag printed with the entry, such as `fiction` or `interview`. Shown as a small label above the title. |
 | **`Description`** | No | Descriptive text or subtitle. |
 | **`Credit`** | No | Attribution with its wording, such as `Photographs by Jane Doe`. |
 | **`Pages`** | No | Printed page number or range, such as `42`, `120–143`, `iv`, or `12, 46–48`. Shown with a `p.` prefix. Use the page numbers printed in the magazine, not the PDF viewer's page index. |
-| **`Translation`** | No | The whole entry (title, description and credit) translated into the article's language, for a contents page printed in another language. Shown on its own line after the printed text. |
+| **`Translation`** | No | The whole entry (kind, title, description and credit) translated into the article's language, for a contents page printed in another language. Shown on its own line after the printed text. |
 
 For an issue without sections, write entries only:
 
@@ -98,7 +99,7 @@ Group=ВО ФОКУСОТ |#| Translation=In focus
 * All values are plain text. Markdown, links, and images are not interpreted, and HTML is escaped. Commas, ampersands, and equals signs are kept as written.
 * Leave out an optional property you don't know rather than writing it with an empty value.
 * The directive name `IssueContents` is case-sensitive. Property names and `true`/`false` are not.
-* Section items accept only `Group`, `Featured`, and `Translation`; entries accept only `Title`, `Description`, `Credit`, `Pages`, and `Translation`.
+* Section items accept only `Group`, `Featured`, and `Translation`; entries accept only `Title`, `Kind`, `Description`, `Credit`, `Pages`, and `Translation`.
 * An unknown property, a property repeated within one item, a missing title, an empty value, an invalid `true`/`false` value, or an empty section makes the whole block invalid. Invalid blocks are shown as an error box containing the source, so no entries are silently lost.
 * The delimiters `|#|`, `|~|`, `{{`, and `}}` cannot appear inside values. Nested directives are not supported.
 * Close every block with `}}`. An unclosed block takes in the rest of the article until a `}}` appears.
@@ -108,7 +109,7 @@ Group=ВО ФОКУСОТ |#| Translation=In focus
 
 To transcribe a contents page with an AI assistant, give it a scan of the page together with this prompt:
 
-> Transcribe the magazine's table of contents into one `{{IssueContents ...}}` block using the authoring contract on this page. Preserve the printed titles, section names, ordering, descriptions, credits, and page labels. Use `Group=` items for sections and separate entries with `|~|`. Separate properties with `|#|`. Every entry needs `Title`; `Description`, `Credit`, `Pages`, and `Translation` are optional. If the contents page is not in English, add `Translation=` to each section and entry that needs it: an English rendering of the whole printed entry, with names romanized, leaving the printed values unchanged. Mark the main feature section `Featured=true` when clearly identifiable; otherwise omit that flag. Do not invent sections, attribution, page numbers, summaries, or links. Omit unknown optional fields. If a title or section is unreadable, report the uncertainty outside the block for human review rather than guessing. Use plain text without HTML or Markdown links, and close the block with `}}`.
+> Transcribe the magazine's table of contents into one `{{IssueContents ...}}` block using the authoring contract on this page. Preserve the printed titles, section names, genre or department tags, ordering, descriptions, credits, and page labels. Use `Group=` items for sections and separate entries with `|~|`. Separate properties with `|#|`. Every entry needs `Title`; `Kind`, `Description`, `Credit`, `Pages`, and `Translation` are optional. Put a genre or department tag printed with one entry, such as `fiction`, in `Kind`. If the contents page is not in English, add `Translation=` to each section and entry that needs it: an English rendering of the whole printed entry, with names romanized, leaving the printed values unchanged. Mark the main feature section `Featured=true` when clearly identifiable; otherwise omit that flag. Do not invent sections, attribution, page numbers, summaries, or links. Omit unknown optional fields. If a title or section is unreadable, report the uncertainty outside the block for human review rather than guessing. Use plain text without HTML or Markdown links, and close the block with `}}`.
 
 Always check the result against the printed page before saving.
 

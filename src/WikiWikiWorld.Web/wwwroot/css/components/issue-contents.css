@@ -161,6 +161,27 @@
     }
 }
 
+/* A printed genre or department tag ({{IssueContents}} Kind) sits above the title as a small
+   kicker in the page figures' colour. The page figure moves down a row to stay on the title's
+   baseline. */
+.issue-contents li > header > .issue-contents-kind {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 0 0.15rem;
+    font-family: var(--font-family-wide-grotesque);
+    font-stretch: 112%;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--contents-number);
+}
+
+.issue-contents li > header:has(> .issue-contents-kind) > .issue-contents-pages {
+    grid-row: 2 / span 3;
+}
+
 .issue-contents li > header > :is(h3, h4) {
     grid-column: 2;
     margin: 0;

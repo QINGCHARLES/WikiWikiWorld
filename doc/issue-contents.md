@@ -33,10 +33,11 @@ Start a section with a separate `Group=Section title` item. Entries belong to th
 | Entry property | Meaning |
 | --- | --- |
 | `Title` | Required title as printed. |
+| `Kind` | Optional genre or department tag printed with the entry, such as `fiction` or `interview`. Shown as a small label above the title (`p.issue-contents-kind`), with the page figure moved down to stay level with the title. |
 | `Description` | Optional descriptive text or subtitle. |
 | `Credit` | Optional attribution, including its wording, such as `Photographs by Jane Doe`. |
 | `Pages` | Optional printed page number or range, such as `42`, `120–143`, `iv`, or `12, 46–48`. Displayed with a `p.` prefix. Use printed pagination, not the PDF viewer's page index. |
-| `Translation` | Optional translation of the whole entry (title, description and credit) into the article's language, for a listing printed in another language. Shown on its own line after the printed text, which stays exactly as printed. |
+| `Translation` | Optional translation of the whole entry (kind, title, description and credit) into the article's language, for a listing printed in another language. Shown on its own line after the printed text, which stays exactly as printed. |
 
 Only `Title` is required for an entry. For an issue without sections, use:
 
@@ -63,11 +64,11 @@ All field values are plain text. HTML is escaped, and Markdown formatting, image
 
 The directive name is case-sensitive; property names and Boolean values are case-insensitive. Unknown properties, duplicate properties within an item, missing titles, empty values, invalid Boolean values, and empty groups make the entire block invalid. Invalid source is shown in an error block so entries are not silently discarded. An unclosed block retains the remainder of the article until a closing `}}` is encountered.
 
-The delimiters `|#|`, `|~|`, `{{`, and `}}` are reserved and cannot occur inside values. Nested directives are unsupported. Group headers accept only `Group`, `Featured` and `Translation`; entry items accept only the five properties above.
+The delimiters `|#|`, `|~|`, `{{`, and `}}` are reserved and cannot occur inside values. Nested directives are unsupported. Group headers accept only `Group`, `Featured` and `Translation`; entry items accept only the six properties above.
 
 ## Suggested LLM transcription prompt
 
-> Transcribe the magazine's table of contents into one `{{IssueContents ...}}` block using the authoring contract above. Preserve the printed titles, section names, ordering, descriptions, credits, and page labels. Use `Group=` items for sections and separate entries with `|~|`. Separate properties with `|#|`. Every entry needs `Title`; `Description`, `Credit`, `Pages`, and `Translation` are optional. If the listing is not in English, add `Translation=` to each section and entry that needs it: an English rendering of the whole printed entry, with names romanized, leaving the printed values unchanged. Mark the main feature section `Featured=true` when clearly identifiable; otherwise omit that flag. Do not invent sections, attribution, page numbers, summaries, or links. Omit unknown optional fields. If a title or section is unreadable, report the uncertainty outside the block for human review rather than guessing. Use plain text without HTML or Markdown links, and close the block with `}}`.
+> Transcribe the magazine's table of contents into one `{{IssueContents ...}}` block using the authoring contract above. Preserve the printed titles, section names, genre or department tags, ordering, descriptions, credits, and page labels. Use `Group=` items for sections and separate entries with `|~|`. Separate properties with `|#|`. Every entry needs `Title`; `Kind`, `Description`, `Credit`, `Pages`, and `Translation` are optional. Put a genre or department tag printed with one entry, such as `fiction`, in `Kind`. If the listing is not in English, add `Translation=` to each section and entry that needs it: an English rendering of the whole printed entry, with names romanized, leaving the printed values unchanged. Mark the main feature section `Featured=true` when clearly identifiable; otherwise omit that flag. Do not invent sections, attribution, page numbers, summaries, or links. Omit unknown optional fields. If a title or section is unreadable, report the uncertainty outside the block for human review rather than guessing. Use plain text without HTML or Markdown links, and close the block with `}}`.
 
 ## Implementation and verification
 

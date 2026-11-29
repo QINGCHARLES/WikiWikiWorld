@@ -58,11 +58,12 @@ public sealed class IssueContentsParser : BlockParser
 
 /// <summary>Stores the printed information for one entry, without inferring links or page positions.</summary>
 /// <param name="Title">The required entry title.</param>
+/// <param name="Kind">Optional printed genre or department tag, such as "fiction" or "interview", shown as a small label above the title.</param>
 /// <param name="Description">Optional descriptive copy.</param>
 /// <param name="Credit">Optional contributor attribution.</param>
 /// <param name="Pages">Optional printed page label or range.</param>
 /// <param name="Translation">Optional author-supplied translation of the printed entry into the article's language, kept apart from the transcription.</param>
-internal sealed record class IssueContentsEntry(string Title, string? Description, string? Credit, string? Pages, string? Translation);
+internal sealed record class IssueContentsEntry(string Title, string? Kind, string? Description, string? Credit, string? Pages, string? Translation);
 
 /// <summary>Preserves an authored section and its entries in source order.</summary>
 /// <param name="Title">The section heading, or null for an ungrouped list.</param>
@@ -81,7 +82,7 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 	private static readonly HashSet<string> GroupKeys = [with(StringComparer.OrdinalIgnoreCase), "Group", "Featured", "Translation"];
 
 	/// <summary>The properties an entry item accepts.</summary>
-	private static readonly HashSet<string> EntryKeys = [with(StringComparer.OrdinalIgnoreCase), "Title", "Description", "Credit", "Pages", "Translation"];
+	private static readonly HashSet<string> EntryKeys = [with(StringComparer.OrdinalIgnoreCase), "Title", "Kind", "Description", "Credit", "Pages", "Translation"];
 
 	/// <inheritdoc/>
 	protected override void Write(HtmlRenderer Renderer, IssueContentsBlock Block)
@@ -111,8 +112,10 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 			foreach (IssueContentsEntry Entry in Group.Entries)
 			{
 				string Heading = Group.Title is null ? "h3" : "h4";
-				Renderer.Write("<li><header><")
-					.Write(Heading).Write(">").WriteEscape(Entry.Title)
+				Renderer.Write("<li><header>");
+				if (Entry.Kind is not null)
+					Renderer.Write("<p class=\"issue-contents-kind\">").WriteEscape(Entry.Kind).Write("</p>");
+				Renderer.Write("<").Write(Heading).Write(">").WriteEscape(Entry.Title)
 					.Write("</").Write(Heading).Write(">");
 				if (Entry.Pages is not null)
 					Renderer.Write("<span class=\"issue-contents-pages\">p. ").WriteEscape(Entry.Pages).Write("</span>");
@@ -168,11 +171,12 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 					return null;
 				if (Groups.Count == 0)
 					Groups.Add(new(null, true, null));
+				Properties.TryGetValue("Kind", out string? Kind);
 				Properties.TryGetValue("Description", out string? Description);
 				Properties.TryGetValue("Credit", out string? Credit);
 				Properties.TryGetValue("Pages", out string? Pages);
 				Properties.TryGetValue("Translation", out string? Translation);
-				Groups[^1].Entries.Add(new(Title, Description, Credit, Pages, Translation));
+				Groups[^1].Entries.Add(new(Title, Kind, Description, Credit, Pages, Translation));
 			}
 		}
 		return Groups.Count > 0 && Groups.All(g => g.Entries.Count > 0) ? Groups : null;
