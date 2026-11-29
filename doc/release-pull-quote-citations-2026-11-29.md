@@ -24,4 +24,4 @@ ssh magazedia '/home/deploy/update.sh ghcr.io/qingcharles/wikiwikiworld:rollback
 ssh magazedia 'docker buildx imagetools create --prefer-index=false --tag ghcr.io/qingcharles/wikiwikiworld:latest ghcr.io/qingcharles/wikiwikiworld@sha256:23caeecc0e9c384d265a9c42f8c59dd7a7e3c41c8f78c8edbe85067a8f796974'
 ```
 
-The rollback did not require a schema change. The repository revert restores the previous help text and authoring guidance.
+The rollback did not require a schema change. All 479 Release tests passed. The previous pull-quote help text was republished as revision 2776, and the production help check reported 22 Current, zero Behind, zero Missing, and zero Edited on site.
