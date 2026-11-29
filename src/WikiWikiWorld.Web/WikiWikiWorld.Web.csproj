@@ -22,7 +22,10 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.14.9" />
-    <PackageReference Include="SixLabors.ImageSharp.Web" Version="3.2.0" />
+    <!-- SixLabors.ImageSharp.Web 3.2.0 removed (2026-11-28): it pulled ImageSharp 3.1.11, vulnerable to
+         GHSA-j3p4-wp97-rph4, GHSA-j9gm-c75j-xc9q, GHSA-jjfr-hcj7-qf5w, GHSA-v76p-62qx-wwq2, GHSA-gwg2-r3hj-4w44
+         and GHSA-wmxv-xphr-5c9g. The patched releases (ImageSharp 3.2.0, ImageSharp.Web 3.3.0) fail Release
+         builds without a Six Labors licence key, and nothing used its query-string resizing. -->
   </ItemGroup>
 
   <ItemGroup>

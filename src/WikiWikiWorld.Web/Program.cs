@@ -16,7 +16,6 @@ using WikiWikiWorld.Web;
 using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.Controllers.Api;
 using WikiWikiWorld.Web.Infrastructure;
-using SixLabors.ImageSharp.Web.DependencyInjection;
 
 if (args.Length > 0 && args[0] == "backfill-categories")
 {
@@ -376,8 +375,6 @@ Builder.Services.AddControllers()
 // published, until the bundled Scalar viewer and any external consumers are checked against 3.2.
 Builder.Services.AddOpenApi(Options => Options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1);
 
-Builder.Services.AddImageSharp();
-
 FileExtensionContentTypeProvider ContentTypeProvider = new();
 ContentTypeProvider.Mappings[".heic"] = "image/heic";
 ContentTypeProvider.Mappings[".avif"] = "image/avif";
@@ -561,8 +558,6 @@ App.Use(async (Context, Next) =>
 });
 
 App.UseAuthorization();
-
-App.UseImageSharp();
 
 App.UseStaticFiles(new StaticFileOptions
 {
