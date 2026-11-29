@@ -231,6 +231,15 @@ public sealed partial class TrustedLinkDomainService(WikiWikiWorldDbContext Cont
 		ReviewPendingAsync(Context.TrustedLinkDomains.Where(Row => Ids.Contains(Row.Id)),
 			ReviewerUserId, null, TrustedLinkDomainStatus.Trusted, CancellationToken);
 
+	/// <summary>Denies selected proposals that are still pending, keeping the original proposal reasons and recording the reviewer.</summary>
+	/// <param name="Ids">The selected proposal identifiers.</param>
+	/// <param name="ReviewerUserId">The administrator denying them.</param>
+	/// <param name="CancellationToken">The cancellation token.</param>
+	/// <returns>The number of proposals denied.</returns>
+	public Task<int> DenyManyAsync(int[] Ids, Guid ReviewerUserId, CancellationToken CancellationToken) =>
+		ReviewPendingAsync(Context.TrustedLinkDomains.Where(Row => Ids.Contains(Row.Id)),
+			ReviewerUserId, null, TrustedLinkDomainStatus.Denied, CancellationToken);
+
 	/// <summary>
 	/// Turns down a pending proposal. The row is kept as history, and the domain can be proposed again.
 	/// </summary>

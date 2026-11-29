@@ -252,6 +252,7 @@
   <data name="Deleting hides the article and its history from readers. Only a site administrator can restore it." xml:space="preserve"><value>削除すると、記事とその履歴は読者から見えなくなります。復元できるのはサイト管理者だけです。</value></data>
   <data name="Denied" xml:space="preserve"><value>却下</value></data>
   <data name="Deny" xml:space="preserve"><value>却下</value></data>
+  <data name="Deny selected" xml:space="preserve"><value>選択した提案を却下</value></data>
   <data name="Describe the important details in the picture for readers who cannot see it." xml:space="preserve"><value>画像を見ることができない読者に向けて、画像の重要な内容を説明してください。</value></data>
   <data name="Development Mode" xml:space="preserve"><value>開発モード</value></data>
   <data name="Device previews" xml:space="preserve"><value>端末別プレビュー</value></data>
@@ -769,6 +770,7 @@
   <data name="Search: {0}" xml:space="preserve"><value>検索：{0}</value></data>
   <data name="Searching..." xml:space="preserve"><value>検索中...</value></data>
   <data name="Select at least one proposal to confirm." xml:space="preserve"><value>承認する提案を1件以上選択してください。</value></data>
+  <data name="Select at least one proposal to deny." xml:space="preserve"><value>却下する提案を1件以上選択してください。</value></data>
   <data name="Select {0}" xml:space="preserve"><value>{0} を選択</value></data>
   <data name="Selected article could not be found for the specified site and culture." xml:space="preserve"><value>指定したサイトと言語で、選んだ記事が見つかりませんでした。</value></data>
   <data name="Selected:" xml:space="preserve"><value>選択中：</value></data>
@@ -1065,6 +1067,7 @@
   <data name="{0} must contain 1–{1} characters." xml:space="preserve"><value>{0}は1〜{1}文字にしてください。</value></data>
   <data name="{0} of {1}" xml:space="preserve"><value>{1}個中{0}個</value></data>
   <data name="{0} of {1} selected proposals confirmed." xml:space="preserve"><value>選択した {1} 件の提案のうち {0} 件を承認しました。</value></data>
+  <data name="{0} of {1} selected proposals denied." xml:space="preserve"><value>選択した {1} 件の提案のうち {0} 件を却下しました。</value></data>
   <data name="{0} on {1} between {2} and {3}." xml:space="preserve"><value>{2}から{3}までの{1}で{0}。</value></data>
   <data name="{0} progress: {1} of {2}" xml:space="preserve"><value>{0} の進捗：{2}中{1}</value></data>
   <data name="{0} to link this article to another language." xml:space="preserve"><value>この記事を他の言語にリンクするには{0}してください。</value></data>

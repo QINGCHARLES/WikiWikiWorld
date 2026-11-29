@@ -287,6 +287,7 @@
   <data name="Deleting hides the article and its history from readers. Only a site administrator can restore it." xml:space="preserve"><value>يؤدي الحذف إلى إخفاء المقالة وسجلها عن القرّاء. لا يستطيع استعادتها إلا مشرف الموقع.</value></data>
   <data name="Denied" xml:space="preserve"><value>مرفوض</value></data>
   <data name="Deny" xml:space="preserve"><value>رفض</value></data>
+  <data name="Deny selected" xml:space="preserve"><value>رفض المحدد</value></data>
   <data name="Describe the important details in the picture for readers who cannot see it." xml:space="preserve"><value>صِف التفاصيل المهمة في الصورة للقراء الذين لا يستطيعون رؤيتها.</value></data>
   <data name="Development Mode" xml:space="preserve"><value>وضع التطوير</value></data>
   <data name="Device previews" xml:space="preserve"><value>معاينات الأجهزة</value></data>
@@ -889,6 +890,7 @@
   <data name="Search: {0}" xml:space="preserve"><value>بحث: {0}</value></data>
   <data name="Searching..." xml:space="preserve"><value>جارٍ البحث...</value></data>
   <data name="Select at least one proposal to confirm." xml:space="preserve"><value>حدد اقتراحًا واحدًا على الأقل لتأكيده.</value></data>
+  <data name="Select at least one proposal to deny." xml:space="preserve"><value>حدد اقتراحًا واحدًا على الأقل لرفضه.</value></data>
   <data name="Select {0}" xml:space="preserve"><value>تحديد {0}</value></data>
   <data name="Selected article could not be found for the specified site and culture." xml:space="preserve"><value>تعذّر العثور على المقالة المختارة في الموقع واللغة المحددين.</value></data>
   <data name="Selected:" xml:space="preserve"><value>المختارة:</value></data>
@@ -1245,6 +1247,7 @@
   <data name="{0} must contain 1–{1} characters." xml:space="preserve"><value>يجب أن يحتوي {0} على 1 إلى {1} حرف.</value></data>
   <data name="{0} of {1}" xml:space="preserve"><value>{0} من {1}</value></data>
   <data name="{0} of {1} selected proposals confirmed." xml:space="preserve"><value>تم تأكيد {0} من أصل {1} من الاقتراحات المحددة.</value></data>
+  <data name="{0} of {1} selected proposals denied." xml:space="preserve"><value>تم رفض {0} من أصل {1} من الاقتراحات المحددة.</value></data>
   <data name="{0} on {1} between {2} and {3}." xml:space="preserve"><value>{0} خلال {1} بين {2} و{3}.</value></data>
   <data name="{0} progress: {1} of {2}" xml:space="preserve"><value>تقدّم {0}: {1} من {2}</value></data>
   <data name="{0} to link this article to another language." xml:space="preserve"><value>{0} لربط هذه المقالة بلغة أخرى.</value></data>

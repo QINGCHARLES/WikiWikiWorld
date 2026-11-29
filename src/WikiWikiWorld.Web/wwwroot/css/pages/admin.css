@@ -384,6 +384,7 @@ html[data-theme="dark"] .admin-layout { color-scheme: dark; }
 	background: var(--admin-panel);
 }
 .admin-review-toolbar h2 { margin: 0; font-size: 1.125rem; font-weight: 690; }
+.admin-review-toolbar .admin-actions { margin-inline-start: auto; justify-content: flex-end; }
 .admin-proposal-list { list-style: none; padding: 0; margin: 0; }
 .admin-proposal {
 	display: grid;

@@ -47,8 +47,11 @@
 			<h2 id="pending-domains-title">@L["Waiting for review ({0})", Model.PendingCount]</h2>
 			@if (Model.Pending.Count > 0)
 			{
-				<form id="confirm-selected-domains" method="post" asp-page-handler="ConfirmSelected" asp-route-pagenumber="@Model.PageNumber">
+				<form id="confirm-selected-domains" class="admin-actions" aria-labelledby="pending-domains-title"
+					method="post" asp-page-handler="ConfirmSelected" asp-route-pagenumber="@Model.PageNumber">
 					<button type="submit" class="button" data-button-variant="primary">@L["Confirm selected"]</button>
+					<button type="submit" class="button" data-button-variant="negative-quiet" asp-page-handler="DenySelected"
+						asp-route-pagenumber="@Model.PageNumber">@L["Deny selected"]</button>
 				</form>
 			}
 		</div>

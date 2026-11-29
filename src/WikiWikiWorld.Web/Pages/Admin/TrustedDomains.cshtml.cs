@@ -72,6 +72,9 @@ public sealed class TrustedDomainsModel(
 
 	// Success formats passed to ActAsync, listed for scripts/localization.py:
 	// l10n: "{0} is now trusted. Its links are followed.", "{0} was denied.", "{0} is no longer trusted. Its links are nofollow again."
+	// Feedback passed to ReviewSelectedAsync:
+	// l10n: "Select at least one proposal to confirm.", "{0} of {1} selected proposals confirmed."
+	// l10n: "Select at least one proposal to deny.", "{0} of {1} selected proposals denied."
 
 	/// <summary>
 	/// Confirms a pending proposal, so links to the domain are followed from the next page rendered.
@@ -87,7 +90,27 @@ public sealed class TrustedDomainsModel(
 	/// <param name="SelectedIds">The identifiers posted by the queue checkboxes.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
 	/// <returns>A redirect back to the pending queue, or a refusal for an invalid request.</returns>
-	public async Task<IActionResult> OnPostConfirmSelectedAsync([FromForm] int[]? SelectedIds, CancellationToken CancellationToken)
+	public Task<IActionResult> OnPostConfirmSelectedAsync([FromForm] int[]? SelectedIds, CancellationToken CancellationToken) =>
+		ReviewSelectedAsync(SelectedIds, TrustedDomains.ConfirmManyAsync, "Select at least one proposal to confirm.",
+			"{0} of {1} selected proposals confirmed.", CancellationToken);
+
+	/// <summary>Denies selected pending proposals with no reviewer note and reports how many changed.</summary>
+	/// <param name="SelectedIds">The identifiers posted by the queue checkboxes.</param>
+	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <returns>A redirect back to the pending queue, or a refusal for an invalid request.</returns>
+	public Task<IActionResult> OnPostDenySelectedAsync([FromForm] int[]? SelectedIds, CancellationToken CancellationToken) =>
+		ReviewSelectedAsync(SelectedIds, TrustedDomains.DenyManyAsync, "Select at least one proposal to deny.",
+			"{0} of {1} selected proposals denied.", CancellationToken);
+
+	/// <summary>Validates a batch of checked proposals, applies its review decision, and reports how many were still pending and eligible.</summary>
+	/// <param name="SelectedIds">The identifiers posted by the queue checkboxes.</param>
+	/// <param name="Action">The service operation for the selected decision.</param>
+	/// <param name="EmptySelectionMessage">The English message for a form submitted without a selection.</param>
+	/// <param name="SuccessFormat">The English message format for the count changed out of the count selected.</param>
+	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <returns>A redirect back to the pending queue, a bad request for malformed input, or a challenge when the reviewer identity is missing.</returns>
+	private async Task<IActionResult> ReviewSelectedAsync(int[]? SelectedIds, Func<int[], Guid, CancellationToken, Task<int>> Action,
+		string EmptySelectionMessage, string SuccessFormat, CancellationToken CancellationToken)
 	{
 		Guid? UserId = PermissionService.GetUserId(User);
 		if (UserId is null) return Challenge();
@@ -98,15 +121,15 @@ public sealed class TrustedDomainsModel(
 
 		if (SelectedIds is null or [])
 		{
-			ErrorMessage = SharedResource.Text("Select at least one proposal to confirm.");
+			ErrorMessage = SharedResource.Text(EmptySelectionMessage);
 		}
 		else
 		{
 			int[] Ids = [.. SelectedIds.Distinct()];
-			int Confirmed = await TrustedDomains.ConfirmManyAsync(Ids, UserId.Value, CancellationToken);
-			if (Confirmed > 0)
+			int Changed = await Action(Ids, UserId.Value, CancellationToken);
+			if (Changed > 0)
 			{
-				SuccessMessage = SharedResource.Format("{0} of {1} selected proposals confirmed.", Confirmed, Ids.Length);
+				SuccessMessage = SharedResource.Format(SuccessFormat, Changed, Ids.Length);
 			}
 			else
 			{
