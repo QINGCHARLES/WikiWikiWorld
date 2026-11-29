@@ -989,7 +989,11 @@ Place `{{Citations}}` where the collected bibliography should be rendered:
 
 ## Deduplication
 
-If the identical citation payload appears multiple times in an article, it is de-duplicated into a single bibliography entry with multiple return back-links.
+If the identical citation payload appears multiple times in an article, it is de-duplicated into a single bibliography entry with multiple return back-links, lettered a, b, c under the entry.
+
+## Long Lists
+
+A long bibliography opens folded on the article page, with a **Show all citations** button below it. Following a citation mark in the text to an entry that is folded away opens the list automatically.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

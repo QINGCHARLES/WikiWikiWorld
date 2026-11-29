@@ -391,6 +391,8 @@ The publication began in 1993.{{Citation author=Smith, Jane |#| author=Doe, John
 - Supply a raw DOI identifier (for example `10.1000/example`). Its path components are URL-encoded under `https://doi.org/`; reserved query/fragment characters remain part of the identifier, and the visible DOI is separately HTML-encoded.
 - Unknown properties are retained internally but are not rendered.
 - Identical raw citation payloads are de-duplicated into one bibliography entry with multiple back-links. Property reordering or other textual changes create a different citation.
+- Each entry's back-links to its uses in the text are lettered a, b, c… (then aa, ab…) on a "Referenced by:" line under it.
+- On the article page, a bibliography taller than about 36rem shows its first 20rem, faded, with a "Show all citations" button (`js/article-view.js`). The button, a followed link to a hidden entry, or keyboard focus reaching one opens the whole list. Without JavaScript, and in print, the full list shows.
 - Citations are numbered by the first occurrence of each unique payload.
 - The first `Citations` block receives the bibliography and renders with `id="citations"` (or `citations-1`, etc., if an authored heading already uses `citations`). Use exactly one.
 - Without a `Citations` block, inline references still appear but no bibliography is rendered.

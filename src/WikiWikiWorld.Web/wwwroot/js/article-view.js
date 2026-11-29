@@ -3,6 +3,15 @@
 	const AnchorResetTimers = new WeakMap();
 	let StatusResetTimer = 0;
 
+	// Collapsed height of a long citation list, in rem; matches max-block-size in article.css.
+	const CollapsedCitationsRem = 20;
+	// Only collapse a list at least this many times its collapsed height, so the button never hides a
+	// few lines that would have been quicker to scroll past.
+	const CollapseCitationsFactor = 1.8;
+
+	CollapseLongCitationLists();
+	window.addEventListener("hashchange", ExpandCitationsForHash);
+
 	document.addEventListener("click", function (Event)
 	{
 		if (!(Event.target instanceof Element) ||
@@ -29,6 +38,120 @@
 			HandleYouTubeActivation(Event, ActivationLink);
 		}
 	});
+
+	/**
+	 * Clips each article citation list taller than CollapseCitationsFactor × the collapsed height and
+	 * adds a "Show all citations" button after it. A list is left open when the page was loaded with
+	 * a link to one of its entries, and opens itself when keyboard focus reaches its clipped part.
+	 */
+	function CollapseLongCitationLists()
+	{
+		const RootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		const CollapsedPx = CollapsedCitationsRem * RootFontPx;
+		const ButtonText = document.querySelector("article[data-show-all-citations-text]")?.dataset.showAllCitationsText
+			|| "Show all citations";
+
+		for (const Citations of document.querySelectorAll("article .citations"))
+		{
+			const List = Citations.querySelector(":scope > ol.citation-list");
+			const Target = GetHashTarget();
+			if (!List || List.scrollHeight < CollapsedPx * CollapseCitationsFactor || (Target && List.contains(Target)))
+			{
+				continue;
+			}
+
+			Citations.dataset.collapsed = "";
+
+			const Button = document.createElement("button");
+			Button.type = "button";
+			Button.className = "citations-expand";
+			Button.dataset.buttonVariant = "ghost";
+			Button.textContent = ButtonText;
+			Button.addEventListener("click", function ()
+			{
+				ExpandCitations(Citations, true);
+			});
+			List.after(Button);
+
+			List.addEventListener("focusin", function (Event)
+			{
+				if (Event.target instanceof Element &&
+					Event.target.getBoundingClientRect().bottom > List.getBoundingClientRect().bottom)
+				{
+					ExpandCitations(Citations, false);
+				}
+			});
+		}
+	}
+
+	/**
+	 * Opens a collapsed citation list and removes its button. When the button was pressed, focus
+	 * moves to the first entry the fade was cutting off, without scrolling, so keyboard users carry
+	 * on reading where the clipped part began instead of being dropped at the top of the page.
+	 * @param {HTMLElement} Citations The .citations block to open.
+	 * @param {boolean} MoveFocus Whether to move focus off the button being removed.
+	 */
+	function ExpandCitations(Citations, MoveFocus)
+	{
+		if (!("collapsed" in Citations.dataset))
+		{
+			return;
+		}
+
+		const List = Citations.querySelector(":scope > ol.citation-list");
+		const VisibleBottom = List ? List.getBoundingClientRect().bottom : 0;
+		const FirstClipped = MoveFocus && List
+			? Array.from(List.children).find(Item => Item.getBoundingClientRect().bottom > VisibleBottom)
+			: null;
+
+		delete Citations.dataset.collapsed;
+		Citations.querySelector(":scope > button.citations-expand")?.remove();
+
+		if (FirstClipped instanceof HTMLElement)
+		{
+			FirstClipped.tabIndex = -1;
+			FirstClipped.focus({ preventScroll: true });
+		}
+	}
+
+	/**
+	 * Opens the collapsed citation list holding the element the URL fragment names (a †N link was
+	 * followed) and scrolls that entry into view, since the browser scrolled to it while clipped.
+	 */
+	function ExpandCitationsForHash()
+	{
+		const Target = GetHashTarget();
+		const Citations = Target?.closest(".citations[data-collapsed]");
+		if (!(Citations instanceof HTMLElement))
+		{
+			return;
+		}
+
+		ExpandCitations(Citations, false);
+		Target.scrollIntoView();
+	}
+
+	/**
+	 * Finds the element named by the current URL fragment.
+	 * @returns {Element | null} The element whose id matches the decoded fragment, or null when there
+	 * is none or the fragment is malformed.
+	 */
+	function GetHashTarget()
+	{
+		if (window.location.hash.length < 2)
+		{
+			return null;
+		}
+
+		try
+		{
+			return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+		}
+		catch
+		{
+			return null;
+		}
+	}
 
 	function HandleHeadingAnchorClick(Event, Anchor)
 	{

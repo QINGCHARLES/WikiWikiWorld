@@ -164,10 +164,45 @@ ol.citation-list {
     }
 }
 
+/* In-text citation marks (†N): smaller than the browser's default superscript, and line-height 0 so
+   a mark never opens up the gap between its line and the one above. Box source footers set their
+   own size further down. */
+sup.citation-ref {
+    font-size: 0.68em;
+    line-height: 0;
+}
+
 sup.citation-ref:target {
     border-radius: var(--shape-xs);
     background-color: var(--color-brand-lime-surface);
     box-shadow: 0 0 0 0.15rem var(--color-brand-lime-surface);
+}
+
+/* Long citation lists: article-view.js clips one taller than about two screens of entries to its
+   first 20rem, fades the clipped edge out, and adds a "Show all citations" button below. Pressing
+   the button, following a link to an entry, or tabbing into the clipped part opens the whole list
+   and removes the button. Without JavaScript, and in print, the full list shows. */
+.citations[data-collapsed] > ol.citation-list {
+    max-block-size: 20rem;
+    overflow: clip;
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+.citations > button.citations-expand {
+    --button-font-size: 0.85rem;
+    display: flex;
+    margin: 0.75rem auto 0;
+}
+
+@media print {
+    .citations[data-collapsed] > ol.citation-list {
+        max-block-size: none;
+        mask-image: none;
+    }
+
+    .citations > button.citations-expand {
+        display: none;
+    }
 }
 
 /* How far floated asides pull into the right margin. --grid-max-width is in ch, and ch resolves

@@ -898,6 +898,7 @@
   <data name="Settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Share" xml:space="preserve"><value>مشاركة</value></data>
   <data name="Short Film" xml:space="preserve"><value>فيلم قصير</value></data>
+  <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>عرض كل التعديلات ←</value></data>
   <data name="Show fewer" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>

@@ -778,6 +778,7 @@
   <data name="Settings" xml:space="preserve"><value>設定</value></data>
   <data name="Share" xml:space="preserve"><value>共有</value></data>
   <data name="Short Film" xml:space="preserve"><value>短編映画</value></data>
+  <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
   <data name="Show fewer" xml:space="preserve"><value>少なく表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
