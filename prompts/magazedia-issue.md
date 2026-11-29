@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 14, 29 November 2026 (issue leads and contents display conventions). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 15, 29 November 2026 (version 14 with the Subtitle rule's remaining clauses: a cover subject, feature, dossier or contents section is not the issue's name, and an ordinal that restates the number is not a milestone). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -314,9 +314,9 @@ Use the issue Eyebrow that matches the publication type (common rules, section 7
 
 `{{Subtitle [text]}}` prints a line beneath the display title. Add one whenever the issue has an identity beyond its number and date that a reader should see first. Each of these calls for one, once the issue itself or a cited source establishes it:
 
-- **The issue's own name:** a title the cover, spine or contents page gives this issue, such as *Extra Fat Premier Issue*, *Issue 02: Icons* or *The Music Issue*. Copy the printed wording. If it is not in the article's language, give the translation here and the original in the lead (common rules, section 5).
+- **The issue's own name:** a title the cover, spine or contents page gives the whole issue, such as *Extra Fat Premier Issue*, *Issue 02: Icons* or *The Music Issue*. Copy the printed wording. A cover star, cover subject, interview or main feature or dossier is not the issue's name, however much of the issue it fills, and nor is a section heading on the contents page. If it is not in the article's language, give the translation here and the original in the lead (common rules, section 5).
 - **Its place in the run:** the first issue (premiere, launch, preview or № 0); the first of a new edition, country edition or series; the first under a new name, publisher or format; the final issue; the last before a rename, hiatus or merger.
-- **A special or milestone issue:** an anniversary, 100th, double, annual, special, commemorative or memorial issue.
+- **A special or milestone issue:** an anniversary, 100th, double, annual, special, commemorative or memorial issue. A number is a milestone only when the issue itself marks it as one, such as a 100th issue presented as such; an ordinal that merely restates the issue's number ("31st issue") is not.
 - **What happened to it:** an issue recalled, pulped, banned, seized, or reprinted after selling out.
 
 Write a short label of a few words, not a sentence: "First issue", "Final issue", "First issue of the Macedonian edition", "100th issue". A printed issue name is used as it stands. When two reasons apply, give the one a reader most needs, or join two briefly with a semicolon: "First issue; withdrawn after a court order".

@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 14 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 31 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 14 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 15 | An article about one issue of a publication, usually from page scans |
 | [write-issue.md](write-issue.md) | 1 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
@@ -41,9 +41,9 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 
 ## Change log
 
-- **29 November 2026 — common 14, issue 14.** Remove zero-padding from page locators. Issue leads identify the issue once and introduce distinctive contents. Contents titles and groups follow language-appropriate title case, and verified author credits carry a byline prefix.
+- **29 November 2026 — issue 15.** The Subtitle rule (section 8, "Eyebrow and Subtitle") closes two misreadings seen on *032c* № 14 and № 31, whose subtitles read "14th issue: 'Cecil Balmond'" and "31st issue: 'Helmut Lang'": an ordinal that merely restates the issue number is not a milestone (only a number the issue itself marks, such as a 100th issue), and a cover subject, main feature, dossier or contents-page section is not the issue's own name. A Subtitle must tell the reader something the display title and cover do not. Final check 11 matches. Version 14 carried only part of this change; version 15 adds the two clauses it lacked.
 
-- **29 November 2026 — issue 13.** The Subtitle rule (section 8, "Eyebrow and Subtitle") closes two misreadings seen on *032c* № 14 and № 31, whose subtitles read "14th issue: 'Cecil Balmond'" and "31st issue: 'Helmut Lang'": an ordinal that merely restates the issue number is not a milestone (only a number the issue itself marks, such as a 100th issue), and a cover subject, main feature, dossier or contents-page section is not the issue's own name. A Subtitle must tell the reader something the display title and cover do not. Final check 11 matches.
+- **29 November 2026 — common 14, issue 14.** Remove zero-padding from page locators. Issue leads identify the issue once and introduce distinctive contents. Contents titles and groups follow language-appropriate title case, and verified author credits carry a byline prefix.
 
 - **29 November 2026 — issue 13.** Cover image sourcing stays on the File article linked from the carousel. Cite cover evidence where it supports a claim in the prose or infobox.
 
