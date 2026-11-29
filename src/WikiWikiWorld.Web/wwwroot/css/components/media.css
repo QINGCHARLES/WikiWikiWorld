@@ -123,9 +123,17 @@ figure:has(.hero-image) + hgroup > .eyebrow {
     }
 }
 
+/* The heading group is wider than the text column and the title is centred in it, so the subtitle is
+   centred too and kept to the text column's measure; left-aligned, it drifted out past the article. */
 .subtitle {
-    margin-block: 0.25rem 0;
-    font-size: 1.15rem;
+    max-inline-size: var(--grid-max-width);
+    margin-block: var(--space-xs) 0;
+    margin-inline: auto;
+    font-size: var(--step-1);
+    font-style: italic;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
     color: var(--color-text-muted);
 }
 

@@ -88,7 +88,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
    `python scripts/wiki_api.py request <prod|dev> PUT api/article/<slug> --json ".local/issue-work/<run-id>/update.json" --prompts common=<N>,issue=<M>`
    Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
 7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
-8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title, the CoverCarousel as the first box, the infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
+8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the CoverCarousel as the first box, the infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
 9. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
 
 ## 9. Clean up and report
