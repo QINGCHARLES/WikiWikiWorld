@@ -233,6 +233,7 @@ html[data-theme="light"] { color-scheme: light; }
 
 :root {
     --grid-max-width: 65ch;
+    --content-max-width: calc(2 * var(--grid-max-width));
     --grid-gutter: var(--space-s-l, clamp(1rem, 0.5625rem + 2.5vw, 2.5rem));
     --grid-columns: 12;
 }

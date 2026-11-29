@@ -3,6 +3,7 @@
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @{
 	ViewData["Title"] = Model.IsEditMode ? L["Editing: {0}", Model.Title ?? string.Empty] : L["Create New Article"];
+	ViewData["WideContent"] = true;
 	Model.AllowSearchEngineIndexingOfPage = !Model.IsEditMode;
 }
 
@@ -261,7 +262,7 @@
 
 <style>
 	.article-editor {
-		max-width: 900px;
+		max-inline-size: var(--content-max-width);
 		margin: 0 auto;
 		padding: var(--grid-gutter);
 	}

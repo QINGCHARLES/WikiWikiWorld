@@ -85,12 +85,11 @@ body > header li {
 }
 
 nav.header {
-    --hero-max-width: calc(2 * var(--grid-max-width));
-    --feather-size: clamp(0px, (100vw - var(--hero-max-width)) * 0.5, 6rem);
+    --feather-size: clamp(0px, (100vw - var(--content-max-width)) * 0.5, 6rem);
     --header-control-height: clamp(2.4rem, 2.15rem + 0.65vw, 2.75rem);
 
     box-sizing: border-box;
-    inline-size: min(100%, var(--hero-max-width));
+    inline-size: min(100%, var(--content-max-width));
     margin-inline: auto;
     padding-block: max(0.85rem, env(safe-area-inset-top)) 0.85rem;
     padding-inline: calc(var(--grid-gutter) + var(--feather-size));
