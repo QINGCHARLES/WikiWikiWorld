@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 10 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 29 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 9 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 10 | An article about one issue of a publication, usually from page scans |
 | [write-issue.md](write-issue.md) | 1 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **28 November 2026 — issue 10.** After *Playboy* (USA) Volume 1, Issue 1 read like a page-by-page inspection log, section 6 gains "Write for a reader": page numbers and evidence locations ("the page 5 imprint", "the masthead lists") stay in the citations unless the position matters; facts are stated, not the act of finding them; the cover gets a sentence or two on what it sold, with the element-by-element inventory left to the AltText; addresses, misprints, inks, colophon marks and full product lists are left out unless they tell the reader something; paragraphs lead with the point, not a category label or a string of participle openers. Section 5's cover rule and final check 7 match.
 
 - **28 November 2026 — issue 9.** Section 8, "Eyebrow and Subtitle", now says when an issue gets a `{{Subtitle}}`: its own printed name (*Extra Fat Premier Issue*), its place in the run (first, final, first of a new edition or under a new name), a special or milestone issue (anniversary, 100th, double, annual, memorial), or what happened to it (recalled, banned, reprinted). It is a short cited label that never repeats the display title, a cover line or a tagline. Previously it was allowed only "when it adds useful identification, such as volume and number", which the display title already shows, so agents rarely used it. Sections 2 and 6, the article order and final check 11 point to the new rule.
 
