@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 12, 28 November 2026 (version 11 with later availability and External links limited to official copies, under the common rules' "Where to find copies"). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 13, 29 November 2026 (cover image sourcing belongs on the linked File article). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -210,7 +210,7 @@ Write neutral, third-person, encyclopedic prose with journalistic clarity. Use t
 
 Begin with a ShortDescription and the issue Eyebrow for the publication type (section 8), followed by a Subtitle when section 8 calls for one, then an unheaded lead. Keep an existing HeaderImage line unchanged (common rules, section 7). The lead identifies the issue and edition using verified date or numbering, links the publication's name to its Magazedia article at the first mention when that article exists (`[*Outlander*](/outlander)`), then summarizes its principal contents and any explicitly established special theme. Do not use the opening to retell the publication's complete history. State straightforward bibliographic facts directly and leave routine evidence identification to citations.
 
-After the lead's first paragraph, the cover comes first: a CoverCarousel of the issue's cover File articles, which you upload from the supplied copy when they do not exist yet (section 8). The `{{Infobox PublicationIssue}}` block for useful supported issue facts follows it. Put citations to their factual source pages outside the directives. A DownloadsBox is optional only for a verified registered download. Never place any of these boxes above the first paragraph (common rules, section 8). Never output empty components or guessed media references.
+After the lead's first paragraph, the cover comes first: a CoverCarousel of the issue's cover File articles, which you upload from the supplied copy when they do not exist yet (section 8). Go straight from the carousel to the `{{Infobox PublicationIssue}}` block for useful supported issue facts. Put the infobox's supporting citations immediately after the infobox. A DownloadsBox is optional only for a verified registered download. Never place any of these boxes above the first paragraph (common rules, section 8). Never output empty components or guessed media references.
 
 Include one IssueContents block when the issue has a readable printed contents listing, unless the user explicitly requests its exclusion. Place it as high as the narrative allows: at the first natural break after the lead's first or second paragraph, normally at the end of the lead and before the first body heading. On wide screens it sits beside the floated cover and infobox, or drops below them when the space is too narrow. Do not leave it at the end of the article. IssueContents supplies its own “In This Issue” heading; do not add a duplicate manual heading. Cite its source pages immediately after the closed block as specified in section 8. If inspection establishes that the issue has no printed contents listing, omit the block silently rather than constructing one from article headings. A missing or unreadable contents page is not evidence that no listing exists.
 
@@ -372,7 +372,9 @@ CoverImage=file:[Verified cover slug] |#| AltText=[Factual accessible descriptio
 }}
 ```
 
-Each item requires `CoverImage`; `AltText` and `Caption` are optional plain text. One cover is valid. Use `|~|` between covers and `|#|` between their properties. Distinguish front and back covers from alternate front-cover editions; do not invent variant names or imply that the supplied set includes every variant. The guide describes Caption as reserved for slide descriptions; keep essential edition identification in cited prose rather than relying on that field alone. Place factual source citations outside the block.
+Each item requires `CoverImage`; `AltText` and `Caption` are optional plain text. One cover is valid. Use `|~|` between covers and `|#|` between their properties. Distinguish front and back covers from alternate front-cover editions; do not invent variant names or imply that the supplied set includes every variant. The guide describes Caption as reserved for slide descriptions; keep essential edition identification in cited prose rather than relying on that field alone.
+
+Each cover links to its File article, which carries the image's source. Do not add citations to the CoverCarousel or put a citation-only paragraph after it. When a cover supports a factual claim about the issue, cite it with that claim in the prose or in the sources after the infobox.
 
 #### Covers from the supplied copy
 
@@ -569,7 +571,7 @@ Use this order, omitting optional elements that lack supported content:
 
 1. ShortDescription, then Eyebrow, then the Subtitle when section 8 calls for one, with any existing HeaderImage line kept where it was.
 2. First paragraph of the unheaded cited lead.
-3. The CoverCarousel of the issue's covers, then the `{{Infobox PublicationIssue}}`, with supporting citations outside them; a verified DownloadsBox when available.
+3. The CoverCarousel of the issue's covers, then the `{{Infobox PublicationIssue}}` and its supporting citations. Add a DownloadsBox when a verified download is available.
 4. Any further lead paragraphs, with IssueContents and its source citations at the first natural break after the lead's first or second paragraph, normally at the end of the lead (section 6).
 5. Prose sections, with IssueCredits and its source citations after the first paragraph of an early body section (section 6), and occasional verified interior images only where useful. Neither IssueContents nor IssueCredits requires an invented wrapper directive or a duplicate prose inventory.
 6. External links, if included.
