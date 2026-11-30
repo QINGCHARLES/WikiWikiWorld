@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 1, 28 November 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
+Version 2, 29 November 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -88,7 +88,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
    `python scripts/wiki_api.py request <prod|dev> PUT api/article/<slug> --json ".local/issue-work/<run-id>/update.json" --prompts common=<N>,issue=<M>`
    Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
 7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
-8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the CoverCarousel as the first box, the infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
+8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the order of the DownloadsBox (when present), CoverCarousel and infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
 9. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
 
 ## 9. Clean up and report

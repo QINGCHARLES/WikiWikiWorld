@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 15, 29 November 2026 (writing from incomplete copies). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 16, 29 November 2026 (download placement on edits and rewrites). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -249,7 +249,7 @@ Write one sentence, "For …, see …." or "Not to be confused with …", linkin
 
 An infobox is a facts box beside the article. Publication articles use `{{Infobox Publication`; issue articles use `{{Infobox PublicationIssue`. Each prompt lists its keys, which match the site's schema exactly.
 
-- Place it after the lead's first paragraph, with a blank line on each side, never above that paragraph. On wide screens the box floats beside the text that follows it, but on phones it appears exactly where it is written, so an infobox written first would open the article with a box instead of text. The same applies to every other side box (CoverCarousel, DownloadsBox).
+- Place it after the lead's first paragraph, with a blank line on each side, never above that paragraph. On wide screens the box floats beside the text that follows it, but on phones it appears exactly where it is written, so an infobox written first would open the article with a box instead of text. The same applies to every other side box (CoverCarousel, DownloadsBox). When editing or rewriting an article that already has a registered download, preserve its hash and put its DownloadsBox first among the side boxes, above even the CoverCarousel.
 - If it would run to more than about a dozen rows, counting each repeated value as a row, split it into two blocks of the same type: the first where a single infobox would go, the second after the first paragraph of the first body section. Divide the fields in the order of the prompt's table, the earlier ones in the first block, and never write the same field in both.
 - Use only the listed keys, spelled exactly as shown. The wiki reports any other key, and a non-repeating key written twice, as an error.
 - Every value restates a fact the article states and cites. Omit a field rather than guess: no `Unknown`, empty values, question marks, or "present" without verified continuity.
