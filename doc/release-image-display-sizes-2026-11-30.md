@@ -66,5 +66,5 @@ revisions of `cover-of-playboy-usa-february-2025` (330, the original from Playbo
 - Backup: `/opt/wiki/data/.db-backups/app.db-20261130T164733Z-1kidodup.db`. Integrity, foreign-key and verification
   checks passed. Both file pages now list only revisions whose files exist; the issue page returns 200.
 - Undo: set `DateDeleted` back to `NULL` for Ids 8 and 9.
-- The whole `byte-volume-1-issue-1-september-1975-cover` file article (no file anywhere) is left for the owner to
-  delete through the site.
+- The whole `byte-volume-1-issue-1-september-1975-cover` file article (no file anywhere) was deleted by the owner
+  through the site; it now returns 404.
