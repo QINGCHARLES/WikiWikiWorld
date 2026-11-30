@@ -35,6 +35,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | Directive | Extension class | Kind | Purpose |
 | --- | --- | --- | --- |
 | `Subtitle` | `SubtitleExtension` | Block metadata | Subtitle beneath the article title |
+| `TitleSuffix` | `TitleSuffixExtension` | Block metadata | Optional phrase after the article title in the HTML head |
 | `ShortDescription` | `ShortDescriptionExtension` | Block metadata | SEO and summary description |
 | `Eyebrow` | `EyebrowExtension` | Block metadata | Article-type label above the title |
 | `Source` | `SourceExtension` | Block metadata | File or image provenance |
@@ -98,6 +99,10 @@ Sets the short description used for summaries and metadata.
 - Metadata key: `ShortDescription`.
 - The first block is used.
 - The directive must be on one line.
+
+### `TitleSuffix`
+
+Write a single line such as `{{TitleSuffix Science Fiction and Publishing History}}` among the article’s top lines. For an article titled *Omni*, this gives the browser title *Omni • Science Fiction and Publishing History - Magazedia*. Supply only the phrase, in plain text. The first top-level directive in the displayed revision supplies the value. A blank value omits the phrase and bullet.
 
 ### `Eyebrow`
 

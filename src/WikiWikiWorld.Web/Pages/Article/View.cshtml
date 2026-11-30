@@ -4,7 +4,7 @@
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @{
 	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
-	ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.PlainTextTitle) ? Model.PlainTextTitle : L["Article Not Found"];
+	ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.PlainTextTitle) ? Model.BrowserTitle : L["Article Not Found"];
 }
 @section PageHead {
 	@if (Model.Head is { } Metadata)

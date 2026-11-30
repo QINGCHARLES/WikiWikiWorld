@@ -81,6 +81,9 @@ public sealed record class RenderedArticle
 	/// <summary>Gets the resolved first cover for public link previews, when suitable.</summary>
 	public CoverCarouselImage? ShareCover { get; init; }
 
+	/// <summary>Gets the first top-level title suffix from the displayed revision.</summary>
+	public string? TitleSuffix { get; init; }
+
 	/// <summary>
 	/// Gets the resolved meta description, if present.
 	/// </summary>
@@ -180,6 +183,7 @@ public sealed class ArticleRenderer(
 			Publication = Publication,
 			ShareLead = IsCurrentArticle ? Publication?.Lead ?? PublicationFacts.ExtractLead(Document) : null,
 			ShareCover = IsCurrentArticle ? Publication?.Cover ?? PublicationFacts.ExtractCover(Document) : null,
+			TitleSuffix = Document.OfType<TitleSuffixBlock>().FirstOrDefault()?.Value,
 			MetaDescription = Document.GetData(ShortDescriptionExtension.DocumentKey) as string,
 			EyebrowLabel = Document.GetData(EyebrowExtension.DocumentKey) as string,
 			Eyebrow = Document.GetData(EyebrowExtension.TypeDocumentKey) as EyebrowType?,

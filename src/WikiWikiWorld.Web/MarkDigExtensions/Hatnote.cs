@@ -127,5 +127,5 @@ public sealed class HatnoteExtension : IMarkdownExtension
 	/// <param name="Block">A top-level block of the article.</param>
 	/// <returns><see langword="true"/> for the short description, eyebrow, header image, subtitle and blank lines.</returns>
 	private static bool IsTopLine(Block Block) =>
-		Block is ShortDescriptionBlock or EyebrowBlock or HeaderImageBlock or SubtitleBlock or BlankLineBlock or LinkReferenceDefinitionGroup;
+		Block is TitleSuffixBlock or ShortDescriptionBlock or EyebrowBlock or HeaderImageBlock or SubtitleBlock or BlankLineBlock or LinkReferenceDefinitionGroup;
 }

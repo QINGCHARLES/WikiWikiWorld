@@ -99,6 +99,9 @@ public sealed class ViewModel(
     /// </summary>
     public string PlainTextTitle { get; private set; } = string.Empty;
 
+	/// <summary>Gets the revision title with its optional editorial phrase for the HTML head.</summary>
+	public string BrowserTitle { get; private set; } = string.Empty;
+
     /// <summary>
     /// Gets whether a specific revision was loaded and is no longer the current one.
     /// </summary>
@@ -448,6 +451,9 @@ public sealed class ViewModel(
 
         string EditUrl = IsPriorRevision ? string.Empty : ArticleUrlHelper.BuildRelativePath(RevisionToRender, "edit");
         RenderedArticle RenderedArticle = await ArticleRenderer.RenderAsync(RevisionToRender, SiteId, Culture, EditUrl, CancellationToken, CategoryPage);
+		BrowserTitle = string.IsNullOrEmpty(RenderedArticle.TitleSuffix)
+			? PlainTextTitle
+			: $"{PlainTextTitle} • {RenderedArticle.TitleSuffix}";
         ArticleRevisionHtml = RenderedArticle.Html;
         Categories = RenderedArticle.Categories;
         HeaderImage = RenderedArticle.HeaderImage;

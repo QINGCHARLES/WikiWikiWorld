@@ -162,6 +162,34 @@ public sealed class MarkdownSafetyTests
 		Assert.Contains("{onclick=", Talk.Body!.TextContent);
 	}
 
+	/// <summary>Checks that title metadata comes from the first standalone revision directive and stays out of body HTML.</summary>
+	/// <param name="Source">Article Markdown including any title directives or examples.</param>
+	/// <param name="Expected">The first recognized phrase, or null when the source only illustrates the syntax.</param>
+	/// <returns>A task that completes after checking the article renderer output.</returns>
+	[Theory]
+	[InlineData("{{TitleSuffix Arts & Culture}}\n{{TitleSuffix Ignored}}", "Arts & Culture")]
+	[InlineData("{{TitleSuffix   }}\n{{TitleSuffix Ignored}}", "")]
+	[InlineData("> {{TitleSuffix Quoted}}", null)]
+	[InlineData("```\n{{TitleSuffix Example}}\n```", null)]
+	[InlineData("{{TitleSuffixExtra Unknown}}", null)]
+	[InlineData("{{TitleSuffix Example}} trailing prose", null)]
+	public async Task ExtractsOnlyStandaloneTitleSuffix(string Source, string? Expected)
+	{
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite("Data Source=:memory:").Options);
+		ArticleRenderer Renderer = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), Options.Create(new SiteConfiguration()), TestInfoboxSchemas.Catalog);
+		ArticleRevision Revision = new() { Title = "Test", UrlSlug = "test", Culture = "en", RevisionReason = "Fixture", Text = Source };
+		RenderedArticle Article = await Renderer.RenderAsync(Revision, 1, "en", "/test/edit", default);
+		Assert.Equal(Expected, Article.TitleSuffix);
+		if (Expected is null)
+		{
+			Assert.Contains("TitleSuffix", Article.Html);
+		}
+		else
+		{
+			Assert.True(string.IsNullOrWhiteSpace(Article.Html));
+		}
+	}
+
 	/// <summary>The real article renderer and final HTML middleware must preserve the policy's guarantees.</summary>
 	/// <returns>Completion after the complete output path passes parsed-DOM assertions.</returns>
 	[Fact]

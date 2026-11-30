@@ -120,6 +120,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 
 		MarkdownPipelineBuilder Builder = new MarkdownPipelineBuilder()
 			.Use(ShortDescExt)
+			.Use(new TitleSuffixExtension())
 			.Use(ImageExt)
 			.Use(HeaderImageExt)
 			.Use(EyebrowExt)

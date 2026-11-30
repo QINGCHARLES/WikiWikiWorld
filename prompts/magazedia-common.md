@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 16, 29 November 2026 (download placement on edits and rewrites). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 17, 30 November 2026 (search-result titles). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -213,6 +213,12 @@ Pull quotes break up a long page and give the reader a voice from the subject it
 
 The first line of the article is exactly one ShortDescription, the second exactly one Eyebrow; the magazine and issue prompts give the ShortDescription's content and any further top lines. The ShortDescription is plain text only: no asterisks, Markdown links, HTML, citations, or nested tags.
 
+**Give the reader a reason to click.** After finishing the article, imagine its title among a page of search results. Someone who already knows the magazine’s name still needs to know why to open this entry. Add one specific, verified angle in the article’s language with `{{TitleSuffix …}}`, on its own line after the other top metadata and before the lead. Write just the phrase. The site builds *Article title • Phrase - Magazedia*.
+
+Choose what the reader can actually find here. For a *Craft* debut issue that documents the project, try `{{TitleSuffix How to Embroider a Skateboard}}`. For a publication with a browsable index, “Index of the First 40 Issues” tells a collector exactly what is available. Verify the count and coverage. If the phrase would fit a dozen similar magazines, find a better detail. Skip generic praise, keyword lists, and teasers that withhold the interesting fact. An exact issue title can stand alone when a suffix adds little.
+
+Aim for **roughly 50–60 characters for the whole HTML title**, counting spaces, separators and the automatic site name. Treat that as an English-language editing guide. Search results fit the available display width, which varies by device and script. Put the most useful words early, keep a strong short title short, and preserve names, editions, dates and issue numbers even when the result runs longer. Use the directive on published articles once the site supports it.
+
 The Eyebrow is **required**. It labels the subject type above the title, and the wiki uses it to classify the article. Use exactly one of these values, in capitals; do not invent others:
 
 | Subject | Publication article | Issue article |
@@ -367,7 +373,7 @@ Do not restate the article, list every source consulted, or describe routine wor
 Before publishing, silently check and correct:
 
 1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details; anything the editor should know is in the Notes for the editor.
-2. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown.
+2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown.
 3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; every non-Latin name in prose is romanized under section 5.
 4. No inline code or code block holds anything but real code or markup being discussed; escaped punctuation renders as intended.
 5. Websites are written as printed; dead ones are unlinked or linked only to a working archive capture at their first mention. YouTube videos and channels use `{{YouTubeLink}}`. No email address or private contact detail remains unless section 6 allows it.
