@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 18, 30 November 2026 (a cover shown outside its own issue article is captioned with its issue). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 19, 30 November 2026 (bullet before the site name in page titles). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -214,7 +214,7 @@ Pull quotes break up a long page and give the reader a voice from the subject it
 
 The first line of the article is exactly one ShortDescription, the second exactly one Eyebrow; the magazine and issue prompts give the ShortDescription's content and any further top lines. The ShortDescription is plain text only: no asterisks, Markdown links, HTML, citations, or nested tags.
 
-**Give the reader a reason to click.** After finishing the article, imagine its title among a page of search results. Someone who already knows the magazine’s name still needs to know why to open this entry. Add one specific, verified angle in the article’s language with `{{TitleSuffix …}}`, on its own line after the other top metadata and before the lead. Write just the phrase. The site builds *Article title • Phrase - Magazedia*.
+**Give the reader a reason to click.** After finishing the article, imagine its title among a page of search results. Someone who already knows the magazine’s name still needs to know why to open this entry. Add one specific, verified angle in the article’s language with `{{TitleSuffix …}}`, on its own line after the other top metadata and before the lead. Write just the phrase. The site builds *Article title • Phrase • Magazedia*.
 
 Choose what the reader can actually find here. For a *Craft* debut issue that documents the project, try `{{TitleSuffix How to Embroider a Skateboard}}`. For a publication with a browsable index, “Index of the First 40 Issues” tells a collector exactly what is available. Verify the count and coverage. If the phrase would fit a dozen similar magazines, find a better detail. Skip generic praise, keyword lists, and teasers that withhold the interesting fact. An exact issue title can stand alone when a suffix adds little.
 

@@ -102,7 +102,7 @@ Sets the short description used for summaries and metadata.
 
 ### `TitleSuffix`
 
-Write a single line such as `{{TitleSuffix Science Fiction and Publishing History}}` among the article’s top lines. For an article titled *Omni*, this gives the browser title *Omni • Science Fiction and Publishing History - Magazedia*. Supply only the phrase, in plain text. The first top-level directive in the displayed revision supplies the value. A blank value omits the phrase and bullet.
+Write a single line such as `{{TitleSuffix Science Fiction and Publishing History}}` among the article’s top lines. For an article titled *Omni*, this gives the browser title *Omni • Science Fiction and Publishing History • Magazedia*. Supply only the phrase, in plain text. The first top-level directive in the displayed revision supplies the value. With a blank or omitted suffix, the title reads *Omni • Magazedia*.
 
 ### `Eyebrow`
 

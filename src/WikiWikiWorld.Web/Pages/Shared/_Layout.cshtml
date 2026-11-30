@@ -33,7 +33,7 @@
 	@* Keep both directives (re: https://news.ycombinator.com/item?id=36112889): width=device-width sets the layout viewport width to the device width across all engines and orientations, while initial-scale=1 locks the initial visual zoom to 1:1 so minor horizontal overflow in wiki content induces scrolling rather than zooming out the entire page. *@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>@ViewData["Title"] - @(!string.IsNullOrWhiteSpace(Model.SiteName) ? Model.SiteName : "Magazedia")</title>
+    <title>@ViewData["Title"] • @(!string.IsNullOrWhiteSpace(Model.SiteName) ? Model.SiteName : "Magazedia")</title>
 	<link rel="stylesheet" href="https://use.typekit.net/kwb1ind.css">
 	@foreach (string StylesheetPath in Stylesheets.GetPaths(Model.SiteId))
 	{

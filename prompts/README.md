@@ -4,7 +4,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 18 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 19 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 31 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 18 | An article about one issue of a publication, usually from page scans |
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **30 November 2026 — common 19.** Page titles use a bullet before the site name, including when the article has no title suffix.
 
 - **30 November 2026 — common 18, issue 18.** Cover captions. On an issue article a single front cover takes no `Caption`: the title already names the issue, and labels such as "Front cover" (as on *Billboard*, August 4, 2012) add nothing. Captions are for telling versions of one issue apart or saying what the image cannot: split-run and edition covers, near-identical reprints and later printings (as with *Playboy* No. 1), flip-book covers, withdrawn or replaced covers, and digital-edition or proof covers. When one cover is captioned, all are. The issue prompt's example no longer captions a lone cover, and step 4 of "Covers from the supplied copy" and final check 10 match. Common section 4 adds the reverse case: a cover shown outside its own issue article, such as in a brand article, is captioned with its issue.
 
