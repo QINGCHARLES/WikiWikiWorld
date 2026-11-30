@@ -4,7 +4,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 19 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 20 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 31 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 18 | An article about one issue of a publication, usually from page scans |
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **30 November 2026 — common 20.** Slugs. Section 2 states the slug rule every article and file follows: the title lowercased, spaces and dashes as single hyphens, `&` as `and`, and every other punctuation mark dropped rather than hyphenated, so *Cook's Illustrated* is `cooks-illustrated`. An agent had created `mary-beth-s-bean-bag-world`, splitting the possessive. Final check 3 checks the article's own slug and any file slugs against it.
 
 - **30 November 2026 — common 19.** Page titles use a bullet before the site name, including when the article has no title suffix.
 

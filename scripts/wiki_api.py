@@ -284,6 +284,34 @@ def IsArticleSave(Method: str, Path_: str, HostOverride: str | None) -> bool:
             and "magazedia" in Host.lower())
 
 
+def SplitApostropheProblem(Method: str, Path_: str, JsonPath: Path | None, Fields: list[str]) -> str | None:
+    """Refuse a new or renamed slug that turns an apostrophe in the title into a hyphen; return an error message, or None.
+
+    The slug rule (common prompt, section 2) drops apostrophes, so "Mary Beth's" becomes "mary-beths". A create
+    (POST api/article/{slug} or api/file/{slug}) is checked against its Title form field; a rename (PUT with a JSON
+    NewUrlSlug) against the JSON Title. Other saves keep their existing slug and are not checked.
+    """
+    Slug, Title = None, None
+    if Method.upper() == "POST":
+        Match = re.match(r"/?api/(?:article|file)/([^/?]+)$", Path_)
+        Slug = urllib.parse.unquote(Match.group(1)) if Match else None
+        Title = next((Field.split("=", 1)[1] for Field in Fields if Field.startswith("Title=")), None)
+    elif Method.upper() == "PUT" and JsonPath is not None:
+        Body = json.loads(JsonPath.read_text(encoding="utf-8-sig"))
+        if isinstance(Body, dict):
+            Slug, Title = Body.get("NewUrlSlug"), Body.get("Title")
+    if not Slug or not Title:
+        return None
+    Slug = Slug.lower().removeprefix("file:")
+    for Word in re.finditer(r"(\w+)['’ʼ](\w+)", Title):
+        Split = f"{Word.group(1)}-{Word.group(2)}".lower()
+        if re.search(rf"(?:^|-){re.escape(Split)}(?:-|$)", Slug):
+            Joined = Slug.replace(Split, Split.replace("-", ""))
+            return (f"The slug {Slug!r} splits {Word.group(0)!r} at its apostrophe. Slugs drop apostrophes rather than "
+                    f"hyphenating them (common prompt, section 2): use {Joined!r}.")
+    return None
+
+
 def Main() -> int:
     """Parse the subcommand and run it."""
     # Article text is UTF-8; without this, Windows writes redirected output in the ANSI code page.
@@ -341,6 +369,10 @@ def Main() -> int:
         f"{Name}={Path(FilePath).read_text(encoding='utf-8')}"
         for Name, FilePath in (FormFile.split("=", 1) for FormFile in Arguments.form_file)
     ]
+    SlugProblem = SplitApostropheProblem(Arguments.method, Arguments.path, Arguments.json, Fields)
+    if SlugProblem:
+        print(SlugProblem, file=sys.stderr)
+        return 2
     return CallApi(
         Arguments.environment,
         Arguments.method,

@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 19, 30 November 2026 (bullet before the site name in page titles). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 20, 30 November 2026 (slugs drop apostrophes and other punctuation rather than hyphenating them). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -28,6 +28,8 @@ The requested name is a starting point, not an instruction: check whether the pu
 - **Publisher prefixes.** A possessive publisher prefix that appeared across a publisher's whole range, such as *Petersen's* on Petersen Publishing titles, is part of the full title but not usually the article title. Title the article by the name readers and the trade used, give the full masthead title in the opening sentence, and keep the prefix only when the publication was generally known by it.
 
 When the article uses a later name than the one requested, or a publication had earlier names, propose a redirect from each former name in the Notes for the editor.
+
+**Slugs.** An article's slug is its title lowercased, with spaces and dashes written as single hyphens and `&` written `and`. Every other punctuation mark is dropped, never turned into a hyphen, so an apostrophe never splits a word: *Cook's Illustrated* is `cooks-illustrated`, *Mary Beth's Bean Bag World* is `mary-beths-bean-bag-world` (not `mary-beth-s-bean-bag-world`), *Truckin'* is `truckin`, and *GQ (UK)* is `gq-uk`. A slug built from another, such as a logo file's `[article slug]-logo`, starts from the corrected article slug. Check the slug against this rule before you create the article; changing it later leaves a redirect behind.
 
 The issue prompt adds the title and slug convention for issue articles.
 
@@ -375,7 +377,7 @@ Before publishing, silently check and correct:
 
 1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details; anything the editor should know is in the Notes for the editor.
 2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown.
-3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; every non-Latin name in prose is romanized under section 5.
+3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; the article's own slug and any file slugs you create follow section 2's slug rule, with no hyphen where an apostrophe was; every non-Latin name in prose is romanized under section 5.
 4. No inline code or code block holds anything but real code or markup being discussed; escaped punctuation renders as intended.
 5. Websites are written as printed; dead ones are unlinked or linked only to a working archive capture at their first mention. YouTube videos and channels use `{{YouTubeLink}}`. No email address or private contact detail remains unless section 6 allows it.
 6. Body paragraphs run 40 to 120 words, and any section over about 500 words, or spanning several eras or themes, is divided into named `###` subsections of at least two paragraphs (section 4).
