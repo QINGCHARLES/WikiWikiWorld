@@ -34,7 +34,7 @@ still exist:
 | 7 | current GQ Style (USA) Spring/Summer 2014 cover, `c56c2f34…/7.jpg` | set to 766 × 960 |
 | 17 | old `header-for-gq-style-usa-summer-2016` revision, legacy flat file `images/8667180e-ca9c-405c-af07-eae70a626e0c.jpg` | set to 2107 × 998 |
 | 1 | current `byte-volume-1-issue-1-september-1975-cover` | no file on live or development (404); left alone |
-| 8, 9 | old Playboy February 2025 cover and header revisions | files gone; left alone |
+| 8, 9 | old Playboy February 2025 cover and header revisions | files gone; marked deleted (below) |
 
 - Applied with `db-update.sh production` from `/home/deploy/db-maintenance/image-dimensions-20261130T163659Z`
   (`update.sql`, `precheck.sql`, `verify.sql`; SHA-256 checked against the staged copies, and the host runner matched
@@ -51,3 +51,20 @@ still exist:
 Pass `ghcr.io/qingcharles/wikiwikiworld:rollback-before-release-20261130T075420Z-cd2c11df1c34` (sha256:a8cd2e4a…) to
 `/home/deploy/update.sh`, then point `latest` at the image that is running. The `*.w{width}.avif` files beside the
 uploads are harmless to the old image and can be left or deleted; the new code remakes any that are missing.
+
+## Dead file revisions marked deleted (production, 16:47Z)
+
+At the owner's request, revisions 8 and 9 (non-current; their files no longer exist) were given
+`DateDeleted = '2026-11-30 16:47:03.000+00:00'`, so file history no longer shows them as broken thumbnails. The current
+revisions of `cover-of-playboy-usa-february-2025` (330, the original from Playboy) and
+`header-for-playboy-usa-february-2025` (324) are untouched.
+
+- Applied with `db-update.sh production` from `/home/deploy/db-maintenance/missing-file-revisions-20261130T164733Z`
+  (hashes checked). The precheck requires both rows to be non-current and undeleted and both files to keep a current
+  revision; it correctly refused the older development copy, where 8 and 9 are still current, and passed on a
+  fixture shaped like production.
+- Backup: `/opt/wiki/data/.db-backups/app.db-20261130T164733Z-1kidodup.db`. Integrity, foreign-key and verification
+  checks passed. Both file pages now list only revisions whose files exist; the issue page returns 200.
+- Undo: set `DateDeleted` back to `NULL` for Ids 8 and 9.
+- The whole `byte-volume-1-issue-1-september-1975-cover` file article (no file anywhere) is left for the owner to
+  delete through the site.
