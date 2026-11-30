@@ -157,6 +157,7 @@ Directives placed near the top of an article to define page metadata and heading
 * [**Display Titles & Logo Tokens** `[[Fallback|#|file-slug]]`](/wiki:display-title) — Multi-line page headings and monochrome, multi-color (`|#|color`), or light/dark (`|~|` / `,`) publication logos.
 * [**Eyebrow Label** `{{Eyebrow}}`](/wiki:eyebrow) — Displays a classification badge above the title (`MAGAZINE`, `MAGAZINEISSUE`, `FRANCHISE`, `ZINE`, `ZINEISSUE`, `JOURNAL`, `JOURNALISSUE`, `NEWSLETTER`, `NEWSLETTERISSUE`, `PERSON`, `PUBLISHER`, `ORGANIZATION`).
 * [**Subtitle** `{{Subtitle}}`](/wiki:subtitle) — Adds an explanatory subtitle beneath the main title heading.
+* [**Title Suffix** `{{TitleSuffix}}`](/wiki:title-suffix) — Add a phrase to the browser title that gives readers a reason to open the article.
 * [**Short Description** `{{ShortDescription}}`](/wiki:short-description) — Summary snippet used for search engines and social cards.
 * [**Header Hero Image** `{{HeaderImage}}`](/wiki:header-image) — Sets the full-width hero header image referencing a file article.
 * [**Source Attribution** `{{Source}}`](/wiki:source) — Records the origin, scanner, or archive URL for media file articles.
@@ -292,6 +293,32 @@ The `TYPE` parameter is case-insensitive and must match one of the following rec
 *Return to the [Formatting Guide](/wiki:formatting).*"""
     },
     {
+        "slug": "wiki:title-suffix",
+        "title": "Wiki: Title Suffix Directive",
+        "display_title": "Wiki: Title Suffix Directive",
+        "text": """Use `{{TitleSuffix}}` to give someone scanning search results a specific reason to open your article. The wiki adds your phrase to the HTML title, which also appears in the browser tab. The article heading uses its [display title](/wiki:display-title). Search engines may choose their own wording.
+
+## Example
+
+For an article titled *Omni* that covers the magazine’s science fiction and publishing history, add this line among the article’s top metadata, before the lead:
+
+```markdown
+{{TitleSuffix Science Fiction and Publishing History}}
+```
+
+The browser title reads **Omni • Science Fiction and Publishing History • Magazedia**. With an empty or omitted suffix, it reads **Omni • Magazedia**. The wiki supplies the article title, separators and site name. Enter only your phrase as plain text on one line. The first top-level directive in the displayed revision supplies the suffix.
+
+## Choosing a phrase
+
+Read the title alongside the [short description](/wiki:short-description). Choose one detail the article delivers, such as a distinctive cover story or an index a collector can browse. “Index of the First 40 Issues” earns its place when readers can actually browse those 40 issues. If the phrase fits a dozen other magazines, look for a more specific detail. An issue title that already answers the likely search can stand alone.
+
+For English, aim for roughly **50–60 characters for the complete title**, including spaces, separators and the site name. This is a flexible editing target. Put the most useful words early and keep the identifying edition, date and issue number even when the title runs longer.
+
+---
+
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
         "slug": "wiki:short-description",
         "title": "Wiki: Short Description Directive",
         "display_title": "Wiki: Short Description Directive",
@@ -320,6 +347,8 @@ The `TYPE` parameter is case-insensitive and must match one of the following rec
 ```markdown
 {{ShortDescription September 1975 inaugural issue of BYTE, covering microcomputer kits and early software.}}
 ```
+
+Pair the description with an optional [title suffix](/wiki:title-suffix) when the title would benefit from a specific detail.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
