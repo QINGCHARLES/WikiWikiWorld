@@ -57,7 +57,46 @@ public sealed class PublicationIssueCoverTests
 		Assert.Contains("/cover-0.jpg", Html);
 		Assert.Contains("alt=\"Cover &quot;0&quot; &amp; &lt;more&gt;\"", Html);
 		Assert.Equal(Count > 1, Html.Contains("class=\"dots\"", StringComparison.Ordinal));
+		Assert.DoesNotContain("cover-caption", Html);
 		Assert.DoesNotContain("<dl>", Html);
+	}
+
+	/// <summary>
+	/// Ensures single-cover and multi-cover carousels render HTML-escaped captions when supplied and omit them when absent.
+	/// </summary>
+	[Fact]
+	public void StandaloneCarouselRendersCaptionsWhenPresent()
+	{
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+			.Use(new CoverCarouselExtension()).Build();
+
+		MarkdownDocument SingleDoc = Markdown.Parse("{{CoverCarousel CoverImage=front}}", Pipeline);
+		CoverCarouselBlock SingleBlock = SingleDoc.Descendants<CoverCarouselBlock>().Single();
+		SingleBlock.CachedCoverImages.Add(new("/cover-single.jpg", "Front cover", "Original <1953> & reprint", "/file:cover-single"));
+
+		using StringWriter SingleWriter = new();
+		HtmlRenderer SingleRenderer = new(SingleWriter);
+		Pipeline.Setup(SingleRenderer);
+		SingleRenderer.Render(SingleDoc);
+		string SingleHtml = SingleWriter.ToString();
+
+		Assert.Contains("<aside class=\"cover-carousel single\"><figure><a href=\"/file:cover-single\"><img src=\"/cover-single.jpg\" alt=\"Front cover\"></a><figcaption class=\"cover-caption\">Original &lt;1953&gt; &amp; reprint</figcaption></figure></aside>", SingleHtml);
+
+		MarkdownDocument MultiDoc = Markdown.Parse("{{CoverCarousel CoverImage=front}}", Pipeline);
+		CoverCarouselBlock MultiBlock = MultiDoc.Descendants<CoverCarouselBlock>().Single();
+		MultiBlock.CachedCoverImages.Add(new("/cover-1.jpg", "Cover 1", "2007 reprint", "/file:cover-1"));
+		MultiBlock.CachedCoverImages.Add(new("/cover-2.jpg", "Cover 2", null, "/file:cover-2"));
+
+		using StringWriter MultiWriter = new();
+		HtmlRenderer MultiRenderer = new(MultiWriter);
+		Pipeline.Setup(MultiRenderer);
+		MultiRenderer.Render(MultiDoc);
+		string MultiHtml = MultiWriter.ToString();
+
+		Assert.Contains("<figure class=\"slide\"><div class=\"slide-media\"><a href=\"/file:cover-1\"><img src=\"/cover-1.jpg\" alt=\"Cover 1\"></a>", MultiHtml);
+		Assert.Contains("</div><figcaption class=\"cover-caption\">2007 reprint</figcaption></figure>", MultiHtml);
+		Assert.Contains("</div></figure>", MultiHtml);
+		Assert.Contains("class=\"dots\"", MultiHtml);
 	}
 
 	/// <summary>

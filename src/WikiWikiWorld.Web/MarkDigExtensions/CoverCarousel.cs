@@ -17,7 +17,7 @@ namespace WikiWikiWorld.Web.MarkdigExtensions;
 /// </summary>
 /// <param name="Slug">The normalized article slug of the cover file.</param>
 /// <param name="AltText">Optional author-supplied alt text. When <see langword="null"/>, the renderer falls back to the article title.</param>
-/// <param name="Caption">Optional author-supplied caption. Currently stored but not rendered.</param>
+/// <param name="Caption">Optional author-supplied caption rendered beneath the cover image.</param>
 public sealed record CoverCarouselEntry(string Slug, string? AltText, string? Caption);
 
 /// <summary>
@@ -25,7 +25,7 @@ public sealed record CoverCarouselEntry(string Slug, string? AltText, string? Ca
 /// </summary>
 /// <param name="ImageUrl">The resolved file URL.</param>
 /// <param name="AltText">The alt text to write into the <c>&lt;img&gt;</c> tag.</param>
-/// <param name="Caption">Optional caption. Currently stored but not rendered.</param>
+/// <param name="Caption">Optional caption rendered beneath the cover image.</param>
 /// <param name="FileArticlePath">The path of the cover's file article, which the rendered cover links to; null when the cover did not resolve.</param>
 public sealed record CoverCarouselImage(string ImageUrl, string AltText, string? Caption, string? FileArticlePath = null);
 
@@ -145,8 +145,12 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 
 		if (Block.CachedCoverImages.Count == 1)
 		{
+			CoverCarouselImage Cover = Block.CachedCoverImages[0];
 			Renderer.Write("<aside class=\"cover-carousel single\">");
-			WriteCover(Renderer, Block.CachedCoverImages[0]);
+			Renderer.Write("<figure>");
+			WriteCover(Renderer, Cover);
+			WriteCaption(Renderer, Cover.Caption);
+			Renderer.Write("</figure>");
 			Renderer.Write("</aside>");
 			return;
 		}
@@ -174,11 +178,28 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 	}
 
 	/// <summary>
-	/// Renders an image carousel using CSS Scroll Snap with JavaScript button navigation
-	/// and a row of page-position dots below.
+	/// Writes an HTML-escaped caption beneath a cover when one is supplied.
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
-	/// <param name="Images">The list of images with URL and alt text.</param>
+	/// <param name="Caption">The optional plain-text caption.</param>
+	private static void WriteCaption(HtmlRenderer Renderer, string? Caption)
+	{
+		if (string.IsNullOrWhiteSpace(Caption))
+		{
+			return;
+		}
+
+		Renderer.Write("<figcaption class=\"cover-caption\">")
+			.WriteEscape(Caption)
+			.Write("</figcaption>");
+	}
+
+	/// <summary>
+	/// Renders an image carousel using CSS Scroll Snap with JavaScript button navigation,
+	/// optional per-slide captions, and a row of page-position dots below.
+	/// </summary>
+	/// <param name="Renderer">The HTML renderer.</param>
+	/// <param name="Images">The list of images with URL, alt text, and optional captions.</param>
 	private static void RenderCarousel(HtmlRenderer Renderer, List<CoverCarouselImage> Images)
 	{
 		int ImageCount = Images.Count;
@@ -190,7 +211,8 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 		{
 			CoverCarouselImage Img = Images[i];
 
-			Renderer.Write("<div class=\"slide\">");
+			Renderer.Write("<figure class=\"slide\">");
+			Renderer.Write("<div class=\"slide-media\">");
 			WriteCover(Renderer, Img);
 
 			if (i > 0)
@@ -208,6 +230,8 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 			}
 
 			Renderer.Write("</div>");
+			WriteCaption(Renderer, Img.Caption);
+			Renderer.Write("</figure>");
 		}
 
 		Renderer.Write("</div>");

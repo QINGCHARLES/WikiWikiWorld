@@ -16,13 +16,35 @@
 .carousel .slide {
     position: relative;
     flex: 0 0 100%;
+    margin: 0;
     scroll-snap-align: start;
+}
+
+.carousel .slide-media {
+    position: relative;
 }
 
 .carousel .slide img {
     width: 100%;
     height: auto;
     display: block;
+}
+
+.cover-carousel figure {
+    margin: 0;
+}
+
+.cover-carousel .cover-caption {
+    padding: 0.65rem 0.9rem 0.75rem;
+    font-family: var(--font-family-san-serif);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    text-align: center;
+    color: rgb(var(--color-white-rgb) / 0.85);
+}
+
+.cover-carousel.carousel .cover-caption {
+    padding-block-end: 0.15rem;
 }
 
 .carousel .slide .nav {

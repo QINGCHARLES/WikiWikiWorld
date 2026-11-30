@@ -532,7 +532,7 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 | --- | --- | --- |
 | `CoverImage` | Yes per item | File article slug; accepts `file:` prefix |
 | `AltText` | No | Plain alt text; falls back to article title, then “Cover” |
-| `Caption` | No | Parsed and stored, but currently not rendered |
+| `Caption` | No | Plain-text caption rendered below the cover image (HTML-escaped) |
 
 - `|~|` starts the next cover item; `|#|` separates properties within that item.
 - Property names are case-insensitive; unknown properties are ignored.

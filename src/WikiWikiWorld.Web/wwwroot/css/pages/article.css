@@ -286,8 +286,7 @@ article > aside:is(.downloads-box, .cover-carousel, .infobox) {
 article > aside.cover-carousel {
     padding: 0;
 
-    & > img,
-    & > a > img {
+    & img {
         display: block;
         inline-size: 100%;
         block-size: auto;
