@@ -186,6 +186,7 @@ Builder.Services.AddScoped<ArticleSearchService>();
 Builder.Services.AddScoped<IArticleRenderer, ArticleRenderer>();
 Builder.Services.AddScoped<PublicationHeadBuilder>();
 Builder.Services.AddSingleton<PublicationShareImageCache>();
+Builder.Services.AddSingleton<ImageDisplaySizeCache>();
 Builder.Services.AddScoped<FileUploadStorageService>();
 Builder.Services.AddScoped<FileMigrationService>();
 Builder.Services.AddScoped<ArticleDomainRedirectService>();
@@ -599,6 +600,9 @@ if (!Directory.Exists(SiteFilesPath))
 {
     Directory.CreateDirectory(SiteFilesPath);
 }
+
+// Makes a missing display size of an uploaded image on first request; the static files below then serve it.
+App.UseMiddleware<ImageDisplaySizeMiddleware>();
 
 App.UseStaticFiles(new StaticFileOptions
 {

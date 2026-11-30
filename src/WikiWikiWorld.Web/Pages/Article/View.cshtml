@@ -38,7 +38,8 @@
 <figure>
 	@if(!string.IsNullOrWhiteSpace(Model.HeaderImage))
 	{
-		<img src="@Model.HeaderImage" alt="@Model.HeaderImageAltText" class="hero-image" data-focus="@Model.HeaderImageFocus" />
+		@* The banner spans min(100vw, the 2 × 65ch content width, about 80rem); it is above the fold, so not lazy. *@
+		<img src="@Model.HeaderImage" srcset="@Model.HeaderImageSrcSet" sizes="@(Model.HeaderImageSrcSet is null ? null : "(max-width: 80rem) 100vw, 80rem")" alt="@Model.HeaderImageAltText" class="hero-image" data-focus="@Model.HeaderImageFocus" />
 	}
 </figure>
 <hgroup>
@@ -299,7 +300,10 @@ else if(Model.DisplayedRevision is not null)
 			<section id="file-info-panel">
 				<figure>
 					<a href="@Model.FileImageUrl">
+						@* The preview fits the article column (about 44rem) and 70vh; the link opens the original. *@
 						<img src="@Model.FileImageUrl"
+							 srcset="@Model.FileImageSrcSet"
+							 sizes="@(Model.FileImageSrcSet is null ? null : "(max-width: 44rem) 100vw, 44rem")"
 							 alt="@Model.PlainTextTitle"
 
 							 loading="eager" />
@@ -408,7 +412,10 @@ else if(Model.DisplayedRevision is not null)
 						{
 							<article class="file-history-item @(Rev.IsCurrent ? "is-current" : "")">
 								<a href="@Rev.FileImageUrl" target="_blank" rel="noopener" title="@L["View full resolution for revision {0}", Rev.Id]">
+									@{ string? RevSrcSet = ImageUrlHelper.BuildSrcSet(Model.SiteId, Rev.CanonicalFileId, Rev.Id, Rev.Filename, Rev.ImageWidthPixels); }
 									<img src="@Rev.FileImageUrl"
+										 srcset="@RevSrcSet"
+										 sizes="@(RevSrcSet is null ? null : "140px")"
 										 alt="@L["{0} (Revision {1})", Model.PlainTextTitle ?? string.Empty, Rev.Id]"
 
 										 loading="lazy" />

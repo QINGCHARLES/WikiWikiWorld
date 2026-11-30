@@ -56,6 +56,12 @@ public sealed record class RenderedArticle
 	public string? HeaderImage { get; init; }
 
 	/// <summary>
+	/// Gets the header image's <c>srcset</c> of smaller display sizes plus the original, or <see langword="null"/> when
+	/// the file has none and the original alone is used.
+	/// </summary>
+	public string? HeaderImageSrcSet { get; init; }
+
+	/// <summary>
 	/// Gets the header image's vertical focus ("top", "center" or "bottom"), or <see langword="null"/> for the default top framing.
 	/// </summary>
 	public string? HeaderImageFocus { get; init; }
@@ -167,6 +173,7 @@ public sealed class ArticleRenderer(
 			Html = CleanupAndStyleArticle(RenderHtml(Document, Pipeline)),
 			Categories = Categories,
 			HeaderImage = Document.GetData(HeaderImageExtension.DocumentKey) as string,
+			HeaderImageSrcSet = Document.GetData(HeaderImageExtension.SrcSetDocumentKey) as string,
 			HeaderImageFocus = Document.GetData(HeaderImageExtension.FocusDocumentKey) as string,
 			HeaderImageAltText = Document.GetData(HeaderImageExtension.AltTextDocumentKey) as string,
 			HeaderImageFileDescription = Document.GetData(HeaderImageExtension.FileDescriptionDocumentKey) as string,

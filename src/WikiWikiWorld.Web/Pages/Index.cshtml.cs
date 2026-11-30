@@ -221,16 +221,16 @@ public sealed class IndexModel(
 		var Files = await Context.FileRevisions
 			.AsNoTracking()
 			.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true && f.DateDeleted == null)
-			.Select(f => new { f.CanonicalFileId, f.Id, f.Filename })
+			.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels })
 			.ToListAsync(CancellationToken);
 
 		Dictionary<string, Guid> ImageArticleLookup = ImageArticles.ToDictionary(
 			a => a.UrlSlug,
 			a => a.CanonicalFileId,
 			StringComparer.OrdinalIgnoreCase);
-		Dictionary<Guid, (int Id, string Filename)> FileLookup = Files.ToDictionary(
+		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = Files.ToDictionary(
 			f => f.CanonicalFileId,
-			f => (f.Id, f.Filename));
+			f => (f.Id, f.Filename, f.ImageWidthPixels));
 
 		Dictionary<string, DisplayTitleHelper.ResolvedLogoFile> Logos = await DisplayTitleHelper.LoadLogosAsync(
 			Candidates.Select(c => c.DisplayTitle), Context, SiteId, Culture, CancellationToken);
@@ -238,7 +238,7 @@ public sealed class IndexModel(
 		{
 			string TitleHtml = DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos);
 			string? TitleFitStyle = DisplayTitleHelper.BuildFitStyle(Candidate.DisplayTitle, Candidate.Title);
-			if (TryResolveImageUrl(SiteId, Candidate.CoverSlug, ImageArticleLookup, FileLookup, out string? CoverUrl))
+			if (TryResolveImageUrl(SiteId, Candidate.CoverSlug, ImageArticleLookup, FileLookup, out string? CoverUrl, out string? CoverSrcSet))
 			{
 				ArticlesWithCovers.Add(new ArticleWithCover(
 					Candidate.Title,
@@ -247,14 +247,15 @@ public sealed class IndexModel(
 					Candidate.DateCreated,
 					Candidate.Kind,
 					TitleHtml,
-					TitleFitStyle));
+					TitleFitStyle,
+					SrcSet: CoverSrcSet));
 				continue;
 			}
 
 			foreach (HeaderImageReference Header in Candidate.Headers)
 			{
 				string NormalizedHeaderSlug = SlugHelper.GenerateSlug(Header.Slug);
-				if (TryResolveImageUrl(SiteId, NormalizedHeaderSlug, ImageArticleLookup, FileLookup, out string? HeaderUrl))
+				if (TryResolveImageUrl(SiteId, NormalizedHeaderSlug, ImageArticleLookup, FileLookup, out string? HeaderUrl, out string? HeaderSrcSet))
 				{
 					ArticlesWithCovers.Add(new ArticleWithCover(
 						Candidate.Title,
@@ -265,7 +266,8 @@ public sealed class IndexModel(
 						TitleHtml,
 						TitleFitStyle,
 						IsHeaderImage: true,
-						ImageFocus: Header.Focus));
+						ImageFocus: Header.Focus,
+						SrcSet: HeaderSrcSet));
 					break;
 				}
 			}
@@ -308,25 +310,29 @@ public sealed class IndexModel(
 	/// <param name="SiteId">The current site identifier.</param>
 	/// <param name="NormalizedSlug">The normalized file-article slug, or <see langword="null"/>.</param>
 	/// <param name="ImageArticleLookup">Lookup from file-article slug to canonical file ID.</param>
-	/// <param name="FileLookup">Lookup from canonical file ID to current file revision ID and filename.</param>
+	/// <param name="FileLookup">Lookup from canonical file ID to current file revision ID, filename and recorded width.</param>
 	/// <param name="ImageUrl">Receives the resolved image URL when found.</param>
+	/// <param name="SrcSet">Receives the image's <c>srcset</c> of display sizes, or <see langword="null"/> when it has none.</param>
 	/// <returns><see langword="true"/> when the image resolved; otherwise <see langword="false"/>.</returns>
 	private static bool TryResolveImageUrl(
 		int SiteId,
 		string? NormalizedSlug,
 		Dictionary<string, Guid> ImageArticleLookup,
-		Dictionary<Guid, (int Id, string Filename)> FileLookup,
-		[System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? ImageUrl)
+		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup,
+		[System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? ImageUrl,
+		out string? SrcSet)
 	{
 		if (!string.IsNullOrEmpty(NormalizedSlug) &&
 			ImageArticleLookup.TryGetValue(NormalizedSlug, out Guid CanonicalFileId) &&
-			FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename) File))
+			FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename, int? WidthPixels) File))
 		{
 			ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, File.Id, File.Filename);
+			SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, CanonicalFileId, File.Id, File.Filename, File.WidthPixels);
 			return true;
 		}
 
 		ImageUrl = null;
+		SrcSet = null;
 		return false;
 	}
 }
@@ -343,6 +349,7 @@ public sealed class IndexModel(
 /// <param name="TitleFitStyle">The article heading's width estimates for fitting title text to the card, when applicable.</param>
 /// <param name="IsHeaderImage"><see langword="true"/> when <paramref name="ImageUrl"/> came from a fallback <c>{{HeaderImage}}</c> rather than a cover.</param>
 /// <param name="ImageFocus">Optional vertical focus (<c>"top"</c>, <c>"center"</c>, or <c>"bottom"</c>) for header images.</param>
+/// <param name="SrcSet">The image's <c>srcset</c> of smaller display sizes plus the original, or <see langword="null"/> when it has none.</param>
 public sealed record ArticleWithCover(
 	string Title,
 	string UrlSlug,
@@ -352,7 +359,8 @@ public sealed record ArticleWithCover(
 	string TitleHtml,
 	string? TitleFitStyle,
 	bool IsHeaderImage = false,
-	string? ImageFocus = null);
+	string? ImageFocus = null,
+	string? SrcSet = null);
 
 /// <summary>Distinguishes publication brands and issues from other articles in the homepage grid.</summary>
 public enum HomeCoverKind

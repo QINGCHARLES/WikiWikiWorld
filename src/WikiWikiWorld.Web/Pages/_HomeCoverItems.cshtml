@@ -13,7 +13,8 @@
 		_ => null
 	};
 	<a href="/@Article.UrlSlug" aria-label="@Article.Title" class="@(Article.IsHeaderImage ? "cover-item cover-item--header" : "cover-item")">
-		<img src="@Article.ImageUrl" alt="" data-focus="@Article.ImageFocus" />
+		@* Grid cells are 12.5–25rem: one column on phones, two on small tablets; header cards span two columns. *@
+		<img src="@Article.ImageUrl" srcset="@Article.SrcSet" sizes="@(Article.SrcSet is null ? null : Article.IsHeaderImage ? "(max-width: 28rem) 100vw, 40rem" : "(max-width: 28rem) 100vw, (max-width: 42rem) 50vw, 20rem")" alt="" data-focus="@Article.ImageFocus" />
 		<span class="cover-title display-title @TitleVariant" style="@Article.TitleFitStyle" aria-hidden="true" data-ignore="true">@Html.Raw(Article.TitleHtml)</span>
 	</a>
 }

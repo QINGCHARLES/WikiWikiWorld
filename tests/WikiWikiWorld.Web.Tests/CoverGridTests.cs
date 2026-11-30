@@ -28,8 +28,8 @@ public sealed class CoverGridTests
 		MarkdownDocument Document = Markdown.Parse("{{CoverGrid\nfirst-issue\nsecond-issue\n}}", Pipeline);
 		CoverGridBlock Block = Document.Descendants<CoverGridBlock>().Single();
 		Block.Culture = Culture;
-		Block.CachedCoverImages.Add(("/first-cover.jpg", "First \"issue\" & <more>", "first-issue"));
-		Block.CachedCoverImages.Add(("/second-cover.jpg", "Second issue", "second-issue"));
+		Block.CachedCoverImages.Add(("/first-cover.jpg", null, "First \"issue\" & <more>", "first-issue"));
+		Block.CachedCoverImages.Add(("/second-cover.jpg", null, "Second issue", "second-issue"));
 
 		using StringWriter Writer = new();
 		HtmlRenderer Renderer = new(Writer);

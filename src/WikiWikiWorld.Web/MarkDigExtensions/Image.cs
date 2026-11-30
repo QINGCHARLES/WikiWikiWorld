@@ -530,15 +530,21 @@ internal static class ImageRenderHelper
 	/// <param name="Node">The resolved image directive node.</param>
 	/// <param name="Article">The resolved file article.</param>
 	/// <param name="File">The resolved current file revision.</param>
+	/// <param name="Sizes">
+	/// The <c>sizes</c> value describing how wide the image is shown, from <see cref="BuildSizes"/>; it lets the browser
+	/// pick a display size from the <c>srcset</c> instead of downloading the original.
+	/// </param>
 	/// <param name="ExtraCssClass">Optional CSS class for inline compatibility.</param>
 	internal static void WriteResolvedImage(
 		HtmlRenderer Renderer,
 		IImageDirectiveNode Node,
 		ArticleRevision Article,
 		FileRevision File,
+		string Sizes,
 		string? ExtraCssClass = null)
 	{
 		string ImageUrl = ImageUrlHelper.BuildImageUrl(Node.SiteId, File.CanonicalFileId, File.Id, File.Filename);
+		string? SrcSet = ImageUrlHelper.BuildSrcSet(Node.SiteId, File.CanonicalFileId, File.Id, File.Filename, File.ImageWidthPixels);
 		string AltText = Node.Alt ?? Article.Title;
 		string LinkMode = ImageDirectiveParser.ResolveLink(Node.Link);
 
@@ -549,6 +555,10 @@ internal static class ImageRenderHelper
 		}
 
 		Renderer.Write($"<img src=\"{WebUtility.HtmlEncode(ImageUrl)}\" alt=\"{WebUtility.HtmlEncode(AltText)}\"");
+		if (SrcSet is not null)
+		{
+			Renderer.Write($" srcset=\"{WebUtility.HtmlEncode(SrcSet)}\" sizes=\"{WebUtility.HtmlEncode(Sizes)}\"");
+		}
 		if (File.ImageWidthPixels is > 0 && File.ImageHeightPixels is > 0)
 		{
 			Renderer.Write($" width=\"{File.ImageWidthPixels.Value.ToString(CultureInfo.InvariantCulture)}\"");
@@ -565,6 +575,27 @@ internal static class ImageRenderHelper
 			Renderer.Write("</a>");
 		}
 	}
+
+	/// <summary>
+	/// Builds the <c>sizes</c> value for a standalone image from its layout and width preset, matching the widths in
+	/// <c>media.css</c> (<c>65ch</c> is treated as about 40rem). It starts with <c>auto</c>, which browsers that support
+	/// it on lazy images replace with the real laid-out width; the rest is the fallback for other browsers.
+	/// </summary>
+	/// <param name="Layout">The normalized layout token from <see cref="ImageDirectiveParser.ResolveLayout"/>.</param>
+	/// <param name="Size">The normalized size preset from <see cref="ImageDirectiveParser.ResolveSize"/>, if any.</param>
+	/// <returns>The <c>sizes</c> attribute value.</returns>
+	internal static string BuildSizes(string Layout, string? Size) => (Layout, Size) switch
+	{
+		(_, "small") => "auto, (max-width: 13rem) 100vw, 13rem",
+		(_, "medium") => "auto, (max-width: 20rem) 100vw, 20rem",
+		(_, "large") => "auto, (max-width: 30rem) 100vw, 30rem",
+		("breakout", _) => "auto, (max-width: 56rem) 100vw, 56rem",
+		("max", _) => "auto, (max-width: 80rem) 100vw, 80rem",
+		_ => InlineSizes
+	};
+
+	/// <summary>The <c>sizes</c> value for inline images and images as wide as the article column.</summary>
+	internal const string InlineSizes = "auto, (max-width: 40rem) 100vw, 40rem";
 
 	/// <summary>Renders short inline Markdown (emphasis and links) safely without wrapping in <c>&lt;p&gt;</c>.</summary>
 	/// <param name="Renderer">The outer HTML renderer.</param>
@@ -630,7 +661,7 @@ public sealed class ImageBlockRenderer(MarkdownPipeline InlinePipeline) : HtmlOb
 		Renderer.Write("<div class=\"article-image__media\">");
 		if (Block.CachedArticle is { CanonicalFileId: not null } Article && Block.CachedFile is { } File)
 		{
-			ImageRenderHelper.WriteResolvedImage(Renderer, Block, Article, File);
+			ImageRenderHelper.WriteResolvedImage(Renderer, Block, Article, File, ImageRenderHelper.BuildSizes(Layout, Size));
 		}
 		else
 		{
@@ -694,7 +725,7 @@ public sealed class ImageInlineRenderer : HtmlObjectRenderer<ImageInline>
 			_ => null
 		};
 
-		ImageRenderHelper.WriteResolvedImage(Renderer, InlineElement, Article, File, CssClass);
+		ImageRenderHelper.WriteResolvedImage(Renderer, InlineElement, Article, File, ImageRenderHelper.InlineSizes, CssClass);
 	}
 }
 

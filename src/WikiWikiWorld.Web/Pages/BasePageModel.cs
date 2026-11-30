@@ -72,6 +72,11 @@ public abstract class BasePageModel : PageModel
 	public string? HeaderImage { get; set; }
 
 	/// <summary>
+	/// Gets or sets the header image's <c>srcset</c> of display sizes, or <see langword="null"/> to use the original alone.
+	/// </summary>
+	public string? HeaderImageSrcSet { get; set; }
+
+	/// <summary>
 	/// Gets or sets the header image's vertical focus ("top", "center" or "bottom"); <see langword="null"/> keeps the default top framing.
 	/// </summary>
 	public string? HeaderImageFocus { get; set; }

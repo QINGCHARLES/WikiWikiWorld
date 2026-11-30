@@ -185,6 +185,12 @@ public sealed class ViewModel(
     public string? FileImageUrl { get; private set; }
 
     /// <summary>
+    /// Gets the file image's <c>srcset</c> of smaller display sizes plus the original, or <see langword="null"/> when it
+    /// has none. The image still links to <see cref="FileImageUrl"/>, the untouched original.
+    /// </summary>
+    public string? FileImageSrcSet { get; private set; }
+
+    /// <summary>
     /// Gets the width of the file image in pixels.
     /// </summary>
     public int FileWidthPx { get; private set; }
@@ -445,6 +451,7 @@ public sealed class ViewModel(
         ArticleRevisionHtml = RenderedArticle.Html;
         Categories = RenderedArticle.Categories;
         HeaderImage = RenderedArticle.HeaderImage;
+        HeaderImageSrcSet = RenderedArticle.HeaderImageSrcSet;
         HeaderImageFocus = RenderedArticle.HeaderImageFocus;
         HeaderImageAltText = RenderedArticle.HeaderImageAltText ?? string.Empty;
         MetaDescription = RenderedArticle.MetaDescription ?? string.Empty;
@@ -504,6 +511,7 @@ public sealed class ViewModel(
             if (TargetFile is not null)
             {
                 FileImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename);
+                FileImageSrcSet = ImageUrlHelper.BuildSrcSet(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename, TargetFile.ImageWidthPixels);
                 FileMimeType = TargetFile.MimeType;
                 FileOriginalFilename = TargetFile.Filename;
                 FileSizeBytes = TargetFile.FileSizeBytes;

@@ -155,6 +155,12 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 	/// </summary>
 	public const string FocusDocumentKey = "HeaderImageFocus";
 
+	/// <summary>
+	/// The key used to store the resolved header image's <c>srcset</c> of display sizes in the document metadata, when
+	/// the file has any (see <see cref="ImageUrlHelper.BuildSrcSet"/>).
+	/// </summary>
+	public const string SrcSetDocumentKey = "HeaderImageSrcSet";
+
 	/// <summary>The key for the resolved header's accessible description, including an explicit empty value.</summary>
 	public const string AltTextDocumentKey = "HeaderImageAltText";
 
@@ -237,12 +243,13 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 		var Files = await Context.FileRevisions
 			.AsNoTracking()
 			.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true && f.DateDeleted == null)
-			.Select(f => new { f.Id, f.CanonicalFileId, f.Filename })
+			.Select(f => new { f.Id, f.CanonicalFileId, f.Filename, f.ImageWidthPixels })
 			.ToListAsync(CancellationToken);
 
-		Dictionary<Guid, (int Id, string Filename)> FileLookup = Files.ToDictionary(f => f.CanonicalFileId, f => (f.Id, f.Filename));
+		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = Files.ToDictionary(f => f.CanonicalFileId, f => (f.Id, f.Filename, f.ImageWidthPixels));
 
 		string? FirstFoundHeaderImage = null;
+		string? FirstFoundHeaderSrcSet = null;
 		string? FirstFoundHeaderFocus = null;
 		string? FirstFoundHeaderAltText = null;
 		string? FirstFoundFileDescription = null;
@@ -259,7 +266,7 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 
 			if (ArticleLookup.TryGetValue(Slug, out var Article) &&
 				Article.CanonicalFileId is { } CanonicalFileId &&
-				FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename) FileInfo))
+				FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename, int? WidthPixels) FileInfo))
 			{
 				string Url = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, FileInfo.Id, FileInfo.Filename);
 
@@ -270,6 +277,7 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 				if (FirstFoundHeaderImage is null)
 				{
 					FirstFoundHeaderImage = Url;
+					FirstFoundHeaderSrcSet = ImageUrlHelper.BuildSrcSet(SiteId, CanonicalFileId, FileInfo.Id, FileInfo.Filename, FileInfo.WidthPixels);
 					FirstFoundHeaderFocus = Block.Focus;
 					FirstFoundFileDescription = GetFileDescription(Article.Title, FileInfo.Filename);
 					FirstFoundHeaderAltText = Block.AltText ?? FirstFoundFileDescription;
@@ -281,6 +289,10 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 		if (FirstFoundHeaderImage is not null)
 		{
 			Document.SetData(DocumentKey, FirstFoundHeaderImage);
+			if (FirstFoundHeaderSrcSet is not null)
+			{
+				Document.SetData(SrcSetDocumentKey, FirstFoundHeaderSrcSet);
+			}
 			if (FirstFoundHeaderAltText is not null)
 			{
 				Document.SetData(AltTextDocumentKey, FirstFoundHeaderAltText);

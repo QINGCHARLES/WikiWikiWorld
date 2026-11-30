@@ -27,9 +27,9 @@ public sealed class CoverGridBlock(BlockParser Parser) : LeafBlock(Parser)
 	public List<string> UrlSlugs { get; } = [];
 
 	/// <summary>
-	/// Gets or sets the cached cover image data (URL, Title, Slug).
+	/// Gets or sets the cached cover image data: URL, <c>srcset</c> of display sizes (null when there are none), title and slug.
 	/// </summary>
-	public List<(string ImageUrl, string Title, string UrlSlug)> CachedCoverImages { get; set; } = [];
+	public List<(string ImageUrl, string? SrcSet, string Title, string UrlSlug)> CachedCoverImages { get; set; } = [];
 
 	/// <summary>
 	/// Records the culture supplied during enrichment; article links use the current host's culture.
@@ -131,19 +131,25 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	/// Renders linked cover figures and captions with root-relative paths, preserving the current culture subdomain.
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
-	/// <param name="CoverImages">The list of cover images with URL, title, and slug.</param>
-	private static void RenderCoverGrid(HtmlRenderer Renderer, List<(string ImageUrl, string Title, string UrlSlug)> CoverImages)
+	/// <param name="CoverImages">The list of cover images with URL, optional <c>srcset</c>, title, and slug.</param>
+	private static void RenderCoverGrid(HtmlRenderer Renderer, List<(string ImageUrl, string? SrcSet, string Title, string UrlSlug)> CoverImages)
 	{
 		Renderer.Write("<div class=\"cover-grid\">");
 
-		foreach ((string ImageUrl, string Title, string UrlSlug) in CoverImages)
+		foreach ((string ImageUrl, string? SrcSet, string Title, string UrlSlug) in CoverImages)
 		{
 			Renderer.Write("<a href=\"/")
 				.WriteEscapeUrl(UrlSlug)
 				.Write("\"><figure>");
 			Renderer.Write("<img src=\"")
 				.WriteEscapeUrl(ImageUrl)
-				.Write("\" alt=\"")
+				.Write("\"");
+			if (SrcSet is not null)
+			{
+				// Grid cells are at least 10rem in an article column of about 40rem: three or four across, two on phones.
+				Renderer.Write(" srcset=\"").WriteEscape(SrcSet).Write("\" sizes=\"auto, (max-width: 30rem) 50vw, 13rem\"");
+			}
+			Renderer.Write(" loading=\"lazy\" decoding=\"async\" alt=\"")
 				.WriteEscape(Title)
 				.Write("\" title=\"")
 				.WriteEscape(Title)
@@ -246,7 +252,7 @@ public sealed class CoverGridExtension : IMarkdownExtension
 		}
 
 		Dictionary<string, Guid> CoverArticleLookup = new(StringComparer.OrdinalIgnoreCase);
-		Dictionary<Guid, (int Id, string Filename)> FileLookup = [];
+		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = [];
 
 		if (CoverImageSlugs.Count > 0)
 		{
@@ -270,12 +276,12 @@ public sealed class CoverGridExtension : IMarkdownExtension
 			var Files = await Context.FileRevisions
 				.AsNoTracking()
 				.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true)
-				.Select(f => new { f.CanonicalFileId, f.Id, f.Filename })
+				.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels })
 				.ToListAsync(CancellationToken);
 
 			FileLookup = Files.ToDictionary(
 				f => f.CanonicalFileId,
-				f => (f.Id, f.Filename));
+				f => (f.Id, f.Filename, f.ImageWidthPixels));
 		}
 
 		foreach (CoverGridBlock Block in GridBlocks)
@@ -284,20 +290,21 @@ public sealed class CoverGridExtension : IMarkdownExtension
 			{
 				if (!ArticleLookup.TryGetValue(UrlSlug, out (string Title, string Text) Article))
 				{
-					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", SharedResource.Text("Missing Article"), UrlSlug));
+					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", null, SharedResource.Text("Missing Article"), UrlSlug));
 					continue;
 				}
 
 				if (ArticleToCoverSlug.TryGetValue(UrlSlug, out string? CoverSlug) &&
 					CoverArticleLookup.TryGetValue(CoverSlug, out Guid CanonicalFileId) &&
-					FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename) File))
+					FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename, int? WidthPixels) File))
 				{
 					string ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, File.Id, File.Filename);
-					Block.CachedCoverImages.Add((ImageUrl, Article.Title ?? "Title", UrlSlug));
+					string? SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, CanonicalFileId, File.Id, File.Filename, File.WidthPixels);
+					Block.CachedCoverImages.Add((ImageUrl, SrcSet, Article.Title ?? "Title", UrlSlug));
 				}
 				else
 				{
-					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", Article.Title ?? "Title", UrlSlug));
+					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", null, Article.Title ?? "Title", UrlSlug));
 				}
 			}
 		}
