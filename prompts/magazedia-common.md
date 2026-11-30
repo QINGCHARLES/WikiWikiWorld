@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 17, 30 November 2026 (search-result titles). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 18, 30 November 2026 (a cover shown outside its own issue article is captioned with its issue). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -116,6 +116,7 @@ Long, unbroken text is hard to read, especially on a phone. Shape the body so a 
 - **Subsections for long sections:** when a `##` section runs past about 500 words, or covers several eras, products or themes, divide it into `###` subsections named for those eras or themes: `### 1980s: the Petersen years`, not `### Part 2`. Use no deeper headings.
 - **No thin subsections:** a `###` subsection holds at least two paragraphs, or one substantial one. Do not give each short paragraph its own heading.
 - Break text with the article's own elements where they fit: a pull quote, a small table where your prompt describes one, an image, or a timeline. Never add one just to fill space.
+- A cover shown anywhere other than its own issue article, such as in a magazine or brand article, has a caption naming the issue it belongs to ("The March 1987 issue"), because nothing else on the page says which issue it is. On its own issue article a cover follows the issue prompt's caption rules.
 
 ## 5. Romanizing names and titles in non-Latin scripts
 
