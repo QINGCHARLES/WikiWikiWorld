@@ -23,8 +23,28 @@ the site now makes 640, 1280 and 1920 px AVIF copies beside each revision on fir
   returned the copy (1280: 217,684 bytes; 1920: 455,229 bytes).
 - About nine hours after the release: container up with zero restarts, 145 copies made by ordinary traffic, no
   leftover `.display-*.tmp` files, and no `fail:`, `crit:` or "Could not make" log lines. Load average 0.08.
-- Not checked in production: how many current images have no recorded width (they keep the plain original; 4 of 193
-  on development).
+
+## Missing image dimensions repaired (production, 16:37Z)
+
+Five live file revisions had no recorded width or height, so they got no `srcset`. The files were measured; only two
+still exist:
+
+| Revision | File | Result |
+| --- | --- | --- |
+| 7 | current GQ Style (USA) Spring/Summer 2014 cover, `c56c2f34…/7.jpg` | set to 766 × 960 |
+| 17 | old `header-for-gq-style-usa-summer-2016` revision, legacy flat file `images/8667180e-ca9c-405c-af07-eae70a626e0c.jpg` | set to 2107 × 998 |
+| 1 | current `byte-volume-1-issue-1-september-1975-cover` | no file on live or development (404); left alone |
+| 8, 9 | old Playboy February 2025 cover and header revisions | files gone; left alone |
+
+- Applied with `db-update.sh production` from `/home/deploy/db-maintenance/image-dimensions-20261130T163659Z`
+  (`update.sql`, `precheck.sql`, `verify.sql`; SHA-256 checked against the staged copies, and the host runner matched
+  the repository). Tested first on a backup-API copy of the development database, including a refused second run.
+- Backup: `/opt/wiki/data/.db-backups/app.db-20261130T163717Z-uedl23df.db`. Integrity, foreign-key and verification
+  checks passed.
+- The GQ Style cover now renders with an `srcset` in the cover grid and on its file page; its 640 px copy is 40,871 bytes.
+- Revision 17's file is still in the pre-migration flat layout, so its revision URL returns 404; the admin
+  File migration page would move it. The four revisions with recorded `FileSizeBytes` of 222,564 are a legacy
+  placeholder (revision 7's file is 223,029 bytes); not changed.
 
 ## Rollback
 
