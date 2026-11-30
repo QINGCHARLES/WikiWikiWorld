@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 20, 30 November 2026 (slugs drop apostrophes and other punctuation rather than hyphenating them). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 21, 30 November 2026 (slugs drop accents from Latin letters). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -29,7 +29,7 @@ The requested name is a starting point, not an instruction: check whether the pu
 
 When the article uses a later name than the one requested, or a publication had earlier names, propose a redirect from each former name in the Notes for the editor.
 
-**Slugs.** An article's slug is its title lowercased, with spaces and dashes written as single hyphens and `&` written `and`. Every other punctuation mark is dropped, never turned into a hyphen, so an apostrophe never splits a word: *Cook's Illustrated* is `cooks-illustrated`, *Mary Beth's Bean Bag World* is `mary-beths-bean-bag-world` (not `mary-beth-s-bean-bag-world`), *Truckin'* is `truckin`, and *GQ (UK)* is `gq-uk`. A slug built from another, such as a logo file's `[article slug]-logo`, starts from the corrected article slug. Check the slug against this rule before you create the article; changing it later leaves a redirect behind.
+**Slugs.** An article's slug is its title lowercased, with spaces and dashes written as single hyphens and `&` written `and`. Every other punctuation mark is dropped, never turned into a hyphen, so an apostrophe never splits a word: *Cook's Illustrated* is `cooks-illustrated`, *Mary Beth's Bean Bag World* is `mary-beths-bean-bag-world` (not `mary-beth-s-bean-bag-world`), *Truckin'* is `truckin`, and *GQ (UK)* is `gq-uk`. Accented Latin letters lose their accents: *Vogue (España)* is `vogue-espana`, *GQ (Türkiye)* is `gq-turkiye`. A slug built from another, such as a logo file's `[article slug]-logo`, starts from the corrected article slug. Check the slug against this rule before you create the article; changing it later leaves a redirect behind.
 
 The issue prompt adds the title and slug convention for issue articles.
 
