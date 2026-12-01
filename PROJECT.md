@@ -56,6 +56,7 @@
 - On a culture-selector root domain with no default culture (the bare `magazedia.com`), a page that has not opted in through `AllowsCultureSelectorRootDomain` answers a plain-text 404 from `BasePageModel` instead of throwing, so probes such as `/wp-login.php` no longer cause 500s. Deployed 2026-11-29 as `release-20261129T072950Z-683d5f7d2532`; see [verification and rollback](doc/release-bare-domain-404-2026-11-29.md).
 - The error page (`Pages/Error.cshtml`) is a standalone document without the shared layout, which needs a resolved site, so a genuine 500 shows the error message instead of an empty response. Deployed 2026-11-29 as `release-20261129T073942Z-ac02e1d0c38a`; see [verification and rollback](doc/release-error-page-2026-11-29.md).
 - New and renamed article slugs may not contain `?`, `#` or `%` (`ArticleUrlHelper.ContainsUrlBreakingCharacter`), because article paths go into links and forms unencoded; the editor and the API refuse them, and existing slugs can still be edited. Deployed 2026-12-01 as `release-20261201T070807Z-efc842c73b0e`; see [verification and rollback](doc/release-slug-url-characters-2026-12-01.md).
+- Saves warn (API and editor) when the display title contains Markdown emphasis such as `*Milk*`, which shows its asterisks because the display title is plain text (`ArticleSaveWarnings.FindInDisplayTitle`). Deployed 2026-12-01 as `release-20261201T184041Z-03c7e982bf46`; see [verification and rollback](doc/release-display-title-warning-2026-12-01.md).
 
 ## HTTP 500 reporting
 
