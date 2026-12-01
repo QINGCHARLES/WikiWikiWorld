@@ -20,7 +20,7 @@ and development checks: [downloads-admin.md](downloads-admin.md).
 3. **Deploy.** Tag `release-20261201T084008Z-3f01e8fd780f`, digest
    `sha256:a17c412fa9a4c842523600985c604cc470e8712951ee8f5b95bbcf7993af9dee`; `latest` points at it. The running image
    was tagged `rollback-before-release-20261201T084008Z-3f01e8fd780f` and the release started through
-   `/home/deploy/update.sh` with the digest at about 08:42Z.
+   `/home/deploy/update.sh` with the digest at 08:41:17Z.
 
 ## Verification (production)
 
