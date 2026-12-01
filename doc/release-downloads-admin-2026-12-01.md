@@ -28,8 +28,8 @@ and development checks: [downloads-admin.md](downloads-admin.md).
 - The en, ja and ar Magazedia home pages, Cinepedia, `032c` and `gq-style-usa` return 200.
 - `/Admin/Downloads`, `/Admin/Downloads/Edit` and `/Admin/UploadQueue` redirect anonymous visitors to sign-in.
 - `gq-style-usa-summer-2017` still shows its download with the same address; `gq-style-usa-summer-2016` still shows the
-  Summer 2017 file, because its article cites that hash (a content error, left for the owner; the Downloads page lists
-  both articles under that record).
+  Summer 2017 file, because its article cited that hash. At the owner's request the box was removed from
+  `gq-style-usa-summer-2016` (as MaggieTheBot, through the API) later that morning; there is no record for the 2016 issue.
 - Read-only check of the live database after the release: `CopyrightStatus` and `DownloadUrlStatus` (column `Status`),
   `PublicationUploadQueueStatuses` and `PublicationUploadCopyrightExemptions` (column `Code`) and `DownloadUrlNotes` have
   exactly the names the new code queries, so the admin pages' lookups match the schema.
