@@ -30,6 +30,13 @@ and development checks: [downloads-admin.md](downloads-admin.md).
 - `gq-style-usa-summer-2017` still shows its download with the same address; `gq-style-usa-summer-2016` still shows the
   Summer 2017 file, because its article cites that hash (a content error, left for the owner; the Downloads page lists
   both articles under that record).
+- Read-only check of the live database after the release: `CopyrightStatus` and `DownloadUrlStatus` (column `Status`),
+  `PublicationUploadQueueStatuses` and `PublicationUploadCopyrightExemptions` (column `Code`) and `DownloadUrlNotes` have
+  exactly the names the new code queries, so the admin pages' lookups match the schema.
+- Five live articles have placeholder boxes that never matched a record (`{{DownloadsBox Hash=a1b2c3…|Description=…}}`
+  and similar made-up hashes): `cinefex-no-1`, `details`, `edge-issue-no-1`, `fruits`, `sneaker-freaker-russia`. They
+  showed "Download file not available." before and after; `/Admin/Downloads` now lists them under "Hashes with no
+  download" (with the `wiki:downloads` help page's `sha256_hash` example). Left for the owner.
 - **Not verified in production:** anything signed in (the pages themselves, saving, the queue). There was no
   administrator sign-in available to the agent. All of it was exercised on development; see
   [downloads-admin.md](downloads-admin.md#verification).
