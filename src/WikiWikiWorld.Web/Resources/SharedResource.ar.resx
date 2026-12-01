@@ -22,6 +22,7 @@
   <data name="A quiet day in this stream. The archive is here whenever inspiration strikes." xml:space="preserve"><value>يوم هادئ في هذا السجل. الأرشيف هنا متى ما جاءك الإلهام.</value></data>
   <data name="A space for contributors to coordinate edits, verify facts, and resolve citations." xml:space="preserve"><value>مساحة للمساهمين لتنسيق التعديلات والتحقق من الحقائق وحل مسائل المراجع.</value></data>
   <data name="A target article must be selected." xml:space="preserve"><value>يجب اختيار مقالة هدف.</value></data>
+  <data name="A URL slug cannot contain ?, # or %, because they break web addresses." xml:space="preserve"><value>لا يمكن أن يحتوي المعرّف النصي على ? أو # أو %، لأنها تُفسد عناوين الويب.</value></data>
   <data name="About this talk page" xml:space="preserve"><value>عن صفحة النقاش هذه</value></data>
   <data name="Account details" xml:space="preserve"><value>تفاصيل الحساب</value></data>
   <data name="Account menu for {0}" xml:space="preserve"><value>قائمة حساب {0}</value></data>
@@ -354,9 +355,9 @@
   <data name="Encyclopedia articles and publication entries" xml:space="preserve"><value>مقالات الموسوعة ومداخل الإصدارات</value></data>
   <data name="Enter a domain, such as example.com." xml:space="preserve"><value>أدخل نطاقًا، مثل example.com.</value></data>
   <data name="Enter a full domain, such as example.com or example.gov.uk, not just a top-level domain." xml:space="preserve"><value>أدخل نطاقًا كاملًا، مثل example.com أو example.gov.uk، وليس نطاقًا من المستوى الأعلى فقط.</value></data>
-  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>أدخل اسم مضيف محددًا تابعًا للحكومة البريطانية، مثل www.gov.uk. توثيق gov.uk يشمل جميع النطاقات الفرعية التابعة له.</value></data>
   <data name="Enter a name for the list." xml:space="preserve"><value>أدخل اسمًا للقائمة.</value></data>
   <data name="Enter a search term to find articles." xml:space="preserve"><value>أدخل عبارة بحث للعثور على المقالات.</value></data>
+  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>أدخل اسم مضيف محددًا تابعًا للحكومة البريطانية، مثل www.gov.uk. توثيق gov.uk يشمل جميع النطاقات الفرعية التابعة له.</value></data>
   <data name="Enter an HTTP or HTTPS image URL." xml:space="preserve"><value>أدخل رابط صورة يبدأ بـ HTTP أو HTTPS.</value></data>
   <data name="Enter bare domain or host without http://" xml:space="preserve"><value>أدخل النطاق أو اسم المضيف دون http://</value></data>
   <data name="Enter its slug, such as {0}, or paste its address." xml:space="preserve"><value>أدخل المعرّف النصي مثل {0}، أو الصق عنوانه.</value></data>
@@ -901,8 +902,8 @@
   <data name="Settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Share" xml:space="preserve"><value>مشاركة</value></data>
   <data name="Short Film" xml:space="preserve"><value>فيلم قصير</value></data>
-  <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>عرض كل التعديلات ←</value></data>
+  <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
   <data name="Show fewer" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>

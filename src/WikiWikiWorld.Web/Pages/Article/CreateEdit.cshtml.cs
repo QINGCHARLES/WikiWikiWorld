@@ -248,6 +248,14 @@ public sealed class CreateEditModel(
 			ErrorMessage = SharedResource.Text("The chosen URL slug conflicts with a reserved system path and cannot be used.");
 			return Page();
 		}
+		// Only a new address is checked, so an article that already has such a slug can still be edited.
+		bool IsNewSlug = !IsEditMode || !string.Equals(UrlSlug, OriginalUrlSlug, StringComparison.OrdinalIgnoreCase);
+		if (IsNewSlug && ArticleUrlHelper.ContainsUrlBreakingCharacter(UrlSlug))
+		{
+			ErrorMessage = SharedResource.Text("A URL slug cannot contain ?, # or %, because they break web addresses.");
+			if (IsEditMode) await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
+			return Page();
+		}
 		EditSummary = EditSummary?.Trim();
 		if (EditSummary?.Length > MaxEditSummaryLength)
 		{

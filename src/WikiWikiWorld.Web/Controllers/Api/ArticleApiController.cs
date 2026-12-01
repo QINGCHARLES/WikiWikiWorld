@@ -118,6 +118,12 @@ public class ArticleApiController(
             {
                 return BadRequest("The new URL slug conflicts with a reserved system path.");
             }
+            // Only a new address is checked, so an article that already has such a slug can still be updated.
+            if (!TargetUrlSlug.Equals(ArticleUrlHelper.NormalizeLookupSlug(UrlSlug), StringComparison.OrdinalIgnoreCase)
+                && ArticleUrlHelper.ContainsUrlBreakingCharacter(TargetUrlSlug))
+            {
+                return BadRequest("A URL slug cannot contain ?, # or %, because they break web addresses.");
+            }
         }
 
         try
@@ -192,6 +198,11 @@ public class ArticleApiController(
         if (string.IsNullOrWhiteSpace(UrlSlug) || string.IsNullOrWhiteSpace(Title) || string.IsNullOrWhiteSpace(Text) || string.IsNullOrWhiteSpace(RevisionReason))
         {
             return BadRequest("UrlSlug, Title, Text, and RevisionReason are required.");
+        }
+
+        if (ArticleUrlHelper.ContainsUrlBreakingCharacter(UrlSlug))
+        {
+            return BadRequest("A URL slug cannot contain ?, # or %, because they break web addresses.");
         }
 
         if (Type == ArticleType.File && (File is null || File.Length == 0))

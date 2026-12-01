@@ -43,6 +43,22 @@ public static class ArticleUrlHelper
 	public const string FileNamespacePrefix = "file:";
 
 	/// <summary>
+	/// Determines whether a slug contains <c>?</c>, <c>#</c> or <c>%</c>, which end or escape a URL path.
+	/// </summary>
+	/// <remarks>
+	/// Article paths are written into links and form actions without percent-encoding, so in such a slug the browser
+	/// reads <c>?</c> as the start of a query string and <c>#</c> as a fragment, and treats <c>%</c> as an escape. The
+	/// article's delete and bookmark forms then post to the wrong address. New and renamed slugs are refused instead;
+	/// existing slugs are left alone.
+	/// </remarks>
+	/// <param name="UrlSlug">The proposed slug.</param>
+	/// <returns><see langword="true"/> when the slug contains one of those characters; otherwise, <see langword="false"/>.</returns>
+	public static bool ContainsUrlBreakingCharacter(string? UrlSlug)
+	{
+		return UrlSlug is not null && UrlSlug.AsSpan().ContainsAny("?#%");
+	}
+
+	/// <summary>
 	/// Determines whether the specified URL slug is restricted because it conflicts with internal paths.
 	/// </summary>
 	/// <param name="UrlSlug">The URL slug to check.</param>

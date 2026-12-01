@@ -22,6 +22,7 @@
   <data name="A quiet day in this stream. The archive is here whenever inspiration strikes." xml:space="preserve"><value>このストリームは今日は静かです。思い立ったときにいつでもどうぞ。</value></data>
   <data name="A space for contributors to coordinate edits, verify facts, and resolve citations." xml:space="preserve"><value>編集の調整、事実の確認、出典の解決のための投稿者向けスペースです。</value></data>
   <data name="A target article must be selected." xml:space="preserve"><value>転送先の記事を選んでください。</value></data>
+  <data name="A URL slug cannot contain ?, # or %, because they break web addresses." xml:space="preserve"><value>URLスラッグには ?、#、% を使えません。Webアドレスが壊れるためです。</value></data>
   <data name="About this talk page" xml:space="preserve"><value>このトークページについて</value></data>
   <data name="Account details" xml:space="preserve"><value>アカウントの詳細</value></data>
   <data name="Account menu for {0}" xml:space="preserve"><value>{0} のアカウントメニュー</value></data>
@@ -319,9 +320,9 @@
   <data name="Encyclopedia articles and publication entries" xml:space="preserve"><value>百科事典の記事と刊行物の項目</value></data>
   <data name="Enter a domain, such as example.com." xml:space="preserve"><value>example.com のようなドメインを入力してください。</value></data>
   <data name="Enter a full domain, such as example.com or example.gov.uk, not just a top-level domain." xml:space="preserve"><value>トップレベルドメインだけでなく、example.com や example.gov.uk のような完全なドメインを入力してください。</value></data>
-  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>www.gov.uk など、英国政府の具体的なホスト名を入力してください。gov.uk を信頼すると、その配下のすべてのホストが対象になります。</value></data>
   <data name="Enter a name for the list." xml:space="preserve"><value>リスト名を入力してください。</value></data>
   <data name="Enter a search term to find articles." xml:space="preserve"><value>記事を探すには検索語を入力してください。</value></data>
+  <data name="Enter a specific UK government host, such as www.gov.uk. Trusting gov.uk would cover the entire namespace." xml:space="preserve"><value>www.gov.uk など、英国政府の具体的なホスト名を入力してください。gov.uk を信頼すると、その配下のすべてのホストが対象になります。</value></data>
   <data name="Enter an HTTP or HTTPS image URL." xml:space="preserve"><value>HTTP または HTTPS の画像URLを入力してください。</value></data>
   <data name="Enter bare domain or host without http://" xml:space="preserve"><value>http:// を付けずにドメインまたはホスト名を入力してください</value></data>
   <data name="Enter its slug, such as {0}, or paste its address." xml:space="preserve"><value>{0} のようなスラッグを入力するか、アドレスを貼り付けてください。</value></data>
@@ -781,8 +782,8 @@
   <data name="Settings" xml:space="preserve"><value>設定</value></data>
   <data name="Share" xml:space="preserve"><value>共有</value></data>
   <data name="Short Film" xml:space="preserve"><value>短編映画</value></data>
-  <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
+  <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
   <data name="Show fewer" xml:space="preserve"><value>少なく表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
   <data name="Show more" xml:space="preserve"><value>もっと見る</value></data>
