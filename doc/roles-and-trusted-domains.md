@@ -10,7 +10,7 @@ permission. Moving a permission to another role is a one-line change there.
 | Member (no role) | Edit, upload, talk, message, bookmark, **propose** trusted domains, delete their own `@user` page | |
 | Senior Editor | `DeleteArticles` | |
 | Moderator | nothing yet | Reserved for conduct tools (hiding talk posts and messages, blocking accounts) |
-| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains` | |
+| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads` | |
 | Bot | nothing extra | Marks automation and API accounts |
 
 | Permission | Gates |
@@ -18,6 +18,7 @@ permission. Moving a permission to another role is a one-line change there.
 | `UseAdminTools` | `/Admin`, `/Admin/Users`, `/Admin/DomainRedirects`, `/Admin/MigrateFiles` (MigrateFiles also keeps its single-operator check) |
 | `DeleteArticles` | The `/{slug}/delete` confirmation page and `DELETE /api/article/{slug}`, except an account's own `@user` page. The article menu and the editor show their delete controls only to accounts that may delete that article (`PermissionService.MayDeleteArticleAsync`). Those controls, and the confirmation page's own button, open one modal "Delete …?" dialog (`Pages/Article/_DeleteArticleDialog.cshtml`, `js/confirm-dialog.js`) with Cancel focused, which posts to `/{slug}/delete`; without JavaScript they fall back to the page. |
 | `ReviewTrustedLinkDomains` | `/Admin/TrustedDomains` (confirm, deny, withdraw), and the pending-count badge on the account menu |
+| `ManageDownloads` | `/Admin/Downloads` (download records, notes, delete and restore) and `/Admin/UploadQueue` (members' submissions, including their passwords); see [downloads-admin.md](downloads-admin.md) |
 
 Permissions are checked against the database on every request (`PermissionService`, cached once per request). A role
 change applies to the account's next request, for cookie and API-token sign-ins alike. Tokens carry no role claims. A

@@ -193,6 +193,7 @@ Builder.Services.AddScoped<ArticleDomainRedirectService>();
 Builder.Services.AddScoped<ArticleLanguageService>();
 Builder.Services.AddSingleton<TrustedLinkDomainList>();
 Builder.Services.AddScoped<TrustedLinkDomainService>();
+Builder.Services.AddScoped<DownloadAdminService>();
 Builder.Services.AddScoped<PermissionService>();
 Builder.Services.AddScoped<UserAdministrationService>();
 Builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();

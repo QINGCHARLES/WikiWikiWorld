@@ -17,7 +17,13 @@ public enum Permission
 	DeleteArticles,
 
 	/// <summary>Confirm, deny or withdraw trusted link domains, which decides whether links to a domain are followed.</summary>
-	ReviewTrustedLinkDomains
+	ReviewTrustedLinkDomains,
+
+	/// <summary>
+	/// Create, edit, delete and annotate download records (what <c>{{DownloadsBox}}</c> shows) and review members' upload
+	/// submissions, including their transfer passwords, under <c>/Admin/Downloads</c> and <c>/Admin/UploadQueue</c>.
+	/// </summary>
+	ManageDownloads
 }
 
 /// <summary>
@@ -30,7 +36,7 @@ public enum Permission
 /// </remarks>
 public static class AppRoles
 {
-	/// <summary>Runs the site: admin tools, trusted-domain review, and everything a Senior Editor can do.</summary>
+	/// <summary>Runs the site: admin tools, trusted-domain review, downloads, and everything a Senior Editor can do.</summary>
 	public const string Administrator = "Administrator";
 
 	/// <summary>Trusted content editor who may delete articles.</summary>
@@ -58,6 +64,7 @@ public static class AppRoles
 		Permission.UseAdminTools => RoleNames.Contains(Administrator),
 		Permission.DeleteArticles => RoleNames.Contains(Administrator) || RoleNames.Contains(SeniorEditor),
 		Permission.ReviewTrustedLinkDomains => RoleNames.Contains(Administrator),
+		Permission.ManageDownloads => RoleNames.Contains(Administrator),
 		_ => false
 	};
 }

@@ -155,7 +155,8 @@ public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
         Renderer.Write("</div>");
 
         // Render download button
-        Renderer.Write($"<a class=\"button\" data-hash=\"{Download.HashSha256}\" href=\"{Download.DownloadUrls}\" target=\"_blank\" rel=\"noopener noreferrer\">");
+        // EnrichAsync only caches records whose address is an absolute http(s) URL; it is still encoded as an attribute value.
+        Renderer.Write($"<a class=\"button\" data-hash=\"{HtmlEscape(Download.HashSha256)}\" href=\"{HtmlEscape(Download.DownloadUrls ?? string.Empty)}\" target=\"_blank\" rel=\"noopener noreferrer\">");
         Renderer.Write("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">");
         Renderer.Write("<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>");
         Renderer.Write("<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" />");
@@ -226,9 +227,26 @@ public class DownloadsBoxExtension : IMarkdownExtension
         }
     }
 
+    /// <summary>The <c>DownloadUrlStatus.Status</c> code of a record that must not be offered.</summary>
+    public const string RejectedStatus = "REJECTED";
+
+    /// <summary>
+    /// Reports whether a stored download address is an absolute http or https URL, the only kind written into the box's link.
+    /// </summary>
+    /// <param name="Address">The stored <see cref="DownloadUrl.DownloadUrls"/> value.</param>
+    /// <returns><see langword="true"/> for a usable web address.</returns>
+    public static bool IsWebAddress(string? Address) =>
+        Uri.TryCreate(Address?.Trim(), UriKind.Absolute, out Uri? Parsed)
+        && (Parsed.Scheme == Uri.UriSchemeHttps || Parsed.Scheme == Uri.UriSchemeHttp);
+
     /// <summary>
     /// Asynchronously fetches download information for all download boxes in the document.
     /// </summary>
+    /// <remarks>
+    /// Hashes are matched in lowercase. Deleted records (by the query filter), records whose status is REJECTED, and records
+    /// without an absolute http or https address are treated as unavailable. If a site still holds more than one active record
+    /// for a hash, the newest is shown rather than failing the page.
+    /// </remarks>
     /// <param name="Document">The markdown document to process.</param>
     /// <param name="Context">The database context.</param>
     /// <param name="SiteId">The current site ID.</param>
@@ -241,13 +259,18 @@ public class DownloadsBoxExtension : IMarkdownExtension
         if (DownloadBlocks.Count == 0) return;
 
         // 2. Gather IDs
-        List<string> Hashes = DownloadBlocks.Select(b => b.Hash).Distinct().ToList();
+        List<string> Hashes = [.. DownloadBlocks.Select(b => b.Hash.ToLowerInvariant()).Distinct()];
 
         // 3. Batch Query downloads
-        Dictionary<string, DownloadUrl> Downloads = await Context.DownloadUrls
+        List<DownloadUrl> Candidates = await Context.DownloadUrls
             .AsNoTracking()
-            .Where(d => d.SiteId == SiteId && Hashes.Contains(d.HashSha256))
-            .ToDictionaryAsync(d => d.HashSha256, CancellationToken);
+            .Where(d => d.SiteId == SiteId && Hashes.Contains(d.HashSha256)
+                && !Context.DownloadUrlStatuses.Any(s => s.Id == d.DownloadUrlStatusId && s.Status == RejectedStatus))
+            .ToListAsync(CancellationToken);
+        Dictionary<string, DownloadUrl> Downloads = Candidates
+            .Where(d => IsWebAddress(d.DownloadUrls))
+            .GroupBy(d => d.HashSha256, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(d => d.DateCreated).ThenByDescending(d => d.Id).First(), StringComparer.Ordinal);
 
         // 4. Batch Query uploader usernames
         List<Guid> UploaderIds = Downloads.Values
@@ -266,7 +289,7 @@ public class DownloadsBoxExtension : IMarkdownExtension
         // 5. Update Blocks
         foreach (DownloadsBoxBlock Block in DownloadBlocks)
         {
-            if (Downloads.TryGetValue(Block.Hash, out DownloadUrl? Data))
+            if (Downloads.TryGetValue(Block.Hash.ToLowerInvariant(), out DownloadUrl? Data))
             {
                 Block.CachedDownload = Data;
                 if (UserNamesById.TryGetValue(Data.UploadedByUserId, out string? UserName))

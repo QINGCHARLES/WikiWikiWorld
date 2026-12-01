@@ -1,0 +1,143 @@
+@page
+@model WikiWikiWorld.Web.Pages.Admin.UploadQueueModel
+@{
+	ViewData["Title"] = L["Upload queue"];
+}
+@functions {
+	/// <summary>Renders a UTC instant as a machine-readable time element with a short local date.</summary>
+	/// <param name="Instant">The instant to show.</param>
+	/// <returns>The time element.</returns>
+	private static Microsoft.AspNetCore.Html.IHtmlContent When(DateTimeOffset Instant) =>
+		new Microsoft.AspNetCore.Html.HtmlString(
+			$"<time datetime=\"{Instant.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)}\">{System.Net.WebUtility.HtmlEncode(Instant.UtcDateTime.ToString("d", CultureInfo.CurrentCulture))}</time>");
+}
+
+<header class="admin-heading">
+	<h1>@L["Upload queue"]</h1>
+	<p>@L["Files members offered at {0}. Download and check each one, then add it as a download.", "/wiki:upload"]</p>
+</header>
+
+<div class="admin-stack">
+	@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+	{
+		<div class="admin-notice" role="status">@Model.SuccessMessage</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+	{
+		<div class="admin-notice" role="alert">@Model.ErrorMessage</div>
+	}
+
+	<nav class="admin-panel admin-status-tabs" aria-label="@L["Submission statuses"]">
+		<ul role="list">
+			@foreach (DownloadLookup Status in Model.Statuses)
+			{
+				<li>
+					<a asp-page="/Admin/UploadQueue" asp-route-status="@Status.Id" aria-current="@(Status.Id == Model.StatusId ? "page" : null)">
+						@L[DownloadLabels.QueueStatus(Status.Code)!] <span class="admin-count">@Model.Queue.CountsByStatus.GetValueOrDefault(Status.Id)</span>
+					</a>
+				</li>
+			}
+		</ul>
+	</nav>
+
+	<section class="admin-panel" aria-labelledby="queue-title">
+		<h2 id="queue-title">@L[DownloadLabels.QueueStatus(Model.Statuses.FirstOrDefault(s => s.Id == Model.StatusId)?.Code) ?? "Upload queue"] <span class="admin-count">@Model.Queue.TotalCount</span></h2>
+		@if (Model.Queue.Items.Count == 0)
+		{
+			<p class="admin-empty">@L["No submissions have this status."]</p>
+		}
+		else
+		{
+			<ul class="admin-proposal-list" role="list">
+				@foreach (UploadQueueItem Item in Model.Queue.Items)
+				{
+					string Prefix = $"submission-{Item.Id}";
+					<li class="admin-proposal admin-submission">
+						<div>
+							<h3>@L["Submission #{0}", Item.Id]</h3>
+							<p><a href="@Item.DownloadUrl" target="_blank" rel="nofollow noopener noreferrer" dir="ltr"><bdi>@Item.DownloadUrl</bdi></a></p>
+							<dl class="admin-facts">
+								@if (Item.Article is DownloadUsage SourceArticle)
+								{
+									<div><dt>@L["Article"]</dt><dd><partial name="Downloads/_DownloadUsageList" model="new List<DownloadUsage> { SourceArticle }" /></dd></div>
+								}
+								<div><dt>@L["Copyright exemption"]</dt><dd>@(DownloadLabels.Exemption(Item.ExemptionCode) is string Exemption ? L[Exemption] : "—")</dd></div>
+								@if (Item.SubmitterNotes is not null)
+								{
+									<div><dt>@L["Member's notes"]</dt><dd>@DownloadLabels.WithLineBreaks(Item.SubmitterNotes)</dd></div>
+								}
+								@if (Item.SitePassword is not null || Item.ArchivePassword is not null)
+								{
+									<div>
+										<dt>@L["Passwords"]</dt>
+										<dd>
+											<details class="admin-secret">
+												<summary>@L["Show passwords"]</summary>
+												@if (Item.SitePassword is not null)
+												{
+													<p>@L["Download site"]: <code dir="ltr">@Item.SitePassword</code></p>
+												}
+												@if (Item.ArchivePassword is not null)
+												{
+													<p>@L["Archive"]: <code dir="ltr">@Item.ArchivePassword</code></p>
+												}
+											</details>
+										</dd>
+									</div>
+								}
+								@if (Item.RejectionReason is not null)
+								{
+									<div><dt>@L["Reason given"]</dt><dd>@DownloadLabels.WithLineBreaks(Item.RejectionReason)</dd></div>
+								}
+							</dl>
+							<small class="admin-proposal-meta">
+								<span>@L["Submitted by"] @(Item.SubmittedBy ?? "—")</span> @When(Item.DateCreated)
+								<span lang="en" dir="ltr">@Item.Culture</span>
+								@if (Item.LastUpdatedBy is not null && Item.DateStatusChanged is DateTimeOffset Changed)
+								{
+									<span>@L["Last reviewed by {0}", Item.LastUpdatedBy]</span> @When(Changed)
+								}
+							</small>
+						</div>
+						<details class="admin-proposal-review" open="@(Item.ReviewerNotes is not null)">
+							<summary class="button">@L["Review"]</summary>
+							<form method="post" asp-page-handler="Review" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber > 1 ? Model.PageNumber : null)">
+								<input type="hidden" name="Id" value="@Item.Id" />
+								<label for="@Prefix-status">@L["Status"]</label>
+								<select id="@Prefix-status" name="NewStatusId">
+									@foreach (DownloadLookup Status in Model.Statuses)
+									{
+										<option value="@Status.Id" selected="@(Status.Id == Item.StatusId)">@L[DownloadLabels.QueueStatus(Status.Code)!]</option>
+									}
+								</select>
+								<label for="@Prefix-notes">@L["Reviewer notes (not shown to the member)"]</label>
+								<textarea id="@Prefix-notes" name="ReviewerNotes" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Item.ReviewerNotes</textarea>
+								<label for="@Prefix-reason">@L["Reason for rejecting (required to reject)"]</label>
+								<textarea id="@Prefix-reason" name="RejectionReason" rows="2" maxlength="@DownloadAdminService.MaxNoteLength">@Item.RejectionReason</textarea>
+								<div class="admin-actions">
+									<button type="submit" class="button" data-button-variant="primary">@L["Save review"]</button>
+									<a class="button" asp-page="/Admin/Downloads/Edit" asp-route-fromqueue="@Item.Id">@L["Add as download"]</a>
+								</div>
+							</form>
+						</details>
+					</li>
+				}
+			</ul>
+		}
+
+		@if (Model.PageCount > 1)
+		{
+			<nav class="admin-pagination" aria-label="@L["Submission pages"]">
+				@if (Model.PageNumber > 1)
+				{
+					<a class="button" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
+				}
+				<span>@L["Page {0} of {1}", Model.PageNumber, Model.PageCount]</span>
+				@if (Model.PageNumber < Model.PageCount)
+				{
+					<a class="button" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
+				}
+			</nav>
+		}
+	</section>
+</div>

@@ -315,12 +315,14 @@ Looks up a download record by SHA-256 hash and renders its filename, human-reada
 
 | Parameter | Required | Features |
 | --- | --- | --- |
-| SHA-256 hash | Yes | Exact value used to look up `DownloadUrl.HashSha256` for the current site |
+| SHA-256 hash | Yes | Matched, lowercased, against `DownloadUrl.HashSha256` for the current site |
 
-- The parser requires a non-empty value but does not independently enforce hexadecimal characters or a 64-character length.
-- A missing database record renders “Download file not available.”
-- A resolved record displays the filename and a base-1024 size from bytes through TB.
-- The download opens in a new tab with `rel="noopener noreferrer"`.
+- The parser requires a non-empty value but does not independently enforce hexadecimal characters or a 64-character length. Write the hash alone: the old `Hash=…|Description=…` form never matches a record.
+- The box shows “Download file not available.” when no active record has the hash, when the record is deleted or its status is REJECTED, or when its address is not an absolute http or https URL.
+- Each site holds at most one active record per hash (`UX_DownloadUrls_SiteId_HashSha256_Active`); if an older database still had two, the newest is shown.
+- A resolved record displays the filename, a base-1024 size from bytes through TB, and "Provided by" its uploader.
+- The download opens in a new tab with `rel="noopener noreferrer"`; the address is HTML-encoded in the link.
+- Administrators add and edit records at `/Admin/Downloads` ([doc/downloads-admin.md](doc/downloads-admin.md)), which also lists the articles citing each hash and the hashes articles cite that no record has.
 
 ### `PullQuote`
 

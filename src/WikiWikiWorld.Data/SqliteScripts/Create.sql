@@ -199,6 +199,7 @@ CREATE TABLE DownloadUrls (
 );
 
 CREATE INDEX IX_DownloadUrls_SiteId_HashSha256 ON DownloadUrls (SiteId, HashSha256);
+CREATE UNIQUE INDEX UX_DownloadUrls_SiteId_HashSha256_Active ON DownloadUrls (SiteId, HashSha256) WHERE DateDeleted IS NULL;
 
 CREATE TABLE DownloadUrlNotes (
     Id INTEGER NOT NULL CONSTRAINT PK_DownloadUrlNotes PRIMARY KEY AUTOINCREMENT,

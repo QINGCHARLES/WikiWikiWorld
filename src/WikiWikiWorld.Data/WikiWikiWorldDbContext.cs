@@ -254,15 +254,22 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasQueryFilter(SoftDeleteFilter, e => e.DateDeleted == null);
 			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
 			b.HasIndex(e => new { e.SiteId, e.HashSha256 });
+			// One active record per file hash on a site, so {{DownloadsBox <hash>}} is unambiguous. Deleted records may repeat it.
+			b.HasIndex(e => new { e.SiteId, e.HashSha256 }, "UX_DownloadUrls_SiteId_HashSha256_Active")
+				.IsUnique()
+				.HasFilter("DateDeleted IS NULL");
 		});
 
+		// The lookup tables are singular in the schema (Create.sql), unlike their DbSet names.
 		Builder.Entity<CopyrightStatus>(b =>
 		{
+			b.ToTable("CopyrightStatus");
 			b.HasKey(e => e.Id);
 		});
 
 		Builder.Entity<DownloadUrlStatus>(b =>
 		{
+			b.ToTable("DownloadUrlStatus");
 			b.HasKey(e => e.Id);
 		});
 

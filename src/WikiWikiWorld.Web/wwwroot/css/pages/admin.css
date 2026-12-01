@@ -522,3 +522,82 @@ html[data-theme="dark"] .admin-layout { color-scheme: dark; }
 	.admin-tool-list .admin-status { margin-inline-start: 3.375rem; }
 	.admin-tool-list .admin-directional { margin-inline-start: auto; }
 }
+
+/* Downloads and the upload queue (/Admin/Downloads, /Admin/UploadQueue). */
+.admin-panel-padded { padding: 0 1.25rem 1.25rem; }
+.admin-panel-padded > h2 { padding-inline: 0; }
+.admin-panel-padded > p:first-of-type { margin-block-start: 0; }
+.admin-panel-intro { margin: 0; padding: 0 1.25rem 0.75rem; color: var(--admin-muted); }
+.admin-back { margin-block: 0 0.5rem; font-size: 0.875rem; }
+.admin-panel-padded .admin-confirm { inline-size: fit-content; max-inline-size: 100%; }
+.admin-count {
+	display: inline-block;
+	min-inline-size: 1.5rem;
+	padding: 0 0.4rem;
+	border-radius: 999px;
+	background: var(--admin-subtle);
+	color: var(--admin-muted);
+	font-size: 0.8125rem;
+	font-weight: 650;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.admin-layout .admin-checkbox { display: flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; margin: 0; font-weight: 500; }
+.admin-checkbox input { inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--admin-primary); }
+
+.admin-download-table th small { display: block; margin-block-start: 0.125rem; color: var(--admin-muted); font-weight: 400; }
+.admin-download-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-usage-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.admin-usage-list small { color: var(--admin-muted); }
+.admin-unmatched-list { margin: 0; padding: 0 1.25rem 1.25rem; list-style: none; display: grid; gap: 0.75rem; }
+.admin-unmatched-list code { display: block; overflow-wrap: anywhere; font-size: 0.8125rem; }
+
+.admin-download-form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: 1rem 1.25rem;
+}
+.admin-download-form .admin-field-wide { grid-column: 1 / -1; }
+.admin-download-form small, .admin-note-list small, .admin-actions small { display: block; margin-block-start: 0.25rem; color: var(--admin-muted); font-size: 0.8125rem; }
+.admin-download-form input[readonly] { background: var(--admin-subtle); }
+.admin-download-form code { overflow-wrap: anywhere; }
+
+.admin-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0; }
+.admin-facts > div { display: contents; }
+.admin-facts dt { color: var(--admin-muted); font-size: 0.875rem; }
+.admin-facts dd { margin: 0; overflow-wrap: anywhere; }
+.admin-secret summary { cursor: pointer; color: var(--admin-link); min-block-size: 2rem; align-content: center; }
+.admin-secret p { margin-block: 0.25rem; }
+
+.admin-note-form { display: grid; gap: 0.5rem; margin-block-end: 1rem; }
+.admin-note-form label { margin: 0; }
+.admin-note-list { margin: 0; padding: 0; list-style: none; }
+.admin-note-list li { padding-block: 0.75rem; border-block-start: 1px solid var(--admin-border); }
+.admin-note-list p { margin: 0; overflow-wrap: anywhere; }
+
+.admin-status-tabs ul { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0.5rem; list-style: none; }
+.admin-layout .admin-status-tabs a {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 2.75rem;
+	padding-inline: 0.875rem;
+	border-radius: calc(var(--admin-radius) - 0.25rem);
+	color: inherit;
+	text-decoration: none;
+	font-weight: 600;
+}
+.admin-layout .admin-status-tabs [aria-current="page"] { background: var(--admin-subtle); color: var(--admin-link); }
+.admin-panel > h2 .admin-count { margin-inline-start: 0.25rem; vertical-align: middle; }
+
+.admin-submission { grid-template-columns: minmax(0, 1fr) minmax(min-content, 20rem); padding-inline: 1.25rem; }
+.admin-submission .admin-proposal-review form { display: grid; gap: 0.5rem; }
+.admin-submission .admin-proposal-review label { margin: 0.25rem 0 0; }
+
+@media (max-width: 48rem) {
+	.admin-panel-padded { padding-inline: 0.875rem; }
+	.admin-submission { grid-template-columns: minmax(0, 1fr); padding-inline: 0.875rem; }
+	.admin-submission .admin-proposal-review { grid-column: 1; }
+	.admin-facts { grid-template-columns: minmax(0, 1fr); }
+	.admin-facts dd { margin-block-end: 0.375rem; }
+}

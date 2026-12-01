@@ -1,0 +1,29 @@
+@model IReadOnlyList<WikiWikiWorld.Web.Services.DownloadUsage>
+@using WikiWikiWorld.Web.Configuration
+@inject SiteResolverService Sites
+@*
+	Links to the articles that cite a download, each on its own language's host (an article in another language has a
+	different subdomain). Falls back to a relative path if the site's domain cannot be worked out from this request.
+*@
+@{
+	(int SiteId, string CurrentCulture) = Sites.ResolveSiteAndCulture();
+	SiteInfo? Site = Sites.GetSite(SiteId);
+	string? RootDomain = null;
+	try
+	{
+		RootDomain = Site is null ? null : SiteCultureHelper.GetRootDomain(Site, Context.Request.Host.Host);
+	}
+	catch (InvalidOperationException)
+	{
+	}
+}
+<ul class="admin-usage-list" role="list">
+	@foreach (WikiWikiWorld.Web.Services.DownloadUsage Usage in Model)
+	{
+		string Path = ArticleUrlHelper.BuildArticlePath(Usage.UrlSlug, Usage.Type);
+		string Href = Site is not null && RootDomain is not null && Usage.Culture != CurrentCulture
+			? SiteCultureHelper.BuildCultureOrigin(Site, RootDomain, Context.Request.Scheme, Context.Request.Host.Port, Usage.Culture) + Path
+			: Path;
+		<li><a href="@Href">@Usage.Title</a> <small lang="en" dir="ltr">@Usage.Culture</small></li>
+	}
+</ul>

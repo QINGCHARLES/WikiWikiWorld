@@ -1,0 +1,212 @@
+@page
+@model WikiWikiWorld.Web.Pages.Admin.Downloads.EditModel
+@{
+	ViewData["Title"] = Model.IsNew ? L["Add download"] : L["Edit download"];
+	DownloadUrl? Record = Model.Detail?.Record;
+	bool IsDeleted = Record?.DateDeleted is not null;
+}
+@functions {
+	/// <summary>Renders a UTC instant as a machine-readable time element with a short local date and time.</summary>
+	/// <param name="Instant">The instant to show.</param>
+	/// <returns>The time element.</returns>
+	private static Microsoft.AspNetCore.Html.IHtmlContent When(DateTimeOffset Instant) =>
+		new Microsoft.AspNetCore.Html.HtmlString(
+			$"<time datetime=\"{Instant.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)}\">{System.Net.WebUtility.HtmlEncode(Instant.UtcDateTime.ToString("g", CultureInfo.CurrentCulture))}</time>");
+}
+
+<header class="admin-heading">
+	<p class="admin-back"><a asp-page="/Admin/Downloads/Index">@L["All downloads"]</a></p>
+	<h1>@(Model.IsNew ? L["Add download"] : L["Edit download"])</h1>
+	@if (Record is not null)
+	{
+		<p><bdi>@Record.Filename</bdi></p>
+	}
+</header>
+
+<div class="admin-stack">
+	@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+	{
+		<div class="admin-notice" role="status">@Model.SuccessMessage</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+	{
+		<div class="admin-notice" role="alert">@Model.ErrorMessage</div>
+	}
+	@if (IsDeleted)
+	{
+		<div class="admin-notice" role="alert">@L["This download is deleted. Articles citing it say the file is not available."]</div>
+	}
+
+	@if (Model.FromQueue is UploadQueueItem Submission)
+	{
+		<section class="admin-panel admin-panel-padded" aria-labelledby="from-queue-title">
+			<h2 id="from-queue-title">@L["From submission #{0}", Submission.Id]</h2>
+			<p>@L["Download the file from the member's address, check it, and enter its details below. The box will credit the member as its provider."]</p>
+			<dl class="admin-facts">
+				<div><dt>@L["Submitted by"]</dt><dd>@(Submission.SubmittedBy ?? "—")</dd></div>
+				<div><dt>@L["Address"]</dt><dd><a href="@Submission.DownloadUrl" target="_blank" rel="nofollow noopener noreferrer"><bdi>@Submission.DownloadUrl</bdi></a></dd></div>
+				@if (Submission.Article is DownloadUsage SourceArticle)
+				{
+					<div><dt>@L["Article"]</dt><dd><partial name="_DownloadUsageList" model="new List<DownloadUsage> { SourceArticle }" /></dd></div>
+				}
+			</dl>
+			<p><a asp-page="/Admin/UploadQueue" asp-route-status="@Submission.StatusId">@L["Back to the upload queue"]</a></p>
+		</section>
+	}
+
+	<section class="admin-panel admin-panel-padded" aria-labelledby="details-title">
+		<h2 id="details-title">@L["Details"]</h2>
+		<form method="post" asp-page-handler="Save" asp-route-id="@Model.Id" asp-route-fromqueue="@Model.FromQueueId" class="admin-download-form">
+			<div class="admin-field-wide">
+				<label for="HashSha256">@L["SHA-256 hash"]</label>
+				@if (Model.IsNew)
+				{
+					<input id="HashSha256" name="HashSha256" value="@Model.HashSha256" required minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}"
+						autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="hash-help" />
+					<small id="hash-help">@L["64 hexadecimal digits. Articles cite the download as {{DownloadsBox <hash>}}, so it cannot be changed later."]</small>
+				}
+				else
+				{
+					<input id="HashSha256" value="@Model.HashSha256" readonly dir="ltr" aria-describedby="hash-fixed-help" />
+					<small id="hash-fixed-help">@L["Articles cite this hash, so it cannot be changed. Add a new download for a different file."]</small>
+					<p><code dir="ltr">{{DownloadsBox @Model.HashSha256}}</code></p>
+				}
+			</div>
+			<div>
+				<label for="Filename">@L["Filename"]</label>
+				<input id="Filename" name="Filename" value="@Model.Filename" required maxlength="@DownloadAdminService.MaxFieldLength" aria-describedby="filename-help" />
+				<small id="filename-help">@L["Shown in the box, such as GQ Style (USA) - Summer 2017.pdf."]</small>
+			</div>
+			<div>
+				<label for="OriginalFilename">@L["Original filename (optional)"]</label>
+				<input id="OriginalFilename" name="OriginalFilename" value="@Model.OriginalFilename" maxlength="@DownloadAdminService.MaxFieldLength" />
+			</div>
+			<div>
+				<label for="MimeType">@L["MIME type"]</label>
+				<input id="MimeType" name="MimeType" value="@Model.MimeType" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" />
+			</div>
+			<div>
+				<label for="FileSizeBytes">@L["Size in bytes"]</label>
+				<input id="FileSizeBytes" name="FileSizeBytes" type="number" min="1" step="1" value="@Model.FileSizeBytes" required inputmode="numeric" />
+			</div>
+			<div class="admin-field-wide">
+				<label for="DownloadUrl">@L["Download address"]</label>
+				<input id="DownloadUrl" name="DownloadUrl" type="url" value="@Model.DownloadUrl" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" aria-describedby="address-help" />
+				<small id="address-help">@L["The http or https address the Download button opens."]</small>
+			</div>
+			<div>
+				<label for="DownloadUrlStatusId">@L["Status"]</label>
+				<select id="DownloadUrlStatusId" name="DownloadUrlStatusId" aria-describedby="status-help">
+					<option value="">@L["Not set"]</option>
+					@foreach (DownloadLookup Status in Model.Lookups.Statuses)
+					{
+						<option value="@Status.Id" selected="@(Model.DownloadUrlStatusId == Status.Id)">@L[DownloadLabels.Status(Status.Code)!]</option>
+					}
+				</select>
+				<small id="status-help">@L["A Rejected download is not offered in articles."]</small>
+			</div>
+			<div>
+				<label for="CopyrightStatusId">@L["Copyright"]</label>
+				<select id="CopyrightStatusId" name="CopyrightStatusId">
+					<option value="">@L["Not set"]</option>
+					@foreach (DownloadLookup Copyright in Model.Lookups.Copyrights)
+					{
+						<option value="@Copyright.Id" selected="@(Model.CopyrightStatusId == Copyright.Id)">@L[DownloadLabels.Copyright(Copyright.Code)!]</option>
+					}
+				</select>
+			</div>
+			<div>
+				<label for="Quality">@L["Quality"]</label>
+				<select id="Quality" name="Quality">
+					<option value="">@L["Not assessed"]</option>
+					@for (int Level = 1; Level <= 5; Level++)
+					{
+						<option value="@Level" selected="@(Model.Quality == Level)">@L["{0} of 5", Level]</option>
+					}
+				</select>
+			</div>
+			<div>
+				<label for="IsComplete">@L["Complete issue"]</label>
+				<select id="IsComplete" name="IsComplete">
+					<option value="">@L["Not known"]</option>
+					<option value="true" selected="@(Model.IsComplete == "true")">@L["Yes"]</option>
+					<option value="false" selected="@(Model.IsComplete == "false")">@L["No"]</option>
+				</select>
+			</div>
+			<div>
+				<label for="NeedsOcr">@L["Needs OCR"]</label>
+				<select id="NeedsOcr" name="NeedsOcr">
+					<option value="">@L["Not known"]</option>
+					<option value="true" selected="@(Model.NeedsOcr == "true")">@L["Yes"]</option>
+					<option value="false" selected="@(Model.NeedsOcr == "false")">@L["No"]</option>
+				</select>
+			</div>
+			<div class="admin-field-wide">
+				<label for="Description">@L["Description for administrators (optional)"]</label>
+				<textarea id="Description" name="Description" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Model.Description</textarea>
+			</div>
+			<div class="admin-actions admin-field-wide">
+				<button type="submit" class="button" data-button-variant="primary">@(Model.IsNew ? L["Add download"] : L["Save Changes"])</button>
+				@if (Record is not null)
+				{
+					<small>@L["Provided by {0}", Model.Detail!.UploadedByUserName ?? "—"] · @L["Created"] @When(Record.DateCreated)@if (Record.DateModified is DateTimeOffset Modified) { <text> · @L["Changed"] @When(Modified)</text> }</small>
+				}
+			</div>
+		</form>
+	</section>
+
+	@if (Record is not null)
+	{
+		<section class="admin-panel admin-panel-padded" aria-labelledby="used-by-title">
+			<h2 id="used-by-title">@L["Used by ({0})", Model.UsedBy.Count]</h2>
+			@if (Model.UsedBy.Count == 0)
+			{
+				<p class="admin-muted">@L["No current article cites this download yet."]</p>
+			}
+			else
+			{
+				<partial name="_DownloadUsageList" model="Model.UsedBy" />
+			}
+		</section>
+
+		<section class="admin-panel admin-panel-padded" aria-labelledby="notes-title">
+			<h2 id="notes-title">@L["Notes ({0})", Model.Detail!.Notes.Count]</h2>
+			<form method="post" asp-page-handler="Note" asp-route-id="@Model.Id" class="admin-note-form">
+				<label for="NoteText">@L["Add a note"]</label>
+				<textarea id="NoteText" name="NoteText" rows="3" required maxlength="@DownloadAdminService.MaxNoteLength">@Model.NoteText</textarea>
+				<div class="admin-actions"><button type="submit" class="button">@L["Add note"]</button></div>
+			</form>
+			@if (Model.Detail.Notes.Count > 0)
+			{
+				<ol class="admin-note-list" role="list">
+					@foreach (DownloadNoteView Note in Model.Detail.Notes)
+					{
+						<li>
+							<p>@DownloadLabels.WithLineBreaks(Note.Text)</p>
+							<small>@(Note.UserName ?? "—") · @When(Note.DateCreated)</small>
+						</li>
+					}
+				</ol>
+			}
+		</section>
+
+		<section class="admin-panel admin-panel-padded" aria-labelledby="delete-title">
+			<h2 id="delete-title">@(IsDeleted ? L["Restore"] : L["Delete"])</h2>
+			<form method="post" asp-page-handler="@(IsDeleted ? "Restore" : "Delete")" asp-route-id="@Model.Id">
+				@if (IsDeleted)
+				{
+					<p>@L["Restoring makes the download available in articles again."]</p>
+					<button type="submit" class="button">@L["Restore download"]</button>
+				}
+				else
+				{
+					<details class="admin-confirm">
+						<summary>@L["Delete download"]</summary>
+						<p>@L["Articles citing it will say the file is not available. You can restore it later."]</p>
+						<button type="submit" class="button" data-button-variant="negative-quiet">@L["Confirm delete"]</button>
+					</details>
+				}
+			</form>
+		</section>
+	}
+</div>

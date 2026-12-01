@@ -8,6 +8,7 @@
 	bool ShowDetails = Model;
 	bool CanUseAdminTools = await Permissions.HasPermissionAsync(User, Permission.UseAdminTools, Context.RequestAborted);
 	bool CanReviewDomains = await Permissions.HasPermissionAsync(User, Permission.ReviewTrustedLinkDomains, Context.RequestAborted);
+	bool CanManageDownloads = await Permissions.HasPermissionAsync(User, Permission.ManageDownloads, Context.RequestAborted);
 	string? CurrentPage = ViewContext.RouteData.Values["page"] as string;
 	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
 	List<(string Page, string Icon, string Label, string Description)> Tools = [];
@@ -18,6 +19,11 @@
 	if (CanReviewDomains)
 	{
 		Tools.Add(("/Admin/TrustedDomains", "Links", L["Trusted domains"], L["Review link-domain proposals and update trusted domains."]));
+	}
+	if (CanManageDownloads)
+	{
+		Tools.Add(("/Admin/Downloads/Index", "Download", L["Downloads"], L["Add and edit the files that articles offer for download."]));
+		Tools.Add(("/Admin/UploadQueue", "Upload", L["Upload queue"], L["Review files members offered for download."]));
 	}
 	if (CanUseAdminTools)
 	{
@@ -43,7 +49,7 @@
 	@foreach ((string Page, string Icon, string Label, string Description) in Tools)
 	{
 		<li>
-			<a asp-page="@Page" aria-current="@(CurrentPage == Page ? "page" : null)">
+			<a asp-page="@Page" aria-current="@(CurrentPage == Page || (Page == "/Admin/Downloads/Index" && CurrentPage?.StartsWith("/Admin/Downloads/", StringComparison.Ordinal) == true) ? "page" : null)">
 				<span class="admin-tool-icon">
 					<svg width="19" height="19" aria-hidden="true"><use href="@(IconSpriteUrl + "#" + Icon)"></use></svg>
 				</span>
