@@ -580,6 +580,7 @@ Title=Acquisition |#| Date=October 1998 |#| Description=The title was acquired b
 
 Saving an article never fails because of these checks, but `ArticleSaveWarnings` reports, with line numbers:
 
+- Markdown emphasis in the display title (`*Milk*`, `**Milk**`, `_Milk_`), which is plain text and would show the markers; logo-token fallbacks such as `[[Wallpaper*|#|wallpaper-logo]]` and a lone marker that belongs to a name are not reported (no line number: the display title is not part of the text);
 - infobox problems (see [Infobox warnings](#warnings));
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;
 - `{{Image}}` directives with unknown properties, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Size` combined with `full`/`breakout`/`max`, or `CaptionPosition=top` without `Caption`;

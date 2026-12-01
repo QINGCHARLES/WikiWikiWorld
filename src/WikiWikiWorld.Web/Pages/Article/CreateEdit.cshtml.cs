@@ -270,7 +270,8 @@ public sealed class CreateEditModel(
 	}
 
     /// <summary>
-    /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.Find"/> reports problems (infobox
+    /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> or
+    /// <see cref="ArticleSaveWarnings.Find"/> reports problems (Markdown emphasis in the display title, infobox
     /// errors, email addresses, raw YouTube addresses), they are left in
     /// <see cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel.TempData"/> so the article page shows them, once, to
     /// the editor who saved. Problems never block the save.
@@ -278,7 +279,11 @@ public sealed class CreateEditModel(
     /// <returns>A redirect to the saved article.</returns>
     private RedirectResult RedirectToSavedArticle()
     {
-        IReadOnlyList<string> Problems = ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId);
+        IReadOnlyList<string> Problems =
+        [
+            .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
+            .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
+        ];
         if (Problems.Count > 0)
         {
             TempData[ViewModel.SaveWarningsTempDataKey] = Problems.ToArray();

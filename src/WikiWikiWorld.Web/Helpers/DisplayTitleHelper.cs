@@ -20,7 +20,7 @@ public static partial class DisplayTitleHelper
 	/// Matches <c>[[FallbackText|#|Options]]</c> tokens inside a display title.
 	/// </summary>
 	[GeneratedRegex(@"\[\[(?<fallback>[^\]|]+?)\|#\|(?<options>[^\]]+?)\]\]", RegexOptions.CultureInvariant)]
-	private static partial Regex LogoTokenRegex();
+	internal static partial Regex LogoTokenRegex();
 
 	/// <summary>
 	/// Converts a display title into a clean, single-line plain-text string suitable for

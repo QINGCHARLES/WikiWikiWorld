@@ -109,6 +109,31 @@ public static partial class ArticleSaveWarnings
 	}
 
 	/// <summary>
+	/// Lists save warnings for an article's display title, which is plain text: Markdown emphasis such as
+	/// <c>*Milk*</c> or <c>_Milk_</c> is not rendered there, so the heading shows the asterisks or underscores.
+	/// </summary>
+	/// <remarks>
+	/// Logo tokens (<c>[[Fallback|#|file-slug]]</c>) are skipped, so a fallback such as <c>Wallpaper*</c> is not
+	/// reported, and a lone marker that is part of a name is not emphasis.
+	/// </remarks>
+	/// <param name="DisplayTitle">The saved display title; may be null or empty.</param>
+	/// <returns>One message per emphasised span, naming the plain-text replacement; empty when there are none.</returns>
+	public static IReadOnlyList<string> FindInDisplayTitle(string? DisplayTitle)
+	{
+		if (string.IsNullOrWhiteSpace(DisplayTitle)) return [];
+
+		string WithoutLogos = DisplayTitleHelper.LogoTokenRegex().Replace(DisplayTitle, " ");
+		List<string> Warnings = [];
+		foreach (Match Emphasis in DisplayTitleEmphasisRegex().Matches(WithoutLogos))
+		{
+			Warnings.Add($"Display title: \"{Emphasis.Value}\" is Markdown emphasis, but the display title is plain text, "
+				+ $"so the heading shows the {(Emphasis.Value[0] == '*' ? "asterisks" : "underscores")}. "
+				+ $"Write \"{Emphasis.Groups["text"].Value}\" instead.");
+		}
+		return Warnings;
+	}
+
+	/// <summary>
 	/// Blanks out each directive that starts with <paramref name="Marker"/>, through its matching closing braces.
 	/// </summary>
 	/// <param name="Prose">The characters being masked, changed in place.</param>
@@ -168,6 +193,13 @@ public static partial class ArticleSaveWarnings
 	/// </summary>
 	[GeneratedRegex(@"\b(?:ISSN:?\s+\d{4}-?\d{3}[\dXx]\b|ISBN(?:-1[03])?:?\s+[\d][\d\- ]{8,15}[\dXx]\b|USPS\s+\d{3}-?\d{3}\b|(?:LCCN|OCLC):?\s+\d{6,}\b|Company No\.?\s+[A-Z]{0,2}\d{6,8}\b)")]
 	private static partial Regex CatalogueNumberRegex();
+
+	/// <summary>
+	/// Markdown emphasis on one line: one or two asterisks or underscores around text that starts and ends with a
+	/// non-space, not joined to a word on either side.
+	/// </summary>
+	[GeneratedRegex(@"(?<![\w*\\])(?<marker>\*{1,2}|_{1,2})(?=[^\s*_])(?<text>[^\n]+?)(?<=[^\s*_\\])\k<marker>(?![\w*])")]
+	private static partial Regex DisplayTitleEmphasisRegex();
 
 	/// <summary>An email address; the character before it may not be part of an address or a URL path.</summary>
 	[GeneratedRegex(@"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
