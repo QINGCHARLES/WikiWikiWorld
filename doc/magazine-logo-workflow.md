@@ -387,6 +387,7 @@ If you replaced an existing logo revision while the user had the article open in
 | --- | --- | --- |
 | Logo renders in ImageMagick but is invisible in browsers | Unbound XML prefix (e.g. `<use xlink:href="...">` without `xmlns:xlink`) | Strip `<defs>`/`<mask>`/`<use>` and run `ET.fromstring()` on every SVG |
 | Half the logo disappears after cleaning | Stripped `<mask id="mask-2">` but left `mask="url(#mask-2)"` on `<g>`/`<path>` | Strip all `mask="..."` and `clip-path="..."` attributes alongside `<defs>` |
+| Logo looks fine in ImageMagick but is zoomed/cut off in browsers | The exported SVG carries inline `style="d:path('...')"` with different (unscaled) coordinates; browsers apply the CSS `d` property over the `d="..."` attribute, ImageMagick ignores it | Strip `style="..."` attributes, first moving any `fill-rule:evenodd` into a `fill-rule` attribute, then match `viewBox`/`width`/`height` to the paths you keep |
 | Curves scrambled in ImageMagick or browser | Compact SVG arc flags (`00`, `10` without spaces) | Run `expand_compact_arcs()` on path `d` attributes |
 | Cleaned native `.svg` is blank or a black rectangle | Fake SVG wrapping `<image xlink:href="data:image/png;base64,...">` | Base64-decode the embedded PNG and trace with OpenCV |
 | Native `.svg` appears empty after stripping `<defs>` | Real vector `<path>` lived inside `<defs>` for a `<clipPath>` | Extract the `<path>` from `<defs>` directly |
