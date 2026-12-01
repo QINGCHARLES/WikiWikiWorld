@@ -263,6 +263,8 @@ Title=Acquisition by Reader's Digest |#| Date=October 1998 |#| Description=Rodal
 
 The prompts in [prompts/](prompts/README.md) are the only instructions for writing or rewriting Magazedia articles: [magazedia-common.md](prompts/magazedia-common.md) for every article, plus [magazedia-magazine.md](prompts/magazedia-magazine.md) for a publication or [magazedia-issue.md](prompts/magazedia-issue.md) for a single issue. Any agent writing an article reads the common file and the matching prompt, then publishes through [`scripts/wiki_api.py`](scripts/wiki_api.py) as `MaggieTheBot` and fixes every save warning; [prompts/README.md](prompts/README.md) explains the workflow and how to change the prompts. Do not add article-writing rules here or anywhere else: change the prompts, and update them in the same commit as any change to the directives, infobox schema or API they describe.
 
+For sourcing, vectorizing, validating, uploading, and wiring publication masthead SVG logos into `DisplayTitle`, follow [doc/magazine-logo-workflow.md](doc/magazine-logo-workflow.md).
+
 ## Help pages
 
 The `wiki:` help pages are written in [`scripts/seed_wiki_docs.py`](scripts/seed_wiki_docs.py) (`wiki:issue-credits` takes its text from [doc/issue-credits.md](doc/issue-credits.md)) but are served from the database, so deploying changes nothing that readers see.
