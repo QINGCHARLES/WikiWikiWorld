@@ -63,9 +63,32 @@ covers), and many carry photographer or artist credits found nowhere else in the
 - 12 infobox `Issue` values the script would not settle ("Issue Seven", "Anno XXXVI, N°8");
 - 13 broken publication links, 1 missing file and 22 unused uploads.
 
-## Still open: MediaWiki syntax since about 19:40 UTC
+## MediaWiki syntax since about 19:40 UTC
 
-After rereading the prompts, the bot uploads covers correctly and puts boxes in the right order. But every issue article
-it created from about 19:40 UTC (98 by 21:57) is written in MediaWiki syntax: `[[Title|slug]]` links, `== Heading ==`
-headings, and covers with no `AltText`. The live pages show the raw markup. The common prompt already forbids it
-(section 6, "Markdown and formatting"). None of these articles is in the repair above.
+After rereading the prompts, the bot uploaded covers correctly and put boxes in the right order. But every issue article
+it created from about 19:40 UTC was written in MediaWiki syntax: `[[Title|slug]]` links (in the infobox's
+`Publication=` too), `== Heading ==` headings, and covers with no `AltText`. The live pages showed the raw markup. The
+common prompt already forbade it (section 6, "Markdown and formatting"), but nothing checked.
+
+- **Warnings and prompt:** the API now warns about MediaWiki markup, covers with no `AltText`, boxes above an issue
+  article's first paragraph, issue articles with no citations, and an infobox `Issue` unlike the title. Common prompt 23
+  forbids MediaWiki markup outright ([release](release-mediawiki-warnings-2026-12-02.md), 22:13 and 22:21 UTC).
+- **The bot's own fixes:** between 21:57 and 22:12 UTC, before the release, the bot fixed its MediaWiki articles and
+  their cover files itself (113 revisions from 22:00). The owner reported it was doing so, and the planned bulk
+  conversion was dropped so as not to overwrite its edits.
+- **What it did not reach:** at 22:15 UTC, 16 live pages still held MediaWiki markup (plus `wiki:issue-credits`, which
+  only mentions `[[...]]` inside code). `.local/maggie-repair/mw/convert_mw.py` converted them through the API as
+  MaggieTheBot, checking that every link target exists and saving only pages unchanged since the plan. All 16 saved
+  (`.local/maggie-repair/mw/apply.log`):
+  - 7 cover and logo File articles: links became `[*Publication*](/slug)`, and one `[[Category:Magazine Covers]]` line
+    was dropped, since no other cover file has a category;
+  - `look-in` (a bot article from 30 November): headings became `##`, apostrophe emphasis became `*…*`, and the
+    `== References ==` heading above `{{Citations}}` was removed;
+  - *Playboy* (Argentina) № 84 to № 91 (17:01 UTC): the infobox link became `[*Playboy* (Argentina)](/playboy-argentina)`,
+    the infobox got its missing `|#|` separators (it had rendered as one run-on field), and it moved below the first
+    paragraph. These eight still lack their ShortDescription, Eyebrow, CoverCarousel and citations, which is on the bot's
+    worklist.
+- **Check at 22:30 UTC:** the deployed warnings were run over all 1,200 articles the bot created on 2 December. No
+  MediaWiki markup, missing `AltText`, or box above the lead remains. Left: 361 issue articles with no citations (none
+  lost any; the audit's 176 counted only the 720 on its slug list) and one infobox `Issue`. The worklist has a new first
+  section for these.
