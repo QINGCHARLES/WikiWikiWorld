@@ -31,8 +31,9 @@ public static partial class ArticleSaveWarnings
 	/// </remarks>
 	/// <param name="Text">The saved Markdown, with code blanked but every line break kept.</param>
 	/// <param name="OriginalText">The saved Markdown as written, used to tell whether it is an issue article.</param>
+	/// <param name="IssueChecks">Whether the issue-article checks may run; <see langword="false"/> for File articles.</param>
 	/// <returns>One message per problem, with its line number; empty when there are none.</returns>
-	private static List<string> FindLayoutProblems(string Text, string OriginalText)
+	private static List<string> FindLayoutProblems(string Text, string OriginalText, bool IssueChecks)
 	{
 		List<string> Warnings = [];
 		string[] Lines = Text.Split('\n');
@@ -67,7 +68,7 @@ public static partial class ArticleSaveWarnings
 			}
 		}
 
-		if (!IsIssueArticle(OriginalText)) return Warnings;
+		if (!IssueChecks || !IsIssueArticle(OriginalText)) return Warnings;
 
 		if (FindBoxAboveLead(Lines) is (int BoxLine, string BoxName))
 		{

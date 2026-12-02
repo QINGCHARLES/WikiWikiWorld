@@ -160,7 +160,7 @@ public class ArticleApiController(
             return BadRequest(Ex.Message);
         }
 
-        return Ok(new ArticleSaveResult("Article revision updated successfully.", await FindSaveWarningsAsync(Model.Title, Model.Text, Model.DisplayTitle, SiteId, CancellationToken)));
+        return Ok(new ArticleSaveResult("Article revision updated successfully.", await FindSaveWarningsAsync(Model.Title, Model.Text, Model.DisplayTitle, Model.Type, SiteId, CancellationToken)));
     }
 
     /// <summary>
@@ -345,7 +345,7 @@ public class ArticleApiController(
                     // The article is committed and the staged file is recoverable, so this
                     // is a success: startup recovery finalizes the file. Reporting an error
                     // here would invite a duplicate-create retry.
-                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, SiteId, CancellationToken)));
+                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, SiteId, CancellationToken)));
                 }
             }
         }
@@ -360,7 +360,7 @@ public class ArticleApiController(
             throw;
         }
 
-        return Ok(new ArticleSaveResult("Article created successfully.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, SiteId, CancellationToken)));
+        return Ok(new ArticleSaveResult("Article created successfully.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, SiteId, CancellationToken)));
     }
 
     /// <summary>
@@ -465,18 +465,21 @@ public class ArticleApiController(
     /// <param name="Title">The title that was saved.</param>
     /// <param name="Text">The text that was saved.</param>
     /// <param name="DisplayTitle">The display title that was saved, if any.</param>
+    /// <param name="Type">The saved article's type. Issue-article checks apply only to ordinary articles: a cover File
+    /// article carries an issue Eyebrow, but its title ("Cover of …") and text follow other rules.</param>
     /// <param name="SiteId">The site the article belongs to.</param>
     /// <param name="CancellationToken">The cancellation token, for reading the issue's publication.</param>
     /// <returns>The warnings found, title and display-title warnings first; empty when there are none.</returns>
-    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, int SiteId, CancellationToken CancellationToken)
+    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, ArticleType Type, int SiteId, CancellationToken CancellationToken)
     {
-        IssuePublication? Publication = await ArticleRevisionService.FindIssuePublicationAsync(Title, Text, CancellationToken);
+        bool IsArticle = Type == ArticleType.Article;
+        IssuePublication? Publication = IsArticle ? await ArticleRevisionService.FindIssuePublicationAsync(Title, Text, CancellationToken) : null;
         return
         [
-            .. ArticleSaveWarnings.FindInIssueTitle(Title, Text, Publication?.IssueNumbering),
+            .. IsArticle ? ArticleSaveWarnings.FindInIssueTitle(Title, Text, Publication?.IssueNumbering) : [],
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
-            .. ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication),
-            .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
+            .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication) : [],
+            .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle)
         ];
     }
 }

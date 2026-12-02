@@ -35,9 +35,12 @@ public static partial class ArticleSaveWarnings
 	/// <param name="Pipeline">The site's article pipeline, used to parse infoboxes as they render.</param>
 	/// <param name="Catalog">The infobox schemas loaded at startup.</param>
 	/// <param name="SiteId">The site the article belongs to.</param>
+	/// <param name="IssueChecks">Whether an issue Eyebrow turns on the issue-article layout checks. Pass
+	/// <see langword="false"/> for File and other non-article types: a cover File article carries an issue Eyebrow but
+	/// has no lead, infobox or citations.</param>
 	/// <returns>One plain-English message per problem, infobox, hatnote, image and pull-quote problems first, then layout
 	/// problems; empty when there are none or the text is blank.</returns>
-	public static IReadOnlyList<string> Find(string? Text, MarkdownPipeline Pipeline, InfoboxSchemaCatalog Catalog, int SiteId)
+	public static IReadOnlyList<string> Find(string? Text, MarkdownPipeline Pipeline, InfoboxSchemaCatalog Catalog, int SiteId, bool IssueChecks = true)
 	{
 		ArgumentNullException.ThrowIfNull(Pipeline);
 		ArgumentNullException.ThrowIfNull(Catalog);
@@ -60,7 +63,7 @@ public static partial class ArticleSaveWarnings
 		foreach (Match Code in CodeSpanRegex().Matches(new string(Prose))) Mask(Prose, Code.Index, Code.Length);
 
 		string Current = new(Prose);
-		Warnings.AddRange(FindLayoutProblems(Current, Text));
+		Warnings.AddRange(FindLayoutProblems(Current, Text, IssueChecks));
 		foreach (string Marker in AddressDirectiveMarkers) MaskDirectives(Prose, Current, Marker);
 
 		Current = new string(Prose);

@@ -281,13 +281,15 @@ public sealed class CreateEditModel(
     /// <returns>A redirect to the saved article.</returns>
     private async Task<RedirectResult> RedirectToSavedArticleAsync(CancellationToken CancellationToken)
     {
-        IssuePublication? Publication = await ArticleRevisionService.FindIssuePublicationAsync(Title, ArticleText, CancellationToken);
+        // Issue-article checks apply only to ordinary articles; a cover File article carries an issue Eyebrow too.
+        bool IsArticle = SelectedType == ArticleType.Article;
+        IssuePublication? Publication = IsArticle ? await ArticleRevisionService.FindIssuePublicationAsync(Title, ArticleText, CancellationToken) : null;
         IReadOnlyList<string> Problems =
         [
-            .. ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, Publication?.IssueNumbering),
+            .. IsArticle ? ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, Publication?.IssueNumbering) : [],
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
-            .. ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication),
-            .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
+            .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication) : [],
+            .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle)
         ];
         if (Problems.Count > 0)
         {
