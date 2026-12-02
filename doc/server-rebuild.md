@@ -479,8 +479,8 @@ Magazedia-specific values for it:
 Two Magazedia-specific traps on a rebuild:
 
 - **The schema is not created automatically.** Nothing calls `Migrate()`, so a rebuild
-  restores an existing `app.db`. Only for a genuinely new database do you run
-  `src/WikiWikiWorld.Data/SqliteScripts/Create.sql` then `Load.sql` by hand.
+  restores `app.db` from a backup. There is no seed data: `Load.sql` was removed in
+  December 2026. `src/WikiWikiWorld.Data/SqliteScripts/Create.sql` builds only an empty schema.
 - **The certbot lineage is `en.magazedia.wiki`, not `magazedia.com`.** The renewal
   config, the hook's `$RENEWED_LINEAGE`, and `/etc/letsencrypt/live/...` all use the
   lineage name, while the certificate's CN is `magazedia.com`.

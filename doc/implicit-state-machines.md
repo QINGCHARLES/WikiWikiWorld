@@ -105,7 +105,7 @@ Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema defin
 ### D14. Download review, deployment, and redeployment — model only
 
 - **Declared state:** `DownloadUrlStatusId` can refer to `RECEIVED`, `VERIFIED`, `REJECTED`, `DEPLOYED`, `DEPLOYERROR`, or `UNKNOWN`. Independent flags include `FilenameChanged`, `NeedsRedeployment`, nullable `NeedsOcr`, nullable `IsComplete`, copyright status, and soft deletion.
-- **Owners:** [DownloadUrl.cs](../src/WikiWikiWorld.Data/Models/DownloadUrl.cs), [DownloadUrlStatus.cs](../src/WikiWikiWorld.Data/Models/DownloadUrlStatus.cs), [Load.sql](../src/WikiWikiWorld.Data/SqliteScripts/Load.sql).
+- **Owners:** [DownloadUrl.cs](../src/WikiWikiWorld.Data/Models/DownloadUrl.cs), [DownloadUrlStatus.cs](../src/WikiWikiWorld.Data/Models/DownloadUrlStatus.cs).
 - **Limit:** no app transition handlers were found. [DownloadsBox.cs](../src/WikiWikiWorld.Web/MarkDigExtensions/DownloadsBox.cs) resolves and renders rows by hash without consulting deployment/review status. Do not infer a gating policy or status ordering from lookup names alone.
 
 ### D15. Public discussions and separate private conversations

@@ -48,7 +48,7 @@ Render a magazine infobox, an issue infobox, a page using the old name, a Japane
 - **Done when:** all five look right, with screenshots.
 
 ### 7. Documentation and prompts
-Update `MARKDIG_EXTENSIONS.md`, `PROJECT.md` (directive list, block-parser list, the infobox entry, and roadmap item 5.13), and the `wiki:infobox` help page in `scripts/seed_wiki_docs.py`. Leave the `Load.sql` seed data on the old name, which keeps the alias exercised. Add an infobox section to the V21 and V2 prompts and the agent briefing.
+Update `MARKDIG_EXTENSIONS.md`, `PROJECT.md` (directive list, block-parser list, the infobox entry, and roadmap item 5.13), and the `wiki:infobox` help page in `scripts/seed_wiki_docs.py`. Add an infobox section to the V21 and V2 prompts and the agent briefing.
 - **Done when:** the docs describe the new directive and the prompts list the agreed fields.
 
 ### 8. Commit and hand over for deployment
