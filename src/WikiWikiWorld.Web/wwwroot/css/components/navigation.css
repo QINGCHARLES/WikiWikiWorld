@@ -75,10 +75,15 @@
 }
 
 /* On touch screens every action is at least 44px tall (and icon-only ones 44px wide), the default
-   touch target in Apple's guidelines; the mouse-sized row above stays for fine pointers. */
+   touch target in Apple's guidelines; the mouse-sized row above stays for fine pointers. The labels
+   and icons grow with it: the fluid --step--1 text is about 13px on a phone, which left 13px icons
+   floating in 44px buttons, so labels are at least 17px before the buttons' 0.92em (about 15.6px,
+   near iOS's own button text) and icons are 1.3em of that (about 20px, like a toolbar symbol). */
 @media (pointer: coarse) {
     .article-actions {
         --action-height: 2.75rem;
+        --action-icon-size: 1.3em;
+        font-size: max(var(--step--1), 1.0625rem);
     }
 }
 
@@ -90,8 +95,11 @@
    and containment traps the menu's full-screen click-away layer (position: fixed) inside it.
    Breakpoints are measured with the signed-in bookmark split button (chevron and badge) and the
    longest labels ("Bookmarked", "12 Threads"): the full row fits from ~535px, the short-Edit row
-   from ~485px, the icon-bookmark row from ~390px, and with the talk icon too it fits to ~306px. */
-@media (width < 34rem) {
+   from ~485px, the icon-bookmark row from ~390px, and with the talk icon too it fits to ~306px.
+   Touch screens use larger labels and icons (see the pointer: coarse rule above), so each step
+   comes earlier there, and below ~340px Edit becomes an icon too, so the row still fits a 320px
+   phone on one line. */
+@media (width < 34rem), (pointer: coarse) and (width < 37.5rem) {
     .article-actions .action-label-extra {
         position: absolute;
         inline-size: 1px;
@@ -103,7 +111,7 @@
     }
 }
 
-@media (width < 30.5rem) {
+@media (width < 30.5rem), (pointer: coarse) and (width < 34rem) {
     #article-bookmark > button {
         inline-size: var(--action-height);
         padding: 0;
@@ -120,10 +128,27 @@
     }
 }
 
-@media (width < 24.5rem) {
+@media (width < 24.5rem), (pointer: coarse) and (width < 27rem) {
     .article-actions .article-action-talk {
         inline-size: var(--action-height);
         padding: 0;
+
+        & > span {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+}
+
+@media (pointer: coarse) and (width < 21.5rem) {
+    .article-actions .m3-split-button > a {
+        inline-size: var(--action-height);
+        padding-inline: 0;
 
         & > span {
             position: absolute;
@@ -218,8 +243,8 @@
 }
 
 .article-actions :is(a, button, summary) > svg {
-    width: 1.05em;
-    height: 1.05em;
+    width: var(--action-icon-size, 1.05em);
+    height: var(--action-icon-size, 1.05em);
     flex-shrink: 0;
 }
 
