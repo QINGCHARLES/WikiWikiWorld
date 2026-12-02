@@ -13,7 +13,8 @@ namespace WikiWikiWorld.Web.Services;
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
 /// and crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>),
-/// it reports catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
+/// it reports layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
+/// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
 /// email addresses (which
 /// articles include only when the address itself is notable), YouTube addresses and raw channel IDs written into the
 /// text instead of <c>{{YouTubeLink}}</c>, and <c>{{YouTubeLink}}</c> directives that do not validate. Fenced code,
@@ -32,8 +33,8 @@ public static partial class ArticleSaveWarnings
 	/// <param name="Pipeline">The site's article pipeline, used to parse infoboxes as they render.</param>
 	/// <param name="Catalog">The infobox schemas loaded at startup.</param>
 	/// <param name="SiteId">The site the article belongs to.</param>
-	/// <returns>One plain-English message per problem, infobox, hatnote, image and pull-quote problems first; empty when there are none or the
-	/// text is blank.</returns>
+	/// <returns>One plain-English message per problem, infobox, hatnote, image and pull-quote problems first, then layout
+	/// problems; empty when there are none or the text is blank.</returns>
 	public static IReadOnlyList<string> Find(string? Text, MarkdownPipeline Pipeline, InfoboxSchemaCatalog Catalog, int SiteId)
 	{
 		ArgumentNullException.ThrowIfNull(Pipeline);
@@ -56,6 +57,7 @@ public static partial class ArticleSaveWarnings
 		foreach (Match Code in CodeSpanRegex().Matches(new string(Prose))) Mask(Prose, Code.Index, Code.Length);
 
 		string Current = new(Prose);
+		Warnings.AddRange(FindLayoutProblems(Current, Text));
 		foreach (string Marker in AddressDirectiveMarkers) MaskDirectives(Prose, Current, Marker);
 
 		Current = new string(Prose);

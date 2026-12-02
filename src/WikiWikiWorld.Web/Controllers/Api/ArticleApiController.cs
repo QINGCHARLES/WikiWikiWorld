@@ -468,12 +468,17 @@ public class ArticleApiController(
     /// <param name="SiteId">The site the article belongs to.</param>
     /// <param name="CancellationToken">The cancellation token, for reading the issue's publication.</param>
     /// <returns>The warnings found, title and display-title warnings first; empty when there are none.</returns>
-    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, int SiteId, CancellationToken CancellationToken) =>
-    [
-        .. ArticleSaveWarnings.FindInIssueTitle(Title, Text, await ArticleRevisionService.FindIssueNumberingAsync(Title, Text, CancellationToken)),
-        .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
-        .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
-    ];
+    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, int SiteId, CancellationToken CancellationToken)
+    {
+        IssuePublication? Publication = await ArticleRevisionService.FindIssuePublicationAsync(Title, Text, CancellationToken);
+        return
+        [
+            .. ArticleSaveWarnings.FindInIssueTitle(Title, Text, Publication?.IssueNumbering),
+            .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
+            .. ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication),
+            .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
+        ];
+    }
 }
 
 /// <summary>

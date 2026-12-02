@@ -281,10 +281,12 @@ public sealed class CreateEditModel(
     /// <returns>A redirect to the saved article.</returns>
     private async Task<RedirectResult> RedirectToSavedArticleAsync(CancellationToken CancellationToken)
     {
+        IssuePublication? Publication = await ArticleRevisionService.FindIssuePublicationAsync(Title, ArticleText, CancellationToken);
         IReadOnlyList<string> Problems =
         [
-            .. ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, await ArticleRevisionService.FindIssueNumberingAsync(Title, ArticleText, CancellationToken)),
+            .. ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, Publication?.IssueNumbering),
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
+            .. ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication),
             .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
         ];
         if (Problems.Count > 0)

@@ -17,8 +17,10 @@ namespace WikiWikiWorld.Web.Services;
 public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger)
 {
 	/// <summary>
-	/// Reads the hidden <c>IssueNumbering</c> override of the publication an issue article belongs to, so its title
-	/// can be checked against the publication's printed numbering (see <see cref="ArticleSaveWarnings.FindInIssueTitle"/>).
+	/// Reads the publication an issue article belongs to: its title and display title, which the issue's display title
+	/// should start with (see <see cref="ArticleSaveWarnings.FindInIssueDisplayTitle"/>), and its hidden
+	/// <c>IssueNumbering</c> override, which the issue title's running number should follow (see
+	/// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>).
 	/// </summary>
 	/// <remarks>
 	/// The publication is the current article linked from the issue's infobox <c>Publication</c> field or, when the
@@ -28,8 +30,8 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// <param name="IssueTitle">The issue article's saved title.</param>
 	/// <param name="IssueText">The issue article's saved text.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>The override, such as <c>Issue 01</c>; <see langword="null"/> when there is none.</returns>
-	public async Task<string?> FindIssueNumberingAsync(string? IssueTitle, string? IssueText, CancellationToken CancellationToken)
+	/// <returns>The publication, or <see langword="null"/> when the article is not an issue or the publication was not found.</returns>
+	public async Task<IssuePublication?> FindIssuePublicationAsync(string? IssueTitle, string? IssueText, CancellationToken CancellationToken)
 	{
 		if (!ArticleSaveWarnings.IsIssueArticle(IssueText)) return null;
 
@@ -48,8 +50,12 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			return null;
 		}
 
-		string? PublicationText = await Publication.Select(Revision => Revision.Text).FirstOrDefaultAsync(CancellationToken);
-		return ArticleSaveWarnings.ReadIssueNumbering(PublicationText);
+		var Found = await Publication
+			.Select(Revision => new { Revision.Title, Revision.DisplayTitle, Revision.Text })
+			.FirstOrDefaultAsync(CancellationToken);
+		return Found is null
+			? null
+			: new IssuePublication(Found.Title, Found.DisplayTitle, ArticleSaveWarnings.ReadIssueNumbering(Found.Text));
 	}
 
 	/// <summary>
