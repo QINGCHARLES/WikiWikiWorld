@@ -320,7 +320,6 @@
   <data name="Describe the important details in the picture for readers who cannot see it." xml:space="preserve"><value>صِف التفاصيل المهمة في الصورة للقراء الذين لا يستطيعون رؤيتها.</value></data>
   <data name="Description for administrators (optional)" xml:space="preserve"><value>وصف للمشرفين (اختياري)</value></data>
   <data name="Details" xml:space="preserve"><value>التفاصيل</value></data>
-  <data name="Development Mode" xml:space="preserve"><value>وضع التطوير</value></data>
   <data name="Device previews" xml:space="preserve"><value>معاينات الأجهزة</value></data>
   <data name="Device.Desktop" xml:space="preserve"><value>حاسوب مكتبي</value></data>
   <data name="Device.Phone" xml:space="preserve"><value>هاتف</value></data>
@@ -497,7 +496,6 @@
   <data name="Food &amp; Drink" xml:space="preserve"><value>الطعام والشراب</value></data>
   <data name="Footer links" xml:space="preserve"><value>روابط التذييل</value></data>
   <data name="Footnotes" xml:space="preserve"><value>الحواشي</value></data>
-  <data name="For local debugging, enable the {0} environment by setting the {1} environment variable to {0} and restarting the app." xml:space="preserve"><value>لتصحيح الأخطاء محليًا، فعّل بيئة {0} بضبط متغير البيئة {1} على {0} ثم أعد تشغيل التطبيق.</value></data>
   <data name="Forward alternate domains to specific articles." xml:space="preserve"><value>أعد توجيه النطاقات البديلة إلى مقالات محددة.</value></data>
   <data name="Found {0} legacy file(s): {1} ready to move, {2} orphaned (no DB match)." xml:space="preserve"><value>عُثر على {0} ملف قديم: {1} جاهز للنقل، و{2} يتيم (بلا مطابقة في قاعدة البيانات).</value></data>
   <data name="Frame a picture for {0}. Check how it looks on different screens, then download your header." xml:space="preserve"><value>أطّر صورة لـ{0}. تحقّق من مظهرها على الشاشات المختلفة، ثم نزّل ترويستك.</value></data>
@@ -563,7 +561,6 @@
   <data name="Invalid redirect target directive." xml:space="preserve"><value>توجيه التحويل غير صالح.</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>لا يمكن توثيق عناوين IP. أدخل اسم نطاق الموقع.</value></data>
-  <data name="It can result in displaying sensitive information from exceptions to end users." xml:space="preserve"><value>فقد يؤدي ذلك إلى عرض معلومات حساسة من الاستثناءات للمستخدمين.</value></data>
   <data name="Join the archive" xml:space="preserve"><value>انضم إلى الأرشيف</value></data>
   <data name="Joined {0}" xml:space="preserve"><value>انضم في {0}</value></data>
   <data name="Journal" xml:space="preserve"><value>دورية</value></data>
@@ -989,6 +986,7 @@
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Show passwords" xml:space="preserve"><value>إظهار كلمات المرور</value></data>
+  <data name="Show {0} more" xml:space="preserve"><value>عرض {0} أخرى</value></data>
   <data name="Showing {0}–{1} of {2}" xml:space="preserve"><value>عرض {0}–{1} من {2}</value></data>
   <data name="Shown in the box, such as GQ Style (USA) - Summer 2017.pdf." xml:space="preserve"><value>يظهر في الصندوق، مثل GQ Style (USA) - Summer 2017.pdf.</value></data>
   <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>
@@ -1048,8 +1046,8 @@
   <data name="Submitted" xml:space="preserve"><value>مُرسل</value></data>
   <data name="Submitted by" xml:space="preserve"><value>أرسله</value></data>
   <data name="Surviving Files" xml:space="preserve"><value>الملفات المتبقية</value></data>
-  <data name="Swapping to the {0} environment displays detailed information about the error that occurred." xml:space="preserve"><value>التبديل إلى بيئة {0} يعرض معلومات تفصيلية عن الخطأ الذي حدث.</value></data>
   <data name="System" xml:space="preserve"><value>النظام</value></data>
+  <data name="Table" xml:space="preserve"><value>جدول</value></data>
   <data name="Tag with the appropriate flair on creation." xml:space="preserve"><value>أضف الوسم المناسب عند الإنشاء.</value></data>
   <data name="Talk" xml:space="preserve"><value>نقاش</value></data>
   <data name="Talk.Posts|few" xml:space="preserve"><value>{0} مشاركات</value></data>
@@ -1104,7 +1102,6 @@
   <data name="The account is unavailable or was changed. Refresh the directory and try again." xml:space="preserve"><value>الحساب غير متاح أو تغيّر. حدّث القائمة وحاول مجددًا.</value></data>
   <data name="The chosen URL slug conflicts with a reserved system path and cannot be used." xml:space="preserve"><value>يتعارض المعرّف النصي المختار مع مسار محجوز للنظام ولا يمكن استخدامه.</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>نُشرت النسخة الحالية في {0}.</value></data>
-  <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve"><value>لا ينبغي تفعيل بيئة التطوير في التطبيقات المنشورة.</value></data>
   <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>يمكن أن يتكون ملخص التعديل من {0} حرف على الأكثر.</value></data>
   <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>الموسوعة قيد الصنع</value></data>
   <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve"><value>يجب ألا يتجاوز طول الحقل {0} {1} حرفًا.</value></data>
@@ -1169,6 +1166,7 @@
   <data name="This upload qualifies under copyright exemptions for non-profit purposes such as criticism, comment, news reporting, teaching, scholarship, or historical preservation/archiving." xml:space="preserve"><value>يندرج هذا الرفع ضمن استثناءات حقوق النشر للأغراض غير الربحية مثل النقد والتعليق ونقل الأخبار والتدريس والبحث العلمي أو الحفظ والأرشفة التاريخية.</value></data>
   <data name="This username or email is unavailable." xml:space="preserve"><value>اسم المستخدم أو البريد الإلكتروني هذا غير متاح.</value></data>
   <data name="this wiki" xml:space="preserve"><value>هذه الويكي</value></data>
+  <data name="Tick the box to confirm that you want to delete this article." xml:space="preserve"><value>حدّد المربع لتأكيد رغبتك في حذف هذه المقالة.</value></data>
   <data name="Time period" xml:space="preserve"><value>الفترة الزمنية</value></data>
   <data name="TimeAgo.Day|few" xml:space="preserve"><value>{0} أيام</value></data>
   <data name="TimeAgo.Day|many" xml:space="preserve"><value>{0} يومًا</value></data>
@@ -1306,6 +1304,7 @@
   <data name="Wrote 10 talk posts." xml:space="preserve"><value>كتب 10 مشاركات نقاش.</value></data>
   <data name="XML sitemap" xml:space="preserve"><value>خريطة الموقع بصيغة XML</value></data>
   <data name="Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Yes, delete “{0}”" xml:space="preserve"><value>نعم، احذف «{0}»</value></data>
   <data name="Yesterday" xml:space="preserve"><value>أمس</value></data>
   <data name="You" xml:space="preserve"><value>أنت</value></data>
   <data name="You are submitting a copy for {0}." xml:space="preserve"><value>أنت ترسل نسخة لـ{0}.</value></data>
@@ -1383,9 +1382,5 @@
   <data name="“{0}” is already the linked {1} version." xml:space="preserve"><value>«{0}» هي النسخة {1} المرتبطة بالفعل.</value></data>
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
-  <data name="Show {0} more" xml:space="preserve"><value>عرض {0} أخرى</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
-  <data name="Table" xml:space="preserve"><value>جدول</value></data>
-  <data name="Yes, delete “{0}”" xml:space="preserve"><value>نعم، احذف «{0}»</value></data>
-  <data name="Tick the box to confirm that you want to delete this article." xml:space="preserve"><value>حدّد المربع لتأكيد رغبتك في حذف هذه المقالة.</value></data>
 </root>

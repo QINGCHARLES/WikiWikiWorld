@@ -41,10 +41,6 @@
             font-size: 1.15rem;
             font-weight: 500;
         }
-        h3 {
-            margin: 1.5rem 0 0.5rem;
-            font-size: 1rem;
-        }
         p {
             margin: 0 0 0.75rem;
         }
@@ -64,16 +60,6 @@
                 <strong>@L["Request ID:"]</strong> <code>@Model.RequestId</code>
             </p>
         }
-
-        <h3>@L["Development Mode"]</h3>
-        <p>
-            @HL["Swapping to the {0} environment displays detailed information about the error that occurred.", UiFormat.Strong("Development")]
-        </p>
-        <p>
-            <strong>@L["The Development environment shouldn't be enabled for deployed applications."]</strong>
-            @L["It can result in displaying sensitive information from exceptions to end users."]
-            @HL["For local debugging, enable the {0} environment by setting the {1} environment variable to {0} and restarting the app.", UiFormat.Strong("Development"), UiFormat.Strong("ASPNETCORE_ENVIRONMENT")]
-        </p>
     </main>
 </body>
 </html>
