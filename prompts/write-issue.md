@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 3, 1 December 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
+Version 4, 2 December 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -77,7 +77,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
 
 ## 8. Covers, draft, check, and publish
 
-1. **Covers:** unless the user asked for a draft only, upload the front cover and any alternate or flip-book front covers before drafting the `CoverCarousel`, exactly as issue prompt section 8, "Covers from the supplied copy", describes. Take the image from the original PDF or supplied file as that section says, never from `pages/`, which is resized. In a draft, propose the cover File articles under "Files" in the Notes for the editor instead (issue prompt, section 10).
+1. **Covers:** unless the user asked for a draft only, upload the front cover and any alternate or flip-book front covers before drafting the `CoverCarousel`, exactly as issue prompt section 8, "Covers from the supplied copy", describes: title "Cover of [issue title]", path `api/article/cover-of-[issue slug]` with no `file:`, then check the `GET api/file/…` result. Take the image from the original PDF or supplied file as that section says, never from `pages/`, which is resized. In a draft, propose the cover File articles under "Files" in the Notes for the editor instead (issue prompt, section 10).
 2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13).
 3. Write the files with Python, using `encoding="utf-8"` and `newline="\n"`, never PowerShell `Get-Content` or `Set-Content`:
    - `.local/issue-work/<run-id>/article.md`: the article;

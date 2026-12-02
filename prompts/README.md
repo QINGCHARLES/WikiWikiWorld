@@ -7,8 +7,8 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 22 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 32 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 20 | An article about one issue of a publication, usually from page scans |
-| [write-issue.md](write-issue.md) | 3 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
+| [magazedia-issue.md](magazedia-issue.md) | 21 | An article about one issue of a publication, usually from page scans |
+| [write-issue.md](write-issue.md) | 4 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
 
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **2 December 2026 — issue 21, write-issue 4.** Cover uploads. On the morning of 2 December an agent uploaded 87 covers to `api/article/file:cover-of-…` and titled most of them "Front cover of …": it took the `file:` prefix, which only article text uses to point at a file, into the slug. The server stored the prefix, so none of the covers could be found until the slugs were repaired in the database; the API now strips it. Section 2 and step 3 of "Covers from the supplied copy" say the title begins "Cover of" and the path never contains `file:`, step 3 says to stop if the `GET api/file/…` check returns 404, final check 10 checks both, and write-issue step 8.1 repeats the path and title.
 
 - **2 December 2026 — issue 20.** A publication's hidden `IssueNumbering` may keep a number sign its covers print before the number: `IssueNumbering=Issue #01` titles *Apartamento*'s first issue `Apartamento - Issue #01 - Spring/Summer 2008`. Set for DOG, SKIN and The Work Magazine (`Issue 01`) and Apartamento (`Issue #01`) after the owner checked their covers.
 
