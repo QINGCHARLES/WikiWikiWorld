@@ -15,6 +15,12 @@
 
 	<form method="post">
 		<input type="hidden" asp-for="UrlSlug" />
+		@* The required box is the confirmation when JavaScript is off; with it, the button opens the dialog instead. *@
+		<label class="delete-confirm">
+			<input type="checkbox" name="Confirmed" value="true" required aria-describedby="delete-confirm-error" />
+			@L["Yes, delete “{0}”", Model.ArticleTitle]
+		</label>
+		<span id="delete-confirm-error" class="field-validation-error" asp-validation-for="Confirmed"></span>
 		<div class="form-actions">
 			<button type="submit" class="button" data-button-variant="negative" data-confirm-dialog="delete-article-dialog">@L["Delete article"]</button>
 			<a href="@Model.ArticlePath" class="button" data-button-variant="ghost">@L["Cancel"]</a>
@@ -28,6 +34,20 @@
 <partial name="_DeleteArticleDialog" model="DeleteDialog" />
 
 <style>
+	.delete-article .delete-confirm {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-block-start: 1.25rem;
+		font-weight: 600;
+	}
+
+	.delete-article .delete-confirm input {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		accent-color: var(--uchu-red-6);
+	}
+
 	.delete-article .form-actions {
 		display: flex;
 		flex-wrap: wrap;

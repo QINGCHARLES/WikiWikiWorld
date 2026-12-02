@@ -726,6 +726,8 @@ This statement has a footnote.[^archive]
 
 ### Grid tables
 
+In articles, every table (grid or pipe) renders inside `<div class="table-scroll" role="region" tabindex="0" aria-label="Table">` (`TableScrollExtension`), which scrolls sideways when the table is wider than the column, as on phones. Cells keep a minimum width of 6.5em, so many-column tables scroll instead of wrapping to a word per line. The table element itself is unchanged.
+
 Grid tables support multi-line cells, column spans, headers, and alignment.
 
 ```markdown

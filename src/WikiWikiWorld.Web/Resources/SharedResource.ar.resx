@@ -1385,4 +1385,7 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="Show {0} more" xml:space="preserve"><value>عرض {0} أخرى</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
+  <data name="Table" xml:space="preserve"><value>جدول</value></data>
+  <data name="Yes, delete “{0}”" xml:space="preserve"><value>نعم، احذف «{0}»</value></data>
+  <data name="Tick the box to confirm that you want to delete this article." xml:space="preserve"><value>حدّد المربع لتأكيد رغبتك في حذف هذه المقالة.</value></data>
 </root>

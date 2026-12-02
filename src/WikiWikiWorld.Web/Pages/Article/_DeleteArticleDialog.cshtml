@@ -8,6 +8,8 @@
 		<h2 id="delete-article-dialog-title">@L["Delete “{0}”?", Model.Title]</h2>
 		<p>@L["Deleting hides the article and its history from readers, and its address stops working. Only a site administrator can restore it."]</p>
 		<input type="hidden" name="UrlSlug" value="@Model.UrlSlug" />
+		@* Pressing Delete in this dialog is the confirmation, so it says so; the page's own form asks with a required box. *@
+		<input type="hidden" name="Confirmed" value="true" />
 		<div class="confirm-dialog-actions">
 			<button type="button" class="button" data-button-variant="ghost" commandfor="delete-article-dialog" command="close" autofocus>@L["Cancel"]</button>
 			<button type="submit" class="button" data-button-variant="negative">@L["Delete article"]</button>

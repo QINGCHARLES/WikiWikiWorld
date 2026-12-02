@@ -335,6 +335,14 @@
     opacity: 1;
 }
 
+/* A card backed by a header image (an issue or article with no cover) shows a photo with no masthead or
+   cover lines, so its title is the only thing that says what it is: always shown, at full strength. Placed
+   after the hover rules so it outranks the hidden-until-hover titles at equal specificity. */
+.cover-item--header > .cover-title {
+    visibility: visible;
+    opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .cover-item {
         transition: transform 0.2s ease-in-out;

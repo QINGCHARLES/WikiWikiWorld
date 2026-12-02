@@ -1,0 +1,175 @@
+# Categories: plan (draft for the owner, 2026-12-02)
+
+Written overnight at the owner's request ("come up with a plan for how we do that, both code and content — should
+these categories be somewhat automated? can a user lay out a category into sections. should a category warn a user
+that not all the category items are linked from a category?"). Nothing here is built yet. Each decision at the end has
+a default, so work can start from the defaults if you agree.
+
+## Where we are (live English Magazedia, 2 December 2026)
+
+| Fact | Number |
+| --- | --- |
+| Articles | 1,901 |
+| Articles with at least one `{{Category}}` | 601 (5.2 categories each) |
+| Category references | 3,144 |
+| Distinct categories | 508 |
+| Categories with exactly one member | 252 |
+| Categories with 10 or more members | 46 |
+| Category pages (written `category:` articles) | **2** (`fashion-magazines`, `publications-without-a-header-image`) |
+| Publication articles with categories | 525 of 848 |
+| Issue articles with categories | **30 of 635** |
+| Home page category pills | 46; 43 have no members at all, and **all 46 return 404** because none has a page |
+
+What already works: `{{Category Label}}` / `{{Category Label|#|slug}}` in article text, immutable slugs
+([category-slugs.md](category-slugs.md)), membership indexed on save into `ArticleCategoryMemberships`
+([category-membership-schema.md](category-membership-schema.md)), and `{{CategoryArticles}}` on a Category-type page,
+which lists members 100 per page ([category-articles.md](category-articles.md)).
+
+The three problems that matter most:
+
+1. **Categories have no pages.** A category only has a page if someone writes a `category:` article, so 506 of 508
+   categories are 404s, including American magazines (179 members) and every home page pill.
+2. **The vocabulary is ad hoc.** The home pills use a curated taxonomy ("Fashion & Beauty", `fashion-beauty`); the
+   articles use their own labels ("Fashion magazines", "Men's magazines" and "Men’s magazines" as two spellings). Half the
+   categories are singletons.
+3. **Most categories describe facts the infobox already holds** (country, language, frequency, founding decade,
+   defunct, issue year), so they are typed twice and drift apart, and issues get almost none.
+
+## Recommendation in one paragraph
+
+Split categories into three kinds. **Topics** are a small curated taxonomy, written by people and the bot.
+**Facets** are generated automatically from structured data (infobox, eyebrow, issue title), never typed. **Maintenance**
+categories are generated automatically and shown only to editors. Every category that has members gets a page
+automatically, even with nothing written; a written category article adds an introduction and, optionally, sections.
+Sections are written in the category article; members that no section lists fall into an automatic "Other" section, so
+nothing is ever hidden, and the page and its save warn editors how many members that is.
+
+## 1. Three kinds of category
+
+### Topics (curated, written)
+
+What a publication is about. A fixed vocabulary: the 46 home page topics as the top level ("Fashion & Beauty",
+"Music", "Computing"…), plus subtopics under them as they are needed ("Skateboarding" under "Sport & Fitness").
+
+- Written as today: `{{Category Music}}` in the article. The save warns about a label that is not in the vocabulary
+  ("'Music mags' is not a Magazedia topic; did you mean Music?") instead of silently creating category 509.
+- The vocabulary lives in one place: a site-level list (like the infobox schema JSON), not in the home page code.
+  The home pills become "the top-level topics", read from that list.
+- Topic pages may have parents: a subtopic page says `{{ParentCategory Sport & Fitness}}`; the parent page shows its
+  subtopics as pills above its members.
+
+### Facets (automatic, generated)
+
+Derived at save time from data the article already has, stored as ordinary memberships (so the existing listing and
+indexes work unchanged), marked as generated so they never need writing:
+
+| Facet | Source | Example categories |
+| --- | --- | --- |
+| Country | Publication infobox `Country` | American magazines, British magazines |
+| Language | `Language` | Publications in English |
+| Frequency | `Frequency` | Monthly magazines, Quarterly magazines |
+| Founded | `FirstIssue` year | Magazines founded in the 1990s |
+| Status | `FinalIssue` present | Defunct magazines |
+| Kind | Eyebrow | Magazines, Zines, Journals, Newsletters |
+| Publication | Issue's infobox `Publication` link | 032c issues, GQ (USA) issues |
+| Issue date | Issue title's date part (scripts/issue_titles.py rules) | Publication issues dated 2017, dated Summer 2017 |
+| People | `{{IssueCredits}}` names, cover subjects | Issues referencing Will Welch, covers featuring Brad Pitt |
+
+This is the part that brings issues in: today 30 of 635 issues have categories; with facets every issue gets its
+publication, year and language for free.
+
+The existing hand-written facet categories ("American magazines" in article text) are migrated: once a facet
+generates them, a maintenance script removes the now-redundant `{{Category}}` lines through the API (one revision per
+article, as MaggieTheBot, with a dry-run report first, like the issue-title rename).
+
+### Maintenance (automatic, editors only)
+
+"Publications without a header image", "Issues without a cover", "Articles with save warnings", "Stubs". Generated the
+same way, listed on their pages, but not shown in an article's category list to readers (only to signed-in editors).
+
+## 2. Every category gets a page
+
+When `/category:<slug>` has no written article but has members, render an automatic page: the category's label as the
+title, a one-line description from its kind ("Magazines published in the United States"), and the member list (covers
+grid for publications and issues, the existing text list otherwise). When there are no members and no page, it is a 404
+as now. A written category article replaces the automatic page and is where the introduction and sections go.
+
+This one change fixes the home pills and the 506 missing pages, and it is small: the route already exists; the
+fallback renders the existing `{{CategoryArticles}}` component.
+
+## 3. Sections on a category page
+
+Yes, a person can lay a category out in sections, in the written category article:
+
+```markdown
+The magazines that defined London's 1990s club scene.
+
+## The style press
+[i-D](/i-d), [The Face](/the-face) and [Dazed](/dazed) …
+
+## Club and dance titles
+{{CategoryArticles Filter=Topic:Dance music}}
+
+## Everything else
+{{CategoryArticles Unlisted}}
+```
+
+Two ways to fill a section, both optional:
+
+- **By hand**, with ordinary links, when the order and selection are editorial.
+- **By filter**, `{{CategoryArticles Filter=…}}`, which lists the members that also have another category or facet
+  (`Country:United Kingdom`, `Decade:1990s`, `Topic:Dance music`), so a big category can be split without curating
+  hundreds of links. A `GroupBy=Decade` (or `Country`, `Publisher`, `Letter`) option makes one heading per value
+  automatically.
+
+## 4. "Not every member is listed" warning
+
+Recommended: **never hide members, and tell editors.**
+
+- `{{CategoryArticles Unlisted}}` lists the members not linked or listed anywhere else on the page. If the written page
+  has sections but no `Unlisted` marker, the renderer appends an "Other" section automatically, so readers always reach
+  every member.
+- Saving a category article returns a save warning: "12 members of this category are not in any section; they appear
+  under Other." Editors see the same count in a small note at the top of the page; readers do not.
+- A member linked by hand but no longer in the category (its category line was removed) gets the opposite warning on
+  save: "the page links The Face, which is not in this category."
+
+## 5. Content workflow
+
+1. **Settle the topic vocabulary** (you): confirm the 46 top-level topics, then a first list of subtopics. I can draft
+   the subtopics from the 508 existing labels and the archive's folder names.
+2. **Map the existing 508 categories** (script, dry run for your review): facet-like ones → their facet (removed from
+   text after the facet ships); topic-like ones → a topic or subtopic ("Fashion magazines" → Fashion & Beauty);
+   duplicates merged ("Men's" / "Men’s"); singletons reviewed in a list.
+3. **Change the prompts**: the bot adds topics only (from the vocabulary), never facets; the common prompt's
+   categories section is rewritten around the vocabulary.
+4. **Write the top-level pages**: a short introduction for each of the 46 topics (bot, one per agent, reviewed), with
+   sections only where a topic is big enough to need them.
+5. **Backfill topics on issues** only where an issue's subject differs from its publication's (a music special of a
+   general magazine); otherwise issues inherit nothing and rely on facets.
+
+## 6. Build order (code)
+
+| Phase | What | Size |
+| --- | --- | --- |
+| 1 | Automatic category pages when a category has members (fixes the 404s and the home pills) | small |
+| 2 | Topic vocabulary file, save warning for unknown topics, pills read from it, parent/subtopic pills | medium |
+| 3 | Generated facet and maintenance memberships at save time (+ backfill command), editors-only maintenance | medium–large |
+| 4 | Migration script and dry run for the 508 existing categories | medium |
+| 5 | `{{CategoryArticles Filter=… / GroupBy=… / Unlisted}}`, automatic "Other", unlisted-members warning | medium |
+| 6 | Covers grid for publication and issue members on category pages | small |
+
+Phase 1 is safe to ship alone and should go first. Phases 3 and 4 change what readers see on 600 articles, so they go
+through a dry run and your review, like the issue titles.
+
+## Decisions for you (default if you do not answer)
+
+| Decision | Default |
+| --- | --- |
+| Three kinds (topics written, facets and maintenance generated) | Yes |
+| Top-level topics = the 46 home pills | Yes, as they are |
+| Automatic pages for every category with members | Yes, ship phase 1 next |
+| Facet categories removed from article text once generated | Yes, after a dry run you review |
+| Maintenance categories hidden from readers | Yes |
+| Members never hidden on a sectioned page (automatic "Other") | Yes |
+| Bot stops adding facet categories | From the next prompt change |

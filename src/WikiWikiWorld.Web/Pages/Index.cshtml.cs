@@ -96,27 +96,35 @@ public sealed class IndexModel(
 	public const int BatchSize = 100;
 
 	/// <summary>
-	/// Gets the candidate offset at which the next batch starts, or <see langword="null"/> when no older
-	/// candidates remain.
+	/// Gets the query string ("before=…&amp;beforeid=…") that loads the next batch, or <see langword="null"/>
+	/// when no older candidates remain.
 	/// </summary>
 	/// <remarks>
-	/// Offsets count candidate articles rather than displayed cards: a candidate whose artwork cannot be
-	/// resolved is skipped, so a batch can show fewer than <see cref="BatchSize"/> cards.
+	/// The cursor is the last candidate of this batch (its revision timestamp and ID), not an offset: an
+	/// article created or edited after this page loaded moves to the top, and an offset would then repeat
+	/// cards already shown. A candidate whose artwork cannot be resolved is skipped, so a batch can show
+	/// fewer than <see cref="BatchSize"/> cards.
 	/// </remarks>
-	public int? NextOffset { get; private set; }
+	public string? NextPageQuery { get; private set; }
 
 	/// <summary>
 	/// Handles the GET request for the home page or, for a Datastar "Show more" request, the next batch of
 	/// grid cards. The fragment carries Datastar headers that replace the old "Show more" button with the new
 	/// cards and, while older candidates remain, a new button.
 	/// </summary>
-	/// <param name="Offset">The number of newer candidate articles to skip; negative values are treated as 0.</param>
+	/// <param name="Before">The timestamp of the last card already shown (query <c>before</c>), or <see langword="null"/> for the newest batch.</param>
+	/// <param name="BeforeId">The revision ID of the last card already shown (query <c>beforeid</c>).</param>
+	/// <param name="Offset">A legacy offset from older no-script links; negative values are treated as 0.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The full page, or the <c>_HomeCoverItems</c> fragment for Datastar requests.</returns>
-	public async Task<IActionResult> OnGetAsync(int Offset, CancellationToken CancellationToken)
+	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		Offset = Math.Max(0, Offset);
-		await LoadBatchAsync(Offset, CancellationToken);
+		if (Before is not null && BeforeId <= 0)
+		{
+			Before = null;
+		}
+		await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
 
 		Response.Headers.Vary = "Datastar-Request";
 		if (Request.Headers["Datastar-Request"] == "true")
@@ -126,8 +134,8 @@ public sealed class IndexModel(
 			return Partial("_HomeCoverItems", this);
 		}
 
-		// The no-script fallback pages through ?offset=; only the newest batch is the indexable home page.
-		if (Offset > 0)
+		// The no-script fallback pages through ?before=; only the newest batch is the indexable home page.
+		if (Before is not null || Offset > 0)
 		{
 			AllowSearchEngineIndexingOfPage = false;
 		}
@@ -142,26 +150,31 @@ public sealed class IndexModel(
 	}
 
 	/// <summary>
-	/// Populates <see cref="ArticlesWithCovers"/> and <see cref="NextOffset"/> with one batch of the article
+	/// Populates <see cref="ArticlesWithCovers"/> and <see cref="NextPageQuery"/> with one batch of the article
 	/// grid, preferring each article's cover image and falling back to its first resolved header image.
 	/// Resolves display titles for both publications and issues.
 	/// </summary>
-	/// <param name="Offset">The number of newer candidate articles to skip.</param>
+	/// <param name="Before">The timestamp of the last card already shown, or <see langword="null"/> for the newest batch.</param>
+	/// <param name="BeforeId">The revision ID of the last card already shown.</param>
+	/// <param name="Offset">A legacy offset applied after the cursor.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>A task that completes after the grid artwork and titles are resolved.</returns>
-	private async Task LoadBatchAsync(int Offset, CancellationToken CancellationToken)
+	private async Task LoadBatchAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		// One extra candidate reveals whether another batch exists without a separate count query.
-		LatestArticlesWithCoverOrHeaderSpec LatestSpec = new(SiteId, Culture, Offset, BatchSize + 1);
+		LatestArticlesWithCoverOrHeaderSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1);
 		var Articles = await Context.ArticleRevisions
 			.WithSpecification(LatestSpec)
-			.Select(x => new { x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
+			.Select(x => new { x.Id, x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
 			.ToListAsync(CancellationToken);
 
 		if (Articles.Count > BatchSize)
 		{
 			Articles.RemoveAt(BatchSize);
-			NextOffset = Offset + BatchSize;
+			var Last = Articles[^1];
+			string Timestamp = Last.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+			NextPageQuery = string.Create(CultureInfo.InvariantCulture,
+				$"before={Uri.EscapeDataString(Timestamp)}&beforeid={Last.Id}");
 		}
 
 		if (Articles.Count == 0)

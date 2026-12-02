@@ -29,6 +29,14 @@ public sealed class DeleteModel(
 	public string UrlSlug { get; set; } = string.Empty;
 
 	/// <summary>
+	/// Gets or sets whether the person ticked "Yes, delete" on this page. The page's required checkbox is the
+	/// confirmation when JavaScript is off; the confirmation dialog posts <see langword="true"/> itself, since
+	/// opening it and pressing Delete is the confirmation there. The server refuses a post without it.
+	/// </summary>
+	[BindProperty]
+	public bool Confirmed { get; set; }
+
+	/// <summary>
 	/// Gets the current title of the article being deleted, shown in the question.
 	/// </summary>
 	public string ArticleTitle { get; private set; } = string.Empty;
@@ -60,11 +68,18 @@ public sealed class DeleteModel(
 	/// page no longer exists.
 	/// </summary>
 	/// <param name="CancellationToken">The request cancellation token.</param>
-	/// <returns>A redirect to the home page; 404 when the article does not exist; 403 when the account may not delete it.</returns>
+	/// <returns>A redirect to the home page; the page again, with an error, when <see cref="Confirmed"/> is not set;
+	/// 404 when the article does not exist; 403 when the account may not delete it.</returns>
 	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
 	{
 		Guid? CurrentUserId = PermissionService.GetUserId(User);
 		if (CurrentUserId is null) return Challenge();
+
+		if (!Confirmed)
+		{
+			ModelState.AddModelError(nameof(Confirmed), SharedResource.Text("Tick the box to confirm that you want to delete this article."));
+			return await OnGetAsync(CancellationToken);
+		}
 
 		try
 		{

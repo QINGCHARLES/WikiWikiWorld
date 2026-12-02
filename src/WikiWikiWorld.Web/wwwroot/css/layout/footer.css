@@ -16,12 +16,35 @@ body > footer ul, body > footer ol {
     list-style: none;
 }
 
+/* One column on phones, two from tablet width (the statement above the two link columns), and the
+   statement beside both link columns on wide screens. The old auto-fit grid squeezed three columns into a
+   phone, so links broke mid-word ("Copyrig / ht"). */
 .footer-columns {
     display: grid;
     gap: var(--grid-gutter);
-    grid-template-columns: repeat(auto-fit, minmax(var(--space-3xl), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     padding: var(--grid-gutter);
     margin: 0;
+}
+
+@media (width >= 36rem) {
+    .footer-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        & > li.footer-column:first-child {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+@media (width >= 64rem) {
+    .footer-columns {
+        grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+
+        & > li.footer-column:first-child {
+            grid-column: auto;
+        }
+    }
 }
 
 body > footer svg, .nav-item svg {
@@ -30,9 +53,45 @@ body > footer svg, .nav-item svg {
 }
 
 .footer-columns li.footer-column:first-child {
-    grid-column: span 2;
     font-size: var(--step-2);
-    line-height: 2.5rem;
+    line-height: 1.2;
     font-weight: bold;
     letter-spacing: -.1rem;
+    text-wrap: balance;
+}
+
+/* Social icons: each link is a 44px target around its 24px icon. The negative inline margin keeps the
+   first icon's glyph aligned with the statement above it. */
+.footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block-start: 0.75rem;
+    margin-inline-start: -0.625rem;
+
+    & > a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        border-radius: 999px;
+
+        &:hover {
+            background: rgb(var(--color-white-rgb) / 0.08);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 0;
+        }
+    }
+}
+
+/* The link list keeps readable spacing between its touch targets. */
+.footer-columns li.footer-column ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    padding-inline-start: 1.25rem;
 }

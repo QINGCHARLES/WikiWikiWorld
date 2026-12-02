@@ -33,3 +33,27 @@ td {
 tr:hover {
     background-color: var(--color-surface);
 }
+
+/* Article tables sit in a box that scrolls sideways (TableScrollExtension), so a wide table on a phone
+   scrolls within the article instead of crushing its columns or widening the page. Cells keep a
+   readable minimum width, which is what makes a many-column table overflow and scroll rather than
+   wrap to a word per line. */
+.table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    margin-block: var(--space-m);
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    & > table {
+        margin-block: 0;
+    }
+
+    & :is(th, td) {
+        min-inline-size: 6.5em;
+    }
+}

@@ -147,6 +147,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 			.Use(LinksExt)
 			.Use(new BareWwwTextExtension())
 			.UseAdvancedExtensions()
+			.Use(new TableScrollExtension())
 			.Use(new HeadingAnchorExtension())
 			.DisableHtml();
 

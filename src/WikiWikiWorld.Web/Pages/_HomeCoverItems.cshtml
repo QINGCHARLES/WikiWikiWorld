@@ -19,10 +19,10 @@
 		<span class="cover-title display-title @TitleVariant" style="@Article.TitleFitStyle" aria-hidden="true" data-ignore="true">@Html.Raw(Article.TitleHtml)</span>
 	</a>
 }
-@if (Model.NextOffset is int NextOffset)
+@if (Model.NextPageQuery is string NextPageQuery)
 {
 	<div id="home-more">
-		<a class="button show-more" href="/?offset=@NextOffset"
+		<a class="button show-more" href="/?@NextPageQuery"
 			data-indicator:_home-more-busy
 			data-attr:aria-busy="$_homeMoreBusy"
 			data-on:click__prevent="!$_homeMoreBusy &amp;&amp; @@get(el.href, {filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0})">
