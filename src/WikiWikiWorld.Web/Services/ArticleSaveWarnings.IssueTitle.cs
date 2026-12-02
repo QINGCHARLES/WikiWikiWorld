@@ -54,21 +54,22 @@ public static partial class ArticleSaveWarnings
 		}
 
 		// With an override, the part in the publication's printed form ("Issue 02") is the running number: it is
-		// checked for its padding here and left out of the leading-zero and bare-Issue checks below.
+		// checked for its padding here and left out of the number-sign, leading-zero and bare-Issue checks below, so a
+		// printed "Issue #01" is not reported as a # sign.
 		Match Override = IssueNumbering is null ? Match.Empty : InfoboxExtension.IssueNumberingFormRegex().Match(IssueNumbering.Trim());
 		int RunningPart = -1;
 		if (Override.Success)
 		{
-			string Word = Override.Groups["word"].Value;
+			string PrintedPrefix = Override.Groups["prefix"].Value;
 			int Width = Override.Groups["digits"].Value.Length;
-			string Example = $"{Word} {"2".PadLeft(Width, '0')}";
+			string Example = $"{PrintedPrefix}{"2".PadLeft(Width, '0')}";
 			for (int i = 0; i < Parts.Length; i++)
 			{
 				if (Parts[i].StartsWith("№ ", StringComparison.Ordinal))
 				{
 					Check(true, $"this publication prints its issue numbers as \"{IssueNumbering}\": write \"{Parts[i]}\" in that form, such as {Example}.");
 				}
-				else if (Parts[i].StartsWith(Word + " ", StringComparison.Ordinal) && RunningNumberRegex().Match(Parts[i][(Word.Length + 1)..]) is { Success: true } Number)
+				else if (Parts[i].StartsWith(PrintedPrefix, StringComparison.Ordinal) && RunningNumberRegex().Match(Parts[i][PrintedPrefix.Length..]) is { Success: true } Number)
 				{
 					RunningPart = i;
 					bool Padded = Number.Groups["n"].Captures.All(Capture => Capture.Value.Length >= Width
@@ -82,7 +83,7 @@ public static partial class ArticleSaveWarnings
 		Check(Designation.IndexOfAny(['(', ')']) >= 0, $"\"{Designation}\" has parentheses. {Shape}");
 		Check(Designation.Contains(',', StringComparison.Ordinal), $"\"{Designation}\" has commas. Separate parts with \" - \" and write dates without commas, such as 12 January 2007.");
 		Check(DashRegex().IsMatch(Designation), "use a plain hyphen for ranges, not an en or em dash: 3-17 February 2019, Winter 2006-2007.");
-		Check(NumberAbbreviationRegex().IsMatch(Designation), "write an issue number as № and the number (№ 81), not No., Nr., Number or #.");
+		Check(NumberAbbreviationRegex().IsMatch(Checked), "write an issue number as № and the number (№ 81), not No., Nr., Number or #.");
 		Check(VolumeFormRegex().IsMatch(Designation), "write a volume as Vol. and an Arabic number, with its issue after it: Vol. 3 Issue 2.");
 		Check(LeadingZeroRegex().IsMatch(Checked), "numbers and days take no leading zeros: № 2, Issue 2, 1 February 2014.");
 		Check(MonthAbbreviationRegex().IsMatch(Designation), "write month names in full: January 1962, not Jan 1962.");

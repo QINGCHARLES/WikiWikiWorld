@@ -23,6 +23,12 @@ section 2) to the live English Magazedia after reviewing the dry run. Code and p
   `Wired (Germany) - № 1-2013`. "01/2013" is issue 1 of 2013, so it was renamed again to
   `Wired (Germany) - Issue 1 - 2013` (`/wired-germany-issue-1-2013`; both earlier slugs redirect), and the parser now
   reads a number and year joined by a slash as numbering that restarts each year. No other renamed title had the form.
+- **Printed numbering:** after checking the covers, the owner chose the printed form for four magazines. DOG, SKIN and
+  The Work Magazine got `IssueNumbering=Issue 01` and their issues became `DOG - Issue 03` (`/dog-issue-03`, with
+  `{{Subtitle The Dalmatian}}` added because the name left the title), `SKIN - Issue 08` (`/skin-issue-08`) and
+  `The Work Magazine - Issue 05` (`/the-work-magazine-issue-05`); every earlier slug redirects. Apartamento prints
+  "issue #01", which needs `IssueNumbering=Issue #01` and the build that accepts a `#`. Minchō, Wired (Germany), YOKE,
+  Smith Journal (Volume Two) and Elle (Brazil) (Volume 8) keep their convention titles.
 
 ## Verification
 

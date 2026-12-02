@@ -252,14 +252,15 @@ def RenderDate(Points: list[tuple[str, Point]], SouthernHemisphereFlag: bool, Pr
     return None
 
 
-NumberingRegex = re.compile(r"^(?P<word>\w[\w.'’]*(?: \w[\w.'’]*)*) (?P<digits>\d+)$")
+NumberingRegex = re.compile(r"^(?P<prefix>[^\W\d_][\w.'’]*(?: [^\W\d_][\w.'’]*)*(?: #| ))(?P<digits>\d+)$")
 
 
 def ApplyNumbering(Number: str, Numbering: str) -> str:
     """Write a running number in a publication's own printed form.
 
-    Numbering is the publication's IssueNumbering infobox value: the word and an example number whose digit count is
-    the zero-padding. With "Issue 01", 2 becomes "Issue 02", 12-13 becomes "Issue 12-13" and 16.5 becomes "Issue 16.5".
+    Numbering is the publication's IssueNumbering infobox value: the word (and any "#") and an example number whose
+    digit count is the zero-padding. With "Issue 01", 2 becomes "Issue 02", 12-13 becomes "Issue 12-13" and 16.5
+    becomes "Issue 16.5"; with "Issue #01", 1 becomes "Issue #01".
     """
     Match = NumberingRegex.match(Numbering.strip())
     if not Match:
@@ -270,7 +271,7 @@ def ApplyNumbering(Number: str, Numbering: str) -> str:
         Whole = re.match(r"\d+", Piece)
         return Whole.group().zfill(Width) + Piece[Whole.end():] if Whole else Piece
 
-    return f"{Match.group('word')} " + "-".join(Pad(Piece) for Piece in Number.split("-"))
+    return Match.group("prefix") + "-".join(Pad(Piece) for Piece in Number.split("-"))
 
 
 def NormalizeDesignation(Text: str, Country: str | None = None, Numbering: str | None = None) -> Normalized:
@@ -431,6 +432,7 @@ def SelfTest() -> int:
         ("No. 7", "Edition 1", ["Edition 7"]),
         ("Nos. 12/13", "Issue 001", ["Issue 012-013"]),
         ("Vol. 3 Issue 2 - May 2001", "Issue 01", ["Vol. 3 Issue 2", "May 2001"]),
+        ("Issue #01, Spring/Summer 2008", "Issue #01", ["Issue #01", "Spring/Summer 2008"]),
     ]
     for Text, Numbering, Expected in NumberingCases:
         Got = NormalizeDesignation(Text, None, Numbering)

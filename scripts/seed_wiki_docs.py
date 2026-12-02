@@ -669,7 +669,7 @@ ISSN=0198-1056 (print)
 | `FirstIssue` | First Issue | | The first issue's designation as printed. |
 | `FinalIssue` | Final Issue | | The final issue's designation. Leave out unless closure is established. |
 | `Country` | Country | | Country of publication. |
-| `IssueNumbering` | *(hidden)* | | Never shown on the page; set by an editor. When a publication brands its issue numbers in one printed form readers search for, the word and an example number whose digit count is the padding: *Issue 01*. Its issue titles then use that form (*Outlander - Issue 02*) instead of *№ 2*. |
+| `IssueNumbering` | *(hidden)* | | Never shown on the page; set by an editor. When a publication brands its issue numbers in one printed form readers search for, the word and an example number whose digit count is the padding: *Issue 01*, or *Issue #01* when the covers print a # before the number. Its issue titles then use that form (*Outlander - Issue 02*) instead of *№ 2*. |
 | `BasedIn` | Based In | | City where the editorial office is or was. |
 | `Language` | Language | Yes | Language of the editorial content. |
 | `Circulation` | Circulation | | A cited figure with its year and what it measures. |

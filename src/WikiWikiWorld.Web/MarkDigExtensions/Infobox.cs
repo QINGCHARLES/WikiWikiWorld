@@ -378,7 +378,7 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 						{
 							if (!IssueNumberingFormRegex().IsMatch(Value.Trim()))
 							{
-								Problems.Add($"{Where} ({Block.TypeName}): {Field.Key} \"{Value}\" should be the printed word and an example number, such as Issue 01 (two digits: padded to two) or Edition 1.");
+								Problems.Add($"{Where} ({Block.TypeName}): {Field.Key} \"{Value}\" should be the printed word and an example number, such as Issue 01 (two digits: padded to two), Issue #01 or Edition 1.");
 							}
 						}
 					}
@@ -432,9 +432,10 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 
 	/// <summary>
 	/// Matches an <see cref="InfoboxFieldFormat.IssueNumbering"/> value: one or more words (letters, dots and
-	/// apostrophes) followed by a space and an example number, such as <c>Issue 01</c>, capturing <c>word</c> and
-	/// <c>digits</c>; the digit count is the zero-padding.
+	/// apostrophes), then a space or " #", then an example number, such as <c>Issue 01</c> or <c>Issue #01</c>.
+	/// Captures <c>prefix</c> (everything before the number, such as <c>Issue </c> or <c>Issue #</c>) and
+	/// <c>digits</c>, whose count is the zero-padding.
 	/// </summary>
-	[GeneratedRegex(@"^(?<word>\p{L}[\p{L}.'’]*(?: \p{L}[\p{L}.'’]*)*) (?<digits>\d+)$")]
+	[GeneratedRegex(@"^(?<prefix>\p{L}[\p{L}.'’]*(?: \p{L}[\p{L}.'’]*)*(?: #| ))(?<digits>\d+)$")]
 	internal static partial Regex IssueNumberingFormRegex();
 }

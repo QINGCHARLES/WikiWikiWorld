@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 22 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 32 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 19 | An article about one issue of a publication, usually from page scans |
+| [magazedia-issue.md](magazedia-issue.md) | 20 | An article about one issue of a publication, usually from page scans |
 | [write-issue.md](write-issue.md) | 3 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **2 December 2026 — issue 20.** A publication's hidden `IssueNumbering` may keep a number sign its covers print before the number: `IssueNumbering=Issue #01` titles *Apartamento*'s first issue `Apartamento - Issue #01 - Spring/Summer 2008`. Set for DOG, SKIN and The Work Magazine (`Issue 01`) and Apartamento (`Issue #01`) after the owner checked their covers.
 
 - **1 December 2026 — common 22, magazine 32, issue 19, write-issue 3.** Issue titles follow one convention: `Publication - № N - Vol. X Issue Y - Date`, parts in that order after spaced hyphens, with no parentheses, commas, en dashes, abbreviations or leading zeros. A running number is `№ N` whatever word the magazine prints ("Issue 02" is now `№ 2`); a volume is `Vol. X Issue Y` in one part; dates are day first in English (`12 January 2007`, `3-17 February 2019`, `January/February 2026`, `Spring/Summer 2017`) with full years, and the season that crosses New Year (winter in the north, summer in the south) takes both years when they can be established (`Winter 2006-2007`). The run of 1 December had titled hundreds of issues as "Variety (April 22, 2014)" and "Monocle (Issue 81, March 2015)". Slugs write `/` and a decimal point as hyphens, and `№` as `no`. `scripts/issue_titles.py` builds the title, slug and display title, and the API warns about issue titles that break the convention; write-issue uses both. A publication that brands its numbers in one printed form readers search for (*Outlander*'s "Issue 01") keeps it through the hidden infobox field `IssueNumbering`, which only an editor sets; the magazine prompt says to propose it, never add it.
 

@@ -51,7 +51,7 @@
 					"Key": "IssueNumbering",
 					"Hidden": true,
 					"Format": "IssueNumbering",
-					"Description": "Hidden; set by an editor, never rendered. How this publication prints its running issue number, when it brands it in a fixed form readers search for: the word and an example number whose digit count is the padding, such as Issue 01 or Edition 1. Its issue titles then use that form (Outlander - Issue 02) instead of the default № 2.",
+					"Description": "Hidden; set by an editor, never rendered. How this publication prints its running issue number, when it brands it in a fixed form readers search for: the word and an example number whose digit count is the padding, such as Issue 01 or Edition 1; a # the covers print before the number is kept: Issue #01. Its issue titles then use that form (Outlander - Issue 02) instead of the default № 2.",
 					"Labels": { "en": "Issue Numbering", "ja": "号数表記", "ar": "ترقيم الأعداد" }
 				},
 				{
