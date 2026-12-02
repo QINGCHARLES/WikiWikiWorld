@@ -14,7 +14,7 @@
 			data-on:click="$_bookmarkError = ''; @@post(el.form.action, {contentType: 'form', retry: 'never', retryMaxCount: 0}).catch(() => { $_bookmarkError = el.dataset.errorText })"
 			data-on:datastar-fetch__document="if (evt.detail.el === el &amp;&amp; evt.detail.type === 'error') $_bookmarkError = el.dataset.errorText">
 			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-				<use href="@IconSpriteUrl#Bookmark"></use>
+				<use href="@IconSpriteUrl#BookmarkAdd"></use>
 			</svg>
 			<span>@L["Bookmark"]</span>
 		</button>
