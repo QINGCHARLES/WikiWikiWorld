@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 22, 1 December 2026 (slugs write slashes and decimal points as hyphens, and № as no). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 23, 2 December 2026 (no MediaWiki markup anywhere: links, headings and emphasis are Markdown, and the API warns about each MediaWiki form). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -138,6 +138,8 @@ The issue prompt adds where romanization does not apply (transcribed contents, c
 ## 6. Markdown and formatting
 
 Write in **Markdig-flavored Markdown** using only the constructs documented in these prompts. Do not invent custom tags or properties.
+
+This site does not render MediaWiki markup; the page shows it as text. Never write `[[Title|slug]]` or `[[Title]]` links, `== Heading ==` headings, or `''italic''` and `'''bold'''` apostrophes, anywhere in the article, infobox values such as `Publication=` included. Write `[*Magazine Name*](/slug)`, `## Heading` and `*italic*` instead. The API returns a save warning for each MediaWiki form it finds; fix them all before moving on.
 
 - Use `##` for top-level sections and `###` for subsections. Do not use `#`, underline-style headings, or a heading for the lead.
 - Use `**bold text**` for bold and `*italic text*` for italics. Magazine and publication names use italics in article prose and timeline descriptions: `*Magazine Name*`. Keep ShortDescription and citation metadata plain text.
@@ -377,7 +379,7 @@ Before publishing, silently check and correct:
 
 1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details; anything the editor should know is in the Notes for the editor.
 2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown.
-3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; the article's own slug and any file slugs you create follow section 2's slug rule, with no hyphen where an apostrophe was; every non-Latin name in prose is romanized under section 5.
+3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; no MediaWiki markup (`[[…]]` links, `== … ==` headings, `''…''` emphasis) remains anywhere, infobox values included; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; the article's own slug and any file slugs you create follow section 2's slug rule, with no hyphen where an apostrophe was; every non-Latin name in prose is romanized under section 5.
 4. No inline code or code block holds anything but real code or markup being discussed; escaped punctuation renders as intended.
 5. Websites are written as printed; dead ones are unlinked or linked only to a working archive capture at their first mention. YouTube videos and channels use `{{YouTubeLink}}`. No email address or private contact detail remains unless section 6 allows it.
 6. Body paragraphs run 40 to 120 words, and any section over about 500 words, or spanning several eras or themes, is divided into named `###` subsections of at least two paragraphs (section 4).

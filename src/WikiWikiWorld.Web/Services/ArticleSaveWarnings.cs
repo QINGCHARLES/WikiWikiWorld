@@ -1,6 +1,7 @@
 using Markdig;
 using Markdig.Syntax;
 using System.Text.RegularExpressions;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Services;
@@ -12,8 +13,9 @@ namespace WikiWikiWorld.Web.Services;
 /// <remarks>
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
-/// and crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>),
-/// it reports layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
+/// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>) and carousel covers with no alt text
+/// (<see cref="CoverCarouselExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
+/// (<see cref="FindMediaWikiSyntax"/>), layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
 /// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
 /// email addresses (which
 /// articles include only when the address itself is notable), YouTube addresses and raw channel IDs written into the
@@ -48,7 +50,8 @@ public static partial class ArticleSaveWarnings
 			.. HatnoteExtension.FindProblems(Document),
 			.. ImageExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindProblems(Document),
-			.. PullQuoteExtension.FindUnquoted(Document, Text)
+			.. PullQuoteExtension.FindUnquoted(Document, Text),
+			.. CoverCarouselExtension.FindProblems(Document)
 		];
 
 		// Masking with spaces keeps every remaining character at its original position, so line numbers stay right.
@@ -61,6 +64,7 @@ public static partial class ArticleSaveWarnings
 		foreach (string Marker in AddressDirectiveMarkers) MaskDirectives(Prose, Current, Marker);
 
 		Current = new string(Prose);
+		Warnings.AddRange(FindMediaWikiSyntax(Current, Text));
 		for (int Start = Current.IndexOf(YouTubeLinkParser.MarkerStart, StringComparison.Ordinal); Start >= 0;
 			Start = Current.IndexOf(YouTubeLinkParser.MarkerStart, Start + 1, StringComparison.Ordinal))
 		{
@@ -136,6 +140,43 @@ public static partial class ArticleSaveWarnings
 	}
 
 	/// <summary>
+	/// Finds MediaWiki markup, which this site does not render, so it shows as text: <c>[[Title|slug]]</c> links,
+	/// <c>== Heading ==</c> headings and apostrophe emphasis (two for italics, three for bold).
+	/// </summary>
+	/// <remarks>
+	/// Logo tokens (<c>[[Fallback|#|file-slug]]</c>) are not links and do not match. The caller masks code and the
+	/// payloads of citations first, so markup quoted there is not reported.
+	/// </remarks>
+	/// <param name="Text">The article text with code and citation payloads blanked out.</param>
+	/// <param name="OriginalText">The saved Markdown, for line numbers.</param>
+	/// <returns>One message per piece of MediaWiki markup, naming the Markdown to write instead.</returns>
+	private static IEnumerable<string> FindMediaWikiSyntax(string Text, string OriginalText)
+	{
+		foreach (Match Link in MediaWikiLinkRegex().Matches(Text))
+		{
+			string Label = Link.Groups["label"].Value.Trim();
+			string Slug = Link.Groups["slug"].Success ? Link.Groups["slug"].Value.Trim() : SlugHelper.GenerateSlug(Label);
+			yield return $"Line {LineOf(OriginalText, Link.Index)}: {Link.Value} is a MediaWiki link, which shows as text "
+				+ $"here. Write a Markdown link, [{Label}](/{Slug}), with a publication's name in italics inside the "
+				+ $"brackets ([*{Label}*](/{Slug})), after checking that the article exists.";
+		}
+
+		foreach (Match Heading in MediaWikiHeadingRegex().Matches(Text))
+		{
+			string Hashes = new('#', Heading.Groups["marks"].Length);
+			yield return $"Line {LineOf(OriginalText, Heading.Index)}: \"{Heading.Value.Trim()}\" is a MediaWiki heading, "
+				+ $"which shows as text here. Write \"{Hashes} {Heading.Groups["text"].Value}\".";
+		}
+
+		foreach (Match Emphasis in MediaWikiEmphasisRegex().Matches(Text))
+		{
+			string Marker = Emphasis.Groups["marks"].Length == 3 ? "**" : "*";
+			yield return $"Line {LineOf(OriginalText, Emphasis.Index)}: {Emphasis.Value} is MediaWiki emphasis, which shows "
+				+ $"the apostrophes here. Write {Marker}{Emphasis.Groups["text"].Value}{Marker}.";
+		}
+	}
+
+	/// <summary>
 	/// Blanks out each directive that starts with <paramref name="Marker"/>, through its matching closing braces.
 	/// </summary>
 	/// <param name="Prose">The characters being masked, changed in place.</param>
@@ -206,4 +247,22 @@ public static partial class ArticleSaveWarnings
 	/// <summary>An email address; the character before it may not be part of an address or a URL path.</summary>
 	[GeneratedRegex(@"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")]
 	private static partial Regex EmailRegex();
+
+	/// <summary>
+	/// A MediaWiki link: <c>[[Label]]</c> or <c>[[Label|target]]</c> on one line. A target holding <c>#</c> or a
+	/// further <c>|</c> does not match, so logo tokens such as <c>[[Fallback|#|file-slug]]</c> are left alone.
+	/// </summary>
+	[GeneratedRegex(@"\[\[(?<label>[^\[\]|\n]+)(?:\|(?<slug>[^\[\]|#\n]+))?\]\]")]
+	private static partial Regex MediaWikiLinkRegex();
+
+	/// <summary>A MediaWiki heading: a line wrapped in matching runs of two to six equals signs.</summary>
+	[GeneratedRegex(@"^[ \t]*(?<marks>={2,6})[ \t]*(?<text>[^=\n]+?)[ \t]*\k<marks>[ \t]*$", RegexOptions.Multiline)]
+	private static partial Regex MediaWikiHeadingRegex();
+
+	/// <summary>
+	/// MediaWiki emphasis on one line: two or three apostrophes around text that starts and ends with a non-space, not
+	/// joined to a word or another apostrophe on either side.
+	/// </summary>
+	[GeneratedRegex(@"(?<!['\w])(?<marks>'{2,3})(?=[^'\s])(?<text>[^'\n]+?)(?<=[^'\s])\k<marks>(?!['\w])")]
+	private static partial Regex MediaWikiEmphasisRegex();
 }

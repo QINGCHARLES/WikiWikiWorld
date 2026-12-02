@@ -282,6 +282,78 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 	}
 
 	/// <summary>
+	/// Parses a carousel's raw content into its cover entries, in order. Items are separated by <c>|~|</c> and
+	/// properties by <c>|#|</c>; an item without a usable <c>CoverImage</c> is skipped, and a <c>file:</c> prefix on the
+	/// slug is dropped.
+	/// </summary>
+	/// <param name="Raw">The text collected between <c>{{CoverCarousel</c> and <c>}}</c>.</param>
+	/// <returns>One entry per cover with a slug; empty when there are none.</returns>
+	public static List<CoverCarouselEntry> ParseEntries(string Raw)
+	{
+		List<CoverCarouselEntry> Entries = [];
+		foreach (string Item in Raw.Split("|~|", StringSplitOptions.RemoveEmptyEntries))
+		{
+			string? Slug = null;
+			string? AltText = null;
+			string? Caption = null;
+
+			foreach (string Property in DirectiveSyntax.SplitProperties(Item))
+			{
+				string Trimmed = Property.Trim();
+				if (string.IsNullOrEmpty(Trimmed)) continue;
+
+				int EqPos = Trimmed.IndexOf('=');
+				if (EqPos <= 0) continue;
+
+				string Key = Trimmed[..EqPos].Trim();
+				string Value = Trimmed[(EqPos + 1)..].Trim();
+
+				if (Key.Equals("CoverImage", StringComparison.OrdinalIgnoreCase))
+				{
+					string RawSlug = Value.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ? Value["file:".Length..] : Value;
+					string NormalizedSlug = SlugHelper.GenerateSlug(RawSlug);
+					if (!string.IsNullOrEmpty(NormalizedSlug)) Slug = NormalizedSlug;
+				}
+				else if (Key.Equals("AltText", StringComparison.OrdinalIgnoreCase))
+				{
+					if (Value.Length > 0) AltText = Value;
+				}
+				else if (Key.Equals("Caption", StringComparison.OrdinalIgnoreCase))
+				{
+					if (Value.Length > 0) Caption = Value;
+				}
+			}
+
+			if (Slug is not null) Entries.Add(new CoverCarouselEntry(Slug, AltText, Caption));
+		}
+		return Entries;
+	}
+
+	/// <summary>
+	/// Lists save warnings for the document's cover carousels: a cover with no <c>AltText</c>, which leaves screen
+	/// readers and search engines only the file's title in place of a description of what the cover shows.
+	/// </summary>
+	/// <param name="Document">The parsed article.</param>
+	/// <returns>One message per cover without alt text, with the carousel's line number; empty when there are none.</returns>
+	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+		List<string> Warnings = [];
+		foreach (CoverCarouselBlock Block in Document.Descendants<CoverCarouselBlock>())
+		{
+			foreach (CoverCarouselEntry Entry in ParseEntries(Block.RawContent.ToString()))
+			{
+				if (Entry.AltText is null)
+				{
+					Warnings.Add($"Line {Block.Line + 1}: the cover file:{Entry.Slug} in {{{{CoverCarousel}}}} has no AltText. "
+						+ "Add AltText=… describing what the cover shows (issue prompt, section 8).");
+				}
+			}
+		}
+		return Warnings;
+	}
+
+	/// <summary>
 	/// Asynchronously fetches cover images for all <see cref="CoverCarouselBlock"/> instances in the document.
 	/// </summary>
 	/// <param name="Document">The markdown document.</param>
@@ -295,58 +367,14 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 
 		if (CarouselBlocks.Count == 0) return;
 
-		const string ItemSeparator = "|~|";
 		List<string> AllCoverSlugs = [];
 
 		foreach (CoverCarouselBlock Block in CarouselBlocks)
 		{
-			string Raw = Block.RawContent.ToString();
-			string[] Items = Raw.Split(ItemSeparator, StringSplitOptions.RemoveEmptyEntries);
-
-			foreach (string Item in Items)
+			foreach (CoverCarouselEntry Entry in ParseEntries(Block.RawContent.ToString()))
 			{
-				string? Slug = null;
-				string? AltText = null;
-				string? Caption = null;
-
-				foreach (string Property in DirectiveSyntax.SplitProperties(Item))
-				{
-					string Trimmed = Property.Trim();
-					if (string.IsNullOrEmpty(Trimmed)) continue;
-
-					int EqPos = Trimmed.IndexOf('=');
-					if (EqPos <= 0) continue;
-
-					string Key = Trimmed[..EqPos].Trim();
-					string Value = Trimmed[(EqPos + 1)..].Trim();
-
-					if (Key.Equals("CoverImage", StringComparison.OrdinalIgnoreCase))
-					{
-						string RawSlug = Value;
-						if (RawSlug.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
-						{
-							RawSlug = RawSlug["file:".Length..];
-						}
-						string NormalizedSlug = SlugHelper.GenerateSlug(RawSlug);
-						if (!string.IsNullOrEmpty(NormalizedSlug))
-						{
-							Slug = NormalizedSlug;
-						}
-					}
-					else if (Key.Equals("AltText", StringComparison.OrdinalIgnoreCase))
-					{
-						if (Value.Length > 0) AltText = Value;
-					}
-					else if (Key.Equals("Caption", StringComparison.OrdinalIgnoreCase))
-					{
-						if (Value.Length > 0) Caption = Value;
-					}
-				}
-
-				if (Slug is null) continue;
-
-				Block.Entries.Add(new CoverCarouselEntry(Slug, AltText, Caption));
-				AllCoverSlugs.Add(Slug);
+				Block.Entries.Add(Entry);
+				AllCoverSlugs.Add(Entry.Slug);
 			}
 		}
 

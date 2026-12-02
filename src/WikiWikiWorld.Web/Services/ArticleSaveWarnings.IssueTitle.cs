@@ -25,13 +25,16 @@ public static partial class ArticleSaveWarnings
 	/// <c>GQ (UK)</c>, so only the designation after it is examined. When the publication has an
 	/// <c>IssueNumbering</c> override such as <c>Issue 01</c>, its running number must take that printed form
 	/// (<c>Issue 02</c>, zero-padded to the example's width) instead of <c>№ 2</c>. <c>scripts/issue_titles.py</c>
-	/// builds a compliant title, slug and display title from any of these forms.
+	/// builds a compliant title, slug and display title from any of these forms. It also reports an infobox
+	/// <c>Issue</c> field that differs from the title's numbering parts, such as <c>Issue 35</c> under a title ending
+	/// <c>№ 35</c>.
 	/// </remarks>
 	/// <param name="Title">The saved article title.</param>
 	/// <param name="Text">The saved article text, read for its Eyebrow.</param>
 	/// <param name="IssueNumbering">The publication's hidden <c>IssueNumbering</c> infobox value, or
 	/// <see langword="null"/> when it has none (see <see cref="ReadIssueNumbering"/>).</param>
-	/// <returns>One message per convention the title breaks; empty for other articles or a compliant title.</returns>
+	/// <returns>One message per convention the title breaks, and one for an infobox <c>Issue</c> that differs from it;
+	/// empty for other articles or a compliant title.</returns>
 	public static IReadOnlyList<string> FindInIssueTitle(string? Title, string? Text, string? IssueNumbering = null)
 	{
 		if (string.IsNullOrWhiteSpace(Title) || !IsIssueArticle(Text)) return [];
@@ -96,6 +99,17 @@ public static partial class ArticleSaveWarnings
 			bool YearFollows = i + 1 < Parts.Length && YearOnlyRegex().IsMatch(Parts[i + 1]);
 			Check(BareIssueRegex().IsMatch(Parts[i]) && !YearFollows,
 				$"\"{Parts[i]}\" is a running number: write it as № and the number. \"Issue\" is kept only inside Vol. X Issue Y, before a year when numbering restarts each year (Issue 2 - 2023), or when the publication's hidden IssueNumbering field sets that form.");
+		}
+
+		// The infobox's Issue field repeats the title's numbering parts (№, Vol., Issue, or the publication's printed
+		// form), so the box and the heading agree; a date-only designation has none and is not compared.
+		string Expected = string.Join(" - ", Parts.Where((Part, i) => i == RunningPart || DesignationPartRegex().IsMatch(Part)));
+		Match IssueField = InfoboxIssueFieldRegex().Match(Text!);
+		string Value = IssueField.Groups["value"].Value.Trim();
+		if (Expected.Length > 0 && Value.Length > 0 && !string.Equals(Value, Expected, StringComparison.Ordinal))
+		{
+			Warnings.Add($"Infobox Issue: \"{Value}\" is not the title's designation, \"{Expected}\". Write Issue={Expected}, "
+				+ "in the same form as the title (issue prompt, section 8).");
 		}
 		return Warnings;
 	}
@@ -184,6 +198,14 @@ public static partial class ArticleSaveWarnings
 	/// <summary>A designation part that is only "Issue" and a number.</summary>
 	[GeneratedRegex(@"^Issue \d")]
 	private static partial Regex BareIssueRegex();
+
+	/// <summary>A designation part that carries numbering: one starting №, Vol. or Issue.</summary>
+	[GeneratedRegex(@"^(?:№|Vol\.|Issue\b)")]
+	private static partial Regex DesignationPartRegex();
+
+	/// <summary>The infobox <c>Issue</c> line's value, up to the next field separator or line end.</summary>
+	[GeneratedRegex(@"(?m)^[ \t]*Issue[ \t]*=[ \t]*(?<value>[^|\n]*?)[ \t]*(?:\|#\||\r?$)")]
+	private static partial Regex InfoboxIssueFieldRegex();
 
 	/// <summary>A designation part that is only a four-digit year.</summary>
 	[GeneratedRegex(@"^\d{4}$")]

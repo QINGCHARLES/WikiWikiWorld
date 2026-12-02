@@ -20,7 +20,8 @@ public static partial class ArticleSaveWarnings
 	/// <summary>
 	/// Lists layout problems in an article's text: a heading directly above <c>{{Citations}}</c>,
 	/// <c>{{IssueContents}}</c> or <c>{{IssueCredits}}</c>, each of which prints its own heading; and, in an issue
-	/// article, an IssueContents block after the first section heading or an IssueCredits box with no paragraph after it.
+	/// article, a DownloadsBox, CoverCarousel or infobox above the lead's first paragraph, no citations at all, an
+	/// IssueContents block after the first section heading, or an IssueCredits box with no paragraph after it.
 	/// </summary>
 	/// <remarks>
 	/// The issue prompt places the contents listing at the end of the lead and floats the credits box beside the text of
@@ -67,6 +68,20 @@ public static partial class ArticleSaveWarnings
 		}
 
 		if (!IsIssueArticle(OriginalText)) return Warnings;
+
+		if (FindBoxAboveLead(Lines) is (int BoxLine, string BoxName))
+		{
+			Warnings.Add($"Line {BoxLine + 1}: {BoxName} comes before the lead's first paragraph. Put the first paragraph "
+				+ "directly after the top lines, then the DownloadsBox, CoverCarousel and infobox, in that order (issue "
+				+ "prompt, section 6).");
+		}
+
+		if (!CitationDirectiveRegex().IsMatch(Text))
+		{
+			Warnings.Add("This issue article has no {{Citation}}. Cite the pages that support the infobox and each claim in "
+				+ "the prose, such as the cover, masthead and contents page, after the infobox and beside the claims "
+				+ "(common rules, section 9).");
+		}
 
 		int ContentsStart = Text.IndexOf(IssueContentsParser.Marker, StringComparison.Ordinal);
 		if (ContentsStart >= 0 && FirstSectionHeading >= 0 && LineOf(Text, ContentsStart) - 1 > FirstSectionHeading)
@@ -133,6 +148,45 @@ public static partial class ArticleSaveWarnings
 			+ $"\"{Shown(Expected)}\", so the heading does not name the publication. Write the publication's display title "
 			+ "first, then each part of the issue designation on its own line."];
 	}
+
+	/// <summary>
+	/// Finds the first side box (DownloadsBox, CoverCarousel or infobox) that an issue article places above its lead's
+	/// first paragraph, where the issue prompt forbids them.
+	/// </summary>
+	/// <remarks>
+	/// Lines are read from the top while they belong to directives: header directives such as the ShortDescription and
+	/// Eyebrow, boxes, and citation runs, with brace depth tracked so a multi-line block counts as one. The first line
+	/// outside a directive is where the lead begins. An article that is all directives reports nothing.
+	/// </remarks>
+	/// <param name="Lines">The article's lines, with code blanked.</param>
+	/// <returns>The zero-based line and name of the first box above the lead, or <see langword="null"/> when there is none.</returns>
+	private static (int Line, string Name)? FindBoxAboveLead(string[] Lines)
+	{
+		(int Line, string Name)? Box = null;
+		int Depth = 0;
+		for (int i = 0; i < Lines.Length; i++)
+		{
+			string Line = Lines[i].Trim();
+			if (Depth == 0)
+			{
+				if (Line.Length == 0) continue;
+				if (!Line.StartsWith("{{", StringComparison.Ordinal)) return Box;
+				foreach (string Marker in LeadBoxMarkers)
+				{
+					if (Box is null && Line.StartsWith(Marker, StringComparison.Ordinal)) Box = (i, Marker + "}}");
+				}
+			}
+			Depth = Math.Max(0, Depth + Line.AsSpan().Count("{{") - Line.AsSpan().Count("}}"));
+		}
+		return null;
+	}
+
+	/// <summary>Side boxes that the issue prompt places after the lead's first paragraph, never above it.</summary>
+	private static readonly string[] LeadBoxMarkers = ["{{DownloadsBox", "{{CoverCarousel", "{{Infobox"];
+
+	/// <summary>A Citation or Source directive, not the <c>{{Citations}}</c> marker.</summary>
+	[GeneratedRegex(@"\{\{(?:Citation|Source)\s")]
+	private static partial Regex CitationDirectiveRegex();
 
 	/// <summary>A Markdown ATX heading line, such as <c>## References</c>.</summary>
 	[GeneratedRegex(@"^#{1,6}\s+\S")]
