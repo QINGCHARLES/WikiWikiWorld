@@ -135,7 +135,7 @@ a.avatar:hover {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-muted-subtle);
+    color: var(--color-muted-soft);
     white-space: nowrap;
 }
 
@@ -161,6 +161,6 @@ a.avatar:hover {
 }
 
 .editor-info dd > span {
-    color: var(--color-muted-subtle);
+    color: var(--color-muted-soft);
     font-weight: 400;
 }

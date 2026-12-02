@@ -210,7 +210,6 @@ public sealed class CitationsRenderer : HtmlObjectRenderer<CitationsBlock>
 
 		string HeadingText = SharedResource.Text("Citations");
 		Renderer.Write("<div class=\"citations\">");
-		Renderer.Write("<hr />");
 		HeadingAnchorExtension.WriteGeneratedHeading(Renderer, Block, Block.HeadingId, HeadingText);
 		Renderer.Write("<ol class=\"citation-list\">");
 

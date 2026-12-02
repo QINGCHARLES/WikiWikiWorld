@@ -1,7 +1,7 @@
 /* Issue credits - Masthead-style credits card for the {{IssueCredits}} Markdig extension.
    Shares the floated dark aside treatment of the downloads box. Featured groups read as a
-   masthead headline (tracked caps label over a Lyon Display name); other groups are native
-   details/summary disclosures with a decorative chevron. Roles use tracked wide-grotesque caps,
+   masthead headline (a tracked caps role over a Lyon Display name, or a serif group title over
+   roles and names); other groups are native details/summary disclosures with a decorative chevron. Roles use tracked wide-grotesque caps,
    echoing the pull-quote attribution. Slash separators are CSS-only and silent to assistive tech. */
 
 article aside.issue-credits {
@@ -46,15 +46,6 @@ article aside.issue-credits {
     }
 }
 
-.issue-credits > :is(section, details) {
-    border-block-start: 1px solid var(--credits-rule);
-}
-
-/* The heading's own hairline already separates it from the first group. */
-.issue-credits > h2 + :is(section, details) {
-    border-block-start: 0;
-}
-
 /* Featured: always visible, styled as a masthead headline rather than a control. */
 .issue-credits > .issue-credits-group-featured {
     padding-block: 1.15rem 1.25rem;
@@ -68,12 +59,28 @@ article aside.issue-credits {
     margin: 0 0 0.5rem;
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 112%;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--credits-quiet);
+}
+
+/* A featured group whose entries carry their own roles ("Writers and Contributors" over "Article
+   (…)") has a real group title, not a role label: it takes the disclosure titles' serif face, size
+   and colour so it does not read as one more role. A featured group without roles keeps its title
+   in role caps, because there the title names the role ("Editor-in-Chief"). */
+.issue-credits-group-featured:has(dl) > h3 {
+    margin-block-end: 0.6rem;
+    font-family: var(--font-family-serif);
+    font-stretch: normal;
+    font-size: 1.15rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--credits-ink);
 }
 
 .issue-credits .issue-credits-group-featured ul {
@@ -154,7 +161,7 @@ article aside.issue-credits {
 .issue-credits dt {
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 112%;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: 0.16em;

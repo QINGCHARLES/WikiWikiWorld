@@ -46,6 +46,22 @@ article :where(p, li, dt, dd, blockquote) a:not(.button) {
     }
 }
 
+/* A subhead sits closer to the text it introduces than to the text before it, so the reader can see
+   which paragraph it belongs to. Margins collapse, so the following block's top margin is removed
+   as well, including when a floated side box (infobox, credits, covers) comes between them. The
+   end-matter headings (Footnotes, Citations, Categories) sit inside their own blocks and get the
+   same spacing. */
+article > :is(h2, h3, h4),
+article :is(.footnotes, .citations, .article-categories) > h2 {
+    margin-block-end: calc(var(--grid-gutter) * 0.45);
+}
+
+article > :is(h2, h3, h4) + :is(p, ul, ol, dl, blockquote, table, h3, h4),
+article > :is(h2, h3, h4) + aside + :is(p, ul, ol, dl, blockquote, table),
+article :is(.footnotes, .citations, .article-categories) > h2 + * {
+    margin-block-start: 0;
+}
+
 /* Section anchor links on major article subheads (h2, plus generated Footnotes/Citations headings).
    The chain and check glyphs match icons.svg#Links and icons.svg#Check via CSS masks so rendered
    article HTML stays free of repeated inline SVGs. */
@@ -189,7 +205,6 @@ sup.citation-ref:target {
 }
 
 .citations > button.citations-expand {
-    --button-font-size: 0.85rem;
     display: flex;
     margin: 0.75rem auto 0;
 }
@@ -317,7 +332,7 @@ article > aside.cover-carousel {
     & > span {
         font-family: var(--font-family-wide-grotesque);
         font-stretch: 112%;
-        font-size: 0.64rem;
+        font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.16em;
         text-transform: uppercase;
@@ -365,7 +380,7 @@ aside.infobox > dl > dt {
     padding-block-start: 0.8rem;
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 112%;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: 0.16em;

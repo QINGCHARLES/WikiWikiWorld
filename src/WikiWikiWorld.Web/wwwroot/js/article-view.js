@@ -11,6 +11,7 @@
 
 	CollapseLongCitationLists();
 	window.addEventListener("hashchange", ExpandCitationsForHash);
+	FocusRevealedCategories();
 
 	document.addEventListener("click", function (Event)
 	{
@@ -48,8 +49,9 @@
 	{
 		const RootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 		const CollapsedPx = CollapsedCitationsRem * RootFontPx;
-		const ButtonText = document.querySelector("article[data-show-all-citations-text]")?.dataset.showAllCitationsText
-			|| "Show all citations";
+		const Article = document.querySelector("article[data-show-all-citations-text]");
+		const ButtonText = Article?.dataset.showAllCitationsText || "Show all citations";
+		const IconSprite = Article?.dataset.iconSprite || "/icons.svg";
 
 		for (const Citations of document.querySelectorAll("article .citations"))
 		{
@@ -62,11 +64,18 @@
 
 			Citations.dataset.collapsed = "";
 
+			// The shared "show more" design (components/buttons.css): a label span, then the sprite's chevron.
 			const Button = document.createElement("button");
 			Button.type = "button";
-			Button.className = "citations-expand";
-			Button.dataset.buttonVariant = "ghost";
-			Button.textContent = ButtonText;
+			Button.className = "citations-expand show-more";
+			const Label = document.createElement("span");
+			Label.textContent = ButtonText;
+			const Icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			Icon.setAttribute("aria-hidden", "true");
+			const Use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+			Use.setAttribute("href", IconSprite + "#ChevronDown");
+			Icon.append(Use);
+			Button.append(Label, Icon);
 			Button.addEventListener("click", function ()
 			{
 				ExpandCitations(Citations, true);
@@ -80,6 +89,33 @@
 				{
 					ExpandCitations(Citations, false);
 				}
+			});
+		}
+	}
+
+	/**
+	 * "Show N more" under the categories is a one-off disclosure: once open, CSS hides its summary.
+	 * When it was opened from the keyboard, focus would fall back to the page, so it moves to the
+	 * first category the disclosure revealed, without scrolling, and reading carries on from there.
+	 * A keyboard press on a summary arrives as a click with detail 0; mouse and touch clicks leave
+	 * focus where the browser puts it.
+	 */
+	function FocusRevealedCategories()
+	{
+		for (const Disclosure of document.querySelectorAll("article details.categories-disclosure"))
+		{
+			let OpenedByKeyboard = false;
+			Disclosure.querySelector(":scope > summary")?.addEventListener("click", function (Event)
+			{
+				OpenedByKeyboard = Event.detail === 0;
+			});
+			Disclosure.addEventListener("toggle", function ()
+			{
+				if (Disclosure.open && OpenedByKeyboard)
+				{
+					Disclosure.querySelector(":scope > .categories a")?.focus({ preventScroll: true });
+				}
+				OpenedByKeyboard = false;
 			});
 		}
 	}

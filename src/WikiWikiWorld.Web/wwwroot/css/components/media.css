@@ -142,7 +142,7 @@ figure:has(.hero-image) + hgroup > .eyebrow {
     margin-inline: auto;
     padding: 0.28rem 0.72rem;
     font-family: var(--font-family-san-serif);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.14em;

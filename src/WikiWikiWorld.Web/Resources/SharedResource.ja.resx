@@ -866,7 +866,6 @@
   <data name="Short Film" xml:space="preserve"><value>短編映画</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
   <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
-  <data name="Show fewer" xml:space="preserve"><value>少なく表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
   <data name="Show more" xml:space="preserve"><value>もっと見る</value></data>
   <data name="Show passwords" xml:space="preserve"><value>パスワードを表示</value></data>
@@ -1204,6 +1203,6 @@
   <data name="“{0}” is already the linked {1} version." xml:space="preserve"><value>「{0}」はすでにリンク済みの{1}版です。</value></data>
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>「{0}」は{1}ですが、このページは{2}です。同じ種類のページどうししかリンクできません。</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
-  <data name="… Show {0} more" xml:space="preserve"><value>… ほか{0}件を表示</value></data>
+  <data name="Show {0} more" xml:space="preserve"><value>ほか{0}件を表示</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
 </root>

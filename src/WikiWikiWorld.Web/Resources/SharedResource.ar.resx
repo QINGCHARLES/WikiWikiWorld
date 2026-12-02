@@ -986,7 +986,6 @@
   <data name="Short Film" xml:space="preserve"><value>فيلم قصير</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>عرض كل التعديلات ←</value></data>
   <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
-  <data name="Show fewer" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Show passwords" xml:space="preserve"><value>إظهار كلمات المرور</value></data>
@@ -1384,6 +1383,6 @@
   <data name="“{0}” is already the linked {1} version." xml:space="preserve"><value>«{0}» هي النسخة {1} المرتبطة بالفعل.</value></data>
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
-  <data name="… Show {0} more" xml:space="preserve"><value>… عرض {0} أخرى</value></data>
+  <data name="Show {0} more" xml:space="preserve"><value>عرض {0} أخرى</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
 </root>

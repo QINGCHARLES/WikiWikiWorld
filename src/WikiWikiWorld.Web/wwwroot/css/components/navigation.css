@@ -1,19 +1,9 @@
 /* Navigation - Categories, article menu, and navigation components */
 
+/* The categories close the article as end matter, so their "Categories" heading is an ordinary
+   article heading like "Citations" above it, with no rule of its own. */
 .article-categories {
     margin-block-start: var(--space-l);
-    padding-block-start: var(--space-s);
-    border-block-start: 1px solid var(--color-border);
-}
-
-.categories-label {
-    margin: 0 0 var(--space-2xs);
-    color: var(--color-muted);
-    font-family: var(--font-family-san-serif);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
 }
 
 .categories-disclosure {
@@ -24,43 +14,36 @@
     }
 }
 
-.categories-toggle {
-    display: inline-flex;
+/* The disclosure's summary is the shared "show more" button (components/buttons.css), centred like
+   the others. A summary cannot hold the sprite's <use> without the page's versioned sprite URL,
+   which the Markdown renderer does not know, so the same ChevronDown path is drawn as a mask.
+   Showing more is a one-off action: once open, the summary disappears and the rest of the list
+   simply follows (article-view.js moves keyboard focus to the first revealed category). The
+   selector outranks the shared summary.button rule, whose inline-flex would otherwise win. */
+.categories-disclosure > .categories-toggle {
+    display: flex;
+    inline-size: fit-content;
     max-inline-size: 100%;
+    margin-inline: auto;
     box-sizing: border-box;
-    min-block-size: 2.25rem;
-    align-items: center;
-    padding: 0.45rem 1rem;
-    border: 1px dashed var(--color-border);
-    border-radius: 999px;
-    color: var(--color-muted);
-    font-family: var(--font-family-san-serif);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     list-style: none;
-    cursor: pointer;
 
-
-    &:hover {
-        background: var(--color-brand-lime-surface);
-        color: var(--color-hyperlinks);
+    &::-webkit-details-marker {
+        display: none;
     }
 
-    &:focus-visible {
-        outline: 2px solid var(--color-primary);
-        outline-offset: 3px;
+    &::after {
+        content: "";
+        flex: none;
+        inline-size: var(--button-icon-size);
+        block-size: var(--button-icon-size);
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 }
 
-.categories-show-fewer,
-.categories-disclosure[open] .categories-show-more {
+.categories-disclosure[open] > .categories-toggle {
     display: none;
-}
-
-.categories-disclosure[open] .categories-show-fewer {
-    display: inline;
 }
 
 .categories {
@@ -102,6 +85,14 @@ ul.categories a {
     margin-block-end: calc(var(--step-6) * 0.24);
     font-family: var(--font-family-san-serif);
     font-size: var(--step--1);
+}
+
+/* On touch screens every action is at least 44px tall (and icon-only ones 44px wide), the default
+   touch target in Apple's guidelines; the mouse-sized row above stays for fine pointers. */
+@media (pointer: coarse) {
+    .article-actions {
+        --action-height: 2.75rem;
+    }
 }
 
 /* Compact labels as the row narrows, before the buttons have to wrap: "Edit article" becomes

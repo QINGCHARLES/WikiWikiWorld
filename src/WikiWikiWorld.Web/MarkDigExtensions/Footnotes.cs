@@ -146,7 +146,6 @@ public sealed class FootnotesBlockRenderer : HtmlObjectRenderer<FootnotesBlock>
 		{
 			string HeadingText = SharedResource.Text("Footnotes");
 			Renderer.Write("<div class=\"footnotes\">");
-			Renderer.Write("<hr />");
 			HeadingAnchorExtension.WriteGeneratedHeading(Renderer, Block, Block.HeadingId, HeadingText);
 			Renderer.Write("<ol class=\"footnote-list\">");
 			Renderer.WriteChildren(Block);

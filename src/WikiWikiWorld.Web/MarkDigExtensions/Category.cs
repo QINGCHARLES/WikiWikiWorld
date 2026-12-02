@@ -197,9 +197,9 @@ public sealed class CategoriesRenderer : HtmlObjectRenderer<CategoriesBlock>
 		if (RemainingCount > 0)
 		{
 			Renderer.WriteLine("<details class=\"categories-disclosure\">");
-			Renderer.Write("<summary class=\"categories-toggle\"><span class=\"categories-show-more\">");
-			Renderer.Write(WebUtility.HtmlEncode(SharedResource.Format("… Show {0} more", RemainingCount)));
-			Renderer.WriteLine($"</span><span class=\"categories-show-fewer\">{WebUtility.HtmlEncode(SharedResource.Text("Show fewer"))}</span></summary>");
+			Renderer.Write("<summary class=\"button show-more categories-toggle\"><span class=\"categories-show-more\">");
+			Renderer.Write(WebUtility.HtmlEncode(SharedResource.Format("Show {0} more", RemainingCount)));
+			Renderer.WriteLine("</span></summary>");
 			RenderList(Renderer, Categories.Skip(CategoryExtension.InitialVisibleCategoryCount));
 			Renderer.WriteLine("</details>");
 		}

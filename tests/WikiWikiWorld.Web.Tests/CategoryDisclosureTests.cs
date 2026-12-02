@@ -38,7 +38,7 @@ public sealed class CategoryDisclosureTests
 		{
 			Assert.NotNull(Disclosure);
 			Assert.False(Disclosure.HasAttribute("open"));
-			Assert.Equal($"… Show {Count - CategoryExtension.InitialVisibleCategoryCount} more", Disclosure.QuerySelector(".categories-show-more")!.TextContent);
+			Assert.Equal($"Show {Count - CategoryExtension.InitialVisibleCategoryCount} more",Disclosure.QuerySelector(".categories-show-more")!.TextContent);
 			Assert.Equal(Count - CategoryExtension.InitialVisibleCategoryCount, Disclosure.QuerySelectorAll("a").Length);
 		}
 		Assert.Equal(Enumerable.Range(1, Count).Select(i => $"/category:category-{i}"),

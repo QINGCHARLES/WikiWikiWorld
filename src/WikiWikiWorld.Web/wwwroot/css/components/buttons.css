@@ -1,6 +1,6 @@
 /* Buttons - Site-wide button and link-button system with semantic color variants */
 
-a.button, button
+a.button, button, summary.button
 {
 	--button-padding: 0.7em 1.2em;
 	--button-gap: 0.1em;
@@ -131,5 +131,43 @@ a.button, button
 		--button-hover-color: var(--uchu-yin-9);
 		--button-hover-border-color: transparent;
 		--button-outline-color: var(--uchu-yin-8);
+	}
+}
+
+/* "Show more" controls: one design wherever more of a list can be revealed, such as the home grid's
+   next batch and a long citation list. They use the ghost (outlined) pill with the sprite's ChevronDown
+   after a short label. The label is trimmed to its x-height, so flex centring puts the chevron on
+   the middle of the lowercase letters these labels are mostly made of; browsers without text-box
+   trimming centre on the line box instead, a pixel or two lower. The minimum height is the 44px
+   touch target. */
+:is(a.button, button, summary.button).show-more
+{
+	/* The ghost variant's colours: quiet enough to sit under a grid or a list without pulling focus. */
+	--button-bg: transparent;
+	--button-border-color: var(--color-border, var(--uchu-yin-3));
+	--button-color: var(--uchu-yin-8);
+	--button-hover-bg: color-mix(in oklch, currentColor 7%, transparent);
+	--button-hover-color: var(--uchu-yin-9);
+	--button-hover-border-color: var(--uchu-yin-5);
+	--button-outline-color: var(--uchu-yin-8);
+	--button-font-size: var(--step--1);
+	--button-gap: 0.45em;
+	--button-padding: 0.7em 1.4em;
+	--button-icon-size: 1.15em;
+	min-block-size: 2.75rem;
+	justify-content: center;
+	font-family: var(--font-family-san-serif);
+	letter-spacing: 0;
+
+	& > span
+	{
+		text-box: trim-both ex alphabetic;
+	}
+
+	/* An svg that only references a sprite symbol has no intrinsic ratio, so size it square. */
+	& > svg
+	{
+		inline-size: var(--button-icon-size);
+		block-size: var(--button-icon-size);
 	}
 }

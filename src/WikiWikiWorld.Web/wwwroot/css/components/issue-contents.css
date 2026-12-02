@@ -71,7 +71,7 @@
     margin: 0;
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 112%;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.14em;
@@ -170,7 +170,7 @@
     margin: 0 0 0.15rem;
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 112%;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.14em;

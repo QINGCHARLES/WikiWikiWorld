@@ -1,4 +1,5 @@
 @model IndexModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @*
 	One batch of home-page grid cards plus, while older candidates remain, the "Show more" control.
 	Rendered inside .home-cover-grid on the full page and returned alone for Datastar, which replaces the
@@ -21,12 +22,12 @@
 @if (Model.NextOffset is int NextOffset)
 {
 	<div id="home-more">
-		<a href="/?offset=@NextOffset"
+		<a class="button show-more" href="/?offset=@NextOffset"
 			data-indicator:_home-more-busy
 			data-attr:aria-busy="$_homeMoreBusy"
 			data-on:click__prevent="!$_homeMoreBusy &amp;&amp; @@get(el.href, {filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0})">
-			@L["Show more"]
-			<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+			<span>@L["Show more"]</span>
+			<svg aria-hidden="true"><use href="@FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"))#ChevronDown"></use></svg>
 		</a>
 	</div>
 }

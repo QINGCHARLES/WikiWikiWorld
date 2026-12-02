@@ -239,49 +239,22 @@
     }
 }
 
-/* "Show more": the last grid cell, spanning every column. Datastar replaces it with the next batch. */
+/* "Show more": the last grid cell, spanning every column. Datastar replaces it with the next batch.
+   The button itself is the shared .show-more design (components/buttons.css); only the busy state,
+   while the next batch loads, is specific to the home page. */
 #home-more {
     grid-column: 1 / -1;
     display: flex;
     justify-content: center;
     padding-block: var(--space-s);
 
-    & a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5em;
-        padding: 0.7em 1.5em;
-        border-radius: 999px;
-        background: var(--uchu-yin-8);
-        color: var(--color-white);
-        font-family: var(--font-family-san-serif);
-        font-size: var(--step-0);
-        font-weight: 700;
-        line-height: 1;
-        text-decoration: none;
+    & a[aria-busy="true"] {
+        cursor: progress;
+        opacity: 0.7;
 
-        &:hover {
-            background: var(--uchu-yin-9);
+        & svg {
+            animation: home-more-bounce 0.8s ease-in-out infinite alternate;
         }
-
-        &:focus-visible {
-            outline: 2px solid var(--color-primary);
-            outline-offset: 2px;
-        }
-
-        &[aria-busy="true"] {
-            cursor: progress;
-            opacity: 0.7;
-
-            & svg {
-                animation: home-more-bounce 0.8s ease-in-out infinite alternate;
-            }
-        }
-    }
-
-    & svg {
-        inline-size: 1em;
-        block-size: 1em;
     }
 }
 
