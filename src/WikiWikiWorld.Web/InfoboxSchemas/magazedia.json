@@ -48,6 +48,13 @@
 					"Labels": { "en": "Country", "ja": "国", "ar": "البلد" }
 				},
 				{
+					"Key": "IssueNumbering",
+					"Hidden": true,
+					"Format": "IssueNumbering",
+					"Description": "Hidden; set by an editor, never rendered. How this publication prints its running issue number, when it brands it in a fixed form readers search for: the word and an example number whose digit count is the padding, such as Issue 01 or Edition 1. Its issue titles then use that form (Outlander - Issue 02) instead of the default № 2.",
+					"Labels": { "en": "Issue Numbering", "ja": "号数表記", "ar": "ترقيم الأعداد" }
+				},
+				{
 					"Key": "BasedIn",
 					"Description": "City where the editorial office is or was.",
 					"Labels": { "en": "Based In", "ja": "所在地", "ar": "المقر" }
@@ -87,7 +94,7 @@
 				},
 				{
 					"Key": "Issue",
-					"Description": "Volume and number as printed: No. 1, Volume 3 - Issue 2.",
+					"Description": "Number and volume as the issue title writes them: № 1, Vol. 3 Issue 2, or the publication's IssueNumbering form such as Issue 01.",
 					"Labels": { "en": "Issue", "ja": "号数", "ar": "العدد" }
 				},
 				{

@@ -17,6 +17,42 @@ namespace WikiWikiWorld.Web.Services;
 public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger)
 {
 	/// <summary>
+	/// Reads the hidden <c>IssueNumbering</c> override of the publication an issue article belongs to, so its title
+	/// can be checked against the publication's printed numbering (see <see cref="ArticleSaveWarnings.FindInIssueTitle"/>).
+	/// </summary>
+	/// <remarks>
+	/// The publication is the current article linked from the issue's infobox <c>Publication</c> field or, when the
+	/// issue links none, the current article whose title is the issue title's publication part (before the first
+	/// <c> - </c>), in the same site and culture. Nothing is queried for an article that is not an issue.
+	/// </remarks>
+	/// <param name="IssueTitle">The issue article's saved title.</param>
+	/// <param name="IssueText">The issue article's saved text.</param>
+	/// <param name="CancellationToken">The cancellation token.</param>
+	/// <returns>The override, such as <c>Issue 01</c>; <see langword="null"/> when there is none.</returns>
+	public async Task<string?> FindIssueNumberingAsync(string? IssueTitle, string? IssueText, CancellationToken CancellationToken)
+	{
+		if (!ArticleSaveWarnings.IsIssueArticle(IssueText)) return null;
+
+		IQueryable<ArticleRevision> Publication = Context.ArticleRevisions.Where(Revision => Revision.IsCurrent);
+		if (ArticleSaveWarnings.FindPublicationSlug(IssueText) is { } PublicationSlug)
+		{
+			Publication = Publication.Where(Revision => Revision.UrlSlug == PublicationSlug);
+		}
+		else if (IssueTitle?.IndexOf(" - ", StringComparison.Ordinal) is > 0 and int Separator)
+		{
+			string PublicationTitle = IssueTitle[..Separator];
+			Publication = Publication.Where(Revision => Revision.Title == PublicationTitle && Revision.Type == ArticleType.Article);
+		}
+		else
+		{
+			return null;
+		}
+
+		string? PublicationText = await Publication.Select(Revision => Revision.Text).FirstOrDefaultAsync(CancellationToken);
+		return ArticleSaveWarnings.ReadIssueNumbering(PublicationText);
+	}
+
+	/// <summary>
 	/// Decides whether a slug addresses a user page (<c>@UserName</c>). User pages belong to the account they
 	/// name; every other page stays open to collaborative editing.
 	/// </summary>

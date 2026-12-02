@@ -211,11 +211,19 @@ public sealed class InfoboxRenderer : HtmlObjectRenderer<InfoboxBlock>
 			BoxSources.WriteParagraph(Renderer, Block);
 			return;
 		}
+		(InfoboxFactBlock Fact, string Label)[] Visible = [.. OrderFacts(Block)];
+		if (Visible.Length == 0 && Block.Count > 0)
+		{
+			// Every fact is a hidden setting (such as IssueNumbering), so there is no box to show; any sources the box
+			// adopted still appear, as an ordinary paragraph.
+			BoxSources.WriteParagraph(Renderer, Block);
+			return;
+		}
 		Renderer.Write("<aside class=\"infobox\">");
-		if (Block.Count > 0)
+		if (Visible.Length > 0)
 		{
 			Renderer.Write("<dl>");
-			foreach ((InfoboxFactBlock Fact, string Label) in OrderFacts(Block))
+			foreach ((InfoboxFactBlock Fact, string Label) in Visible)
 			{
 				Renderer.Write("<dt>").WriteEscape(Label).Write("</dt><dd>");
 				Renderer.WriteLeafInline(Fact);
@@ -229,7 +237,8 @@ public sealed class InfoboxRenderer : HtmlObjectRenderer<InfoboxBlock>
 
 	/// <summary>Pairs each fact with its label in display order.</summary>
 	/// <param name="Block">The infobox, with or without an attached schema.</param>
-	/// <returns>Every fact exactly once, defined fields first when a schema is attached.</returns>
+	/// <returns>Every fact exactly once, defined fields first when a schema is attached, except facts for fields the
+	/// schema marks <see cref="InfoboxFieldSchema.Hidden"/>.</returns>
 	private static IEnumerable<(InfoboxFactBlock Fact, string Label)> OrderFacts(InfoboxBlock Block)
 	{
 		InfoboxFactBlock[] Facts = [.. Block.Cast<InfoboxFactBlock>()];
@@ -247,7 +256,7 @@ public sealed class InfoboxRenderer : HtmlObjectRenderer<InfoboxBlock>
 			{
 				if (Shown[i] || !string.Equals(Facts[i].Key, Field.Key, StringComparison.OrdinalIgnoreCase)) continue;
 				Shown[i] = true;
-				yield return (Facts[i], Label);
+				if (!Field.Hidden) yield return (Facts[i], Label);
 			}
 		}
 
@@ -363,6 +372,16 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 					{
 						Problems.Add($"{Where} ({Block.TypeName}): \"{Field.Key}\" appears {Values.Count} times but is not repeatable.");
 					}
+					if (Field.Format == InfoboxFieldFormat.IssueNumbering)
+					{
+						foreach (string Value in Values)
+						{
+							if (!IssueNumberingFormRegex().IsMatch(Value.Trim()))
+							{
+								Problems.Add($"{Where} ({Block.TypeName}): {Field.Key} \"{Value}\" should be the printed word and an example number, such as Issue 01 (two digits: padded to two) or Edition 1.");
+							}
+						}
+					}
 					if (Field.Format == InfoboxFieldFormat.Website)
 					{
 						foreach (string Value in Values)
@@ -410,4 +429,12 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 	/// <summary>Matches a value that is exactly one inline Markdown link, capturing its text and destination.</summary>
 	[GeneratedRegex(@"^\[(?<Text>[^\[\]\r\n]+)\]\((?<Url>[^\s()]+)\)$")]
 	private static partial Regex MarkdownLinkRegex();
+
+	/// <summary>
+	/// Matches an <see cref="InfoboxFieldFormat.IssueNumbering"/> value: one or more words (letters, dots and
+	/// apostrophes) followed by a space and an example number, such as <c>Issue 01</c>, capturing <c>word</c> and
+	/// <c>digits</c>; the digit count is the zero-padding.
+	/// </summary>
+	[GeneratedRegex(@"^(?<word>\p{L}[\p{L}.'’]*(?: \p{L}[\p{L}.'’]*)*) (?<digits>\d+)$")]
+	internal static partial Regex IssueNumberingFormRegex();
 }

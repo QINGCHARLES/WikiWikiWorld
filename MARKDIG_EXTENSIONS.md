@@ -470,13 +470,13 @@ Each site's types are defined in one JSON file in `src/WikiWikiWorld.Web/Infobox
 - `Publication`: a whole publication, whether magazine, zine, journal, newsletter or mook. The eyebrow says which.
 - `PublicationIssue`: one issue of a publication.
 
-Each field has a `Key`, optional `Repeatable`, `Format` and `Description`, and `Labels` keyed by culture. An `en` label is required, and other cultures fall back to it. `Format` is `Text` (the default, nothing checked) or `Website`: one Markdown link to a full `http`/`https` URL whose text is the URL's host without a leading `www.` (`[bfi.org.uk](https://www.bfi.org.uk/sight-and-sound)`, `[dnd.wizards.com](https://dnd.wizards.com/)`), or a `{{YouTubeLink}}`. Magazedia's `Publication` `Website` field uses it. The file itself is the reference for each type's fields and what goes in them.
+Each field has a `Key`, optional `Repeatable`, `Hidden`, `Format` and `Description`, and `Labels` keyed by culture. A `Hidden` field is a setting for editors and tools, not a fact for readers: it is checked on save but never renders (Magazedia's `Publication` type has one, `IssueNumbering`). An `en` label is required, and other cultures fall back to it. `Format` is `Text` (the default, nothing checked) or `Website`: one Markdown link to a full `http`/`https` URL whose text is the URL's host without a leading `www.` (`[bfi.org.uk](https://www.bfi.org.uk/sight-and-sound)`, `[dnd.wizards.com](https://dnd.wizards.com/)`), or a `{{YouTubeLink}}`. Magazedia's `Publication` `Website` field uses it. `IssueNumbering` is a word or words and an example number, such as `Issue 01`, whose digit count is the zero-padding (`Publication` `IssueNumbering`). The file itself is the reference for each type's fields and what goes in them.
 
 The app refuses to start when a schema file is malformed, has an unknown or missing property, defines a type or field twice (ignoring case), lacks an `en` label, names an unknown `Format`, or claims a site another file already claims. A file naming a site that is not configured stops production and is skipped with a warning elsewhere. A site with no file renders every infobox with raw keys.
 
 #### Rendering
 
-- Schema fields render first, in schema order, with the page culture's label (or the English one). Other keys follow in the order written, labelled with the raw key.
+- Schema fields render first, in schema order, with the page culture's label (or the English one). Other keys follow in the order written, labelled with the raw key. Fields the schema marks `Hidden` never render; an infobox with only hidden fields renders no list.
 - `{{Infobox}}` with no type, a type the site does not define, or a render without a schema (such as a pipeline used outside `ArticleRenderer`) shows every fact in written order with raw keys.
 - `{{PublicationIssueInfobox` is a legacy name for `{{Infobox PublicationIssue` and renders identically.
 - A first word containing `=` is a fact, not a type: `{{Infobox Editor=Jane}}` is an untyped infobox. `{{InfoboxExtra` is not an infobox.
@@ -580,6 +580,7 @@ Title=Acquisition |#| Date=October 1998 |#| Description=The title was acquired b
 
 Saving an article never fails because of these checks, but `ArticleSaveWarnings` reports, with line numbers:
 
+- on an issue article (an `{{Eyebrow}}` ending in `ISSUE`), a title that breaks the issue-title convention `Publication - № N - Vol. X Issue Y - Date`: no ` - ` after the publication, parentheses or commas in the designation, en or em dashes, `No.`/`Nr.`/`#` instead of `№`, a volume not written `Vol. 3`, leading zeros, abbreviated months, month-first dates, two-digit years, two months or seasons joined by a hyphen instead of a slash, or a bare `Issue N` that should be `№ N` (no line number: the title is not part of the text). `scripts/issue_titles.py` builds a compliant title, slug and display title;
 - Markdown emphasis in the display title (`*Milk*`, `**Milk**`, `_Milk_`), which is plain text and would show the markers; logo-token fallbacks such as `[[Wallpaper*|#|wallpaper-logo]]` and a lone marker that belongs to a name are not reported (no line number: the display title is not part of the text);
 - infobox problems (see [Infobox warnings](#warnings));
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;

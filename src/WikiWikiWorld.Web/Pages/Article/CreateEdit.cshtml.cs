@@ -270,17 +270,20 @@ public sealed class CreateEditModel(
 	}
 
     /// <summary>
-    /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> or
-    /// <see cref="ArticleSaveWarnings.Find"/> reports problems (Markdown emphasis in the display title, infobox
-    /// errors, email addresses, raw YouTube addresses), they are left in
+    /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.FindInIssueTitle"/>,
+    /// <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> or <see cref="ArticleSaveWarnings.Find"/> reports problems
+    /// (an issue title off the house convention, Markdown emphasis in the display title, infobox errors, email
+    /// addresses, raw YouTube addresses), they are left in
     /// <see cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel.TempData"/> so the article page shows them, once, to
     /// the editor who saved. Problems never block the save.
     /// </summary>
+    /// <param name="CancellationToken">The cancellation token, for reading an issue's publication.</param>
     /// <returns>A redirect to the saved article.</returns>
-    private RedirectResult RedirectToSavedArticle()
+    private async Task<RedirectResult> RedirectToSavedArticleAsync(CancellationToken CancellationToken)
     {
         IReadOnlyList<string> Problems =
         [
+            .. ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, await ArticleRevisionService.FindIssueNumberingAsync(Title, ArticleText, CancellationToken)),
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
         ];
@@ -442,7 +445,7 @@ public sealed class CreateEditModel(
                 }
             }
 
-            return RedirectToSavedArticle();
+            return await RedirectToSavedArticleAsync(CancellationToken);
         }
         catch (InvalidOperationException Ex) when (Ex.Message.Contains("URL slug already exists"))
         {
@@ -484,7 +487,7 @@ public sealed class CreateEditModel(
                     CreatedByUserId: CurrentUserId);
 
                 await ArticleRevisionService.UpdateArticleAsync(Command, CancellationToken);
-                return RedirectToSavedArticle();
+                return await RedirectToSavedArticleAsync(CancellationToken);
             }
             catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.NotFound)
             {
@@ -666,7 +669,7 @@ public sealed class CreateEditModel(
                 }
             }
 
-            return RedirectToSavedArticle();
+            return await RedirectToSavedArticleAsync(CancellationToken);
         }
         catch (InvalidOperationException Ex) when (Ex.Message.Contains("URL slug already exists"))
         {

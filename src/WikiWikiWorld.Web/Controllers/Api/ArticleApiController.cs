@@ -160,7 +160,7 @@ public class ArticleApiController(
             return BadRequest(Ex.Message);
         }
 
-        return Ok(new ArticleSaveResult("Article revision updated successfully.", FindSaveWarnings(Model.Text, Model.DisplayTitle, SiteId)));
+        return Ok(new ArticleSaveResult("Article revision updated successfully.", await FindSaveWarningsAsync(Model.Title, Model.Text, Model.DisplayTitle, SiteId, CancellationToken)));
     }
 
     /// <summary>
@@ -338,7 +338,7 @@ public class ArticleApiController(
                     // The article is committed and the staged file is recoverable, so this
                     // is a success: startup recovery finalizes the file. Reporting an error
                     // here would invite a duplicate-create retry.
-                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", FindSaveWarnings(Text, DisplayTitle, SiteId)));
+                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, SiteId, CancellationToken)));
                 }
             }
         }
@@ -353,7 +353,7 @@ public class ArticleApiController(
             throw;
         }
 
-        return Ok(new ArticleSaveResult("Article created successfully.", FindSaveWarnings(Text, DisplayTitle, SiteId)));
+        return Ok(new ArticleSaveResult("Article created successfully.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, SiteId, CancellationToken)));
     }
 
     /// <summary>
@@ -449,17 +449,21 @@ public class ArticleApiController(
     }
 
     /// <summary>
-    /// Lists what the author should fix in the saved display title and text (see
-    /// <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> and <see cref="ArticleSaveWarnings.Find"/>), so API authors
-    /// such as agents learn about Markdown emphasis in the display title, a misspelt infobox key, an email address or a
-    /// raw YouTube address. Runs after the save succeeds and never blocks it.
+    /// Lists what the author should fix in the saved title, display title and text (see
+    /// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>, <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> and
+    /// <see cref="ArticleSaveWarnings.Find"/>), so API authors such as agents learn about an issue title that breaks the
+    /// house convention, Markdown emphasis in the display title, a misspelt infobox key, an email address or a raw
+    /// YouTube address. Runs after the save succeeds and never blocks it.
     /// </summary>
+    /// <param name="Title">The title that was saved.</param>
     /// <param name="Text">The text that was saved.</param>
     /// <param name="DisplayTitle">The display title that was saved, if any.</param>
     /// <param name="SiteId">The site the article belongs to.</param>
-    /// <returns>The warnings found, display-title warnings first; empty when there are none.</returns>
-    private IReadOnlyList<string> FindSaveWarnings(string? Text, string? DisplayTitle, int SiteId) =>
+    /// <param name="CancellationToken">The cancellation token, for reading the issue's publication.</param>
+    /// <returns>The warnings found, title and display-title warnings first; empty when there are none.</returns>
+    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, int SiteId, CancellationToken CancellationToken) =>
     [
+        .. ArticleSaveWarnings.FindInIssueTitle(Title, Text, await ArticleRevisionService.FindIssueNumberingAsync(Title, Text, CancellationToken)),
         .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
         .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId)
     ];
@@ -470,7 +474,8 @@ public class ArticleApiController(
 /// </summary>
 /// <param name="Message">What was done.</param>
 /// <param name="Warnings">Problems the author should fix that did not stop the save, such as infobox keys the
-/// site's schema does not define, Markdown emphasis in the display title, email addresses or raw YouTube addresses
+/// site's schema does not define, an issue title that breaks the house convention, Markdown emphasis in the display
+/// title, email addresses or raw YouTube addresses
 /// (see <see cref="ArticleSaveWarnings"/>).
 /// Empty when there are none.</param>
 public sealed record ArticleSaveResult(string Message, IReadOnlyList<string> Warnings);

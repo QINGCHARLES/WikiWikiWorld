@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 31, 28 November 2026 (version 30 with the infobox `Website` of a closed title pointing to an archive capture of its own site, never to unofficial copies of its issues). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 32, 1 December 2026 (the hidden infobox `IssueNumbering` is set only by an editor; propose it in the Notes for the editor). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -217,6 +217,7 @@ ISSN=[ISSN (medium)]
 | `FirstIssue` | | Designation of the first issue as printed: `March 1980` or `No. 1 (Winter 2000/2001)`. |
 | `FinalIssue` | | Designation of the final issue. Only when closure is established. |
 | `Country` | | Country of publication. |
+| `IssueNumbering` | | Hidden: never shown on the page. Only an editor sets it; never add or change it. When the publication brands its issue numbers in one printed form on every cover and in its own listings (such as "Issue 01"), propose `IssueNumbering=Issue 01` in the Notes for the editor (issue prompt, section 2). |
 | `BasedIn` | | City of the editorial office. |
 | `Language` | Yes | Language of the editorial content. |
 | `Circulation` | | One figure with its year and what it measures: `55,000 print run (2016)`. Never a web-traffic figure. |

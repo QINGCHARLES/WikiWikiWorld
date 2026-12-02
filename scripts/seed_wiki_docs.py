@@ -669,6 +669,7 @@ ISSN=0198-1056 (print)
 | `FirstIssue` | First Issue | | The first issue's designation as printed. |
 | `FinalIssue` | Final Issue | | The final issue's designation. Leave out unless closure is established. |
 | `Country` | Country | | Country of publication. |
+| `IssueNumbering` | *(hidden)* | | Never shown on the page; set by an editor. When a publication brands its issue numbers in one printed form readers search for, the word and an example number whose digit count is the padding: *Issue 01*. Its issue titles then use that form (*Outlander - Issue 02*) instead of *№ 2*. |
 | `BasedIn` | Based In | | City where the editorial office is or was. |
 | `Language` | Language | Yes | Language of the editorial content. |
 | `Circulation` | Circulation | | A cited figure with its year and what it measures. |
@@ -691,7 +692,7 @@ UPC=0 74470 01234 5
 | Key | Label | Repeats | What goes in it |
 | :--- | :--- | :--- | :--- |
 | `Publication` | Publication | | Link to the publication's article. |
-| `Issue` | Issue | | Volume and number as printed: *No. 1*, *Volume 3 - Issue 2*. |
+| `Issue` | Issue | | Number and volume as the issue's title writes them: *№ 1*, *Vol. 3 Issue 2*, or the publication's own form such as *Issue 01*. |
 | `CoverDate` | Cover Date | | Date printed on the cover, kept as printed: *Winter 1984–85*. |
 | `PrintPublicationDate` | Print Publication Date | | On-sale date of the print edition, only when a source gives it. |
 | `ElectronicPublicationDate` | Electronic Publication Date | | Release date of the digital edition, only when a source gives it. |

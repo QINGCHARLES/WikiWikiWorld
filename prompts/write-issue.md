@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 2, 29 November 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
+Version 3, 1 December 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -33,13 +33,15 @@ Before reading the issue, open the front cover and one interior page with photog
 
 1. View the front and back covers, any spine or gatefold, every contents page, the masthead, colophon or imprint, and any editor's letter. Cross-check the user's metadata against them (issue prompt, section 2, "Establish identity").
 2. Stop and ask before drafting when the critical input exception applies (issue prompt, section 1). Keep `.local/issue-work/<run-id>/` so you need not render again after the user replies. Do not stop for optional details that are merely absent (same section).
-3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. Take three things from it:
+3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. Take five things from it:
    - its exact `Title`, which begins the issue title (issue prompt, section 2);
    - its `DisplayTitle`, which the issue's display title reuses when it carries a logo token or line breaks (issue prompt, section 2, "Logo");
-   - its Eyebrow, which decides the issue Eyebrow: `ZINE` gives `ZINEISSUE` (common rules, section 7).
+   - its Eyebrow, which decides the issue Eyebrow: `ZINE` gives `ZINEISSUE` (common rules, section 7);
+   - its infobox `Country`, which decides which season crosses New Year in the issue title (issue prompt, section 2);
+   - its hidden infobox `IssueNumbering`, if it has one (such as `Issue 01`), which sets the printed form of the issue's running number (issue prompt, section 2, "The publication's own numbering"). The rendered page never shows it; read it from the article text.
 
    If it returns 404, the publication has no article yet. Use its current or final name and propose the article in the Notes for the editor (issue prompt, section 2, "Publication part"). Choose the Eyebrow from the publication type (common rules, section 7), and use no logo.
-4. Choose the issue title and slug (issue prompt, section 2), then `GET api/article/<issue-slug>`:
+4. Choose the issue title and slug (issue prompt, section 2) with `python scripts/issue_titles.py "<publication Title>" "<designation as printed>" --country "<Country>" --display "<publication DisplayTitle>"` (adding `--numbering "<IssueNumbering>"` when the publication has one), which also prints the display title. Settle every problem it lists before going on. Then `GET api/article/<issue-slug>`:
    - **404:** you will create the article in step 8.
    - **200, and the user asked to update or rewrite this article:** you will update it in step 8. Read its current text now, and keep any `{{HeaderImage …}}` line exactly where it is (common rules, section 7).
    - **200, and the user did not ask for an update:** stop and ask before doing more work.
@@ -79,7 +81,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
 2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13).
 3. Write the files with Python, using `encoding="utf-8"` and `newline="\n"`, never PowerShell `Get-Content` or `Set-Content`:
    - `.local/issue-work/<run-id>/article.md`: the article;
-   - `.local/issue-work/<run-id>/display_title.txt`: the display title under issue prompt section 2, "Display title" and "Logo", with real newlines and no trailing newline. Without a logo on the publication article, that is `title.replace(" - ", "\n")`.
+   - `.local/issue-work/<run-id>/display_title.txt`: the display title under issue prompt section 2, "Display title" and "Logo", with real newlines and no trailing newline. It is the display title `scripts/issue_titles.py` printed in step 4.
 4. **Draft only:** give the article in one `markdown` code block followed by the Notes for the editor (common rules, section 11), and skip to step 9.
 5. **Create** (the issue slug returned 404 in step 4):
    `python scripts/wiki_api.py request <prod|dev> POST api/article/<slug> --form Title="<Title>" --form-file DisplayTitle=".local/issue-work/<run-id>/display_title.txt" --form Type=Article --form-file Text=".local/issue-work/<run-id>/article.md" --form RevisionReason="Create issue article" --prompts common=<N>,issue=<M>`

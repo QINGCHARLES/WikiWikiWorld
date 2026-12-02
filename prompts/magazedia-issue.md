@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 18, 30 November 2026 (no caption on a single front cover; captions only to tell cover versions apart). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 19, 1 December 2026 (issue titles: one part order, № for running numbers, Vol. X Issue Y, day-first dates, both years for the season that crosses New Year). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -63,25 +63,52 @@ A cover date is an issue designation, not necessarily its publication or on-sale
 
 ### Choose the article title, slug, and related file names
 
-Magazedia titles issue articles as the publication's article title, a spaced hyphen, and the issue designation, with further designation parts separated the same way. The slug is the title lowercased, with `№` written `no`, other punctuation removed and spaces replaced by hyphens:
+Magazedia titles an issue article as the publication's article title followed by the issue's designation parts, always in this order and each after a spaced hyphen. Leave out the parts the issue does not have:
+
+`Publication - № N - Vol. X Issue Y - Date`
+
+Inside a part, a slash joins alternatives (two months, two seasons) and a plain hyphen joins a range (days, years, numbers). The designation has no parentheses, commas, en dashes, abbreviations or leading zeros. The slug follows the common rules (section 2): `№` is written `no`, and a slash, like a space or hyphen, becomes a single hyphen. `python scripts/issue_titles.py "<publication title>" "<designation as printed>" --country "<country>"` writes the title, slug and display title under these rules and lists anything you must settle; the API also returns a save warning for an issue title that breaks them.
 
 | Issue | Title | Slug |
 | --- | --- | --- |
-| Numbered issue | Outlander - Issue 02 | `outlander-issue-02` |
-| Number with date | Playboy (Macedonia) - № 1 - October 2010 | `playboy-macedonia-no-1-october-2010` |
-| Volume, number, and date | BYTE - Volume 1 - Issue 1 - September 1975 | `byte-volume-1-issue-1-september-1975` |
-| Date-only issue | Wired - March 1987 | `wired-march-1987` |
+| Running number | Outlander - № 2 | `outlander-no-2` |
+| Number and date | Playboy (Macedonia) - № 1 - October 2010 | `playboy-macedonia-no-1-october-2010` |
+| Volume, number and date | BYTE - Vol. 1 Issue 1 - September 1975 | `byte-vol-1-issue-1-september-1975` |
+| Both numbering systems | True West - № 516 - Vol. 60 Issue 1 - January 2013 | `true-west-no-516-vol-60-issue-1-january-2013` |
+| Two months | Interview - January/February 2026 | `interview-january-february-2026` |
+| Weekly | Computeractive - № 547 - 13-26 February 2019 | `computeractive-no-547-13-26-february-2019` |
+| Date only | Wired - March 1987 | `wired-march-1987` |
 
-- **Publication part:** use the publication article's exact title on Magazedia, including any edition qualifier such as *GQ (UK)*, and never add "(magazine)". If the publication has no article yet, use its current or final name under the common rules on titles (section 2) and propose the publication article in the Notes for the editor.
-- **Designation part:** base it on the issue's own numbering, not on a special title.
-  - **Number signs:** a number printed with an abbreviation or sign for "number" in any language (No., Nr., Nº, n°, #, Бр.) is written `№` and the number, with a space and without leading zeros: "No. 001" and "БР. 001" become `№ 1`, "#14" becomes `№ 14`.
-  - **Words:** a designation word the magazine prints, such as "Issue 02", keeps its wording and any zero-padding.
-  - **Volumes:** a volume and number are written "Volume 3 - Issue 2", whatever sign the number has.
-  - **Dates and seasons:** as printed: "Winter 1984-85".
+- **Publication part:** use the publication article's exact title on Magazedia, including any edition qualifier such as *GQ (UK)*, and never add "(magazine)". It is the only part that may have parentheses. If the publication has no article yet, use its current or final name under the common rules on titles (section 2) and propose the publication article in the Notes for the editor.
+- **Designation part:** base it on the issue's own numbering and cover date, not on a special title. Give every part the issue prints: a running number, a volume and issue, and the cover date can all appear together.
+  - **Running number:** the issue's number in the whole run is `№` and the number, with a space and no leading zeros, whatever word or sign the magazine prints: "No. 001", "БР. 001", "Nr. 1" and "Issue 01" all become `№ 1`, and "#14" becomes `№ 14`. A decimal stays (`№ 16.5`); a double issue is a range (`№ 12-13`).
+  - **The publication's own numbering:** when the publication article's infobox has the hidden `IssueNumbering` field, its running number takes that printed form instead, zero-padded to the example's digits: `IssueNumbering=Issue 01` gives `Outlander - Issue 02 - March 2015`, never `№ 2`. Volumes and dates follow the rules here as usual. Only an editor sets the field. If a publication without it clearly brands its numbers in one form readers search for (on every cover and in its own listings, such as "Issue 01"), title the issue with `№` and propose the field in the Notes for the editor.
+  - **Volume and issue:** `Vol.` and an Arabic number, then `Issue` and the number within the volume: "Volume 3, Number 2", "Vol. 3 № 2" and "Vol. III No. 2" all become `Vol. 3 Issue 2`. A volume alone is `Vol. 4`; a double issue is `Vol. 29 Issue 1-2`.
+  - **Numbering that restarts each year:** when the number counts only within a year and no volume is printed, write `Issue` and the number, then the year as the next part: `Inked - Issue 2 - 2023`.
+  - **Dates:** in English, day first, months in full, no leading zeros, and years in full:
+
+    | Kind | Write |
+    | --- | --- |
+    | Day | `12 January 2007` |
+    | Month | `May 2013` |
+    | Two months | `January/February 2026` |
+    | Months in different years | `December 2014/January 2015` |
+    | Days in one month | `3-17 February 2019` |
+    | Days across months | `25 May-7 June 2006` |
+    | Days across years | `22 December 2005-4 January 2006` |
+    | Season or holiday | `Spring 2017`, `Christmas 2011`, `Holiday 2019` |
+    | Two seasons | `Spring/Summer 2017` |
+    | Season across years | `Winter 2006-2007`, `Fall/Winter 2021-2022` |
+    | Yearbook or annual | `Yearbook 2020` |
+    | Year | `2015` |
+    | Years | `2019-2020` |
+
+    A season keeps the magazine's own word: a magazine that prints "Fall" is `Fall 2010`, one that prints "Autumn" is `Autumn 2010`. Translate month and season names from other languages: "Automne 2009-Hiver 2010" is `Autumn/Winter 2009-2010`.
+  - **The season that crosses New Year** takes both years whenever they can be established: winter for a northern-hemisphere magazine (`Winter 2006-2007`), summer for a southern-hemisphere one, such as an Australian, New Zealand or South African magazine (`Summer 2019-2020`). A paired season that ends with it does the same (`Fall/Winter 2021-2022`). Establish the years from the cover, masthead or contents page, the publisher's listings, or the dates of the issues before and after. When they cannot be established, keep the single printed year and say so in the Notes for the editor.
   - **Everywhere the same:** use the designation from the title in the display title, the lead, the infobox `Issue` field and every citation that identifies the issue, so the article never shows "No. 001" beside "№ 1". The printed form ("БР. 001") may still be quoted where the prose describes the cover.
 - **Special issue titles:** an issue's own name, such as *Issue 02: Icons*, is not the article title. Give it in the opening sentence and as the Subtitle (section 8, "Eyebrow and Subtitle").
 - **File articles:** cover images are titled "Cover of [issue title]", with slug `cover-of-[issue slug]`. Alternate covers add " (Alternate №1)", " (Alternate №2)" and so on, with slugs ending `-alternate-no-1`, `-alternate-no-2`. Use these patterns for the cover File articles you upload (section 8, Covers from the supplied copy) and for any file you propose in the Notes for the editor; reference a file in the article only once it exists.
-- **Display title:** set `DisplayTitle` to the title with each ` - ` separator replaced by a line break, so the heading reads as the publication name over the issue designation: `Outlander\nIssue 02`, `BYTE\nVolume 1\nIssue 1\nSeptember 1975`. It is plain text (common rules, section 7).
+- **Display title:** set `DisplayTitle` to the title with each ` - ` separator replaced by a line break, so the heading reads as the publication name over the issue designation: `Outlander\n№ 2`, `BYTE\nVol. 1 Issue 1\nSeptember 1975`. It is plain text (common rules, section 7).
 - **Logo:** `GET` the publication's article and read its `DisplayTitle`. When it carries a logo token or its own line breaks, use it, exactly as written, in place of the publication part, then put each designation part on its own line: the publication article's `[[Playboy|#|playboy-logo]]\nMacedonia` gives the issue `[[Playboy|#|playboy-logo]]\nMacedonia\n№ 1\nOctober 2010`. Never invent a logo token or file slug; with no logo on the publication article, use the plain name.
 - **Disagreements:** if the user's requested title differs from this convention or from the issue's own designation, use the convention and explain the difference in the Notes for the editor.
 
@@ -339,7 +366,7 @@ CoverPrice=[Verified cover price and currency]
 | Key | Repeats | Evidence and scope |
 | --- | --- | --- |
 | `Publication` | | The publication's Magazedia title as a link to its article, when that article exists; otherwise its name in italics. This link is allowed even though the lead links the publication too. |
-| `Issue` | | Volume and number as the title gives them (section 2): `№ 14`, `Issue 02`, `Volume 3 - Issue 2`. Omit when the issue is identified by date alone. |
+| `Issue` | | Volume and number as the title gives them (section 2): `№ 14`, `Vol. 3 Issue 2`, `№ 516 - Vol. 60 Issue 1`. Omit when the issue is identified by date alone. |
 | `CoverDate` | | Printed issue date; preserve month, season, combined dates, and the precision actually known |
 | `PrintPublicationDate` | | Actual physical release date, separately established; never copy the cover date into this field by default |
 | `ElectronicPublicationDate` | | Verified digital release date; never use the scan, upload, or access date |
@@ -556,7 +583,7 @@ Brackets denote instructional placeholders only. Replace them with verified valu
 | `journal` | Original magazine or periodical title, when applicable |
 | `publisher` | Original publisher or issuing organization when known and no `journal` applies; do not substitute the scan host for the original publisher |
 | `volume` | Verified volume designation, if applicable |
-| `issue` | Verified issue number, written as in the title's designation without its sign or word: `issue=1` for `№ 1` (not the printed `001`), `issue=02` for `Issue 02`. The field renders as `no. Y`; do not use it for a month, season, cover date, or special-issue title |
+| `issue` | Verified issue number, written as in the title's designation without its sign or word: `issue=1` for `№ 1` (not the printed `001`), `issue=2` for `Vol. 3 Issue 2`. The field renders as `no. Y`; do not use it for a month, season, cover date, or special-issue title |
 | `pages` | Relevant printed page numbers or ranges, including Roman numerals and noncontiguous ranges. The renderer adds `pp.`; omit your own prefix. For unnumbered material, use a factual locator in `title` instead of a fabricated page number |
 | `year` | Verified bibliographic year of the cited printed issue, or verified publication/update year of an external source. Do not substitute upload, access, event, or site-wide copyright years |
 | `doi` | Verified DOI when applicable |

@@ -40,6 +40,12 @@ public sealed record class InfoboxFieldSchema
 	/// <summary>Gets editor-facing guidance on what the value should contain; not rendered on article pages.</summary>
 	public string? Description { get; init; }
 
+	/// <summary>
+	/// Gets whether the field is metadata for editors and tools rather than a fact for readers: it is checked when the
+	/// article is saved but never renders, so it can carry settings such as a publication's issue numbering.
+	/// </summary>
+	public bool Hidden { get; init; }
+
 	/// <summary>Gets display labels keyed by culture code; an <c>en</c> label is required as the fallback.</summary>
 	public required IReadOnlyDictionary<string, string> Labels { get; init; }
 
@@ -63,4 +69,10 @@ public enum InfoboxFieldFormat
 	/// <c>{{YouTubeLink}}</c> for a publication whose issues now live on YouTube.
 	/// </summary>
 	Website,
+
+	/// <summary>
+	/// The printed form of a publication's running issue number, as a word or words followed by an example number
+	/// whose digit count is the zero-padding, such as <c>Issue 01</c> or <c>Edition 1</c>.
+	/// </summary>
+	IssueNumbering,
 }
