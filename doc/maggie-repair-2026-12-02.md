@@ -68,4 +68,4 @@ covers), and many carry photographer or artist credits found nowhere else in the
 After rereading the prompts, the bot uploads covers correctly and puts boxes in the right order. But every issue article
 it created from about 19:40 UTC (98 by 21:57) is written in MediaWiki syntax: `[[Title|slug]]` links, `== Heading ==`
 headings, and covers with no `AltText`. The live pages show the raw markup. The common prompt already forbids it
-(section 5). None of these articles is in the repair above.
+(section 6, "Markdown and formatting"). None of these articles is in the repair above.
