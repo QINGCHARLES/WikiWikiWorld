@@ -57,6 +57,9 @@ public sealed class FileApiController(
 			return BadRequest("URL slug is required.");
 		}
 
+		// File slugs are stored without the "file:" namespace; accept the prefixed form and store the bare slug.
+		UrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
+
 		if (File is null || File.Length == 0)
 		{
 			return BadRequest("No file was uploaded.");

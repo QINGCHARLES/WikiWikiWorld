@@ -200,6 +200,13 @@ public class ArticleApiController(
             return BadRequest("UrlSlug, Title, Text, and RevisionReason are required.");
         }
 
+        // A File article's slug is stored without its "file:" namespace (the page is /file:<slug>), as every lookup
+        // expects. A slug sent with the prefix used to be stored with it, which made the file unreachable.
+        if (Type == ArticleType.File)
+        {
+            UrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
+        }
+
         if (ArticleUrlHelper.ContainsUrlBreakingCharacter(UrlSlug))
         {
             return BadRequest("A URL slug cannot contain ?, # or %, because they break web addresses.");
