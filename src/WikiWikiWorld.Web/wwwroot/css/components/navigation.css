@@ -6,46 +6,6 @@
     margin-block-start: var(--space-l);
 }
 
-.categories-disclosure {
-    margin-block-start: var(--space-2xs);
-
-    & > .categories {
-        margin-block-start: var(--space-2xs);
-    }
-}
-
-/* The disclosure's summary is the shared "show more" button (components/buttons.css), centred like
-   the others. A summary cannot hold the sprite's <use> without the page's versioned sprite URL,
-   which the Markdown renderer does not know, so the same ChevronDown path is drawn as a mask.
-   Showing more is a one-off action: once open, the summary disappears and the rest of the list
-   simply follows (article-view.js moves keyboard focus to the first revealed category). The
-   selector outranks the shared summary.button rule, whose inline-flex would otherwise win. */
-.categories-disclosure > .categories-toggle {
-    display: flex;
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    margin-inline: auto;
-    box-sizing: border-box;
-    list-style: none;
-
-    &::-webkit-details-marker {
-        display: none;
-    }
-
-    &::after {
-        content: "";
-        flex: none;
-        inline-size: var(--button-icon-size);
-        block-size: var(--button-icon-size);
-        background-color: currentColor;
-        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-}
-
-.categories-disclosure[open] > .categories-toggle {
-    display: none;
-}
-
 .categories {
     padding: 0;
     margin: 0;
@@ -55,17 +15,44 @@
     list-style: none;
 }
 
-.categories li a {
-    color: var(--color-hyperlinks);
-    background-color: var(--color-brand-lime-surface);
-    border: none;
+/* Category pills are ordinary site buttons at the list-pill size (components/buttons.css), coloured
+   through the button variables so hover and focus keep working; the border matches the fill, so a
+   pill is the same height as the "Show all categories" button below it. */
+.categories a.button {
+    --button-bg: var(--color-brand-lime-surface);
+    --button-border-color: var(--color-brand-lime-surface);
+    --button-color: var(--color-hyperlinks);
+    --button-outline-color: var(--color-hyperlinks);
     text-transform: uppercase;
-    text-decoration: none;
-    font-family: var(--font-family-san-serif);
 }
 
-ul.categories a {
-    font-size: 1rem;
+/* Long category lists: article-view.js clips a list taller than about three rows of pills to two and
+   a half rows, fades the clipped edge out, and adds a "Show all categories" button below, the same
+   treatment as a long citation list (pages/article.css). The padding, cancelled by the negative
+   margin, keeps the top row's focus rings inside the clip. Without JavaScript, and in print, the full
+   list shows. */
+.article-categories[data-collapsed] > ul.categories {
+    max-block-size: 9rem;
+    padding: 0.5rem;
+    margin: -0.5rem;
+    overflow: clip;
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+.article-categories > button.categories-expand {
+    display: flex;
+    margin: 0.75rem auto 0;
+}
+
+@media print {
+    .article-categories[data-collapsed] > ul.categories {
+        max-block-size: none;
+        mask-image: none;
+    }
+
+    .article-categories > button.categories-expand {
+        display: none;
+    }
 }
 
 .article-actions {

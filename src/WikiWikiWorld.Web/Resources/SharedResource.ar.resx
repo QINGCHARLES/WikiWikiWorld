@@ -981,12 +981,12 @@
   <data name="Share" xml:space="preserve"><value>مشاركة</value></data>
   <data name="Sharing permitted" xml:space="preserve"><value>المشاركة مسموح بها</value></data>
   <data name="Short Film" xml:space="preserve"><value>فيلم قصير</value></data>
+  <data name="Show all categories" xml:space="preserve"><value>عرض كل التصنيفات</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>عرض كل التعديلات ←</value></data>
   <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Show passwords" xml:space="preserve"><value>إظهار كلمات المرور</value></data>
-  <data name="Show {0} more" xml:space="preserve"><value>عرض {0} أخرى</value></data>
   <data name="Showing {0}–{1} of {2}" xml:space="preserve"><value>عرض {0}–{1} من {2}</value></data>
   <data name="Shown in the box, such as GQ Style (USA) - Summer 2017.pdf." xml:space="preserve"><value>يظهر في الصندوق، مثل GQ Style (USA) - Summer 2017.pdf.</value></data>
   <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>

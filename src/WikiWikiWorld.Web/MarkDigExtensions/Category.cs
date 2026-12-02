@@ -98,11 +98,6 @@ public sealed class CategoryRenderer : HtmlObjectRenderer<CategoryInline>
 /// </summary>
 public sealed class CategoryExtension : IMarkdownExtension
 {
-	/// <summary>
-	/// Number of category links shown before the reader expands the remaining categories.
-	/// </summary>
-	public const int InitialVisibleCategoryCount = 8;
-
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{
@@ -170,8 +165,12 @@ public sealed class CategoriesBlockParser : BlockParser
 }
 
 /// <summary>
-/// Renders category links with a native disclosure for entries beyond the initial visible limit.
+/// Renders the article's category links as one list of pills under a "Categories" heading.
 /// </summary>
+/// <remarks>
+/// A long list is clipped with a fade and a "Show all categories" button by <c>wwwroot/js/article-view.js</c>, the
+/// same treatment as a long citation list; without JavaScript, and in print, every category shows.
+/// </remarks>
 public sealed class CategoriesRenderer : HtmlObjectRenderer<CategoriesBlock>
 {
 	/// <inheritdoc/>
@@ -191,18 +190,9 @@ public sealed class CategoriesRenderer : HtmlObjectRenderer<CategoriesBlock>
 
 		Renderer.WriteLine("<div class=\"article-categories\">");
 		Renderer.WriteLine($"<h2 class=\"categories-label\">{WebUtility.HtmlEncode(SharedResource.Text("Categories"))}</h2>");
-		RenderList(Renderer, Categories.Take(CategoryExtension.InitialVisibleCategoryCount));
-
-		int RemainingCount = Categories.Count - CategoryExtension.InitialVisibleCategoryCount;
-		if (RemainingCount > 0)
-		{
-			Renderer.WriteLine("<details class=\"categories-disclosure\">");
-			Renderer.Write("<summary class=\"button show-more categories-toggle\"><span class=\"categories-show-more\">");
-			Renderer.Write(WebUtility.HtmlEncode(SharedResource.Format("Show {0} more", RemainingCount)));
-			Renderer.WriteLine("</span></summary>");
-			RenderList(Renderer, Categories.Skip(CategoryExtension.InitialVisibleCategoryCount));
-			Renderer.WriteLine("</details>");
-		}
+		// Every category is in one list; article-view.js clips a long one with a fade and a "Show all
+		// categories" button, as it does the citations, and without JavaScript the whole list shows.
+		RenderList(Renderer, Categories);
 		Renderer.WriteLine("</div>");
 	}
 
@@ -210,7 +200,7 @@ public sealed class CategoriesRenderer : HtmlObjectRenderer<CategoriesBlock>
 	/// Writes category links in source order, escaping their labels and URLs.
 	/// </summary>
 	/// <param name="Renderer">The HTML output writer.</param>
-	/// <param name="Categories">The visible or expandable subset of categories.</param>
+	/// <param name="Categories">The article's categories, in source order.</param>
 	private static void RenderList(HtmlRenderer Renderer, IEnumerable<Category> Categories)
 	{
 		Renderer.WriteLine("<ul class=\"categories\" role=\"list\">");

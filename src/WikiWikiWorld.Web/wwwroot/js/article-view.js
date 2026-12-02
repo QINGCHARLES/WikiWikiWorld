@@ -8,10 +8,14 @@
 	// Only collapse a list at least this many times its collapsed height, so the button never hides a
 	// few lines that would have been quicker to scroll past.
 	const CollapseCitationsFactor = 1.8;
+	// Collapsed height of a long category list (two and a half rows of pills), in rem; matches
+	// max-block-size in components/navigation.css. A list collapses only past about three rows.
+	const CollapsedCategoriesRem = 9;
+	const CollapseCategoriesFactor = 1.25;
 
 	CollapseLongCitationLists();
+	CollapseLongCategoryLists();
 	window.addEventListener("hashchange", ExpandCitationsForHash);
-	FocusRevealedCategories();
 
 	document.addEventListener("click", function (Event)
 	{
@@ -47,106 +51,119 @@
 	 */
 	function CollapseLongCitationLists()
 	{
-		const RootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-		const CollapsedPx = CollapsedCitationsRem * RootFontPx;
 		const Article = document.querySelector("article[data-show-all-citations-text]");
 		const ButtonText = Article?.dataset.showAllCitationsText || "Show all citations";
-		const IconSprite = Article?.dataset.iconSprite || "/icons.svg";
+		const Target = GetHashTarget();
 
 		for (const Citations of document.querySelectorAll("article .citations"))
 		{
 			const List = Citations.querySelector(":scope > ol.citation-list");
-			const Target = GetHashTarget();
-			if (!List || List.scrollHeight < CollapsedPx * CollapseCitationsFactor || (Target && List.contains(Target)))
+			if (List && !(Target && List.contains(Target)))
 			{
-				continue;
+				CollapseLongList(Citations, List, "citations-expand", ButtonText, CollapsedCitationsRem, CollapseCitationsFactor);
 			}
-
-			Citations.dataset.collapsed = "";
-
-			// The shared "show more" design (components/buttons.css): a label span, then the sprite's chevron.
-			const Button = document.createElement("button");
-			Button.type = "button";
-			Button.className = "citations-expand show-more";
-			const Label = document.createElement("span");
-			Label.textContent = ButtonText;
-			const Icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-			Icon.setAttribute("aria-hidden", "true");
-			const Use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-			Use.setAttribute("href", IconSprite + "#ChevronDown");
-			Icon.append(Use);
-			Button.append(Label, Icon);
-			Button.addEventListener("click", function ()
-			{
-				ExpandCitations(Citations, true);
-			});
-			List.after(Button);
-
-			List.addEventListener("focusin", function (Event)
-			{
-				if (Event.target instanceof Element &&
-					Event.target.getBoundingClientRect().bottom > List.getBoundingClientRect().bottom)
-				{
-					ExpandCitations(Citations, false);
-				}
-			});
 		}
 	}
 
 	/**
-	 * "Show N more" under the categories is a one-off disclosure: once open, CSS hides its summary.
-	 * When it was opened from the keyboard, focus would fall back to the page, so it moves to the
-	 * first category the disclosure revealed, without scrolling, and reading carries on from there.
-	 * A keyboard press on a summary arrives as a click with detail 0; mouse and touch clicks leave
-	 * focus where the browser puts it.
+	 * Clips each article category list taller than about three rows of pills to two and a half rows
+	 * and adds a "Show all categories" button after it, the same treatment as a long citation list.
 	 */
-	function FocusRevealedCategories()
+	function CollapseLongCategoryLists()
 	{
-		for (const Disclosure of document.querySelectorAll("article details.categories-disclosure"))
+		const Article = document.querySelector("article[data-show-all-categories-text]");
+		const ButtonText = Article?.dataset.showAllCategoriesText || "Show all categories";
+
+		for (const Categories of document.querySelectorAll("article .article-categories"))
 		{
-			let OpenedByKeyboard = false;
-			Disclosure.querySelector(":scope > summary")?.addEventListener("click", function (Event)
+			const List = Categories.querySelector(":scope > ul.categories");
+			if (List)
 			{
-				OpenedByKeyboard = Event.detail === 0;
-			});
-			Disclosure.addEventListener("toggle", function ()
-			{
-				if (Disclosure.open && OpenedByKeyboard)
-				{
-					Disclosure.querySelector(":scope > .categories a")?.focus({ preventScroll: true });
-				}
-				OpenedByKeyboard = false;
-			});
+				CollapseLongList(Categories, List, "categories-expand", ButtonText, CollapsedCategoriesRem, CollapseCategoriesFactor);
+			}
 		}
 	}
 
 	/**
-	 * Opens a collapsed citation list and removes its button. When the button was pressed, focus
-	 * moves to the first entry the fade was cutting off, without scrolling, so keyboard users carry
-	 * on reading where the clipped part began instead of being dropped at the top of the page.
-	 * @param {HTMLElement} Citations The .citations block to open.
-	 * @param {boolean} MoveFocus Whether to move focus off the button being removed.
+	 * Marks a block collapsed when its list is at least Factor × CollapsedRem tall, so CSS clips the list
+	 * and fades its edge, and adds the shared "show more" button (components/buttons.css) after the list.
+	 * The block opens when the button is pressed or when keyboard focus reaches the clipped part.
+	 * @param {HTMLElement} Block The element that carries data-collapsed and holds the list and button.
+	 * @param {HTMLElement} List The list to clip.
+	 * @param {string} ButtonClass The class that names this list's button, such as "citations-expand".
+	 * @param {string} ButtonText The button's localized label.
+	 * @param {number} CollapsedRem The clipped height in rem, matching the CSS.
+	 * @param {number} Factor How many times the clipped height the list must be before it is clipped.
 	 */
-	function ExpandCitations(Citations, MoveFocus)
+	function CollapseLongList(Block, List, ButtonClass, ButtonText, CollapsedRem, Factor)
 	{
-		if (!("collapsed" in Citations.dataset))
+		const RootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		if (List.scrollHeight < CollapsedRem * RootFontPx * Factor)
 		{
 			return;
 		}
 
-		const List = Citations.querySelector(":scope > ol.citation-list");
-		const VisibleBottom = List ? List.getBoundingClientRect().bottom : 0;
-		const FirstClipped = MoveFocus && List
+		const IconSprite = document.querySelector("article[data-icon-sprite]")?.dataset.iconSprite || "/icons.svg";
+		Block.dataset.collapsed = "";
+
+		// The shared "show more" design (components/buttons.css): a label span, then the sprite's chevron.
+		const Button = document.createElement("button");
+		Button.type = "button";
+		Button.className = ButtonClass + " show-more";
+		const Label = document.createElement("span");
+		Label.textContent = ButtonText;
+		const Icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+		Icon.setAttribute("aria-hidden", "true");
+		const Use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+		Use.setAttribute("href", IconSprite + "#ChevronDown");
+		Icon.append(Use);
+		Button.append(Label, Icon);
+		Button.addEventListener("click", function ()
+		{
+			ExpandList(Block, List, Button, true);
+		});
+		List.after(Button);
+
+		List.addEventListener("focusin", function (Event)
+		{
+			if (Event.target instanceof Element &&
+				Event.target.getBoundingClientRect().bottom > List.getBoundingClientRect().bottom)
+			{
+				ExpandList(Block, List, Button, false);
+			}
+		});
+	}
+
+	/**
+	 * Opens a collapsed list and removes its button. When the button was pressed, focus moves to the
+	 * first item the fade was cutting off, without scrolling, so keyboard users carry on reading where
+	 * the clipped part began instead of being dropped at the top of the page.
+	 * @param {HTMLElement} Block The collapsed block.
+	 * @param {HTMLElement} List Its list.
+	 * @param {HTMLElement} Button Its "show all" button.
+	 * @param {boolean} MoveFocus Whether to move focus off the button being removed.
+	 */
+	function ExpandList(Block, List, Button, MoveFocus)
+	{
+		if (!("collapsed" in Block.dataset))
+		{
+			return;
+		}
+
+		const VisibleBottom = List.getBoundingClientRect().bottom;
+		const FirstClipped = MoveFocus
 			? Array.from(List.children).find(Item => Item.getBoundingClientRect().bottom > VisibleBottom)
 			: null;
 
-		delete Citations.dataset.collapsed;
-		Citations.querySelector(":scope > button.citations-expand")?.remove();
+		delete Block.dataset.collapsed;
+		Button.remove();
 
-		if (FirstClipped instanceof HTMLElement)
+		// A category item holds a link, which takes focus itself; a citation entry is made focusable.
+		const FocusTarget = FirstClipped?.querySelector(":scope > a") ?? FirstClipped;
+		if (FocusTarget instanceof HTMLElement)
 		{
-			FirstClipped.tabIndex = -1;
-			FirstClipped.focus({ preventScroll: true });
+			if (FocusTarget === FirstClipped) FocusTarget.tabIndex = -1;
+			FocusTarget.focus({ preventScroll: true });
 		}
 	}
 
@@ -163,7 +180,12 @@
 			return;
 		}
 
-		ExpandCitations(Citations, false);
+		const List = Citations.querySelector(":scope > ol.citation-list");
+		const Button = Citations.querySelector(":scope > button.citations-expand");
+		if (List instanceof HTMLElement && Button instanceof HTMLElement)
+		{
+			ExpandList(Citations, List, Button, false);
+		}
 		Target.scrollIntoView();
 	}
 

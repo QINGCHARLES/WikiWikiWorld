@@ -861,12 +861,12 @@
   <data name="Share" xml:space="preserve"><value>共有</value></data>
   <data name="Sharing permitted" xml:space="preserve"><value>共有許可あり</value></data>
   <data name="Short Film" xml:space="preserve"><value>短編映画</value></data>
+  <data name="Show all categories" xml:space="preserve"><value>すべてのカテゴリを表示</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
   <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
   <data name="Show more" xml:space="preserve"><value>もっと見る</value></data>
   <data name="Show passwords" xml:space="preserve"><value>パスワードを表示</value></data>
-  <data name="Show {0} more" xml:space="preserve"><value>ほか{0}件を表示</value></data>
   <data name="Showing {0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}件を表示</value></data>
   <data name="Shown in the box, such as GQ Style (USA) - Summer 2017.pdf." xml:space="preserve"><value>ボックスに表示されます。例：GQ Style (USA) - Summer 2017.pdf</value></data>
   <data name="Sign in" xml:space="preserve"><value>ログイン</value></data>

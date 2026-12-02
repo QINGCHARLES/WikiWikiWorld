@@ -134,12 +134,26 @@ a.button, button, summary.button
 	}
 }
 
+/* List pills: the size shared by "show more" controls and the article's category pills, so a
+   "Show all categories" button under the pills is exactly as tall as they are. The minimum height
+   is the 44px touch target, or the height of a show-more button (its 1.15em chevron, the vertical
+   padding and the border) when that is taller, so a pill of plain text is never a pixel shorter. */
+:is(a.button, button, summary.button).show-more,
+.categories a.button
+{
+	--button-font-size: var(--step--1);
+	--button-padding: 0.7em 1.4em;
+	min-block-size: max(2.75rem, calc(1.15em + 1.4em + 2 * var(--button-border-width)));
+	justify-content: center;
+	font-family: var(--font-family-san-serif);
+	letter-spacing: 0;
+}
+
 /* "Show more" controls: one design wherever more of a list can be revealed, such as the home grid's
-   next batch and a long citation list. They use the ghost (outlined) pill with the sprite's ChevronDown
-   after a short label. The label is trimmed to its x-height, so flex centring puts the chevron on
-   the middle of the lowercase letters these labels are mostly made of; browsers without text-box
-   trimming centre on the line box instead, a pixel or two lower. The minimum height is the 44px
-   touch target. */
+   next batch, a long citation list and a long category list. They use the ghost (outlined) pill with
+   the sprite's ChevronDown after a short label. The label is trimmed to its x-height, so flex
+   centring puts the chevron on the middle of the lowercase letters these labels are mostly made of;
+   browsers without text-box trimming centre on the line box instead, a pixel or two lower. */
 :is(a.button, button, summary.button).show-more
 {
 	/* The ghost variant's colours: quiet enough to sit under a grid or a list without pulling focus. */
@@ -150,14 +164,8 @@ a.button, button, summary.button
 	--button-hover-color: var(--uchu-yin-9);
 	--button-hover-border-color: var(--uchu-yin-5);
 	--button-outline-color: var(--uchu-yin-8);
-	--button-font-size: var(--step--1);
 	--button-gap: 0.45em;
-	--button-padding: 0.7em 1.4em;
 	--button-icon-size: 1.15em;
-	min-block-size: 2.75rem;
-	justify-content: center;
-	font-family: var(--font-family-san-serif);
-	letter-spacing: 0;
 
 	& > span
 	{
