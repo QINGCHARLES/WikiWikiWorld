@@ -1,7 +1,7 @@
 # Overnight fixes — releases 2026-12-02
 
 The owner went to bed and asked for seven tasks to be done and deployed. Two releases went out; a third finding
-(below) needs the owner before its data repair runs.
+(below) needed a data repair, which ran after the owner approved it.
 
 ## Release 1: `release-20261202T113349Z-fcdfd4dd7e7a` (commit `fcdfd4d`, started 11:34:31 UTC)
 
@@ -31,19 +31,36 @@ of …"), not the `api/article/cover-of-…` the issue prompt gives. The API sto
 the bare slug, so those covers were unreachable. Both create endpoints now strip a leading `file:` from a File
 article's slug, as the lookups do. The bot's uploads after 11:40 are reachable (checked four).
 
-**Not repaired yet:** 87 files uploaded 09:58–11:39 UTC are still stored with the prefix (list:
-`.local/broken-file-slugs-20261202.json`, Git-ignored). Proposed repair, for the owner's approval, through
-`deploy/db-update.sh` with its backup and checks:
+**Repaired 14:34:51 UTC, with the owner's approval.** 87 files uploaded 09:58–11:39 UTC had been stored with the
+prefix (list: `.local/broken-file-slugs-20261202.json`, Git-ignored). Each was one current English revision, and no
+bare slug was taken. The repair ran through `deploy/db-update.sh production` from
+`/home/deploy/db-maintenance/file-slug-repair-20261202/`:
+
+- **Backup:** `/opt/wiki/data/.db-backups/app.db-20261202T143451Z-4l8eolar.db`.
+- **Checks:** the precheck, integrity check, foreign key check and verification query all passed.
+- **Verification query:** confirms no prefixed slug remains and that each of the 87 revision IDs, taken before the
+  repair, has its bare slug.
+- **Rehearsal:** first run on a backup copy of production. A second run there was refused by the precheck. The copies
+  were then removed.
+- **Live results:** all 87 `/cover-of-…` file pages return 200, and the home page's first batch has 100 cards again.
+  The issue "Volkskrant Magazine - № 1205" shows its cover, and the logs show no errors.
+
+The precheck and update that ran (`verify.sql`, with its 87-row ID list, is on the host beside them):
 
 ```sql
--- Precheck: no bare slug already taken by another current article of the same site and culture.
-SELECT COUNT(*) FROM ArticleRevisions a
-JOIN ArticleRevisions b ON b.SiteId = a.SiteId AND b.Culture = a.Culture AND b.UrlSlug = substr(a.UrlSlug, 6)
-WHERE a.UrlSlug LIKE 'file:%' AND a.Type = 2;   -- expect 0
+-- precheck.sql: exactly the 87 prefixed File revisions, none of whose bare slug is used by another revision.
+SELECT (SELECT COUNT(*) FROM ArticleRevisions WHERE UrlSlug LIKE 'file:%') = 87
+   AND (SELECT COUNT(*) FROM ArticleRevisions WHERE UrlSlug LIKE 'file:%' AND Type = 2) = 87
+   AND NOT EXISTS (
+       SELECT 1 FROM ArticleRevisions a
+       JOIN ArticleRevisions b ON b.SiteId = a.SiteId AND b.Culture = a.Culture AND b.UrlSlug = substr(a.UrlSlug, 6)
+       WHERE a.UrlSlug LIKE 'file:%' AND a.Type = 2);
 
--- Repair: every revision of those articles (history included) takes the bare slug.
+-- update.sql
+BEGIN IMMEDIATE;
 UPDATE ArticleRevisions SET UrlSlug = substr(UrlSlug, 6)
 WHERE UrlSlug LIKE 'file:%' AND Type = 2;
+COMMIT;
 ```
 
 The bot's instructions should also be checked: it is not following the issue prompt's upload command or file title.
