@@ -101,6 +101,12 @@ public class ArticleApiController(
             return BadRequest("Invalid parameters.");
         }
 
+        // Model binding accepts an empty or whitespace-only string here; the update service would then throw (a 500).
+        if (string.IsNullOrWhiteSpace(Model.Title) || string.IsNullOrWhiteSpace(Model.Text) || string.IsNullOrWhiteSpace(Model.RevisionReason))
+        {
+            return BadRequest("Title, Text, and RevisionReason are required and cannot be blank.");
+        }
+
         (int SiteId, string Culture) = SiteResolverService.ResolveSiteAndCulture();
 
         string? UserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
