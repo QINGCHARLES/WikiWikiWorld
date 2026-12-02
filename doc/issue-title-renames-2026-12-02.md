@@ -19,6 +19,10 @@ section 2) to the live English Magazedia after reviewing the dry run. Code and p
   30 publications), 0 failed. Each article was re-read first; text was never changed. Log:
   `.local/issue-titles/apply-prod.log`; plan: `.local/issue-titles/plan-apply.json` (both Git-ignored).
 - At the owner's request `#5 (magazine)` went to `/number-5` instead of the bare `/5`.
+- **Correction:** the parser read "Wired (Germany) (Issue 01/2013)" as a double issue and renamed it
+  `Wired (Germany) - № 1-2013`. "01/2013" is issue 1 of 2013, so it was renamed again to
+  `Wired (Germany) - Issue 1 - 2013` (`/wired-germany-issue-1-2013`; both earlier slugs redirect), and the parser now
+  reads a number and year joined by a slash as numbering that restarts each year. No other renamed title had the form.
 
 ## Verification
 

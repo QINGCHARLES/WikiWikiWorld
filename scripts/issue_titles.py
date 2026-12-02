@@ -58,7 +58,12 @@ NumberValue = r"\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?[A-Za-z]?(?:\s*[-/&]\s*\d+
 VolumeRegex = re.compile(
     rf"(?<!\w){VolumeWord}\s*(?P<vol>\d+|{Roman})\b(?:\s*,?\s*(?:{IssueWord}|{NumberSign})\s*(?P<num>{NumberValue}))?",
     re.IGNORECASE)
-YearIssueRegex = re.compile(rf"(?<!\d)(?P<year>(?:18|19|20)\d\d)\s*,?\s*{IssueWord}\s*(?P<num>{NumberValue})", re.IGNORECASE)
+# Numbering that restarts each year: "2023 Issue 2", or a number and its year joined by a slash, "Issue 01/2013" and
+# "No. 3/2019" (issue 1 of 2013, not a double issue 1-2013).
+YearIssueRegex = re.compile(
+    rf"(?<!\d)(?P<year>(?:18|19|20)\d\d)\s*,?\s*{IssueWord}\s*(?P<num>{NumberValue})"
+    rf"|(?:(?<!\w)(?:{IssueWord}|{WordNumberSign})(?![A-Za-z])|№|#)\s*(?P<num2>\d{{1,3}})\s*/\s*(?P<year2>(?:18|19|20)\d\d)(?!\d)",
+    re.IGNORECASE)
 RunningRegex = re.compile(rf"(?:(?<!\w)(?:{IssueWord}|{WordNumberSign})(?![A-Za-z])|№|Nº|N°|n°|#)\s*(?P<num>{NumberValue})",
                           re.IGNORECASE)
 
@@ -207,7 +212,7 @@ def RenderDate(Points: list[tuple[str, Point]], SouthernHemisphereFlag: bool, Pr
         return f"{First.Day}-{Last.Day} {Last.Month} {Last.Year}"
 
     if any(P.Month for P in Only):
-        if any(P.Season for P in Only) or any(P.Year is None for P in Only):
+        if any(P.Season for P in Only) or any(P.Year is None or P.Month is None for P in Only):
             Problems.append("a month without a year, or months mixed with seasons")
             return None
         if len(Only) > 2:
@@ -304,7 +309,7 @@ def NormalizeDesignation(Text: str, Country: str | None = None, Numbering: str |
 
     Match = YearIssueRegex.search(Remaining)
     if Match and VolumePart is None:
-        YearIssue = (f"Issue {CleanNumber(Match.group('num'))}", Match.group("year"))
+        YearIssue = (f"Issue {CleanNumber(Match.group('num') or Match.group('num2'))}", Match.group("year") or Match.group("year2"))
         Remaining = Remaining[:Match.start()] + " , " + Remaining[Match.end():]
 
     Match = RunningRegex.search(Remaining)
@@ -324,7 +329,7 @@ def NormalizeDesignation(Text: str, Country: str | None = None, Numbering: str |
         Result.Parts.append(YearIssue[0])
 
     DateText = Remaining.replace(",", " ")
-    if YearIssue:
+    if YearIssue and YearIssue[1] not in DateText:
         DateText += " " + YearIssue[1]
     Southern = (Country or "").strip().lower() in SouthernHemisphere
     Date = RenderDate(ParseDate(DateText, Result.Problems), Southern, Result.Problems) if DateText.strip() else None
@@ -397,6 +402,8 @@ def SelfTest() -> int:
         ("Vol. VIII (2019)", None, ["Vol. 8", "2019"]),
         ("№ 316 - Vol. 41 Issue 8 - August 1994", None, ["№ 316", "Vol. 41 Issue 8", "August 1994"]),
         ("2023 Issue 2", None, ["Issue 2", "2023"]),
+        ("Issue 01/2013", None, ["Issue 1", "2013"]),
+        ("No. 3/2019, March 2019", None, ["Issue 3", "March 2019"]),
         ("Issue 16.5 (Autumn/Winter 2016)", None, ["№ 16.5", "Autumn/Winter 2016"]),
         ("Nos. 12/13", None, ["№ 12-13"]),
         ("Vol. 29 Issue 1-2 - Spring-Summer 2020", None, ["Vol. 29 Issue 1-2", "Spring/Summer 2020"]),
