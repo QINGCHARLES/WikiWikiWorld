@@ -50,8 +50,12 @@ production, every article moved to the right categories, and the home pills to f
   pages. Category pages for topics work too, as automatic pages, once a topic has members.
 - **Writers:** `prompts/magazedia-common.md` version 24 tells article writers to use only the topic list.
 
-Not built: `Filter=` and `GroupBy=` options, covers grid, facets, maintenance categories, a save warning for
-non-topic subject categories, and a home pill for a topic only some sites use (pills are still the same on every site).
+**Topic warnings for bots** (owner, 3 December): `scripts/wiki_api.py` warns, without blocking the save, when an
+English Magazedia publication or issue has no topic, carries a retired genre category, or (an issue) lacks topics its
+publication has. Fact, group and maintenance categories are never checked. Bot-only: the web editor shows no such
+warning, by the owner's choice, and a cover stub with little information may rightly have no topic.
+
+Not built: `Filter=` and `GroupBy=` options, covers grid, facets, maintenance categories, and a home pill for a topic only some sites use (pills are still the same on every site).
 
 After the migration every one of the 46 topics has members (on the development copy of production: Fashion & Beauty
 695 articles, General Interest 579, News & Politics 448, down to Law & Justice, Paranormal & Esoteric, True Crime and

@@ -4,6 +4,8 @@ One-off scripts that moved every English Magazedia article onto the topic vocabu
 (`IndexModel.Categories`), which the owner made the single list of subject categories on 3 December 2026. The
 decisions are in [doc/categories-plan.md](../../doc/categories-plan.md) ("Topic decisions" and the Status section).
 Kept for the record and for re-running on articles written later; nothing in the site uses these files.
+`scripts/wiki_api.py` reads `topic_map.py` and `articles.py` for its topic warnings on bot saves, so keep `Topics` in
+step with the home pills and add any newly retired genre to `Genres`.
 
 | File | What it holds |
 | --- | --- |

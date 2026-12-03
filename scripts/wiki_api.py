@@ -13,7 +13,9 @@ Tokens are saved under .local/tokens/ (Git-ignored) and are never printed.
 
 Creating or updating a Magazedia article needs --prompts with the prompt versions the text follows. The save is refused
 unless they match the newest versions on main (checked after a fetch); --prompts skip is for saves that are not article
-writing, such as category pages or mechanical repairs.
+writing, such as category pages or mechanical repairs. An English Magazedia publication or issue save also prints topic
+warnings (no topic, a retired genre category, an issue lacking its publication's topics); they are advice and the save
+goes ahead.
   python scripts/wiki_api.py request prod PUT api/article/old-slug --json body.json   # body with "NewUrlSlug": "new-slug" renames
   python scripts/wiki_api.py request prod POST api/file/some-file-slug --file File=pic.webp --form Culture=en
 """
@@ -312,6 +314,65 @@ def SplitApostropheProblem(Method: str, Path_: str, JsonPath: Path | None, Field
     return None
 
 
+def SaveText(JsonPath: Path | None, Fields: list[str]) -> str | None:
+    """Return the article text a save sends, from a JSON body's Text or a Text form field; None when there is none."""
+    if JsonPath is not None:
+        Body = json.loads(JsonPath.read_text(encoding="utf-8-sig"))
+        return Body.get("Text") if isinstance(Body, dict) else None
+    return next((Field.split("=", 1)[1] for Field in Fields if Field.startswith("Text=")), None)
+
+
+def TopicWarnings(Environment: str, Text: str, HostOverride: str | None) -> list[str]:
+    """Return advice about the topic categories of an English Magazedia publication or issue; empty when all is well.
+
+    Advice only: the save always goes ahead, because a stub with little to go on may have no topic to give. Three
+    checks, each ignoring fact, group and maintenance categories (years, countries, frequency, Vogue magazines):
+    a retired genre category, named with its topics; a publication or issue with none of the topics; and an issue
+    lacking topics its publication has (the publication is read through the API from the infobox's Publication link).
+    The topic list and retired genres are scripts/topic_migration/topic_map.py, kept in step with the home pills.
+    """
+    Host = (HostOverride or os.environ.get("WIKI_API_HOST") or DefaultHosts[Environment]).lower()
+    if not Host.startswith("en."):
+        return []
+    sys.path.insert(0, str(RepositoryRoot / "scripts" / "topic_migration"))
+    from articles import Directives, Kind  # noqa: E402 (topic_migration is a script folder, not a package)
+    from topic_map import Topics, Genres
+
+    Text = Text.replace("\r\n", "\n")
+    ArticleKind = Kind(Text)
+    if ArticleKind == "other":
+        return []
+    Found = Directives(Text)
+    Slugs = {Slug for _, _, Slug in Found}
+    Have = [Slug for Slug in Slugs if Slug in Topics]
+    Warnings = []
+    for _, Label, Slug in Found:
+        if Slug in Genres:
+            Instead = " and ".join(Topics[Topic] for Topic in Genres[Slug])
+            Warnings.append(f"{{{{Category {Label}}}}} is a retired genre category; "
+                            + (f"use {Instead} instead." if Instead else "remove it (no topic matches it)."))
+
+    Missing: list[str] = []
+    Publication = re.search(r"(?m)^\s*Publication\s*=[^\n]*?\]\(/([^)\s#?]+)\)", Text) if ArticleKind == "issue" else None
+    if Publication:
+        Token = TokenFile(Environment).read_text(encoding="ascii").strip()
+        Status, Body = Send(Environment, "GET", f"/api/article/{Publication.group(1)}",
+                            None, {"Authorization": f"Bearer {Token}", "Accept": "application/json"}, HostOverride)
+        if Status == 200:
+            ParentTopics = [Slug for _, _, Slug in Directives(json.loads(Body)["Text"].replace("\r\n", "\n"))
+                            if Slug in Topics]
+            Missing = [Topics[Slug] for Slug in dict.fromkeys(ParentTopics) if Slug not in Slugs]
+            if Missing:
+                Warnings.append(f"The publication /{Publication.group(1)} has the topic(s) {', '.join(Missing)}, which "
+                                "this issue lacks. An issue carries its publication's topics: add "
+                                + " ".join(f"{{{{Category {Label}}}}}" for Label in Missing) + ".")
+    if not Have and not Missing:
+        Warnings.append(f"This {ArticleKind} has no topic category. Add one or more from the topic list (common prompt, "
+                        "Topics) if the article gives enough to choose; otherwise leave it. The topics are: "
+                        + ", ".join(Topics.values()) + ".")
+    return Warnings
+
+
 def Main() -> int:
     """Parse the subcommand and run it."""
     # Article text is UTF-8; without this, Windows writes redirected output in the ANSI code page.
@@ -373,6 +434,11 @@ def Main() -> int:
     if SlugProblem:
         print(SlugProblem, file=sys.stderr)
         return 2
+    if (IsArticleSave(Arguments.method, Arguments.path, HostOverride)
+            and (Arguments.prompts or "").strip().lower() != "skip"
+            and (Text := SaveText(Arguments.json, Fields)) is not None):
+        for Warning in TopicWarnings(Arguments.environment, Text, HostOverride):
+            print(f"Topic warning (the save still goes ahead): {Warning}", file=sys.stderr)
     return CallApi(
         Arguments.environment,
         Arguments.method,
