@@ -1,6 +1,7 @@
 @model BasePageModel
 @using WikiWikiWorld.Web.Configuration
 @using WikiWikiWorld.Web.Helpers
+@using WikiWikiWorld.Web.Services
 @inject WikiWikiWorld.Web.Services.SiteResolverService Sites
 <footer>
 	<nav>
@@ -8,16 +9,17 @@
 			<li class="footer-column">
 				@L["Magazedia is the world's largest encyclopedia of magazines, fanzines, journals, mooks and newsletters"]
 				@* Icons: https://github.com/tabler/tabler-icons. TikTok (@magazedia: "Couldn't find this account") and Flickr
-				   (410 Gone) were removed on 2026-12-02 because those accounts do not exist; add them back when they do. *@
+				   (410 Gone) were removed on 2026-12-02 because those accounts do not exist; add them back when they do.
+				   The profile URLs live in MagazediaIdentity, which also lists them in the home page's structured data. *@
 				<span class="footer-social">
-					<a href="https://x.com/magazedia" aria-label="Magazedia on X">
+					<a href="@MagazediaIdentity.XUrl" aria-label="Magazedia on X">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M4 4l11.733 16h4.267l-11.733 -16z" />
 							<path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
 						</svg>
 					</a>
-					<a href="https://instagram.com/magazedia" aria-label="Magazedia on Instagram">
+					<a href="@MagazediaIdentity.InstagramUrl" aria-label="Magazedia on Instagram">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-instagram" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M4 4m0 4a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4z" />
@@ -25,26 +27,26 @@
 							<path d="M16.5 7.5l0 .01" />
 						</svg>
 					</a>
-					<a href="https://facebook.com/magazedia" aria-label="Magazedia on Facebook">
+					<a href="@MagazediaIdentity.FacebookUrl" aria-label="Magazedia on Facebook">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-facebook" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3" />
 						</svg>
 					</a>
-					<a href="https://magazedia.tumblr.com/" aria-label="Magazedia on Tumblr">
+					<a href="@MagazediaIdentity.TumblrUrl" aria-label="Magazedia on Tumblr">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-tumblr" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M14 21h4v-4h-4v-6h4v-4h-4v-4h-4v1a3 3 0 0 1 -3 3h-1v4h4v6a4 4 0 0 0 4 4" />
 						</svg>
 					</a>
-					<a href="https://youtube.com/@@magazedia" aria-label="Magazedia on YouTube">
+					<a href="@MagazediaIdentity.YouTubeUrl" aria-label="Magazedia on YouTube">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-youtube" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8z" />
 							<path d="M10 9l5 3l-5 3z" />
 						</svg>
 					</a>
-					<a href="https://pinterest.com/magazedia" aria-label="Magazedia on Pinterest">
+					<a href="@MagazediaIdentity.PinterestUrl" aria-label="Magazedia on Pinterest">
 						<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-pinterest" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
 							<path stroke="none" d="M0 0h24v24H0z" fill="none" />
 							<path d="M8 20l4 -9" />

@@ -3,6 +3,12 @@
 @{
 	ViewData["Title"] = L["Home page"];
 }
+@section PageHead {
+	@if (Model.HomeJsonLd is { } HomeJsonLd)
+	{
+		<script type="application/ld+json">@Html.Raw(HomeJsonLd)</script>
+	}
+}
 
 <figure>
 	<h1>@Model.SiteName</h1>

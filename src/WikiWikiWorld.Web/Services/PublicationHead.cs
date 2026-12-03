@@ -63,7 +63,8 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			: Rendered.MetaDescription.Trim();
 		(string Id, string Title, PublicationFacts Facts)? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
 		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts.Cover, Facts.IsIssue, Title, Site, CancellationToken);
-		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent?.Id);
+		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent?.Id,
+			Site.SiteId == MagazediaIdentity.SiteId);
 		PublicationHead Head = new(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
 		return Head with { Citation = CitationMetadata.Create(Head, Revision, Facts, Parent?.Facts, Parent?.Title) };
 	}
@@ -189,9 +190,13 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// <param name="Description">The page's search summary.</param>
 	/// <param name="SiteName">The publisher of the encyclopedia page.</param>
 	/// <param name="Parent">The verified parent periodical ID, if known.</param>
+	/// <param name="IsMagazedia">
+	/// Whether the page is on Magazedia, whose publisher then points at the organization the home page describes in full
+	/// (<see cref="MagazediaIdentity.OrganizationId"/>); other sites name their publisher only.
+	/// </param>
 	/// <returns>HTML-safe JSON-LD for a script data block.</returns>
 	internal static string BuildJsonLd(ArticleRevision Revision, PublicationFacts Facts, Uri Canonical, string Title,
-		string? Description, string SiteName, string? Parent)
+		string? Description, string SiteName, string? Parent, bool IsMagazedia = false)
 	{
 		string PageId = Canonical.AbsoluteUri;
 		string SubjectId = PageId + (Facts.IsIssue ? "#issue" : "#periodical");
@@ -200,7 +205,9 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			["@type"] = "WebPage", ["@id"] = PageId, ["url"] = PageId, ["name"] = Title,
 			["inLanguage"] = Revision.Culture, ["dateModified"] = Revision.DateCreated.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
 			["mainEntity"] = new Dictionary<string, string> { ["@id"] = SubjectId },
-			["publisher"] = new Dictionary<string, string> { ["@type"] = "Organization", ["name"] = SiteName }
+			["publisher"] = IsMagazedia
+				? MagazediaIdentity.PublisherReference(SiteName)
+				: new Dictionary<string, string> { ["@type"] = "Organization", ["name"] = SiteName }
 		};
 		if (Description is not null) Page["description"] = Description;
 		Dictionary<string, object> Subject = new()

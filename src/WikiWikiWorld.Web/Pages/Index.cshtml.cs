@@ -108,6 +108,12 @@ public sealed class IndexModel(
 	public string? NextPageQuery { get; private set; }
 
 	/// <summary>
+	/// Gets the structured data describing Magazedia and this language edition, for the newest batch of Magazedia's home
+	/// page; <see langword="null"/> on other sites and on later batches.
+	/// </summary>
+	public string? HomeJsonLd { get; private set; }
+
+	/// <summary>
 	/// Handles the GET request for the home page or, for a Datastar "Show more" request, the next batch of
 	/// grid cards. The fragment carries Datastar headers that replace the old "Show more" button with the new
 	/// cards and, while older candidates remain, a new button.
@@ -144,6 +150,10 @@ public sealed class IndexModel(
 			SharePreview Preview = SharePreview.ForHome(Site, Request);
 			MetaDescription = Preview.Description;
 			SetShareCard(Preview);
+			if (SiteId == MagazediaIdentity.SiteId)
+			{
+				HomeJsonLd = MagazediaIdentity.BuildHomeJsonLd(Preview.CanonicalUrl, Culture, Site.SiteName, Preview.Description);
+			}
 		}
 
 		return Page();
