@@ -3,7 +3,7 @@
 @{
 	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
 }
-@* Checkable rows, one per list. Each URL carries the state the user is asking for (the opposite of the tick shown).
+@* Checkable rows, one per list. Each URL carries the state the user is asking for (the opposite of the state shown: a filled bookmark when the list holds the article).
    The default row uses the default-list handler, which creates the list on first use; other rows name their list in
    the query string, and the server checks the list belongs to the user. A row holding the article also gets a note
    button (and a one-line excerpt of any note); bookmark-notes.js opens the shared note dialog from its data. *@
@@ -32,9 +32,6 @@
 						<span class="bookmark-list-excerpt">@WikiWikiWorld.Web.Pages.Article.BookmarkControlModel.NoteExcerpt(List.Notes)</span>
 					}
 				</span>
-				<svg class="bookmark-list-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-					<use href="@IconSpriteUrl#Check"></use>
-				</svg>
 			</button>
 			@if (List.BookmarkId is { } BookmarkId)
 			{

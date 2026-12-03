@@ -630,16 +630,9 @@
     display: none;
 }
 
-.dropdown-menu > .menu-content .bookmark-list-check {
-    visibility: hidden;
-}
-
+/* A list holding the article shows a filled bookmark (the row's leading icon) and a slightly bolder name. */
 #article-bookmark-lists button[aria-checked="true"] {
     font-weight: 550;
-
-    & .bookmark-list-check {
-        visibility: visible;
-    }
 }
 
 /* "New list…" name field, revealed under its toggle row. */
