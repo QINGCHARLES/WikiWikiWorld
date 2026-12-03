@@ -1,6 +1,6 @@
 # Category pages — release 2026-12-03
 
-Deployed commit `f512358d7f9d` at 12:46 a.m. CST on 2026-12-03 (`2026-12-03T06:46Z`), built from a clean worktree of that commit. The release requires no schema change. **Content depends on it:** two category pages were switched to the new marker right after the deploy (see Rollback).
+Deployed commit `f512358d7f9d` at 12:46 a.m. CST on 2026-12-03 (`2026-12-03T06:46Z`), built from a clean worktree of that commit, with the owner's approval ("Deploy and push"). The release requires no schema change. **Content depends on it:** two category pages were switched to the new marker right after the deploy (see Rollback).
 
 - **Change** (commits `3a60251`, `975755e`, `f512358`; see [category pages](category-members.md) and the Status section of the [categories plan](categories-plan.md)):
   - `{{CategoryArticles}}` is renamed `{{CategoryMembers}}`. A category page is an ordinary Category article; the marker lists the members found by the page's own slug.

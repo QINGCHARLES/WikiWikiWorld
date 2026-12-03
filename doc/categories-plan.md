@@ -252,7 +252,7 @@ through a dry run and your review, like the issue titles.
 | Decision | Default |
 | --- | --- |
 | Three kinds (topics written, facets and maintenance generated) | Yes |
-| Top-level topics = the 46 home pills | Yes, as they are |
+| Top-level topics = the 46 home pills | **Decided:** yes, all 46 kept (owner, 3 December) |
 | Automatic pages for every category with members | **Decided:** yes, built 3 December; unindexed until written |
 | Facet categories removed from article text once generated | Yes, after a dry run you review |
 | Maintenance categories hidden from readers | Yes |
