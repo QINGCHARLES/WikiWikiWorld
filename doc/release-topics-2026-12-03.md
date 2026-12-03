@@ -24,7 +24,7 @@ categories with topics and approved deploying and pushing. No schema change.
 
 ## Topic migration
 
-- Production was copied read-only at 07:53Z and the plan computed from it (`scripts/topic_migration/apply.py`): 3,295 of 3,383 current articles to change (1,228 publications, 2,104 issues, 51 others). All 3,295 saved between about 07:54Z and 09:40Z, none failed.
+- Production was copied read-only at 07:53Z and the plan computed from it (`scripts/topic_migration/apply.py`): 3,295 of 3,383 current articles to change (1,228 publications, 2,104 issues, 51 others). All 3,295 saved between about 07:54Z and 08:50Z, none failed.
 - Each article was reread through the API just before saving, as MaggieTheBot, with a revision reason such as "Topics
   from the home page list: add Men's Interest, Fashion & Beauty; replaces Men's magazines, Fashion magazines".
 - About 100 genre categories were replaced (Fashion magazines → Fashion & Beauty, Erotic magazines → Adult, …). Fact,
