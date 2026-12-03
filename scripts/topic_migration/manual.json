@@ -1,0 +1,2492 @@
+{
+"032c": [
+"fashion-beauty",
+"art-design"
+],
+"10-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"11-freunde": [
+"sport-fitness"
+],
+"125-magazine": [
+"photography",
+"fashion-beauty",
+"art-design"
+],
+"1843": [
+"news-politics",
+"ideas-criticism"
+],
+"1994": [
+"comics-manga",
+"adult",
+"literature-fiction"
+],
+"2600-the-hacker-quarterly": [
+"computing"
+],
+"2bemag": [
+"fashion-beauty",
+"art-design"
+],
+"3d-artist": [
+"computing",
+"art-design"
+],
+"3d-world": [
+"computing",
+"art-design"
+],
+"4-wheel-off-road": [
+"transport-vehicles"
+],
+"8-lug-hd-truck": [
+"transport-vehicles"
+],
+"a-day": [
+"general-interest",
+"art-design"
+],
+"aba-journal": [
+"law-justice",
+"trade-professional"
+],
+"ace": [
+"video-games",
+"computing"
+],
+"ad-age": [
+"trade-professional",
+"business-finance"
+],
+"adbusters": [
+"ideas-criticism",
+"news-politics"
+],
+"adweek": [
+"trade-professional",
+"business-finance"
+],
+"aesthetica": [
+"art-design",
+"photography",
+"architecture"
+],
+"airfix-magazine": [
+"hobbies-crafts"
+],
+"airfix-model-world": [
+"hobbies-crafts"
+],
+"airgun-shooter": [
+"hunting-shooting-angling"
+],
+"airgun-world": [
+"hunting-shooting-angling"
+],
+"akademische-mitteilungen": [
+"art-design"
+],
+"al-oloom": [
+"science-nature"
+],
+"al-seha-wal-jamal": [
+"health-medicine",
+"fashion-beauty"
+],
+"allure": [
+"fashion-beauty",
+"womens-interest"
+],
+"alternatives-journal": [
+"science-nature"
+],
+"american-car-magazine": [
+"transport-vehicles"
+],
+"american-cowboy": [
+"travel-outdoors",
+"farming-rural-life"
+],
+"american-frontiersman": [
+"travel-outdoors",
+"history"
+],
+"american-outdoor-guide": [
+"travel-outdoors"
+],
+"american-photo": [
+"photography"
+],
+"american-woodworker": [
+"hobbies-crafts"
+],
+"another-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"another-man": [
+"fashion-beauty",
+"mens-interest",
+"photography"
+],
+"apartamento": [
+"home-garden"
+],
+"arc-magazine": [
+"art-design"
+],
+"archiprint": [
+"architecture"
+],
+"artasiapacific": [
+"art-design"
+],
+"atlanta-magazine": [
+"general-interest"
+],
+"attitude": [
+"lgbtq"
+],
+"audubon": [
+"science-nature",
+"pets-animals"
+],
+"austin-monthly": [
+"general-interest"
+],
+"avaunt-magazine": [
+"travel-outdoors",
+"mens-interest"
+],
+"b-and-a-journal": [
+"art-design",
+"photography"
+],
+"b-cultura-da-bicicleta": [
+"sport-fitness"
+],
+"b-magazine": [
+"fashion-beauty"
+],
+"bantha-tracks": [
+"film-tv-radio"
+],
+"basket-rivista-ufficiale": [
+"sport-fitness"
+],
+"battaglie-sociali": [
+"news-politics"
+],
+"baumeister": [
+"architecture"
+],
+"benji-knewman": [
+"general-interest",
+"literature-fiction"
+],
+"berliner-akzente": [
+"consumer-shopping"
+],
+"bidoun": [
+"art-design"
+],
+"bien-informado": [
+"business-finance"
+],
+"bill": [
+"trade-professional"
+],
+"bitchslap": [
+"art-design",
+"music"
+],
+"bitcoin-magazine": [
+"business-finance",
+"technology"
+],
+"bizarre": [
+"paranormal-esoteric",
+"general-interest"
+],
+"blackbook": [
+"art-design",
+"fashion-beauty",
+"music",
+"film-tv-radio"
+],
+"blad": [
+"art-design"
+],
+"bloomberg-businessweek": [
+"business-finance"
+],
+"bloomberg-businessweek-middle-east": [
+"business-finance"
+],
+"bon-appetit": [
+"food-drink"
+],
+"bonbek": [
+"children-youth",
+"art-design"
+],
+"boots-and-spurs": [
+"sport-fitness"
+],
+"bora-la": [
+"news-politics",
+"humour-satire"
+],
+"boston": [
+"general-interest"
+],
+"bowdoin": [
+"education-careers"
+],
+"brand": [
+"art-design"
+],
+"brand-eins": [
+"business-finance"
+],
+"bride-style": [
+"family-relationships",
+"fashion-beauty"
+],
+"brief": [
+"trade-professional",
+"business-finance"
+],
+"brooklyn-bridge": [
+"general-interest"
+],
+"brownbook": [
+"art-design",
+"travel-outdoors"
+],
+"brummell": [
+"mens-interest",
+"business-finance"
+],
+"brutus": [
+"mens-interest",
+"art-design",
+"music"
+],
+"buckets": [
+"sport-fitness"
+],
+"buffalo-zine": [
+"fashion-beauty",
+"art-design"
+],
+"bulletin-rcslt": [
+"health-medicine",
+"trade-professional"
+],
+"byte": [
+"computing"
+],
+"caffeine": [
+"food-drink"
+],
+"candy": [
+"fashion-beauty",
+"lgbtq"
+],
+"cap-and-design": [
+"art-design"
+],
+"car-italy": [
+"transport-vehicles"
+],
+"carson": [
+"art-design",
+"fashion-beauty"
+],
+"casamica": [
+"home-garden",
+"architecture"
+],
+"catalyst": [
+"trade-professional",
+"business-finance"
+],
+"celebrations": [
+"travel-outdoors"
+],
+"cercle-magazine": [
+"art-design"
+],
+"cereal": [
+"travel-outdoors",
+"architecture"
+],
+"chilango": [
+"general-interest",
+"food-drink"
+],
+"christies-magazine": [
+"art-design",
+"collecting-antiques"
+],
+"cicero": [
+"news-politics"
+],
+"cilichili": [
+"consumer-shopping"
+],
+"cincinnati-magazine": [
+"general-interest"
+],
+"city-and-state-new-york": [
+"news-politics"
+],
+"city-magazine-luxembourg": [
+"general-interest"
+],
+"civilization-2018": [
+"general-interest",
+"ideas-criticism"
+],
+"clark-magazine": [
+"art-design",
+"fashion-beauty"
+],
+"clash": [
+"music"
+],
+"clutch": [
+"mens-interest",
+"fashion-beauty"
+],
+"code": [
+"mens-interest",
+"fashion-beauty"
+],
+"codigo-magazine": [
+"art-design",
+"architecture",
+"fashion-beauty"
+],
+"collect": [
+"art-design",
+"architecture"
+],
+"colors": [
+"ideas-criticism",
+"photography"
+],
+"columbus-ceo": [
+"business-finance"
+],
+"complex": [
+"fashion-beauty",
+"music"
+],
+"computer-arts-projects": [
+"art-design",
+"computing"
+],
+"conde-nast-traveler-spain": [
+"travel-outdoors"
+],
+"cosmopolitan-bride-australia": [
+"family-relationships",
+"fashion-beauty",
+"womens-interest"
+],
+"coucou": [
+"general-interest"
+],
+"coupe": [
+"art-design",
+"photography"
+],
+"courier": [
+"business-finance"
+],
+"cowboys-and-indians": [
+"travel-outdoors",
+"art-design"
+],
+"creatie": [
+"trade-professional",
+"art-design"
+],
+"critic-te-arohi": [
+"education-careers"
+],
+"crumbs": [
+"food-drink"
+],
+"crumbs-magazine": [
+"food-drink"
+],
+"csp": [
+"trade-professional"
+],
+"ctrl-magazine": [
+"general-interest"
+],
+"cura": [
+"art-design"
+],
+"d-la-repubblica": [
+"womens-interest",
+"fashion-beauty"
+],
+"d2": [
+"general-interest",
+"art-design"
+],
+"daily-mail-weekend": [
+"general-interest",
+"film-tv-radio"
+],
+"dallaschild": [
+"family-relationships",
+"children-youth"
+],
+"damn": [
+"art-design",
+"architecture"
+],
+"dapper-dan": [
+"mens-interest",
+"fashion-beauty"
+],
+"dartmouth-alumni-magazine": [
+"education-careers"
+],
+"das-buch-als-magazin": [
+"literature-fiction"
+],
+"das-magazin-switzerland": [
+"general-interest"
+],
+"dazed": [
+"fashion-beauty",
+"music",
+"art-design"
+],
+"dazed-korea": [
+"fashion-beauty",
+"music",
+"art-design"
+],
+"de-groene-amsterdammer": [
+"news-politics"
+],
+"de-morgen-magazine": [
+"general-interest"
+],
+"delayed-gratification": [
+"news-politics"
+],
+"der-spiegel": [
+"news-politics"
+],
+"desert-companion": [
+"general-interest"
+],
+"dice": [
+"transport-vehicles"
+],
+"diplomat": [
+"news-politics"
+],
+"diplomat-magazine": [
+"news-politics"
+],
+"dirty-found": [
+"adult"
+],
+"disappear-here": [
+"music",
+"fashion-beauty"
+],
+"disney-files-magazine": [
+"travel-outdoors"
+],
+"distro": [
+"technology"
+],
+"dmag": [
+"fashion-beauty",
+"art-design",
+"music"
+],
+"dn-varlden": [
+"news-politics"
+],
+"dog-magazine": [
+"pets-animals"
+],
+"domenica-il-sole-24-ore": [
+"ideas-criticism",
+"literature-fiction"
+],
+"domus": [
+"architecture",
+"art-design"
+],
+"dragmag": [
+"lgbtq",
+"performing-arts"
+],
+"dummy": [
+"ideas-criticism"
+],
+"dummy-magazine": [
+"ideas-criticism"
+],
+"dust": [
+"fashion-beauty",
+"art-design"
+],
+"dutch": [
+"fashion-beauty",
+"art-design",
+"photography"
+],
+"economy": [
+"business-finance"
+],
+"editorial-magazine": [
+"art-design"
+],
+"eight-by-eight": [
+"sport-fitness"
+],
+"el-pais-semanal": [
+"general-interest"
+],
+"el-salto": [
+"news-politics"
+],
+"elephant": [
+"art-design"
+],
+"elle-brazil": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-decoration-netherlands": [
+"home-garden"
+],
+"elle-france": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-india": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-serbia": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-sweden": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-uk": [
+"fashion-beauty",
+"womens-interest"
+],
+"elle-us": [
+"fashion-beauty",
+"womens-interest"
+],
+"elsie": [
+"photography",
+"art-design"
+],
+"emeequis": [
+"news-politics"
+],
+"emerging-students": [
+"education-careers"
+],
+"emigre": [
+"art-design"
+],
+"empire": [
+"film-tv-radio"
+],
+"entertainment-weekly": [
+"film-tv-radio",
+"celebrity-royalty"
+],
+"entrepreneur": [
+"business-finance"
+],
+"epoca-brazil": [
+"news-politics"
+],
+"espn-the-magazine": [
+"sport-fitness"
+],
+"esquire-malaysia": [
+"mens-interest",
+"fashion-beauty"
+],
+"esquire-middle-east": [
+"mens-interest",
+"fashion-beauty"
+],
+"esquire-philippines": [
+"mens-interest",
+"fashion-beauty"
+],
+"esquire-russia": [
+"mens-interest",
+"fashion-beauty"
+],
+"esquire-singapore": [
+"mens-interest",
+"fashion-beauty"
+],
+"esquire-spain": [
+"mens-interest",
+"fashion-beauty"
+],
+"etenstijd": [
+"food-drink",
+"health-medicine"
+],
+"expansion": [
+"business-finance"
+],
+"eye": [
+"art-design"
+],
+"fabric": [
+"home-garden"
+],
+"fabulous-magazine": [
+"womens-interest"
+],
+"faint-magazine": [
+"fashion-beauty",
+"photography"
+],
+"fdi-intelligence": [
+"business-finance"
+],
+"fdi-magazine": [
+"business-finance"
+],
+"fhm": [
+"mens-interest"
+],
+"fhm-collections": [
+"mens-interest",
+"fashion-beauty"
+],
+"field-the-match-day-paper": [
+"sport-fitness",
+"music"
+],
+"flaunt": [
+"fashion-beauty",
+"art-design",
+"music"
+],
+"fleisch": [
+"general-interest",
+"literature-fiction"
+],
+"fluffer-everyday": [
+"photography"
+],
+"foam-magazine": [
+"photography"
+],
+"focus": [
+"news-politics"
+],
+"forbes-india": [
+"business-finance"
+],
+"forbes-romania": [
+"business-finance"
+],
+"forbes-spain": [
+"business-finance"
+],
+"fortune": [
+"business-finance"
+],
+"fortune-china": [
+"business-finance"
+],
+"fortune-india": [
+"business-finance"
+],
+"fourtwonine": [
+"lgbtq",
+"fashion-beauty"
+],
+"frame": [
+"architecture",
+"home-garden"
+],
+"fraulein": [
+"fashion-beauty",
+"art-design"
+],
+"french-revue-de-modes": [
+"fashion-beauty",
+"photography"
+],
+"fricote": [
+"food-drink",
+"art-design",
+"photography"
+],
+"fruits": [
+"fashion-beauty",
+"photography"
+],
+"ft-weekend-magazine": [
+"general-interest"
+],
+"fukt": [
+"art-design"
+],
+"futureclaw": [
+"fashion-beauty",
+"art-design",
+"photography",
+"music"
+],
+"game-informer": [
+"video-games"
+],
+"garage-russia": [
+"art-design",
+"fashion-beauty"
+],
+"gastronomica": [
+"food-drink"
+],
+"gather-journal": [
+"food-drink"
+],
+"georgia-state-university-magazine": [
+"education-careers"
+],
+"ghubar": [
+"fashion-beauty",
+"art-design"
+],
+"gia-magazine": [
+"fashion-beauty"
+],
+"glas-gospodarstva": [
+"business-finance"
+],
+"global-entrepreneur": [
+"business-finance"
+],
+"golf-world": [
+"sport-fitness"
+],
+"good-uae": [
+"consumer-shopping"
+],
+"good-weekend": [
+"general-interest"
+],
+"gossamer": [
+"general-interest"
+],
+"gq-hype": [
+"mens-interest",
+"fashion-beauty"
+],
+"graffica": [
+"art-design"
+],
+"grafik": [
+"art-design"
+],
+"grand-royal": [
+"music"
+],
+"guardian-weekly": [
+"news-politics"
+],
+"gup": [
+"photography"
+],
+"gym-class-magazine": [
+"art-design"
+],
+"h-magazine": [
+"fashion-beauty",
+"music"
+],
+"hara-kiri": [
+"humour-satire"
+],
+"hard-gras": [
+"sport-fitness",
+"literature-fiction"
+],
+"harpers-bazaar": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-arabia": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-australia": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-germany": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-netherlands": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-spain": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-uk": [
+"fashion-beauty",
+"womens-interest"
+],
+"harpers-bazaar-usa": [
+"fashion-beauty",
+"womens-interest"
+],
+"headmaster": [
+"lgbtq",
+"photography",
+"art-design"
+],
+"healthy-living": [
+"health-medicine"
+],
+"helden": [
+"sport-fitness"
+],
+"herself": [
+"fashion-beauty",
+"art-design"
+],
+"high-cut": [
+"celebrity-royalty",
+"fashion-beauty"
+],
+"high-life": [
+"travel-outdoors"
+],
+"hollands-diep": [
+"general-interest"
+],
+"honore": [
+"fashion-beauty",
+"art-design"
+],
+"hop-and-barley": [
+"food-drink"
+],
+"hot-rum-cow": [
+"food-drink"
+],
+"houston-press": [
+"news-politics",
+"general-interest"
+],
+"houstonia": [
+"general-interest"
+],
+"how-magazine": [
+"art-design"
+],
+"how-to-spend-it": [
+"consumer-shopping",
+"fashion-beauty"
+],
+"howler": [
+"sport-fitness"
+],
+"huck": [
+"photography"
+],
+"huffington": [
+"news-politics"
+],
+"humo": [
+"general-interest",
+"film-tv-radio",
+"humour-satire"
+],
+"i-d": [
+"fashion-beauty",
+"music",
+"art-design"
+],
+"i-love-fake": [
+"fashion-beauty",
+"photography"
+],
+"i-love-you-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"icon": [
+"architecture",
+"art-design"
+],
+"icon-italy": [
+"mens-interest",
+"fashion-beauty"
+],
+"icon-sweden": [
+"general-interest",
+"business-finance"
+],
+"icons": [
+"general-interest"
+],
+"ieee-spectrum": [
+"technology",
+"trade-professional"
+],
+"igloo": [
+"architecture",
+"home-garden"
+],
+"impulse-volkswagenstiftung": [
+"science-nature"
+],
+"in-touch-magazine": [
+"religion-belief"
+],
+"industrie": [
+"fashion-beauty",
+"trade-professional"
+],
+"institutional-investor": [
+"business-finance"
+],
+"intermediair": [
+"education-careers",
+"business-finance"
+],
+"internazionale": [
+"news-politics"
+],
+"interview": [
+"art-design",
+"fashion-beauty",
+"celebrity-royalty"
+],
+"interview-germany": [
+"film-tv-radio",
+"art-design",
+"fashion-beauty",
+"celebrity-royalty"
+],
+"interview-magazine": [
+"art-design",
+"fashion-beauty",
+"celebrity-royalty"
+],
+"interview-russia": [
+"art-design",
+"fashion-beauty",
+"celebrity-royalty"
+],
+"investmentnews": [
+"business-finance",
+"trade-professional"
+],
+"irreverent": [
+"art-design",
+"literature-fiction"
+],
+"j-magazine": [
+"travel-outdoors"
+],
+"jesus": [
+"religion-belief"
+],
+"jet": [
+"news-politics",
+"general-interest"
+],
+"jetzt": [
+"children-youth"
+],
+"journal-de-nimes": [
+"fashion-beauty"
+],
+"jse": [
+"business-finance"
+],
+"justbreathe": [
+"art-design",
+"photography"
+],
+"k-mag": [
+"fashion-beauty",
+"art-design",
+"music"
+],
+"kaleidoscope-asia": [
+"art-design"
+],
+"karin-raoul": [
+"art-design"
+],
+"kinfolk": [
+"general-interest"
+],
+"kinki": [
+"fashion-beauty",
+"art-design",
+"music"
+],
+"kiplingers-personal-finance": [
+"business-finance"
+],
+"kommersant-catalog": [
+"consumer-shopping",
+"fashion-beauty"
+],
+"kommersant-katalog": [
+"consumer-shopping",
+"fashion-beauty"
+],
+"kommersant-weekend": [
+"general-interest"
+],
+"kulturspiegel": [
+"general-interest"
+],
+"kwintessens": [
+"art-design",
+"fashion-beauty"
+],
+"la-luna-de-metropoli": [
+"general-interest"
+],
+"label": [
+"art-design",
+"architecture"
+],
+"lala": [
+"art-design",
+"architecture"
+],
+"landscape-architecture-new-zealand": [
+"architecture"
+],
+"las-vegas-weekly": [
+"news-politics",
+"general-interest"
+],
+"law": [
+"fashion-beauty",
+"photography"
+],
+"le-nouvel-obs": [
+"news-politics"
+],
+"lento": [
+"general-interest"
+],
+"les-echos-week-end": [
+"business-finance",
+"fashion-beauty"
+],
+"les-inrockuptibles": [
+"music",
+"film-tv-radio",
+"literature-fiction"
+],
+"lespresso": [
+"news-politics"
+],
+"letras-libres": [
+"literature-fiction",
+"ideas-criticism"
+],
+"lets-motiv": [
+"general-interest"
+],
+"life": [
+"general-interest",
+"photography"
+],
+"ligature-magazine": [
+"fashion-beauty",
+"photography"
+],
+"linda": [
+"womens-interest"
+],
+"ling": [
+"travel-outdoors"
+],
+"litro": [
+"literature-fiction"
+],
+"little-white-lies": [
+"film-tv-radio"
+],
+"loaded": [
+"mens-interest"
+],
+"lobby": [
+"architecture"
+],
+"lofficiel-hommes-germany": [
+"mens-interest",
+"fashion-beauty"
+],
+"lofficiel-manila": [
+"fashion-beauty"
+],
+"lofficiel-voyage-spain": [
+"travel-outdoors"
+],
+"look-in": [
+"children-youth",
+"film-tv-radio"
+],
+"los-angeles": [
+"general-interest"
+],
+"louisville-magazine": [
+"general-interest"
+],
+"love": [
+"fashion-beauty"
+],
+"lui": [
+"mens-interest",
+"adult"
+],
+"lula": [
+"fashion-beauty",
+"art-design"
+],
+"luncheon": [
+"fashion-beauty",
+"art-design",
+"photography"
+],
+"luomo-vogue": [
+"mens-interest",
+"fashion-beauty"
+],
+"lurzers-archive": [
+"trade-professional"
+],
+"m-le-magazine-du-monde": [
+"general-interest",
+"fashion-beauty"
+],
+"mad": [
+"humour-satire"
+],
+"mad-classics": [
+"humour-satire"
+],
+"magnes": [
+"general-interest"
+],
+"magneto-magazine": [
+"transport-vehicles",
+"collecting-antiques"
+],
+"maisonneuve": [
+"ideas-criticism"
+],
+"malemen": [
+"mens-interest"
+],
+"mall": [
+"trade-professional"
+],
+"man-of-the-world": [
+"mens-interest",
+"fashion-beauty"
+],
+"man-on-the-moon": [
+"mens-interest"
+],
+"manuscript": [
+"mens-interest",
+"fashion-beauty"
+],
+"mark": [
+"architecture"
+],
+"marketing": [
+"trade-professional"
+],
+"mary-beths-bean-bag-world": [
+"collecting-antiques"
+],
+"mas-context": [
+"architecture"
+],
+"matchbook-stories": [
+"literature-fiction"
+],
+"mauitime": [
+"news-politics",
+"general-interest"
+],
+"mens-health-uk": [
+"health-medicine",
+"mens-interest"
+],
+"mens-journal": [
+"mens-interest"
+],
+"metal-hammer": [
+"music"
+],
+"metropoli": [
+"general-interest"
+],
+"metropolis": [
+"architecture",
+"home-garden"
+],
+"metropolitan": [
+"travel-outdoors"
+],
+"miami-new-times": [
+"news-politics",
+"general-interest"
+],
+"milk": [
+"fashion-beauty",
+"technology"
+],
+"milwaukee-magazine": [
+"general-interest"
+],
+"mincho": [
+"art-design"
+],
+"mirror-mirror": [
+"fashion-beauty",
+"art-design"
+],
+"mit-technology-review": [
+"technology",
+"science-nature"
+],
+"mitt": [
+"mens-interest",
+"fashion-beauty"
+],
+"moda24": [
+"fashion-beauty",
+"business-finance"
+],
+"modern-filosofi": [
+"ideas-criticism"
+],
+"modern-reformation": [
+"religion-belief"
+],
+"modus": [
+"architecture",
+"trade-professional"
+],
+"money": [
+"business-finance"
+],
+"money-management": [
+"business-finance",
+"trade-professional"
+],
+"monitor-magazine": [
+"architecture",
+"art-design"
+],
+"monocle": [
+"news-politics",
+"business-finance",
+"art-design"
+],
+"mood": [
+"food-drink"
+],
+"more": [
+"womens-interest"
+],
+"mother-jones": [
+"news-politics"
+],
+"mother-tongue": [
+"family-relationships"
+],
+"mud": [
+"art-design",
+"photography"
+],
+"mundo-estranho": [
+"science-nature"
+],
+"musaf-calcalist": [
+"business-finance"
+],
+"muse": [
+"fashion-beauty",
+"art-design"
+],
+"n-by-norwegian": [
+"travel-outdoors"
+],
+"n-magazine": [
+"family-relationships",
+"children-youth",
+"fashion-beauty"
+],
+"nashville-scene": [
+"news-politics",
+"general-interest"
+],
+"national-geographic": [
+"science-nature",
+"travel-outdoors",
+"history"
+],
+"nature": [
+"science-nature"
+],
+"neo2": [
+"fashion-beauty",
+"art-design",
+"architecture"
+],
+"new-scientist-netherlands": [
+"science-nature"
+],
+"new-statesman": [
+"news-politics"
+],
+"new-york": [
+"news-politics",
+"general-interest"
+],
+"new-york-design-hunting": [
+"home-garden",
+"architecture"
+],
+"new-york-look": [
+"fashion-beauty"
+],
+"newsweek": [
+"news-politics"
+],
+"nico": [
+"fashion-beauty",
+"photography"
+],
+"nieuwezijds-magazine": [
+"architecture",
+"general-interest"
+],
+"nme": [
+"music",
+"film-tv-radio"
+],
+"no-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"nova": [
+"womens-interest",
+"fashion-beauty"
+],
+"novum-magazine": [
+"art-design"
+],
+"number-5": [
+"sport-fitness",
+"music",
+"mens-interest"
+],
+"numero": [
+"fashion-beauty",
+"art-design"
+],
+"numero-tokyo": [
+"fashion-beauty",
+"art-design"
+],
+"nylon-guys": [
+"mens-interest",
+"fashion-beauty",
+"music"
+],
+"nylon-mexico": [
+"fashion-beauty",
+"womens-interest"
+],
+"nzz-am-sonntag-magazin": [
+"general-interest"
+],
+"nzz-folio": [
+"general-interest"
+],
+"o-k-periodicals": [
+"art-design"
+],
+"o-magazine": [
+"general-interest"
+],
+"o-the-oprah-magazine": [
+"womens-interest"
+],
+"objektiv": [
+"general-interest"
+],
+"obras": [
+"architecture",
+"trade-professional"
+],
+"obvious": [
+"fashion-beauty",
+"art-design"
+],
+"ocala-magazine": [
+"general-interest"
+],
+"odiseo": [
+"art-design",
+"photography",
+"adult"
+],
+"office-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"oh-comely": [
+"general-interest",
+"art-design"
+],
+"oh-so": [
+"sport-fitness",
+"womens-interest"
+],
+"olive": [
+"food-drink"
+],
+"omnivor": [
+"food-drink"
+],
+"onoffice": [
+"architecture",
+"trade-professional"
+],
+"onze-school": [
+"education-careers"
+],
+"oog": [
+"art-design",
+"history"
+],
+"open-skies": [
+"travel-outdoors"
+],
+"ordinary": [
+"photography"
+],
+"outdoor-retailer-daily": [
+"trade-professional"
+],
+"outlander": [
+"fashion-beauty"
+],
+"oxford-american": [
+"literature-fiction",
+"music"
+],
+"pacific-san-diego": [
+"general-interest"
+],
+"pacific-standard": [
+"news-politics"
+],
+"pain-perdu-french-toast": [
+"general-interest"
+],
+"panorama": [
+"news-politics"
+],
+"papel-el-mundo": [
+"general-interest"
+],
+"paper-runway": [
+"hobbies-crafts",
+"art-design"
+],
+"papercut-magazine": [
+"fashion-beauty",
+"photography"
+],
+"paperjam": [
+"business-finance",
+"news-politics"
+],
+"parool-ps": [
+"general-interest"
+],
+"pc-guia": [
+"computing",
+"technology"
+],
+"pedal": [
+"sport-fitness"
+],
+"people-management": [
+"trade-professional"
+],
+"pharmonia": [
+"health-medicine",
+"trade-professional"
+],
+"philadelphia": [
+"general-interest"
+],
+"photo-france": [
+"photography"
+],
+"photo-italia": [
+"photography"
+],
+"piaui": [
+"literature-fiction",
+"news-politics"
+],
+"pickles": [
+"sport-fitness",
+"art-design"
+],
+"pig": [
+"music",
+"fashion-beauty"
+],
+"pin-up": [
+"architecture",
+"art-design"
+],
+"pit": [
+"food-drink"
+],
+"pittsburgh-city-paper": [
+"news-politics",
+"general-interest"
+],
+"players": [
+"video-games",
+"film-tv-radio"
+],
+"playgirl-1973": [
+"adult",
+"womens-interest"
+],
+"pleasure-garden": [
+"home-garden"
+],
+"pollen": [
+"ideas-criticism",
+"art-design"
+],
+"ponystep": [
+"fashion-beauty",
+"art-design"
+],
+"popeye": [
+"mens-interest",
+"fashion-beauty"
+],
+"popular-mechanics": [
+"technology",
+"science-nature"
+],
+"popular-science": [
+"science-nature",
+"technology"
+],
+"port": [
+"mens-interest",
+"art-design"
+],
+"posterzine": [
+"art-design"
+],
+"pravda": [
+"general-interest"
+],
+"pravda-lithuania": [
+"general-interest",
+"music"
+],
+"prestige-iran": [
+"fashion-beauty"
+],
+"primer-round": [
+"sport-fitness"
+],
+"print": [
+"art-design"
+],
+"print-isnt-dead": [
+"art-design"
+],
+"private-eye": [
+"humour-satire",
+"news-politics"
+],
+"project": [
+"film-tv-radio",
+"technology"
+],
+"psychology-today": [
+"health-medicine"
+],
+"pulp": [
+"fashion-beauty",
+"art-design"
+],
+"puss-puss": [
+"fashion-beauty",
+"pets-animals"
+],
+"put-a-egg-on-it": [
+"food-drink",
+"literature-fiction"
+],
+"q-magazine": [
+"music"
+],
+"que-pasa": [
+"news-politics"
+],
+"racquet": [
+"sport-fitness"
+],
+"radar-argentina": [
+"general-interest"
+],
+"radio-times": [
+"film-tv-radio"
+],
+"ray-gun": [
+"music",
+"art-design"
+],
+"readers-digest": [
+"general-interest"
+],
+"readers-digest-canada": [
+"general-interest"
+],
+"record": [
+"music"
+],
+"relax": [
+"fashion-beauty",
+"music"
+],
+"reload": [
+"film-tv-radio"
+],
+"reportagen": [
+"news-politics",
+"literature-fiction"
+],
+"restaurant-business": [
+"trade-professional",
+"food-drink"
+],
+"revista-remix": [
+"music"
+],
+"rice": [
+"food-drink"
+],
+"richardson": [
+"art-design",
+"fashion-beauty",
+"adult"
+],
+"rivista-studio": [
+"general-interest"
+],
+"rivista-ufficiale-nba": [
+"sport-fitness"
+],
+"robb-report-singapore": [
+"consumer-shopping"
+],
+"robinson": [
+"literature-fiction"
+],
+"rolling-stone": [
+"music",
+"news-politics"
+],
+"rolling-stone-germany": [
+"music"
+],
+"rolling-stone-italy": [
+"music"
+],
+"roomservice": [
+"art-design"
+],
+"rural-cooperatives": [
+"trade-professional",
+"farming-rural-life"
+],
+"russkiy-reporter": [
+"news-politics"
+],
+"san-antonio-current": [
+"news-politics",
+"general-interest"
+],
+"san-antonio-magazine": [
+"general-interest"
+],
+"san-francisco-magazine": [
+"general-interest"
+],
+"scandinavian-man": [
+"mens-interest",
+"fashion-beauty"
+],
+"schaufenster": [
+"fashion-beauty",
+"general-interest"
+],
+"schon": [
+"fashion-beauty",
+"art-design"
+],
+"seattle-met": [
+"general-interest"
+],
+"self-service": [
+"fashion-beauty",
+"photography"
+],
+"sf-weekly": [
+"news-politics",
+"general-interest"
+],
+"shares-magazine": [
+"business-finance"
+],
+"shelf-heroes": [
+"film-tv-radio"
+],
+"shift": [
+"technology"
+],
+"shoes-up": [
+"fashion-beauty"
+],
+"shortlist": [
+"mens-interest"
+],
+"sibat": [
+"music"
+],
+"sideburn": [
+"transport-vehicles",
+"sport-fitness"
+],
+"signatures-magazine": [
+"art-design"
+],
+"silky-way": [
+"travel-outdoors"
+],
+"simmons-magazine": [
+"education-careers"
+],
+"skin-magazine": [
+"fashion-beauty",
+"art-design"
+],
+"slanted": [
+"art-design"
+],
+"slow": [
+"food-drink",
+"farming-rural-life"
+],
+"smith-journal": [
+"general-interest"
+],
+"snap": [
+"art-design",
+"fashion-beauty",
+"photography"
+],
+"sneaker-freaker": [
+"fashion-beauty"
+],
+"society": [
+"news-politics"
+],
+"soiled-magazine": [
+"architecture",
+"literature-fiction"
+],
+"songlines": [
+"music"
+],
+"southwest-airlines-spirit": [
+"travel-outdoors"
+],
+"spex": [
+"music"
+],
+"spin": [
+"music"
+],
+"sport-uk": [
+"sport-fitness"
+],
+"sports-illustrated": [
+"sport-fitness"
+],
+"sports-illustrated-kids": [
+"sport-fitness",
+"children-youth"
+],
+"spy": [
+"humour-satire"
+],
+"ssaw": [
+"fashion-beauty",
+"art-design",
+"photography"
+],
+"st-louis-magazine": [
+"general-interest"
+],
+"stanford-business": [
+"education-careers",
+"business-finance"
+],
+"star-wars-insider": [
+"film-tv-radio"
+],
+"steel": [
+"sport-fitness"
+],
+"stern": [
+"news-politics",
+"general-interest"
+],
+"stern-crime": [
+"true-crime"
+],
+"stern-fotografie": [
+"photography"
+],
+"structo": [
+"literature-fiction"
+],
+"stuff": [
+"technology",
+"consumer-shopping"
+],
+"stylist": [
+"womens-interest",
+"fashion-beauty"
+],
+"stylist-arabia": [
+"womens-interest",
+"fashion-beauty"
+],
+"subbacultcha": [
+"music",
+"art-design"
+],
+"suddeutsche-zeitung-magazin": [
+"general-interest"
+],
+"suddeutsche-zeitung-magazin-stil-leben": [
+"consumer-shopping",
+"fashion-beauty"
+],
+"super-paper": [
+"general-interest"
+],
+"superinteressante": [
+"science-nature",
+"history"
+],
+"supplement": [
+"fashion-beauty",
+"art-design"
+],
+"swing": [
+"general-interest"
+],
+"t-the-new-york-times-style-magazine": [
+"fashion-beauty",
+"art-design",
+"travel-outdoors"
+],
+"tactical-knives": [
+"hunting-shooting-angling",
+"travel-outdoors"
+],
+"take-magazine": [
+"art-design"
+],
+"talouselama": [
+"business-finance"
+],
+"tangent": [
+"fashion-beauty",
+"photography"
+],
+"tank": [
+"fashion-beauty",
+"photography",
+"art-design"
+],
+"tapas": [
+"food-drink"
+],
+"telerama": [
+"film-tv-radio",
+"general-interest"
+],
+"telerama-hors-serie": [
+"art-design",
+"general-interest"
+],
+"texas-monthly": [
+"general-interest"
+],
+"that": [
+"fashion-beauty",
+"photography"
+],
+"thats-shanghai": [
+"general-interest",
+"travel-outdoors"
+],
+"the-advocate": [
+"lgbtq",
+"news-politics"
+],
+"the-atlantic": [
+"news-politics",
+"ideas-criticism"
+],
+"the-australian-financial-review-magazine": [
+"business-finance",
+"general-interest"
+],
+"the-big-issue": [
+"news-politics"
+],
+"the-boston-globe-magazine": [
+"general-interest"
+],
+"the-california-sunday-magazine": [
+"news-politics",
+"photography"
+],
+"the-caravan": [
+"news-politics"
+],
+"the-civil-war-monitor": [
+"history",
+"military-defence"
+],
+"the-cut": [
+"fashion-beauty",
+"womens-interest"
+],
+"the-e-ticket": [
+"travel-outdoors",
+"history"
+],
+"the-economist": [
+"news-politics",
+"business-finance"
+],
+"the-face": [
+"fashion-beauty",
+"music"
+],
+"the-fader": [
+"music",
+"fashion-beauty"
+],
+"the-florentine": [
+"general-interest"
+],
+"the-germans": [
+"news-politics"
+],
+"the-grid": [
+"general-interest"
+],
+"the-guardian-do-something": [
+"hobbies-crafts",
+"general-interest"
+],
+"the-guardian-g2": [
+"general-interest"
+],
+"the-guardian-guide": [
+"film-tv-radio",
+"music"
+],
+"the-guardian-saturday": [
+"general-interest"
+],
+"the-guardian-weekend": [
+"general-interest"
+],
+"the-guardian-weekly": [
+"news-politics"
+],
+"the-hollywood-reporter": [
+"film-tv-radio",
+"trade-professional"
+],
+"the-independent-magazine": [
+"general-interest"
+],
+"the-infamous": [
+"art-design"
+],
+"the-investor": [
+"business-finance"
+],
+"the-london-magazine": [
+"general-interest"
+],
+"the-modernist": [
+"architecture",
+"art-design"
+],
+"the-monthly": [
+"news-politics"
+],
+"the-new-republic": [
+"news-politics",
+"ideas-criticism"
+],
+"the-new-review": [
+"general-interest"
+],
+"the-new-york-times-for-kids": [
+"children-youth"
+],
+"the-new-york-times-magazine": [
+"general-interest",
+"news-politics"
+],
+"the-new-york-times-sunday-review": [
+"ideas-criticism",
+"news-politics"
+],
+"the-nib": [
+"humour-satire",
+"comics-manga",
+"news-politics"
+],
+"the-observer-magazine": [
+"general-interest"
+],
+"the-opera": [
+"photography"
+],
+"the-paris-review": [
+"literature-fiction"
+],
+"the-pitch": [
+"news-politics",
+"general-interest"
+],
+"the-pitchfork-review": [
+"music"
+],
+"the-poool": [
+"art-design"
+],
+"the-portland-mercury": [
+"news-politics",
+"general-interest"
+],
+"the-real-deal": [
+"trade-professional",
+"business-finance"
+],
+"the-red-bulletin": [
+"sport-fitness"
+],
+"the-ride-journal": [
+"sport-fitness"
+],
+"the-source": [
+"music"
+],
+"the-steidz": [
+"art-design"
+],
+"the-stranger": [
+"news-politics",
+"general-interest"
+],
+"the-sunday-times-magazine": [
+"general-interest"
+],
+"the-sunday-times-style": [
+"fashion-beauty"
+],
+"the-times-eureka": [
+"science-nature"
+],
+"the-times-magazine": [
+"general-interest"
+],
+"the-village-voice": [
+"news-politics",
+"general-interest"
+],
+"the-walrus": [
+"general-interest",
+"literature-fiction"
+],
+"the-washington-post-magazine": [
+"general-interest"
+],
+"the-work-magazine": [
+"photography",
+"art-design",
+"music"
+],
+"this-magazine": [
+"news-politics"
+],
+"thisispaper": [
+"art-design",
+"architecture"
+],
+"thrasher": [
+"sport-fitness"
+],
+"thursday-magazine": [
+"general-interest",
+"family-relationships"
+],
+"time": [
+"news-politics"
+],
+"time-out-abu-dhabi": [
+"travel-outdoors"
+],
+"time-out-amsterdam": [
+"travel-outdoors"
+],
+"time-out-beirut": [
+"travel-outdoors"
+],
+"time-out-dubai": [
+"travel-outdoors"
+],
+"time-out-hong-kong": [
+"travel-outdoors"
+],
+"time-out-lisboa": [
+"travel-outdoors"
+],
+"time-out-london": [
+"travel-outdoors"
+],
+"time-out-melbourne": [
+"travel-outdoors"
+],
+"time-out-moscow": [
+"travel-outdoors"
+],
+"time-out-new-york": [
+"travel-outdoors"
+],
+"time-out-new-york-kids": [
+"children-youth",
+"family-relationships"
+],
+"time-out-singapore": [
+"travel-outdoors"
+],
+"time-out-tokyo": [
+"travel-outdoors"
+],
+"titanic": [
+"humour-satire"
+],
+"tomorrow": [
+"general-interest"
+],
+"too-much-magazine": [
+"architecture",
+"travel-outdoors"
+],
+"top-100-ukraine": [
+"business-finance"
+],
+"toronto-life": [
+"general-interest"
+],
+"translator-magazine": [
+"literature-fiction"
+],
+"trax": [
+"music"
+],
+"trouser-press": [
+"music"
+],
+"tuba": [
+"fashion-beauty",
+"photography"
+],
+"tush": [
+"fashion-beauty",
+"womens-interest"
+],
+"tv-guide": [
+"film-tv-radio"
+],
+"umag": [
+"general-interest",
+"music"
+],
+"ume": [
+"technology"
+],
+"under-pressure": [
+"art-design",
+"photography"
+],
+"under-the-influence": [
+"fashion-beauty",
+"art-design"
+],
+"underscore": [
+"general-interest"
+],
+"up": [
+"travel-outdoors"
+],
+"v": [
+"fashion-beauty",
+"art-design"
+],
+"v-spain": [
+"fashion-beauty",
+"art-design"
+],
+"vanity-fair": [
+"celebrity-royalty",
+"fashion-beauty",
+"news-politics"
+],
+"vanity-fair-france": [
+"celebrity-royalty",
+"fashion-beauty",
+"news-politics"
+],
+"vanity-fair-italy": [
+"celebrity-royalty",
+"fashion-beauty"
+],
+"vanity-fair-spain": [
+"celebrity-royalty",
+"fashion-beauty"
+],
+"variety": [
+"film-tv-radio",
+"trade-professional"
+],
+"velour": [
+"lgbtq",
+"art-design",
+"comics-manga"
+],
+"velvet": [
+"fashion-beauty"
+],
+"very-nearly-almost": [
+"art-design"
+],
+"vibe": [
+"music"
+],
+"vice": [
+"general-interest",
+"music"
+],
+"vida-simples": [
+"health-medicine"
+],
+"video-option": [
+"transport-vehicles"
+],
+"visi": [
+"home-garden",
+"architecture"
+],
+"vita": [
+"news-politics"
+],
+"vixen": [
+"fashion-beauty",
+"womens-interest"
+],
+"vman": [
+"mens-interest",
+"fashion-beauty"
+],
+"voice-university-of-la-verne": [
+"education-careers"
+],
+"volkskrant-magazine": [
+"general-interest"
+],
+"volkskrant-v": [
+"general-interest"
+],
+"vonwegen": [
+"general-interest"
+],
+"vpro-gids": [
+"film-tv-radio"
+],
+"vrij-nederland": [
+"news-politics"
+],
+"w": [
+"fashion-beauty",
+"art-design"
+],
+"wad": [
+"fashion-beauty"
+],
+"wallpaper": [
+"art-design",
+"architecture"
+],
+"warehouse-home": [
+"home-garden"
+],
+"washingtonian": [
+"general-interest"
+],
+"we-are-here": [
+"travel-outdoors"
+],
+"wearedublin": [
+"general-interest"
+],
+"weltkunst": [
+"art-design",
+"collecting-antiques"
+],
+"whats-on-abu-dhabi": [
+"travel-outdoors"
+],
+"whats-on-dubai": [
+"travel-outdoors"
+],
+"white-fungus": [
+"art-design",
+"music"
+],
+"wildlife-australia": [
+"science-nature",
+"pets-animals"
+],
+"wired": [
+"technology"
+],
+"wired-germany": [
+"technology"
+],
+"wired-italia": [
+"technology"
+],
+"wired-uk": [
+"technology"
+],
+"wirtschaftswoche": [
+"business-finance"
+],
+"wonderland": [
+"fashion-beauty",
+"film-tv-radio",
+"music"
+],
+"work": [
+"trade-professional"
+],
+"wsj-magazine": [
+"consumer-shopping",
+"fashion-beauty"
+],
+"wylde": [
+"fashion-beauty",
+"art-design"
+],
+"xlr8r": [
+"music"
+],
+"yoke-magazine": [
+"ideas-criticism"
+],
+"yolk": [
+"general-interest"
+],
+"yps": [
+"comics-manga",
+"children-youth"
+],
+"zeitmagazin": [
+"general-interest"
+],
+"zeitmagazin-international": [
+"general-interest"
+],
+"zoot": [
+"fashion-beauty"
+]
+}

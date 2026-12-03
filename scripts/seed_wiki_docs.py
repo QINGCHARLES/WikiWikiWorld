@@ -1047,9 +1047,9 @@ A long bibliography opens folded on the article page, with a **Show all citation
 Tag an article by placing `{{Category ...}}` directives anywhere in the document:
 
 ```markdown
-{{Category Technology Magazines}}
-{{Category 1970s Publications}}
-{{Category American Periodicals}}
+{{Category Technology}}
+{{Category American magazines}}
+{{Category Magazines founded in the 1970s}}
 ```
 
 ### 2. Rendering the Category Bar
@@ -1064,6 +1064,19 @@ Place `{{Categories}}` at the very bottom of the article:
 * **Silent Inline Markers:** `{{Category ...}}` produces no direct inline output where it is written; it registers the article in the specified category.
 * **Styled Category Buttons:** `{{Categories}}` aggregates all tags and outputs a list of button badges linking to `/category:<slug>` (e.g. `/category:technology-magazines`).
 * **Slug Generation:** Category names are trimmed, lowercased, and converted to kebab-case (spaces replaced by hyphens, punctuation removed). To keep a category's address when you change its name, give the slug explicitly: `{{Category Fashion periodicals|#|fashion-magazines}}`.
+
+## Topics
+
+What a publication or issue is about is recorded with **topics**, the buttons at the top of the home page. Pressing one shows only the covers in that topic. Use the topic names exactly as written below, and add every one that fits, usually one to three. An issue takes its publication's topics.
+
+```markdown
+{{Category Fashion & Beauty}}
+{{Category Men's Interest}}
+```
+
+News & Politics, General Interest, Ideas & Criticism, Business & Finance, Law & Justice, Science & Nature, Computing, Technology, Video Games, Games & Puzzles, History, Military & Defence, Art & Design, Photography, Architecture, Music, Film, TV & Radio, Performing Arts, Celebrity & Royalty, Literature & Fiction, Comics & Manga, Humour & Satire, True Crime, Women's Interest, Men's Interest, LGBTQ+, Fashion & Beauty, Home & Garden, Food & Drink, Travel & Outdoors, Health & Medicine, Sport & Fitness, Hunting, Shooting & Angling, Transport & Vehicles, Hobbies & Crafts, Collecting & Antiques, Pets & Animals, Farming & Rural Life, Children & Youth, Family & Relationships, Education & Careers, Religion & Belief, Paranormal & Esoteric, Consumer & Shopping, Trade & Professional, Adult.
+
+Other categories record facts rather than subjects: country (*American magazines*), language, how often it comes out, when it was founded or closed, and the group a title belongs to (*Vogue magazines*). Subject categories such as "Fashion magazines" are no longer used; write the topic instead.
 
 ## Category Pages
 

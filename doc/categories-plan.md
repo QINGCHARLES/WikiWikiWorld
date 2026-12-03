@@ -23,11 +23,36 @@ Agreed with the owner on 3 December and built (see [category pages](category-mem
 Also discussed: facet categories accept written pages like any category (intro, notes, sections, footnotes), but an
 editor never overrides facet membership on the page; a wrong membership is fixed in the member's data.
 
-Not built: `Filter=` and `GroupBy=` options, covers grid, topic vocabulary, facets, maintenance categories, migration.
+**Topics applied (night of 3 December).** The owner asked for the plan to be tested on development, applied to
+production, every article moved to the right categories, and the home pills to filter the grid. Done as follows:
 
-Still open: **empty categories.** A category with no members and no page stays a 404, and that includes 43 of the 46
-home page pills on production (3 December), whose curated slugs (`fashion-beauty`) no article uses. Hiding pills whose
-category is empty, or leaving them until the topic vocabulary and facets fill them, is the owner's decision.
+- **Vocabulary:** the 46 pill topics (`IndexModel.Categories`). About 100 genre categories were mapped onto them
+  ("Fashion magazines" → Fashion & Beauty, "Erotic magazines" → Adult, "Gaming magazines" (tabletop) → Games &
+  Puzzles, "Horror magazines" (film) → Film, TV & Radio, …) and **replaced** on every article, as the owner chose.
+  Fact categories (country, language, frequency, founding and closing years, defunct), publication groups (Vogue, GQ,
+  Playboy magazines) and maintenance categories were left alone. Genres with no fitting topic were also left alone:
+  *Lifestyle magazines* (214), *Magazines* (24), *Digital magazines*, *Pop culture*, *Cultural*, *Entertainment*,
+  *Enthusiast*, *City and regional*, *Online*, *Video* and *Fictional magazines*. They are for the owner to map or drop.
+- **Groups:** members of the Playboy groups get Men's Interest and Adult; GQ, Men's Interest and Fashion & Beauty;
+  Vogue, Fashion & Beauty; Marie Claire, Women's Interest and Fashion & Beauty.
+- **Publications with no genre category** (about 700) were given topics by reading each one's short description;
+  city magazines and newspaper supplements went to General Interest, airline and city-guide titles to Travel &
+  Outdoors, alumni magazines to Education & Careers.
+- **Issues** take their publication's topics (the publication whose issue list or cover grid names the issue, else the
+  one the issue's lead links to first).
+- Every change was saved through the API with a revision reason naming the topics added and the genres replaced. The
+  mapping, the hand-chosen topics and the scripts are in `scripts/topic_migration/`.
+- **Home pills filter the grid** (`/?category=<slug>`, swapped in place with JavaScript), instead of opening category
+  pages. Category pages for topics work too, as automatic pages, once a topic has members.
+- **Writers:** `prompts/magazedia-common.md` version 24 tells article writers to use only the topic list.
+
+Not built: `Filter=` and `GroupBy=` options, covers grid, facets, maintenance categories, a save warning for
+non-topic subject categories, and a home pill for a topic only some sites use (pills are still the same on every site).
+
+After the migration every one of the 46 topics has members (on the development copy of production: Fashion & Beauty
+695 articles, General Interest 579, News & Politics 448, down to Law & Justice, Paranormal & Esoteric, True Crime and
+Military & Defence with 2 each). The grid only shows articles with a cover or header image, so a small topic's pill can
+still show a short grid or the "Nothing in … has a cover or header image yet" message.
 
 ### Topic decisions (3 December 2026)
 

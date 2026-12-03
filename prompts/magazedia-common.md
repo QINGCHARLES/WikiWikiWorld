@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 23, 2 December 2026 (no MediaWiki markup anywhere: links, headings and emphasis are Markdown, and the API warns about each MediaWiki form). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 24, 3 December 2026 (subjects are categorised with the topic list in section 10; no MediaWiki markup anywhere: links, headings and emphasis are Markdown, and the API warns about each MediaWiki form). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -345,7 +345,11 @@ It supplies its own heading. Do not add a Notes or Footnotes heading.
 
 ### Categories and Stub
 
-**Categories.** Add `{{Category [Category name]}}` for each category that fits the subject and is supported by the article, using existing Magazedia categories where they fit; do not infer nationality, genre, or audience from thin evidence. Category markers register tags without inline output. Put the markers after the other end matter, followed by one `{{Categories}}` as the last line. Omit all category directives when no suitable category is established.
+**Categories.** Add `{{Category [Category name]}}` for each category that fits the subject and is supported by the article, using existing Magazedia categories where they fit; do not infer nationality, genre, or audience from thin evidence.
+
+**Topics.** What a publication or issue is about is recorded only with the topics below, the same list as the home page's topic buttons, written exactly as shown, for example `{{Category Fashion & Beauty}}` and `{{Category Film, TV & Radio}}`. Add every topic that fits, usually one to three; *Playboy* is Men's Interest and Adult. Do not invent other subject categories such as "Fashion magazines", "Men's magazines" or "Automotive magazines": those were replaced by topics on 3 December 2026. An issue carries its publication's topics, plus any its own contents clearly add. Adult covers erotic, explicit, glamour and pin-up, fetish, contact and naturist or nudist titles. Facts such as country, language, frequency, founding year or defunct, and publication groups such as "Vogue magazines", are other kinds of category and stay as before.
+
+News & Politics, General Interest, Ideas & Criticism, Business & Finance, Law & Justice, Science & Nature, Computing, Technology, Video Games, Games & Puzzles, History, Military & Defence, Art & Design, Photography, Architecture, Music, Film, TV & Radio, Performing Arts, Celebrity & Royalty, Literature & Fiction, Comics & Manga, Humour & Satire, True Crime, Women's Interest, Men's Interest, LGBTQ+, Fashion & Beauty, Home & Garden, Food & Drink, Travel & Outdoors, Health & Medicine, Sport & Fitness, Hunting, Shooting & Angling, Transport & Vehicles, Hobbies & Crafts, Collecting & Antiques, Pets & Animals, Farming & Rural Life, Children & Youth, Family & Relationships, Education & Careers, Religion & Belief, Paranormal & Esoteric, Consumer & Shopping, Trade & Professional, Adult. Category markers register tags without inline output. Put the markers after the other end matter, followed by one `{{Categories}}` as the last line. Omit all category directives when no suitable category is established.
 
 **Stub.** `{{Stub}}` marks an article a later pass should expand. Use it only where the magazine or issue prompt says to, placed after the Citations and Footnotes markers.
 
