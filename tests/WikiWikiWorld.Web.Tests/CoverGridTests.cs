@@ -3,6 +3,10 @@ using AngleSharp.Html.Parser;
 using Markdig;
 using Markdig.Renderers;
 using Markdig.Syntax;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Data;
+using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using Xunit;
 
@@ -13,29 +17,18 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class CoverGridTests
 {
-	/// <summary>
-	/// Ensures every cover links directly to its article from a nested page in any culture and escapes titles.
-	/// </summary>
-	/// <param name="Culture">The culture supplied during cover enrichment.</param>
-	[Theory]
-	[InlineData("en")]
-	[InlineData("fr")]
-	[InlineData("ja")]
-	public void CoverLinksUseArticlePathsOnCurrentHost(string Culture)
+	/// <summary>Ensures that complete link paths and captions are emitted with HTML escaping.</summary>
+	[Fact]
+	public void CoverLinksUseRootRelativeArticlePaths()
 	{
 		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
 			.Use(new CoverGridExtension()).Build();
 		MarkdownDocument Document = Markdown.Parse("{{CoverGrid\nfirst-issue\nsecond-issue\n}}", Pipeline);
 		CoverGridBlock Block = Document.Descendants<CoverGridBlock>().Single();
-		Block.Culture = Culture;
-		Block.CachedCoverImages.Add(("/first-cover.jpg", null, "First \"issue\" & <more>", "first-issue"));
-		Block.CachedCoverImages.Add(("/second-cover.jpg", null, "Second issue", "second-issue"));
+		Block.CachedCoverImages.Add(("/first-cover.jpg", null, "First \"issue\" & <more>", "/first-issue"));
+		Block.CachedCoverImages.Add(("/second-cover.jpg", null, "Second issue", "/second-issue"));
 
-		using StringWriter Writer = new();
-		HtmlRenderer Renderer = new(Writer);
-		Pipeline.Setup(Renderer);
-		Renderer.Render(Document);
-		string RenderedHtml = Writer.ToString();
+		string RenderedHtml = Render(Document, Pipeline);
 		using IDocument Html = new HtmlParser().ParseDocument(RenderedHtml);
 		string[] Links = [.. Html.QuerySelectorAll(".cover-grid a").Select(x => x.GetAttribute("href")!)];
 
@@ -43,8 +36,108 @@ public sealed class CoverGridTests
 		Assert.DoesNotContain("<style>", RenderedHtml);
 		Assert.Equal("First \"issue\" & <more>", Html.QuerySelector(".cover-grid figure img")!.GetAttribute("alt"));
 		Assert.Equal("First \"issue\" & <more>", Html.QuerySelector(".cover-grid figcaption")!.TextContent);
-		Uri CurrentPage = new($"https://{Culture}.localhost:7126/magazine/issues");
-		Assert.Equal($"https://{Culture}.localhost:7126/first-issue", new Uri(CurrentPage, Links[0]).AbsoluteUri);
-		Assert.Equal($"https://{Culture}.localhost:7126/second-issue", new Uri(CurrentPage, Links[1]).AbsoluteUri);
+	}
+
+	/// <summary>Verifies overrides, existing slug-only markup, direct file links, and placeholders through SQLite enrichment.</summary>
+	/// <returns>A task that completes after checking the rendered grid.</returns>
+	[Fact]
+	public async Task MixedEntriesRenderCaptionsAndLinkOnlyToResolvedDestinations()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
+		await Connection.OpenAsync();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		Guid EditorId = Guid.NewGuid();
+		Guid FileId = Guid.NewGuid();
+		DateTimeOffset Now = DateTimeOffset.UtcNow;
+		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
+		FileRevision CoverFile = new()
+		{
+			CanonicalFileId = FileId,
+			IsCurrent = true,
+			Type = FileType.Image2D,
+			Filename = "cover.jpg",
+			MimeType = "image/jpeg",
+			FileSizeBytes = 100,
+			ImageWidthPixels = 800,
+			RevisionReason = "Test cover",
+			SourceAndRevisionReasonCulture = "ja",
+			CreatedByUserId = EditorId,
+			DateCreated = Now
+		};
+		Context.FileRevisions.Add(CoverFile);
+		ArticleRevision Issue = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(),
+			SiteId = 1,
+			Culture = "ja",
+			Title = "Original issue title",
+			UrlSlug = "issue-with-article",
+			Type = ArticleType.Article,
+			Text = "{{CoverCarousel CoverImage=file:cover-file}}",
+			IsCurrent = true,
+			RevisionReason = "Test issue",
+			CreatedByUserId = EditorId,
+			DateCreated = Now
+		};
+		Context.ArticleRevisions.AddRange(Issue,
+			Issue with
+			{
+				CanonicalArticleId = Guid.NewGuid(), CanonicalFileId = FileId, Type = ArticleType.File,
+				Title = "Original file title", UrlSlug = "cover-file", Text = "Test file article"
+			},
+			Issue with
+			{
+				CanonicalArticleId = Guid.NewGuid(), Title = "Issue with no cover", UrlSlug = "coverless-issue",
+				Text = "Test issue without a cover"
+			});
+		await Context.SaveChangesAsync();
+
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Build();
+		MarkdownDocument Document = Markdown.Parse("""
+			{{CoverGrid
+			issue-with-article
+			issue-with-article |#| tItLe=April–May & <special>
+			Title=June–July |#| CoverImage=file:cover-file
+			Title=August–September
+			coverless-issue
+			future-issue |#| Title=Future issue
+			}}
+			""", Pipeline);
+		await CoverGridExtension.EnrichAsync(Document, Context, 1, "ja");
+
+		using IDocument Html = new HtmlParser().ParseDocument(Render(Document, Pipeline));
+		IHtmlCollection<IElement> Tiles = Html.QuerySelectorAll(".cover-grid > *");
+		Assert.Equal(
+			["Original issue title", "April–May & <special>", "June–July", "August–September", "Issue with no cover", "Future issue"],
+			Tiles.Select(x => x.QuerySelector("figcaption")!.TextContent));
+		Assert.Equal(["/issue-with-article", "/issue-with-article", "/file:cover-file", null, "/coverless-issue", null],
+			Tiles.Select(x => x.GetAttribute("href")));
+		Assert.All(Tiles.Take(3), Tile =>
+			Assert.Equal($"/sitefiles/1/images/{FileId}/{CoverFile.Id}.jpg", Tile.QuerySelector("img")!.GetAttribute("src")));
+		Assert.All(Tiles.Skip(3), Tile =>
+		{
+			Assert.NotNull(Tile.QuerySelector(".cover-grid-placeholder"));
+			Assert.Null(Tile.QuerySelector("img"));
+		});
+
+		MarkdownDocument TitleOnly = Markdown.Parse("{{CoverGrid\nTitle=October–November\n}}", Pipeline);
+		await CoverGridExtension.EnrichAsync(TitleOnly, Context, 1, "ja");
+		using IDocument TitleOnlyHtml = new HtmlParser().ParseDocument(Render(TitleOnly, Pipeline));
+		Assert.Equal("October–November", TitleOnlyHtml.QuerySelector(".cover-grid > figure figcaption")?.TextContent);
+	}
+
+	/// <summary>Runs the pipeline's HTML renderer on an enriched document.</summary>
+	/// <param name="Document">The document to render.</param>
+	/// <param name="Pipeline">The pipeline that registered the cover grid renderer.</param>
+	/// <returns>The generated HTML fragment.</returns>
+	private static string Render(MarkdownDocument Document, MarkdownPipeline Pipeline)
+	{
+		using StringWriter Writer = new();
+		HtmlRenderer Renderer = new(Writer);
+		Pipeline.Setup(Renderer);
+		Renderer.Render(Document);
+		return Writer.ToString();
 	}
 }

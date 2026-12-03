@@ -68,7 +68,7 @@ def Parents(Articles):
 		Text = Articles[Slug]["text"]
 		Named = set(re.findall(r"\]\(/([^)\s#?]+)\)", Text))
 		for Block in re.findall(r"\{\{CoverGrid\s*\n(.*?)\}\}", Text, re.S):
-			Named.update(Line.strip() for Line in Block.split("\n") if Line.strip())
+			Named.update(Line.partition("|#|")[0].strip() for Line in Block.splitlines())
 		for Issue in Named:
 			if Issue in Articles and Articles[Issue]["kind"] == "issue":
 				Result.setdefault(Issue, Slug)

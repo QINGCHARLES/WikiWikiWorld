@@ -571,6 +571,7 @@
   <data name="MIME type" xml:space="preserve"><value>MIME タイプ</value></data>
   <data name="Missing Article" xml:space="preserve"><value>記事がありません</value></data>
   <data name="Missing Image" xml:space="preserve"><value>画像がありません</value></data>
+  <data name="Cover unavailable" xml:space="preserve"><value>表紙画像がありません</value></data>
   <data name="More" xml:space="preserve"><value>多い</value></data>
   <data name="More article actions" xml:space="preserve"><value>その他の記事の操作</value></data>
   <data name="Most edited pages in this stream" xml:space="preserve"><value>このストリームで最も編集されたページ</value></data>

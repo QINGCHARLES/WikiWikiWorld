@@ -531,25 +531,21 @@ Source=Archive{{Citation title=Archive Quarterly |#| year=1993}}
 
 ### `CoverGrid`
 
-Renders a responsive linked grid of publication issue covers.
+Renders a responsive grid of publication issue covers and placeholders, one entry per line.
 
 ```markdown
 {{CoverGrid
 wired-issue-1
-wired-issue-2
-wired-issue-3
+wired-issue-2 |#| Title=Issue 2
+Title=Issue 3 |#| CoverImage=file:cover-of-wired-issue-3
+Title=Issue 4
 }}
 ```
 
-| Parameter | Required | Features |
-| --- | --- | --- |
-| Publication issue article slug | At least one | One slug per non-empty line, in display order |
-
-- Each issue article should contain a `CoverCarousel` with a `CoverImage` property. The grid and homepage extract the primary cover from `CoverCarousel`.
-- The grid resolves the issue, its first cover-image slug, the cover article, and the current file revision.
-- Each cover links to `/{culture}/{issue-slug}` and displays the issue title.
-- Missing articles or covers use `cover-missing.png` when the block can otherwise be enriched.
-- If no referenced issue exposes any cover slug, the grid renders nothing.
+- A slug at the start of a line points to an issue article on the current culture host. By default the tile uses that article's title and its first `CoverCarousel` cover.
+- `Title=` supplies a plain-text caption and overrides the article title in the grid when both are present.
+- `CoverImage=` points directly to a file article, optionally using the `file:` prefix. An explicit cover takes precedence over the article's cover. If there is no issue article, a resolved cover links to its file article and uses its title when no caption was supplied.
+- A tile whose cover cannot be resolved shows **Cover unavailable**. It links to the issue article if one exists. A title alone creates an unlinked placeholder, even if the grid contains no covers.
 
 ### `CoverCarousel`
 

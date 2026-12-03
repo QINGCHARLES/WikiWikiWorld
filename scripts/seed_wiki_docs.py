@@ -175,7 +175,7 @@ Components specifically tailored for magazine archives:
 
 * [**Infobox** `{{Infobox Publication}}` / `{{Infobox PublicationIssue}}`](/wiki:infobox) — Sidebar facts box for a publication or one of its issues.
 * [**Cover Carousel** `{{CoverCarousel}}`](/wiki:cover-carousel) — Standalone multi-cover slide carousel.
-* [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Visual gallery grid linking to individual publication issue articles.
+* [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery of publication issues with covers or placeholders.
 
 ### Content & Layout Directives
 Stylistic elements for editorial presentation:
@@ -796,28 +796,26 @@ Each cover links to its file article, so clicking or tapping a cover opens its f
         "slug": "wiki:cover-grid",
         "title": "Wiki: Cover Grid Directive",
         "display_title": "Wiki: Cover Grid Directive",
-        "text": """The `{{CoverGrid}}` directive renders a responsive grid of issue covers that link directly to individual issue articles.
+        "text": """The `{{CoverGrid}}` directive renders a responsive grid of issue covers and placeholders.
 
 ## Syntax
 
-List one issue article URL slug per line:
+Write one entry per line:
 
 ```markdown
 {{CoverGrid
 wired-issue-1
-wired-issue-2
-wired-issue-3
-wired-issue-4
-wired-issue-5
+wired-issue-2 |#| Title=Issue 2
+Title=Issue 3 |#| CoverImage=file:cover-of-wired-issue-3
+Title=Issue 4
 }}
 ```
 
 ## How It Works
 
-1. **Issue Resolution:** The grid looks up each referenced article.
-2. **Cover Extraction:** It inspects each issue article's `CoverCarousel` to locate its primary `CoverImage`.
-3. **Linked Thumbnail:** Each cover is rendered in a responsive CSS grid, linking directly to the respective issue page (`/{culture}/{issue-slug}`).
-4. **Fallback Handling:** If an issue article is missing a cover image, a default cover placeholder is displayed.
+An issue slug uses that article's title and primary `CoverCarousel` cover. Add `|#| Title=...` to give the tile its own caption. `CoverImage=` points directly to an uploaded cover and takes precedence over the issue's cover.
+
+Each tile links to the issue article when there is one, or to the cover's file article when only the cover exists. A missing cover displays **Cover unavailable**. A title by itself creates an unlinked placeholder.
 
 > [!TIP]
 > The Cover Grid is commonly placed on publication franchise pages (e.g. `/wired-franchise`) to showcase chronologically ordered issues in a series.

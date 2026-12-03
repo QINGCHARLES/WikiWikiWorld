@@ -666,6 +666,7 @@
   <data name="MIME type" xml:space="preserve"><value>نوع MIME</value></data>
   <data name="Missing Article" xml:space="preserve"><value>مقالة مفقودة</value></data>
   <data name="Missing Image" xml:space="preserve"><value>صورة مفقودة</value></data>
+  <data name="Cover unavailable" xml:space="preserve"><value>صورة الغلاف غير متاحة</value></data>
   <data name="More" xml:space="preserve"><value>أكثر</value></data>
   <data name="More article actions" xml:space="preserve"><value>مزيد من إجراءات المقالة</value></data>
   <data name="Most edited pages in this stream" xml:space="preserve"><value>أكثر الصفحات تعديلًا في هذا السجل</value></data>

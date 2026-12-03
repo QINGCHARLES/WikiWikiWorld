@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 32, 1 December 2026 (the hidden infobox `IssueNumbering` is set only by an editor; propose it in the Notes for the editor). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 33, 3 December 2026 (CoverGrid supports caption overrides, cover files without issue articles, and missing-cover tiles). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -190,6 +190,8 @@ The ShortDescription becomes SEO/meta-description text. Use one concise sentence
 ### Internal links
 
 Use internal links (common rules, section 6) for closely related subjects: a predecessor or successor publication, a title split into a separate article (section 1), a sister or parent publication, an issue article, or the publisher. Timeline descriptions may also link.
+
+Use [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid) to show a group of verified issues in order. Use the existing issue slug when available and add `|#| Title=...` to set a grid caption. Use `Title=... |#| CoverImage=file:...` when only an uploaded cover is available, or `Title=...` for an issue with neither a cover nor an article.
 
 ### Infobox Publication — optional publication facts
 

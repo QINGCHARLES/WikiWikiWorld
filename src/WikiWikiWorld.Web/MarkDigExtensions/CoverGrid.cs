@@ -6,35 +6,27 @@ using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
+using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.MarkdigExtensions;
 
 /// <summary>
-/// A block element representing a grid of cover images for a set of articles.
+/// A block element representing an ordered grid of issue covers and placeholders.
 /// </summary>
 /// <param name="Parser">The block parser used to create this block.</param>
 public sealed class CoverGridBlock(BlockParser Parser) : LeafBlock(Parser)
 {
 	/// <summary>
-	/// Gets the raw content of the block (the list of slugs).
+	/// Gets the source rows with optional article slugs and named properties.
 	/// </summary>
 	public StringBuilder RawContent { get; } = new();
 
 	/// <summary>
-	/// Gets the list of parsed URL slugs from the content.
+	/// Gets the tiles from enrichment. A missing image URL requests a placeholder and a missing path makes the tile static.
 	/// </summary>
-	public List<string> UrlSlugs { get; } = [];
-
-	/// <summary>
-	/// Gets or sets the cached cover image data: URL, <c>srcset</c> of display sizes (null when there are none), title and slug.
-	/// </summary>
-	public List<(string ImageUrl, string? SrcSet, string Title, string UrlSlug)> CachedCoverImages { get; set; } = [];
-
-	/// <summary>
-	/// Records the culture supplied during enrichment; article links use the current host's culture.
-	/// </summary>
-	public string Culture { get; set; } = "en";
+	public List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CachedCoverImages { get; } = [];
 }
 
 /// <summary>
@@ -109,7 +101,7 @@ public sealed class CoverGridBlockParser : BlockParser
 }
 
 /// <summary>
-/// Renders a <see cref="CoverGridBlock"/> as a responsive grid of images.
+/// Renders a <see cref="CoverGridBlock"/> as a responsive grid of cover images and placeholders.
 /// </summary>
 public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 {
@@ -128,35 +120,45 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	}
 
 	/// <summary>
-	/// Renders linked cover figures and captions with root-relative paths, preserving the current culture subdomain.
+	/// Renders a figure for each entry, with a link only when enrichment found a destination.
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
-	/// <param name="CoverImages">The list of cover images with URL, optional <c>srcset</c>, title, and slug.</param>
-	private static void RenderCoverGrid(HtmlRenderer Renderer, List<(string ImageUrl, string? SrcSet, string Title, string UrlSlug)> CoverImages)
+	/// <param name="CoverImages">The ordered tiles with captions and optional media and navigation.</param>
+	private static void RenderCoverGrid(HtmlRenderer Renderer, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CoverImages)
 	{
 		Renderer.Write("<div class=\"cover-grid\">");
 
-		foreach ((string ImageUrl, string? SrcSet, string Title, string UrlSlug) in CoverImages)
+		foreach ((string? ImageUrl, string? SrcSet, string Title, string? LinkPath) in CoverImages)
 		{
-			Renderer.Write("<a href=\"/")
-				.WriteEscapeUrl(UrlSlug)
-				.Write("\"><figure>");
-			Renderer.Write("<img src=\"")
-				.WriteEscapeUrl(ImageUrl)
-				.Write("\"");
-			if (SrcSet is not null)
+			if (LinkPath is not null)
 			{
-				// Grid cells are at least 10rem in an article column of about 40rem: three or four across, two on phones.
-				Renderer.Write(" srcset=\"").WriteEscape(SrcSet).Write("\" sizes=\"auto, (max-width: 30rem) 50vw, 13rem\"");
+				Renderer.Write("<a href=\"").WriteEscapeUrl(LinkPath).Write("\">");
 			}
-			Renderer.Write(" loading=\"lazy\" decoding=\"async\" alt=\"")
-				.WriteEscape(Title)
-				.Write("\" title=\"")
-				.WriteEscape(Title)
-				.Write("\" />");
-			Renderer.Write("<figcaption>")
-				.WriteEscape(Title)
-				.Write("</figcaption></figure></a>");
+			Renderer.Write("<figure>");
+			if (ImageUrl is null)
+			{
+				Renderer.Write("<div class=\"cover-grid-placeholder\">")
+					.WriteEscape(SharedResource.Text("Cover unavailable"))
+					.Write("</div>");
+			}
+			else
+			{
+				Renderer.Write("<img src=\"").WriteEscapeUrl(ImageUrl).Write("\"");
+				if (SrcSet is not null)
+				{
+					Renderer.Write(" srcset=\"").WriteEscape(SrcSet).Write("\" sizes=\"auto, (max-width: 30rem) 50vw, 13rem\"");
+				}
+				Renderer.Write(" loading=\"lazy\" decoding=\"async\" alt=\"")
+					.WriteEscape(Title)
+					.Write("\" title=\"")
+					.WriteEscape(Title)
+					.Write("\" />");
+			}
+			Renderer.Write("<figcaption>").WriteEscape(Title).Write("</figcaption></figure>");
+			if (LinkPath is not null)
+			{
+				Renderer.Write("</a>");
+			}
 		}
 
 		Renderer.Write("</div>");
@@ -188,125 +190,139 @@ public sealed class CoverGridExtension : IMarkdownExtension
 	}
 
 	/// <summary>
-	/// Asynchronously populates the cover image data for cover grid blocks in the document.
+	/// Resolves issue and cover references in batches and preserves the authored order of tiles.
 	/// </summary>
 	/// <param name="Document">The markdown document to process.</param>
 	/// <param name="Context">The database context (for fetching article and file info).</param>
 	/// <param name="SiteId">The current site ID.</param>
 	/// <param name="Culture">The current culture code.</param>
 	/// <param name="CancellationToken">A token to cancel the operation.</param>
+	/// <returns>A task that completes when all cover grid tiles are ready to render.</returns>
 	public static async Task EnrichAsync(MarkdownDocument Document, WikiWikiWorldDbContext Context, int SiteId, string Culture, CancellationToken CancellationToken = default)
 	{
-		List<CoverGridBlock> GridBlocks = [.. Document.Descendants<CoverGridBlock>()];
+		List<(CoverGridBlock Block, List<CoverGridEntry> Entries)> Grids =
+			[.. Document.Descendants<CoverGridBlock>().Select(Block => (Block, ParseEntries(Block.RawContent.ToString())))];
+		List<CoverGridEntry> AllEntries = [.. Grids.SelectMany(Grid => Grid.Entries)];
+		if (AllEntries.Count == 0) return;
 
-		if (GridBlocks.Count == 0) return;
-
-		List<string> AllUrlSlugs = [];
-
-		foreach (CoverGridBlock Block in GridBlocks)
+		HashSet<string> ArticleSlugs = new(StringComparer.OrdinalIgnoreCase);
+		HashSet<string> CoverSlugs = new(StringComparer.OrdinalIgnoreCase);
+		foreach (CoverGridEntry Entry in AllEntries)
 		{
-			Block.Culture = Culture;
-			string Raw = Block.RawContent.ToString();
-			string[] Lines = Raw.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-			foreach (string Line in Lines)
-			{
-				string NormalizedSlug = SlugHelper.GenerateSlug(Line.Trim());
-				if (!string.IsNullOrEmpty(NormalizedSlug))
-				{
-					Block.UrlSlugs.Add(NormalizedSlug);
-					AllUrlSlugs.Add(NormalizedSlug);
-				}
-			}
+			if (Entry.ArticleSlug is not null) ArticleSlugs.Add(Entry.ArticleSlug);
+			if (Entry.CoverSlug is not null) CoverSlugs.Add(Entry.CoverSlug);
 		}
 
-		if (AllUrlSlugs.Count == 0) return;
-
-		List<string> DistinctUrlSlugs = [.. AllUrlSlugs.Distinct(StringComparer.OrdinalIgnoreCase)];
-
-		var Articles = await Context.ArticleRevisions
-			.AsNoTracking()
-			.Where(x => x.SiteId == SiteId && x.Culture == Culture && DistinctUrlSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null)
-			.Select(x => new { x.UrlSlug, x.Title, x.Text })
+		var Articles = await Context.ArticleRevisions.AsNoTracking()
+			.Where(x => x.SiteId == SiteId && x.Culture == Culture && ArticleSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null)
+			.Select(x => new { x.UrlSlug, x.Title, x.Text, x.Type })
 			.ToListAsync(CancellationToken);
+		var ArticleLookup = Articles.ToDictionary(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase);
 
-		Dictionary<string, (string Title, string Text)> ArticleLookup = Articles.ToDictionary(
-			a => a.UrlSlug,
-			a => (a.Title, a.Text),
-			StringComparer.OrdinalIgnoreCase);
-
-		List<string> CoverImageSlugs = [];
-		Dictionary<string, string> ArticleToCoverSlug = new(StringComparer.OrdinalIgnoreCase);
-
+		Dictionary<string, string> ArticleCoverSlugs = new(StringComparer.OrdinalIgnoreCase);
 		foreach (var Article in Articles)
 		{
-			string? RawCoverSlug = ArticleCoverReference.Extract(Article.Text);
-			if (!string.IsNullOrEmpty(RawCoverSlug))
-			{
-				string NormalizedCoverSlug = SlugHelper.GenerateSlug(RawCoverSlug);
-				if (!string.IsNullOrEmpty(NormalizedCoverSlug))
-				{
-					CoverImageSlugs.Add(NormalizedCoverSlug);
-					ArticleToCoverSlug[Article.UrlSlug] = NormalizedCoverSlug;
-				}
-			}
+			string CoverSlug = SlugHelper.GenerateSlug(ArticleCoverReference.Extract(Article.Text) ?? "");
+			if (CoverSlug.Length == 0) continue;
+			ArticleCoverSlugs.Add(Article.UrlSlug, CoverSlug);
+			CoverSlugs.Add(CoverSlug);
 		}
 
-		Dictionary<string, Guid> CoverArticleLookup = new(StringComparer.OrdinalIgnoreCase);
-		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = [];
+		var CoverArticles = await Context.ArticleRevisions.AsNoTracking()
+			.Where(x => x.SiteId == SiteId && x.Culture == Culture && x.Type == ArticleType.File &&
+				CoverSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null && x.CanonicalFileId.HasValue)
+			.Select(x => new { x.UrlSlug, x.Title, CanonicalFileId = x.CanonicalFileId!.Value })
+			.ToListAsync(CancellationToken);
+		var CoverLookup = CoverArticles.ToDictionary(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase);
+		HashSet<Guid> FileIds = [.. CoverArticles.Select(x => x.CanonicalFileId)];
+		var Files = await Context.FileRevisions.AsNoTracking()
+			.Where(x => FileIds.Contains(x.CanonicalFileId) && x.IsCurrent == true)
+			.Select(x => new { x.CanonicalFileId, x.Id, x.Filename, x.ImageWidthPixels })
+			.ToListAsync(CancellationToken);
+		var FileLookup = Files.ToDictionary(x => x.CanonicalFileId);
 
-		if (CoverImageSlugs.Count > 0)
+		foreach ((CoverGridBlock Block, List<CoverGridEntry> Entries) in Grids)
 		{
-			List<string> DistinctCoverSlugs = [.. CoverImageSlugs.Distinct(StringComparer.OrdinalIgnoreCase)];
-
-			var CoverArticles = await Context.ArticleRevisions
-				.AsNoTracking()
-				.Where(x => x.SiteId == SiteId && x.Culture == Culture && DistinctCoverSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null && x.CanonicalFileId.HasValue)
-				.Select(x => new { x.UrlSlug, CanonicalFileId = x.CanonicalFileId!.Value })
-				.ToListAsync(CancellationToken);
-
-			CoverArticleLookup = CoverArticles.ToDictionary(
-				a => a.UrlSlug,
-				a => a.CanonicalFileId,
-				StringComparer.OrdinalIgnoreCase);
-
-			List<Guid> FileIds = [.. CoverArticles
-				.Select(a => a.CanonicalFileId)
-				.Distinct()];
-
-			var Files = await Context.FileRevisions
-				.AsNoTracking()
-				.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true)
-				.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels })
-				.ToListAsync(CancellationToken);
-
-			FileLookup = Files.ToDictionary(
-				f => f.CanonicalFileId,
-				f => (f.Id, f.Filename, f.ImageWidthPixels));
-		}
-
-		foreach (CoverGridBlock Block in GridBlocks)
-		{
-			foreach (string UrlSlug in Block.UrlSlugs)
+			Block.CachedCoverImages.Clear();
+			foreach (CoverGridEntry Entry in Entries)
 			{
-				if (!ArticleLookup.TryGetValue(UrlSlug, out (string Title, string Text) Article))
-				{
-					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", null, SharedResource.Text("Missing Article"), UrlSlug));
-					continue;
-				}
+				var Article = Entry.ArticleSlug is null ? null : ArticleLookup.GetValueOrDefault(Entry.ArticleSlug);
+				string? CoverSlug = Entry.CoverSlug ??
+					(Article is null ? null : ArticleCoverSlugs.GetValueOrDefault(Article.UrlSlug));
+				var Cover = CoverSlug is null ? null : CoverLookup.GetValueOrDefault(CoverSlug);
+				string? LinkPath = Article is null ? null : ArticleUrlHelper.BuildArticlePath(Article.UrlSlug, Article.Type);
 
-				if (ArticleToCoverSlug.TryGetValue(UrlSlug, out string? CoverSlug) &&
-					CoverArticleLookup.TryGetValue(CoverSlug, out Guid CanonicalFileId) &&
-					FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename, int? WidthPixels) File))
+				if (Cover is not null && FileLookup.TryGetValue(Cover.CanonicalFileId, out var File))
 				{
-					string ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, File.Id, File.Filename);
-					string? SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, CanonicalFileId, File.Id, File.Filename, File.WidthPixels);
-					Block.CachedCoverImages.Add((ImageUrl, SrcSet, Article.Title ?? "Title", UrlSlug));
+					string FileUrl = ImageUrlHelper.BuildImageUrl(SiteId, File.CanonicalFileId, File.Id, File.Filename);
+					string? SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, File.CanonicalFileId, File.Id, File.Filename, File.ImageWidthPixels);
+					string Caption = Entry.Title ?? Article?.Title ?? Cover.Title;
+					LinkPath ??= ArticleUrlHelper.BuildArticlePath(Cover.UrlSlug, ArticleType.File);
+					Block.CachedCoverImages.Add((FileUrl, SrcSet, Caption, LinkPath));
 				}
 				else
 				{
-					Block.CachedCoverImages.Add(($"/sitefiles/{SiteId}/cover-missing.png", null, Article.Title ?? "Title", UrlSlug));
+					string Caption = Entry.Title ?? Article?.Title ?? Cover?.Title ??
+						(Entry.ArticleSlug is null ? SharedResource.Text("Missing Image") : SharedResource.Text("Missing Article"));
+					Block.CachedCoverImages.Add((null, null, Caption, LinkPath));
 				}
 			}
 		}
 	}
+
+	/// <summary>
+	/// Reads one entry per line, with a positional article slug followed by optional properties.
+	/// </summary>
+	/// <param name="Source">The cover grid contents without the opening and closing markers.</param>
+	/// <returns>Non-empty entries in source order.</returns>
+	private static List<CoverGridEntry> ParseEntries(string Source)
+	{
+		List<CoverGridEntry> Entries = [];
+		foreach (string Line in Source.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+		{
+			string? ArticleSlug = null;
+			string? Title = null;
+			string? CoverSlug = null;
+			bool IsFirst = true;
+			foreach (string Segment in DirectiveSyntax.SplitProperties(Line))
+			{
+				int EqualsIndex = Segment.IndexOf('=');
+				if (EqualsIndex >= 0)
+				{
+					string Key = Segment[..EqualsIndex].Trim();
+					string Value = Segment[(EqualsIndex + 1)..].Trim();
+					if (Value.Length > 0 && Key.Equals("Title", StringComparison.OrdinalIgnoreCase))
+					{
+						Title = Value;
+					}
+					else if (Key.Equals("CoverImage", StringComparison.OrdinalIgnoreCase))
+					{
+						if (Value.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+						{
+							Value = Value["file:".Length..].Trim();
+						}
+						string NormalizedSlug = SlugHelper.GenerateSlug(Value);
+						if (NormalizedSlug.Length > 0) CoverSlug = NormalizedSlug;
+					}
+				}
+				else if (IsFirst)
+				{
+					string NormalizedSlug = SlugHelper.GenerateSlug(Segment.Trim());
+					if (NormalizedSlug.Length > 0) ArticleSlug = NormalizedSlug;
+				}
+				IsFirst = false;
+			}
+			if (ArticleSlug is not null || Title is not null || CoverSlug is not null)
+			{
+				Entries.Add(new(ArticleSlug, Title, CoverSlug));
+			}
+		}
+		return Entries;
+	}
+
+	/// <summary>Records the identities and optional caption authored for one grid tile.</summary>
+	/// <param name="ArticleSlug">The issue article to link to when present.</param>
+	/// <param name="Title">The optional caption to use in place of the linked article's title.</param>
+	/// <param name="CoverSlug">The explicit cover file article, when supplied.</param>
+	private sealed record CoverGridEntry(string? ArticleSlug, string? Title, string? CoverSlug);
 }
