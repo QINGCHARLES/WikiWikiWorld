@@ -819,11 +819,29 @@ An issue slug uses that article's title and primary `CoverCarousel` cover. Add `
 
 Each tile links to the issue article when there is one, or to the cover's file article when only the cover exists. A missing cover displays **Cover unavailable**. A title by itself creates an unlinked placeholder.
 
+When every caption in a grid starts with the same publication name, as in *Intelligent Life - Autumn 2007*, the grid shows only what follows the name: *Autumn 2007*. The full title stays in each image's description. If even one caption is different, every caption is shown in full.
+
+## Long grids
+
+A grid with more than 100 issues folds. Readers see the first row of covers and a **Show all** button that opens the rest. Divide a long grid into periods with `Group=` lines. Each one goes on a line of its own, and the issues after it belong to that period:
+
+```markdown
+{{CoverGrid
+Group=1950s
+playboy-december-1953
+playboy-january-1954
+Group=1960s
+playboy-january-1960
+}}
+```
+
+Each period gets its own label, first row and **Show all** button. Use decades for a monthly, years for a weekly, or volumes for a publication numbered by volume.
+
 ## Keeping the issue grid current
 
-After publishing an issue article, open the article for its publication or edition and add the issue's current URL slug to the appropriate grid. For a publication that changed names or has separate runs, use the grid for the issue's own name or run. Keep the grid's existing order.
+After publishing an issue article, open the article for its publication or edition and add the issue's current URL slug to the appropriate grid. A publication whose name changed significantly has one grid per name, so use the grid for the name the issue appeared under. A change such as dropping "The" or a possessive keeps one grid. Put the issue in its place in publication order, in its period's group when the grid has groups.
 
-If there is no grid, start one under the publication's issue heading. If it has no issue heading, add `## Issue covers` before External links or the end matter. Start the grid with the new issue's slug even if it has no cover.
+If there is no grid, start one under the publication's issue heading. If it has no issue heading, add `## Issues` before External links or the end matter. Start the grid with the new issue's slug even if it has no cover.
 
 If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. This keeps the caption and any explicit cover and makes the tile link to the issue. For example, change `Title=Issue 4` to `wired-issue-4 |#| Title=Issue 4`.
 

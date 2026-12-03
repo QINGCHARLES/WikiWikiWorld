@@ -26,6 +26,8 @@
   <data name="Calendar.Days|other" xml:space="preserve"><value>{0} days</value></data>
   <data name="Calendar.Edits|one" xml:space="preserve"><value>{0} edit</value></data>
   <data name="Calendar.Edits|other" xml:space="preserve"><value>{0} edits</value></data>
+  <data name="CoverGrid.ShowAllIssues|one" xml:space="preserve"><value>Show {0} issue</value></data>
+  <data name="CoverGrid.ShowAllIssues|other" xml:space="preserve"><value>Show all {0} issues</value></data>
   <data name="Crop.Height" xml:space="preserve"><value>Height</value></data>
   <data name="Crop.Width" xml:space="preserve"><value>Width</value></data>
   <data name="Crop.X" xml:space="preserve"><value>X</value></data>

@@ -232,6 +232,8 @@
   <data name="Couldn't check for changes. Last checked {0}. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。最終確認は{0}です。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
   <data name="Couldn't check for changes. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
   <data name="Cover" xml:space="preserve"><value>表紙</value></data>
+  <data name="Cover unavailable" xml:space="preserve"><value>表紙画像がありません</value></data>
+  <data name="CoverGrid.ShowAllIssues|other" xml:space="preserve"><value>全{0}号を表示</value></data>
   <data name="Create" xml:space="preserve"><value>作成</value></data>
   <data name="Create a New Article" xml:space="preserve"><value>新しい記事を作成</value></data>
   <data name="Create Account" xml:space="preserve"><value>アカウントを作成</value></data>
@@ -571,7 +573,6 @@
   <data name="MIME type" xml:space="preserve"><value>MIME タイプ</value></data>
   <data name="Missing Article" xml:space="preserve"><value>記事がありません</value></data>
   <data name="Missing Image" xml:space="preserve"><value>画像がありません</value></data>
-  <data name="Cover unavailable" xml:space="preserve"><value>表紙画像がありません</value></data>
   <data name="More" xml:space="preserve"><value>多い</value></data>
   <data name="More article actions" xml:space="preserve"><value>その他の記事の操作</value></data>
   <data name="Most edited pages in this stream" xml:space="preserve"><value>このストリームで最も編集されたページ</value></data>

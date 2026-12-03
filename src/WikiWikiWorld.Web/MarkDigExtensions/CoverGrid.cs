@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Helpers;
 using Markdig.Parsers;
@@ -27,6 +28,12 @@ public sealed class CoverGridBlock(BlockParser Parser) : LeafBlock(Parser)
 	/// Gets the tiles from enrichment. A missing image URL requests a placeholder and a missing path makes the tile static.
 	/// </summary>
 	public List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CachedCoverImages { get; } = [];
+
+	/// <summary>
+	/// Gets the authored groups from enrichment, in order: each <c>Group=</c> line's label (null for tiles before the
+	/// first one) and how many of <see cref="CachedCoverImages"/> it holds. Empty when the grid has no groups.
+	/// </summary>
+	public List<(string? Label, int TileCount)> Groups { get; } = [];
 }
 
 /// <summary>
@@ -101,22 +108,137 @@ public sealed class CoverGridBlockParser : BlockParser
 }
 
 /// <summary>
-/// Renders a <see cref="CoverGridBlock"/> as a responsive grid of cover images and placeholders.
+/// Renders a <see cref="CoverGridBlock"/> as a responsive grid of cover images and placeholders, split into labeled
+/// groups when the source has <c>Group=</c> lines, and folded to a first row per group when the grid is long.
 /// </summary>
 public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 {
+	/// <summary>A grid with more tiles than this folds each group to its first row behind a "Show all" toggle.</summary>
+	public const int FoldAfterTiles = 100;
+
+	/// <summary>
+	/// The most columns a folded group's first row is drawn for. The stylesheet's container queries in
+	/// <c>article.css</c> cover the same number of columns, so the two must change together.
+	/// </summary>
+	private const int MaxPeekColumns = 8;
+
+	/// <summary>The spaced hyphen that separates the publication name from the designation in an issue title.</summary>
+	private const string TitlePartSeparator = " - ";
+
 	/// <inheritdoc/>
 	protected override void Write(HtmlRenderer Renderer, CoverGridBlock Block)
 	{
 		ArgumentNullException.ThrowIfNull(Renderer);
 		ArgumentNullException.ThrowIfNull(Block);
 
-		if (Block.CachedCoverImages.Count == 0)
+		List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> Tiles = Block.CachedCoverImages;
+		if (Tiles.Count == 0)
 		{
 			return;
 		}
 
-		RenderCoverGrid(Renderer, Block.CachedCoverImages);
+		string? SharedPrefix = FindSharedPublicationPrefix(Tiles);
+		List<(string? Label, int TileCount)> Groups = Block.Groups.Sum(x => x.TileCount) == Tiles.Count && Block.Groups.Count > 0
+			? Block.Groups
+			: [(null, Tiles.Count)];
+		bool Fold = Tiles.Count > FoldAfterTiles;
+		if (!Fold && Groups is [(null, _)])
+		{
+			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
+			return;
+		}
+
+		int Start = 0;
+		foreach ((string? Label, int TileCount) in Groups)
+		{
+			List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> GroupTiles = Tiles.GetRange(Start, TileCount);
+			Start += TileCount;
+			RenderGroup(Renderer, Label, GroupTiles, SharedPrefix, Fold);
+		}
+	}
+
+	/// <summary>
+	/// Renders one group: its label, then either all of its tiles or, when folded, its first row and a native
+	/// disclosure that holds the whole group.
+	/// </summary>
+	/// <remarks>
+	/// A folded group writes its first <see cref="MaxPeekColumns"/> + 1 tiles twice: once in the always-visible peek
+	/// grid, whose extra tiles the stylesheet hides beyond the first row at the current width, and once in the
+	/// disclosure. The extra tile lets the stylesheet hide the toggle when the whole group already fits in one row.
+	/// Opening the disclosure hides the peek grid, so no tile is shown twice.
+	/// </remarks>
+	/// <param name="Renderer">The HTML renderer.</param>
+	/// <param name="Label">The authored group label, or null for an unlabeled group.</param>
+	/// <param name="Tiles">The group's tiles in authored order.</param>
+	/// <param name="SharedPrefix">The publication name to drop from every caption, or null to keep captions whole.</param>
+	/// <param name="Fold">Whether the grid is long enough to fold.</param>
+	private static void RenderGroup(HtmlRenderer Renderer, string? Label, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> Tiles,
+		string? SharedPrefix, bool Fold)
+	{
+		Renderer.Write("<div class=\"cover-grid-group\">");
+		if (Label is not null)
+		{
+			Renderer.Write("<p class=\"cover-grid-group-label\">").WriteEscape(Label).Write("</p>");
+		}
+
+		if (!Fold)
+		{
+			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
+		}
+		else
+		{
+			RenderTiles(Renderer, Tiles.GetRange(0, Math.Min(Tiles.Count, MaxPeekColumns + 1)), SharedPrefix, IsPeek: true);
+			Renderer.Write("<details><summary class=\"button show-more\"><span>")
+				.WriteEscape(SharedResource.Plural("CoverGrid.ShowAllIssues", Tiles.Count))
+				.Write("</span><span>")
+				.WriteEscape(SharedResource.Text("Show less"))
+				.Write("</span></summary>");
+			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
+			Renderer.Write("</details>");
+		}
+
+		Renderer.Write("</div>");
+	}
+
+	/// <summary>
+	/// Finds the publication name that every tile's caption starts with, so the grid can show only the issue
+	/// designations, such as <c>Autumn 2007</c> for <c>Intelligent Life - Autumn 2007</c>.
+	/// </summary>
+	/// <remarks>
+	/// The name is the caption text before the first spaced hyphen, as in the house issue title
+	/// <c>Publication - № N - Date</c>. It is dropped only when the grid has at least two tiles and every caption,
+	/// including curated <c>Title=</c> captions and placeholders, starts with the same name followed by a designation.
+	/// Image alternative text and tooltips keep the whole title.
+	/// </remarks>
+	/// <param name="Tiles">Every tile in the grid.</param>
+	/// <returns>The shared name without the separator, or null when captions should be shown whole.</returns>
+	private static string? FindSharedPublicationPrefix(List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> Tiles)
+	{
+		if (Tiles.Count < 2)
+		{
+			return null;
+		}
+
+		string? Prefix = null;
+		foreach ((_, _, string Title, _) in Tiles)
+		{
+			int SeparatorIndex = Title.IndexOf(TitlePartSeparator, StringComparison.Ordinal);
+			if (SeparatorIndex <= 0 || string.IsNullOrWhiteSpace(Title[(SeparatorIndex + TitlePartSeparator.Length)..]))
+			{
+				return null;
+			}
+
+			string TitlePrefix = Title[..SeparatorIndex];
+			if (Prefix is null)
+			{
+				Prefix = TitlePrefix;
+			}
+			else if (!Prefix.Equals(TitlePrefix, StringComparison.Ordinal))
+			{
+				return null;
+			}
+		}
+		return Prefix;
 	}
 
 	/// <summary>
@@ -124,12 +246,16 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="CoverImages">The ordered tiles with captions and optional media and navigation.</param>
-	private static void RenderCoverGrid(HtmlRenderer Renderer, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CoverImages)
+	/// <param name="SharedPrefix">The publication name to drop from each visible caption, or null to keep it whole.</param>
+	/// <param name="IsPeek">Whether this is a folded group's first-row preview, marked with the <c>cover-grid-peek</c> class for the stylesheet.</param>
+	private static void RenderTiles(HtmlRenderer Renderer, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CoverImages,
+		string? SharedPrefix, bool IsPeek)
 	{
-		Renderer.Write("<div class=\"cover-grid\">");
+		Renderer.Write(IsPeek ? "<div class=\"cover-grid cover-grid-peek\">" : "<div class=\"cover-grid\">");
 
 		foreach ((string? ImageUrl, string? SrcSet, string Title, string? LinkPath) in CoverImages)
 		{
+			string Caption = SharedPrefix is null ? Title : Title[(SharedPrefix.Length + TitlePartSeparator.Length)..];
 			if (LinkPath is not null)
 			{
 				Renderer.Write("<a href=\"").WriteEscapeUrl(LinkPath).Write("\">");
@@ -154,7 +280,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 					.WriteEscape(Title)
 					.Write("\" />");
 			}
-			Renderer.Write("<figcaption>").WriteEscape(Title).Write("</figcaption></figure>");
+			Renderer.Write("<figcaption>").WriteEscape(Caption).Write("</figcaption></figure>");
 			if (LinkPath is not null)
 			{
 				Renderer.Write("</a>");
@@ -168,7 +294,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 /// <summary>
 /// A Markdig extension that adds support for displaying a grid of article covers.
 /// </summary>
-public sealed class CoverGridExtension : IMarkdownExtension
+public sealed partial class CoverGridExtension : IMarkdownExtension
 {
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
@@ -200,8 +326,12 @@ public sealed class CoverGridExtension : IMarkdownExtension
 	/// <returns>A task that completes when all cover grid tiles are ready to render.</returns>
 	public static async Task EnrichAsync(MarkdownDocument Document, WikiWikiWorldDbContext Context, int SiteId, string Culture, CancellationToken CancellationToken = default)
 	{
-		List<(CoverGridBlock Block, List<CoverGridEntry> Entries)> Grids =
-			[.. Document.Descendants<CoverGridBlock>().Select(Block => (Block, ParseEntries(Block.RawContent.ToString())))];
+		List<(CoverGridBlock Block, List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups)> Grids =
+			[.. Document.Descendants<CoverGridBlock>().Select(Block =>
+			{
+				(List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups) = ParseEntries(Block.RawContent.ToString());
+				return (Block, Entries, Groups);
+			})];
 		List<CoverGridEntry> AllEntries = [.. Grids.SelectMany(Grid => Grid.Entries)];
 		if (AllEntries.Count == 0) return;
 
@@ -241,9 +371,11 @@ public sealed class CoverGridExtension : IMarkdownExtension
 			.ToListAsync(CancellationToken);
 		var FileLookup = Files.ToDictionary(x => x.CanonicalFileId);
 
-		foreach ((CoverGridBlock Block, List<CoverGridEntry> Entries) in Grids)
+		foreach ((CoverGridBlock Block, List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups) in Grids)
 		{
 			Block.CachedCoverImages.Clear();
+			Block.Groups.Clear();
+			Block.Groups.AddRange(Groups);
 			foreach (CoverGridEntry Entry in Entries)
 			{
 				var Article = Entry.ArticleSlug is null ? null : ArticleLookup.GetValueOrDefault(Entry.ArticleSlug);
@@ -271,15 +403,26 @@ public sealed class CoverGridExtension : IMarkdownExtension
 	}
 
 	/// <summary>
-	/// Reads one entry per line, with a positional article slug followed by optional properties.
+	/// Reads one entry per line, with a positional article slug followed by optional properties, and the
+	/// <c>Group=</c> lines that divide the entries into labeled groups.
 	/// </summary>
 	/// <param name="Source">The cover grid contents without the opening and closing markers.</param>
-	/// <returns>Non-empty entries in source order.</returns>
-	private static List<CoverGridEntry> ParseEntries(string Source)
+	/// <returns>
+	/// Non-empty entries in source order, and the groups that hold them: entries before the first <c>Group=</c> line
+	/// form an unlabeled group, and a group with no entries is left out. Empty when the grid has no <c>Group=</c> line.
+	/// </returns>
+	private static (List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups) ParseEntries(string Source)
 	{
 		List<CoverGridEntry> Entries = [];
+		List<(string? Label, int TileCount)> Groups = [(null, 0)];
 		foreach (string Line in Source.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 		{
+			if (GroupLineRegex().Match(Line) is { Success: true } GroupLine)
+			{
+				Groups.Add((GroupLine.Groups["label"].Value, 0));
+				continue;
+			}
+
 			string? ArticleSlug = null;
 			string? Title = null;
 			string? CoverSlug = null;
@@ -315,10 +458,16 @@ public sealed class CoverGridExtension : IMarkdownExtension
 			if (ArticleSlug is not null || Title is not null || CoverSlug is not null)
 			{
 				Entries.Add(new(ArticleSlug, Title, CoverSlug));
+				Groups[^1] = (Groups[^1].Label, Groups[^1].TileCount + 1);
 			}
 		}
-		return Entries;
+		Groups.RemoveAll(x => x.TileCount == 0);
+		return (Entries, Groups is [(null, _)] ? [] : Groups);
 	}
+
+	/// <summary>A line that starts a group, such as <c>Group=1970s</c>, with nothing else on it.</summary>
+	[GeneratedRegex(@"^Group\s*=\s*(?<label>\S.*?)\s*$", RegexOptions.IgnoreCase)]
+	private static partial Regex GroupLineRegex();
 
 	/// <summary>Records the identities and optional caption authored for one grid tile.</summary>
 	/// <param name="ArticleSlug">The issue article to link to when present.</param>

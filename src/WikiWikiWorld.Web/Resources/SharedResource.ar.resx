@@ -267,6 +267,13 @@
   <data name="Couldn't check for changes. Last checked {0}. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>تعذّر البحث عن تعديلات. آخر فحص {0}. ستُعاد المحاولة بعد 30 ثانية، ويمكنك أيضًا تحديث الصفحة.</value></data>
   <data name="Couldn't check for changes. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>تعذّر البحث عن تعديلات. ستُعاد المحاولة بعد 30 ثانية، ويمكنك أيضًا تحديث الصفحة.</value></data>
   <data name="Cover" xml:space="preserve"><value>الغلاف</value></data>
+  <data name="Cover unavailable" xml:space="preserve"><value>صورة الغلاف غير متاحة</value></data>
+  <data name="CoverGrid.ShowAllIssues|few" xml:space="preserve"><value>عرض كل الأعداد ({0})</value></data>
+  <data name="CoverGrid.ShowAllIssues|many" xml:space="preserve"><value>عرض كل الأعداد ({0})</value></data>
+  <data name="CoverGrid.ShowAllIssues|one" xml:space="preserve"><value>عرض العدد ({0})</value></data>
+  <data name="CoverGrid.ShowAllIssues|other" xml:space="preserve"><value>عرض كل الأعداد ({0})</value></data>
+  <data name="CoverGrid.ShowAllIssues|two" xml:space="preserve"><value>عرض العددين ({0})</value></data>
+  <data name="CoverGrid.ShowAllIssues|zero" xml:space="preserve"><value>عرض كل الأعداد ({0})</value></data>
   <data name="Create" xml:space="preserve"><value>إنشاء</value></data>
   <data name="Create a New Article" xml:space="preserve"><value>إنشاء مقالة جديدة</value></data>
   <data name="Create Account" xml:space="preserve"><value>إنشاء حساب</value></data>
@@ -666,7 +673,6 @@
   <data name="MIME type" xml:space="preserve"><value>نوع MIME</value></data>
   <data name="Missing Article" xml:space="preserve"><value>مقالة مفقودة</value></data>
   <data name="Missing Image" xml:space="preserve"><value>صورة مفقودة</value></data>
-  <data name="Cover unavailable" xml:space="preserve"><value>صورة الغلاف غير متاحة</value></data>
   <data name="More" xml:space="preserve"><value>أكثر</value></data>
   <data name="More article actions" xml:space="preserve"><value>مزيد من إجراءات المقالة</value></data>
   <data name="Most edited pages in this stream" xml:space="preserve"><value>أكثر الصفحات تعديلًا في هذا السجل</value></data>

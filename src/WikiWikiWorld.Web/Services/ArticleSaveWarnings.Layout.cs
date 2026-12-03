@@ -129,10 +129,12 @@ public static partial class ArticleSaveWarnings
 	/// <remarks>
 	/// Logo tokens contribute their fallback text, so a historical asset, a render-mode change, and a text heading
 	/// can all identify the same publication. Whitespace is collapsed before comparing. An empty display title
-	/// uses the article title and skips this check.
+	/// uses the article title and skips this check. An issue published under a former name that the shared
+	/// publication article covers names it in its infobox link, <c>Publication=[*Intelligent Life*](/1843)</c>; a
+	/// heading that starts with that linked name is accepted too.
 	/// </remarks>
 	/// <param name="DisplayTitle">The saved display title; may be null or empty.</param>
-	/// <param name="Text">The saved article text, read for its Eyebrow.</param>
+	/// <param name="Text">The saved article text, read for its Eyebrow and its infobox <c>Publication</c> link.</param>
 	/// <param name="Publication">The issue's publication, or <see langword="null"/> when it was not found.</param>
 	/// <returns>A warning when the heading lacks the expected publication prefix, or an empty list.</returns>
 	public static IReadOnlyList<string> FindInIssueDisplayTitle(string? DisplayTitle, string? Text, IssuePublication? Publication)
@@ -141,11 +143,14 @@ public static partial class ArticleSaveWarnings
 
 		string Expected = NormalizePublicationHeading(Publication.DisplayTitle, Publication.Title);
 		string Actual = NormalizePublicationHeading(DisplayTitle, FallbackTitle: null);
-		if (Actual.Equals(Expected, StringComparison.Ordinal) || Actual.StartsWith(Expected + " ", StringComparison.Ordinal)) return [];
+		bool StartsWithName(string Name) => Name.Length > 0 &&
+			(Actual.Equals(Name, StringComparison.Ordinal) || Actual.StartsWith(Name + " ", StringComparison.Ordinal));
+		if (StartsWithName(Expected) || StartsWithName(ReadPublicationLinkName(Text))) return [];
 
 		string Shown(string Value) => Value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
 		return [$"Display title: \"{Shown(DisplayTitle)}\" should start with the publication's name and any edition, "
-			+ $"\"{Expected}\". Use plain text or a logo token with that fallback name, then put each part "
+			+ $"\"{Expected}\", or with the former name the issue appeared under as its infobox Publication link "
+			+ "shows it. Use plain text or a logo token with that fallback name, then put each part "
 			+ "of the issue designation on its own line."];
 	}
 
@@ -155,6 +160,25 @@ public static partial class ArticleSaveWarnings
 	/// <returns>The heading text with whitespace runs collapsed to single spaces.</returns>
 	private static string NormalizePublicationHeading(string? DisplayTitle, string? FallbackTitle) =>
 		WhitespaceRunRegex().Replace(DisplayTitleHelper.ToPlainText(DisplayTitle, FallbackTitle), " ").Trim();
+
+	/// <summary>
+	/// Reads the publication name an issue's infobox link shows, such as <c>Intelligent Life</c> from
+	/// <c>Publication=[*Intelligent Life*](/1843)</c>, without its Markdown emphasis.
+	/// </summary>
+	/// <param name="Text">The issue article's text; may be null.</param>
+	/// <returns>The link text with emphasis markers removed and whitespace collapsed, or an empty string when there is no link.</returns>
+	private static string ReadPublicationLinkName(string? Text)
+	{
+		if (string.IsNullOrEmpty(Text)) return string.Empty;
+		Match Link = PublicationLinkNameRegex().Match(Text);
+		return Link.Success
+			? WhitespaceRunRegex().Replace(Link.Groups["name"].Value.Replace("*", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal), " ").Trim()
+			: string.Empty;
+	}
+
+	/// <summary>The text of the <c>Publication</c> infobox field's site link: <c>Publication=[*Name*](/slug)</c>.</summary>
+	[GeneratedRegex(@"(?m)^\s*Publication\s*=\s*\[(?<name>[^\]\n]+)\]\(/")]
+	private static partial Regex PublicationLinkNameRegex();
 
 	/// <summary>
 	/// Finds the first side box (DownloadsBox, CoverCarousel or infobox) that an issue article places above its lead's

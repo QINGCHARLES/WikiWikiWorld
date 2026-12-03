@@ -4,10 +4,10 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 25 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
-| [magazedia-magazine.md](magazedia-magazine.md) | 34 | An article about a whole publication and its issue grid |
+| [magazedia-common.md](magazedia-common.md) | 26 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 23 | An article about one issue, including the publication grid update after publishing |
+| [magazedia-issue.md](magazedia-issue.md) | 24 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 
 ## How an agent writes an article
@@ -41,6 +41,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **3 December 2026 — common 26, magazine 35, issue 24.** A test for significant and minor name changes (common section 2). Issues from before a significant renaming keep the former name in their title, display title and infobox `Publication` link text, which still points to the shared article. Issue grids go under `## Issues`, with a `###` grid per significant name; grids of more than 100 tiles fold and are divided into periods with `Group=` lines. The renderer drops a publication name shared by every caption in a grid.
 
 - **3 December 2026 — issue 23, magazine 34, write-issue 6.** After publishing an issue, add it to the publication's CoverGrid or start a grid, then verify the rendered link. Reuse any existing tile for the issue.
 

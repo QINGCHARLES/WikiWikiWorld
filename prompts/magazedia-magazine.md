@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 34, 3 December 2026 (maintain the publication's CoverGrid as issue articles are published). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 35, 3 December 2026 (CoverGrid: `## Issues` heading, a grid per significant name, insertion order, and groups for grids of more than 100 issues; section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -195,10 +195,12 @@ Use internal links (common rules, section 6) for closely related subjects: a pre
 
 List verified issue articles in the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid). When a publication article is created after some of its issue articles, include those verified issues in its grid. Each newly published issue belongs in the grid even if it has no cover.
 
-- Use the grid for the relevant edition, title or run. Keep the established order and insert the issue in its place. Start a new grid in publication order under an existing issue heading, or add `## Issue covers` before External links or the article's end matter if there is no suitable heading.
-- Add one line with the current issue slug. A bare slug uses the issue article's title and primary cover and shows a placeholder when no cover resolves. Use `|#| Title=...` for a caption override.
-- If that issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. Preserve the curated caption and any explicit cover reference. Match the issue by edition and verified date, number or cover file before reusing the entry. If the issue is already linked in the right grid, leave its entry in place.
-- For a verified issue that still has no article, use `Title=... |#| CoverImage=file:...` when an uploaded cover exists, or `Title=...` to show a missing-cover tile. A shared publication article may have separate grids for distinct runs or names.
+- **Heading and grids.** Put the grids under `## Issues`, before External links or the article's end matter. Rename an existing `## Issue covers` heading to `## Issues` when you edit its grid, because tiles can be placeholders. An article that covers a significant name change (common rules, section 2) gives each name its own grid under a `###` subheading with the name and the years the article gives for it: `### *Intelligent Life* (2007–2016)`, then `### *1843* (2016–present)`. A minor change keeps one grid. A distinct edition or run covered by the same article also gets its own subheaded grid. Use the grid for the issue's edition, name or run.
+- **Order.** Keep each grid in publication order and insert the issue in its place. Work out the place from the issue's number, volume and cover date and those of its neighbors; follow the publication's own sequence for seasons, double issues and specials.
+- **Entries.** Add one line with the current issue slug. A bare slug uses the issue article's title and primary cover and shows a placeholder when no cover resolves. Use `|#| Title=...` only for a caption the title cannot give. When every tile's caption starts with the same publication name before ` - `, the grid shows only the designations (`Autumn 2007`) and keeps the full title as the image's alternative text, so do not shorten captions yourself.
+- **Existing tiles.** If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. Preserve the curated caption and any explicit cover reference. Match the issue by edition and verified date, number or cover file before reusing the entry. If the issue is already linked in the right grid, leave its entry in place.
+- For a verified issue that still has no article, use `Title=... |#| CoverImage=file:...` when an uploaded cover exists, or `Title=...` to show a missing-cover tile.
+- **Long grids.** A grid of more than 100 tiles folds: each group shows its first row of covers above a "Show all" button. When a grid passes 100 tiles, divide it into periods with `Group=` lines, each alone on its line with a plain-text label: decades for a monthly (`Group=1970s`), single years for a weekly (`Group=1987`), or volumes for a publication that numbers by volume (`Group=Volume 12`). Every tile after a `Group=` line belongs to that group until the next one. Put a new issue in its period's group, and add a `Group=` line when it opens a new period. Grids of 100 tiles or fewer need no groups.
 
 ### Infobox Publication — optional publication facts
 

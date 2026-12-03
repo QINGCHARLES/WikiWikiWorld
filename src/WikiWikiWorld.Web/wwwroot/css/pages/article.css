@@ -673,3 +673,76 @@ aside.publication-upload-cta a {
     font-size: clamp(0.75rem, 1vw, 0.9rem);
     overflow-wrap: anywhere;
 }
+
+/* CoverGrid groups (Group= lines) and folding. A grid of more than 100 tiles (CoverGridRenderer.FoldAfterTiles)
+   shows each group's first row, the .cover-grid-peek grid, above a "Show all" disclosure that holds the whole group.
+   Opening it hides the peek row, so no cover shows twice. The group is its own container and formatting context,
+   so a float beside it narrows the container and the grid together. */
+.cover-grid-group {
+    container-type: inline-size;
+    display: flow-root;
+    margin-block-end: 1.5rem;
+}
+
+.cover-grid-group-label {
+    margin-block: 0 0.75rem;
+    font-weight: 600;
+}
+
+.cover-grid-group > details {
+    text-align: center;
+}
+
+.cover-grid-group > details > summary {
+    margin-block-end: 1rem;
+}
+
+.cover-grid-group > details[open] > summary > span:first-child,
+.cover-grid-group > details:not([open]) > summary > span:last-child,
+.cover-grid-group:has(> details[open]) > .cover-grid-peek {
+    display: none;
+}
+
+/* The peek grid holds at most nine tiles. Each band hides all but the first row, using the column count that
+   repeat(auto-fill, minmax(10rem, 1fr)) with a 1rem gap gives at that width: k columns from (11k - 1)rem. A group
+   that already fits in its first row hides the toggle. Keep these bands, the 10rem minimum, the 1rem gap and
+   MaxPeekColumns (8) in CoverGrid.cs in step. */
+@container (width < 21rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 2) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(2))) > details { display: none; }
+}
+
+@container (21rem <= width < 32rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 3) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(3))) > details { display: none; }
+}
+
+@container (32rem <= width < 43rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 4) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(4))) > details { display: none; }
+}
+
+@container (43rem <= width < 54rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 5) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(5))) > details { display: none; }
+}
+
+@container (54rem <= width < 65rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 6) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(6))) > details { display: none; }
+}
+
+@container (65rem <= width < 76rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 7) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(7))) > details { display: none; }
+}
+
+@container (76rem <= width < 87rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 8) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(8))) > details { display: none; }
+}
+
+@container (width >= 87rem) {
+    .cover-grid-group > .cover-grid-peek > :nth-child(n + 9) { display: none; }
+    .cover-grid-group:not(:has(> .cover-grid-peek > :nth-child(9))) > details { display: none; }
+}
