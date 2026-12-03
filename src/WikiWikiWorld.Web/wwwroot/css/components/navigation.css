@@ -511,6 +511,16 @@
     }
 }
 
+/* Keep the icon on the list name's line when a note excerpt adds a second line, rather than centred on both. The ID
+   matches the shared menu-row rule above, which centres items. */
+#article-bookmark-lists > .bookmark-list-row > button[role="checkbox"] {
+    align-items: start;
+
+    & > svg {
+        margin-block-start: calc((1lh - 1.1em) / 2);
+    }
+}
+
 .bookmark-list-text {
     flex: 1;
     min-inline-size: 0;
