@@ -29,6 +29,29 @@ Still open: **empty categories.** A category with no members and no page stays a
 home page pills on production (3 December), whose curated slugs (`fashion-beauty`) no article uses. Hiding pills whose
 category is empty, or leaving them until the topic vocabulary and facets fill them, is the owner's decision.
 
+### Topic decisions (3 December 2026)
+
+Agreed with the owner while discussing the follow-up work:
+
+- **One set of topics.** Having the home pills and the article categories as two vocabularies is wrong. Recommended,
+  and assumed by the decisions below: the pills' topics become the vocabulary, and a dry-run script maps the articles'
+  topic categories onto them (Fashion magazines → Fashion & Beauty, Automotive → Transport & Vehicles, Erotic → Adult).
+  Facts from the infobox, publication groups and maintenance categories are other kinds, not a second topic set.
+- **Topic names carry no noun:** "Fashion & Beauty", not "Fashion & Beauty Publications". The site is about
+  publications; topics also hold issues and, later, publishers and people; and the kind (Magazines, Zines,
+  Newsletters) is its own generated category, combined with a topic through `Filter=`. A written category page may use
+  a longer display title, and its first sentence can say "Magazines, zines, newsletters and other publications about …".
+- **Topics are Title Case with "&"**, as on the pills; generated fact categories stay sentence case ("American
+  magazines").
+- **More than one topic per publication or issue** is allowed and expected (*Playboy*: Men's Interest and Adult).
+- **Adult** is the audience topic for sexual content. It takes in erotic (the current *Erotic magazines* category
+  merges into it), explicit and pornographic titles, glamour and pin-up, fetish and BDSM, contact and swingers'
+  magazines, adult comics and manga, the adult industry's trade press (also Trade & Professional), gay and lesbian adult
+  titles (also LGBTQ+), and **naturism and nudism** (the owner's call: readers expect to find them there; they may also
+  carry Travel & Outdoors). Subtopics such as Erotic, Glamour & pin-up, Fetish, Contact & swingers and Naturism &
+  nudism are added once there are enough titles. Sex education and sexual health go in Health & Medicine.
+- **Category pages can have a header image** with `{{HeaderImage file:…}}` (checked on development, 3 December).
+
 ## Where we are (live English Magazedia, 2 December 2026)
 
 | Fact | Number |
