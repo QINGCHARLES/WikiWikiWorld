@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Services;
@@ -123,32 +124,37 @@ public static partial class ArticleSaveWarnings
 	}
 
 	/// <summary>
-	/// Lists save warnings for an issue article's display title, which the issue prompt builds from the publication's
-	/// display title (or, when it has none, its title) followed by the issue designation, each part on its own line.
+	/// Warns when an issue heading omits the publication's displayed name or edition.
 	/// </summary>
 	/// <remarks>
-	/// The comparison ignores how lines are broken: runs of whitespace, including line breaks, count as one space. An
-	/// empty display title is not checked, because the heading then shows the article title, which already starts with
-	/// the publication.
+	/// Logo tokens contribute their fallback text, so a historical asset, a render-mode change, and a text heading
+	/// can all identify the same publication. Whitespace is collapsed before comparing. An empty display title
+	/// uses the article title and skips this check.
 	/// </remarks>
 	/// <param name="DisplayTitle">The saved display title; may be null or empty.</param>
 	/// <param name="Text">The saved article text, read for its Eyebrow.</param>
 	/// <param name="Publication">The issue's publication, or <see langword="null"/> when it was not found.</param>
-	/// <returns>One message when the display title does not start with the publication's; otherwise empty.</returns>
+	/// <returns>A warning when the heading lacks the expected publication prefix, or an empty list.</returns>
 	public static IReadOnlyList<string> FindInIssueDisplayTitle(string? DisplayTitle, string? Text, IssuePublication? Publication)
 	{
 		if (string.IsNullOrWhiteSpace(DisplayTitle) || Publication is null || !IsIssueArticle(Text)) return [];
 
-		string Expected = string.IsNullOrWhiteSpace(Publication.DisplayTitle) ? Publication.Title : Publication.DisplayTitle;
-		string Collapsed = WhitespaceRunRegex().Replace(DisplayTitle, " ").Trim();
-		string ExpectedCollapsed = WhitespaceRunRegex().Replace(Expected, " ").Trim();
-		if (Collapsed.StartsWith(ExpectedCollapsed, StringComparison.Ordinal)) return [];
+		string Expected = NormalizePublicationHeading(Publication.DisplayTitle, Publication.Title);
+		string Actual = NormalizePublicationHeading(DisplayTitle, FallbackTitle: null);
+		if (Actual.Equals(Expected, StringComparison.Ordinal) || Actual.StartsWith(Expected + " ", StringComparison.Ordinal)) return [];
 
 		string Shown(string Value) => Value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
-		return [$"Display title: \"{Shown(DisplayTitle)}\" does not start with the publication's display title, "
-			+ $"\"{Shown(Expected)}\", so the heading does not name the publication. Write the publication's display title "
-			+ "first, then each part of the issue designation on its own line."];
+		return [$"Display title: \"{Shown(DisplayTitle)}\" should start with the publication's name and any edition, "
+			+ $"\"{Expected}\". Use plain text or a logo token with that fallback name, then put each part "
+			+ "of the issue designation on its own line."];
 	}
+
+	/// <summary>Reads the displayed words of a heading independently of its logo file, render mode, and line breaks.</summary>
+	/// <param name="DisplayTitle">The authored heading, which may contain logo tokens.</param>
+	/// <param name="FallbackTitle">The canonical title to use when the authored heading is blank.</param>
+	/// <returns>The heading text with whitespace runs collapsed to single spaces.</returns>
+	private static string NormalizePublicationHeading(string? DisplayTitle, string? FallbackTitle) =>
+		WhitespaceRunRegex().Replace(DisplayTitleHelper.ToPlainText(DisplayTitle, FallbackTitle), " ").Trim();
 
 	/// <summary>
 	/// Finds the first side box (DownloadsBox, CoverCarousel or infobox) that an issue article places above its lead's

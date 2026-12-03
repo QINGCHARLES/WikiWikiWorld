@@ -11,8 +11,8 @@ Logo tokens live in an article's `DisplayTitle` field and are parsed by [`Displa
 | Mode | `DisplayTitle` syntax | Rendering | When to use |
 | --- | --- | --- | --- |
 | **Monochrome mask** *(default, preferred)* | `[[Title\|#\|brand-logo]]` | `<span class="title-logo__graphic">` using CSS `mask` in `currentColor` | Almost all mastheads. Automatically adapts to light/dark themes and receives the site's native drop shadow. |
-| **Multi-color** | `[[Title\|#\|brand-logo\|#\|color]]` | Unmasked `<img>` preserving SVG fills | Only when color is essential to the mark. Verify contrast in both light and dark modes. |
-| **Light / dark pair** | `[[Title\|#\|light-slug\|~\|dark-slug]]` *(comma `,` also works)* | Two `<img>` variants toggled by theme | Multi-color logos that need separate light-mode and dark-mode artwork. Both files must exist. |
+| **Publisher colors** | `[[Title\|#\|brand-logo\|#\|color]]` | Unmasked `<img>` preserving SVG fills | For documented color exceptions. Verify contrast in both themes. |
+| **Light / dark pair** | `[[Title\|#\|light-slug\|~\|dark-slug]]` *(comma `,` also works)* | Two `<img>` variants toggled by theme | For a color exception that needs different artwork in each theme. Both files must exist. |
 
 - **Shared brand logos:** Regional editions (e.g. `time-out-new-york` → `time-out-logo`, `zoo-uk` → `zoo-logo`, national editions of *GQ*, *Vogue*, *Playboy*) reuse one `{brand}-logo` file article.
 - **Edition/issue multi-line titles:** A logo token can occupy the first line with edition or issue lines underneath, e.g. `[[Playboy|#|playboy-logo]]\nMacedonia\n№ 1\nOctober 2010`.
@@ -23,8 +23,16 @@ Logo tokens live in an article's `DisplayTitle` field and are parsed by [`Displa
 - **Publication / brand pages** always use the publication's **most recent** masthead (the current logo for continuing titles, or the final logo for ceased titles).
   - For a **continuing title**, the publication's own current brand artwork (Section 3, Tier 1) is the answer. Do not trace old print issues for a brand page when the official site has the current mark. Cover-scan tracing (Tier 4) is for defunct titles with no official presence, and for the historical issue logos below.
 - **Issue pages** use the **period-accurate masthead** printed on the magazine at the time that issue was published:
-  - If the masthead design matches the current brand logo, reuse the publication's `{brand}-logo` file.
+  - If the masthead design matches the current brand logo, reuse the publication's `{brand}-logo` file. A change of ink alone can use the same mask.
   - If the publication later renamed or adopted a materially different masthead (e.g. *The Observer Magazine* relaunching as *O Magazine* with a new sunburst **O** mark in April 2026), upload a separate historical logo file (`the-observer-magazine-logo`, or `{brand}-{era}-logo` when the name stayed the same) for issues from that era while keeping the latest logo (`o-magazine-logo`) on the publication page.
+  - Use a text heading when a suitable File article is unavailable or the period match cannot be established. Keep the title's edition lines and record any proposed artwork in the Notes for the editor.
+
+### Choosing whether to preserve color
+
+1. **Preview the one-color mask first.** The site paints the asset's opaque shapes in the heading color. Black, white, and single-ink wordmarks usually work with the existing file. Check that letter holes, symbols, outlines, and cutouts survive at heading size. Opaque white counts as ink. For example, masking Stern's red square and opaque white star makes a solid square, while Entrepreneur's black wordmark keeps its lettering.
+2. **Retain color when it carries identity or detail.** Use `|#|color` for a recognizable emblem such as Stern's red square and white star, a documented edition or era distinction, or essential detail that needs the original contrast. A publication's usual ink color alone is insufficient. For an existing color token without a documented reason, review the mark against the source and mask preview before reusing its color. If the mask damages the mark, use a verified one-color variant, a justified color exception, or a text heading.
+3. **Make the decision reusable.** Record a color exception or historical variant in the logo's File article description. Give the source, the publication or edition and applicable period, and what the color preserves when relevant. Reuse that decision for issues with the same masthead. Keep original artwork available. For a clean existing mask, change the heading token alone. Check the File article's backlinks before replacing shared artwork, and use a separate verified mask asset when the source file needs different geometry or transparency.
+4. **Check the actual heading.** Compare the complete mark with the original at desktop and phone widths and inspect color exceptions in both themes. Use a theme-aware source SVG or a light/dark pair when the approved color treatment needs it. Keep the publication name in the token's fallback text.
 
 ---
 
@@ -367,7 +375,7 @@ Fetch `https://en.magazedia.com/{slug}` with `Cache-Control: no-cache` and confi
 
 Verify that `{RevisionId}`, `W`, and `H` match the uploaded SVG.
 
-Then **look at it in a real browser** (the built-in browser pane, Claude in Chrome, or headless Chrome). Screenshot the rendered title and compare it with the source image, as in Section 5, Step 2. The site's sizing, drop shadow, and theme color can change what you approved in the ImageMagick preview, and only a browser shows clipping or blank masks caused by browser-only SVG parsing. For **multi-color** and **light/dark pair** logos, screenshot both light and dark themes and check contrast in each.
+Then **look at it in a real browser** at desktop and phone widths. Screenshot the rendered title and compare it with the source image, as in Section 5, Step 2. Check that the entire mark is visible and reads at heading size. For **publisher colors** and **light/dark pairs**, screenshot both light and dark themes and check contrast in each.
 
 If you replaced an existing logo revision while the user had the article open in a browser tab, remind them to hard-refresh (`Ctrl+F5`) to clear the cached page.
 

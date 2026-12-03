@@ -82,6 +82,8 @@ DesignationStartRegex = re.compile(
     r"(?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|"
     r"Autumn|Fall|Winter|Holiday|Christmas|Yearbook|Annual|Pre-)\b)", re.IGNORECASE)
 
+LogoTokenRegex = re.compile(r"\[\[(?P<Name>[^\]|]+?)\|#\|[^\]]+?\]\]")
+
 
 def ExistingLogoHead(Display: str | None) -> str | None:
     """Return the heading part of an issue's current display title when it carries a logo token, else None.
@@ -206,10 +208,14 @@ def PlanArticles(Articles: dict[str, dict]) -> list[dict]:
         NewTitle = issue_titles.BuildTitle(PublicationTitle, Result.Parts)
         Entry["newTitle"] = NewTitle
         Entry["newSlug"] = issue_titles.Slugify(NewTitle)
-        # A logo the issue already shows is kept; otherwise the publication's logo or plain title heads the display.
+        # Keep an existing issue logo. For text headings, use the publication's name and edition as text.
         Head = ExistingLogoHead(Article.get("DisplayTitle"))
-        Entry["newDisplay"] = ("\n".join([Head, *Result.Parts]) if Head else
-                               issue_titles.BuildDisplayTitle(PublicationTitle, Publication.get("DisplayTitle"), Result.Parts))
+        if Head is None:
+            PublicationDisplayTitle = Publication.get("DisplayTitle") or CurrentPublicationTitle
+            Head = LogoTokenRegex.sub(lambda Match: Match["Name"].strip(), PublicationDisplayTitle).strip()
+            if Head == CurrentPublicationTitle:
+                Head = PublicationTitle
+        Entry["newDisplay"] = issue_titles.BuildDisplayTitle(PublicationTitle, Head, Result.Parts)
 
     # Two issues normalizing to one slug, or onto another existing article, need a person.
     Targets: dict[str, list[str]] = {}

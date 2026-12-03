@@ -361,12 +361,10 @@ def BuildTitle(Publication: str, Parts: list[str]) -> str:
 def BuildDisplayTitle(PublicationTitle: str, PublicationDisplayTitle: str | None, Parts: list[str]) -> str:
     """Put each designation part on its own line under the publication's heading.
 
-    The publication's DisplayTitle replaces its plain title when it carries a logo token or its own line breaks
-    (issue prompt, section 2, "Logo").
+    Use the heading selected for this issue, which may be plain text, a logo token, or several lines with the
+    edition name. Use the publication title when no heading was supplied (issue prompt, section 2, "Logo").
     """
-    Head = PublicationTitle
-    if PublicationDisplayTitle and ("[[" in PublicationDisplayTitle or "\n" in PublicationDisplayTitle):
-        Head = PublicationDisplayTitle
+    Head = (PublicationDisplayTitle or "").strip() or PublicationTitle
     return "\n".join([Head, *Parts])
 
 
@@ -470,7 +468,7 @@ def Main() -> int:
     Parser.add_argument("designation", nargs="?", help="the issue designation in any printed or legacy form")
     Parser.add_argument("--country", help="the publication's country, for the season that crosses New Year")
     Parser.add_argument("--numbering", help="the publication's IssueNumbering infobox value, such as \"Issue 01\"")
-    Parser.add_argument("--display", help="the publication article's DisplayTitle, when it has a logo token")
+    Parser.add_argument("--display", help="the publication heading selected for this issue (text or logo, with any edition lines)")
     Parser.add_argument("--test", action="store_true", help="run the built-in checks")
     Arguments = Parser.parse_args()
     if Arguments.test:

@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 24, 3 December 2026 (subjects are categorised with the topic list in section 10; no MediaWiki markup anywhere: links, headings and emphasis are Markdown, and the API warns about each MediaWiki form). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 25, 3 December 2026 (mastheads use the theme-colored mask by default; section 7). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -256,6 +256,8 @@ Write one sentence, "For …, see …." or "Not to be confused with …", linkin
 
 **Display title.** The article's `DisplayTitle` (sent with the article when it is published, not written in its text) is the page heading only. It is plain text and never Markdown: never italicise it, because `*Stash*` shows the asterisks. Leave it empty or equal to the title, unless a line break should replace a ` - ` separator (`Outlander\nIssue 01`) or a logo token is wanted. The article's `Title` names it everywhere else.
 
+**Mastheads.** Use the theme-colored mask (`[[Publication|#|file-slug]]`) by default. Preserve publisher colors only when they identify a distinctive emblem, distinguish a documented edition or era, or keep essential details legible. Use the publication name as text when suitable artwork is unavailable. Follow the [magazine logo workflow](../doc/magazine-logo-workflow.md) when choosing, preparing, or changing a logo.
+
 ## 8. Infoboxes
 
 An infobox is a facts box beside the article. Publication articles use `{{Infobox Publication`; issue articles use `{{Infobox PublicationIssue`. Each prompt lists its keys, which match the site's schema exactly.
@@ -382,7 +384,7 @@ Do not restate the article, list every source consulted, or describe routine wor
 Before publishing, silently check and correct:
 
 1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details; anything the editor should know is in the Notes for the editor.
-2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown.
+2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown. For a masthead added or changed in this edit, complete the source comparison and heading preview in the logo workflow, including both themes for color exceptions.
 3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; no MediaWiki markup (`[[…]]` links, `== … ==` headings, `''…''` emphasis) remains anywhere, infobox values included; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; the article's own slug and any file slugs you create follow section 2's slug rule, with no hyphen where an apostrophe was; every non-Latin name in prose is romanized under section 5.
 4. No inline code or code block holds anything but real code or markup being discussed; escaped punctuation renders as intended.
 5. Websites are written as printed; dead ones are unlinked or linked only to a working archive capture at their first mention. YouTube videos and channels use `{{YouTubeLink}}`. No email address or private contact detail remains unless section 6 allows it.

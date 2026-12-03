@@ -24,6 +24,34 @@ namespace WikiWikiWorld.Web.Tests;
 /// <summary>Verifies display-title text breaks, multi-color/themed logo tokens, and file backlink resolution.</summary>
 public sealed class DisplayTitleTests
 {
+	/// <summary>Checks that issue headings retain the publication and edition across rendering choices.</summary>
+	/// <param name="Heading">The issue's stored heading.</param>
+	/// <param name="ExpectsWarning">Whether the heading leaves out or changes part of the publication name.</param>
+	[Theory]
+	[InlineData("[[Playboy|#|playboy-logo|#|color]]\nMacedonia\n№ 1", false)]
+	[InlineData("[[Playboy|#|playboy-logo]]\nMacedonia\n№ 1", false)]
+	[InlineData("[[Playboy|#|playboy-macedonia-2010-logo]]\r\nMacedonia\n№ 1", false)]
+	[InlineData("Playboy Macedonia\n№ 1", false)]
+	[InlineData(null, false)]
+	[InlineData("Playboy\n№ 1", true)]
+	[InlineData("Playboy\nArgentina\n№ 1", true)]
+	[InlineData("Playboy\nMacedonian edition\n№ 1", true)]
+	[InlineData("[[Penthouse|#|penthouse-logo]]\nMacedonia\n№ 1", true)]
+	public void IssueHeadingWarningChecksPublicationNameAndEdition(string? Heading, bool ExpectsWarning)
+	{
+		IssuePublication Publication = new("Playboy (Macedonia)", "[[Playboy|#|playboy-logo|#|color]]\nMacedonia", null);
+		IReadOnlyList<string> Warnings = ArticleSaveWarnings.FindInIssueDisplayTitle(Heading, "{{Eyebrow MAGAZINEISSUE}}", Publication);
+
+		if (ExpectsWarning)
+		{
+			Assert.Contains("Playboy Macedonia", Assert.Single(Warnings), StringComparison.Ordinal);
+		}
+		else
+		{
+			Assert.Empty(Warnings);
+		}
+	}
+
 	/// <summary>Checks visible slash breaks without introducing authored HTML or changing plain-text titles.</summary>
 	/// <param name="DisplayTitle">The optional authored display title.</param>
 	/// <param name="FallbackTitle">The canonical title used when the display title is absent.</param>

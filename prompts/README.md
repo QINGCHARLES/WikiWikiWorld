@@ -4,11 +4,11 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 24 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 25 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 32 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 21 | An article about one issue of a publication, usually from page scans |
-| [write-issue.md](write-issue.md) | 4 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
+| [magazedia-issue.md](magazedia-issue.md) | 22 | An article about one issue of a publication, usually from page scans |
+| [write-issue.md](write-issue.md) | 5 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
 
 ## How an agent writes an article
 
@@ -40,6 +40,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **3 December 2026 — common 25, issue 22, write-issue 5.** The theme-colored mask is the default for mastheads. Choose an issue masthead using evidence from its period and keep the heading name and edition lines. The save warning checks those words independently of logo file or render mode. Title normalization preserves whether an existing issue uses text or artwork. See the [logo workflow](../doc/magazine-logo-workflow.md) for choosing and checking color exceptions.
 
 - **3 December 2026 — common 24.** Topics. A subject is categorised only with the topic list in section 10, "Topics", the same list as the home page's topic buttons (`IndexModel.Categories`), which the owner made the single vocabulary on 3 December. The old genre categories ("Fashion magazines", "Men's magazines", "Automotive magazines" and about a hundred others) were replaced by topics on every article that day, and every publication and issue was given its topics; fact and group categories are unchanged. See doc/categories-plan.md, "Topic decisions".
 

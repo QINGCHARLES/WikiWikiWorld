@@ -17,8 +17,8 @@ namespace WikiWikiWorld.Web.Services;
 public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger)
 {
 	/// <summary>
-	/// Reads the publication an issue article belongs to: its title and display title, which the issue's display title
-	/// should start with (see <see cref="ArticleSaveWarnings.FindInIssueDisplayTitle"/>), and its hidden
+	/// Reads the publication an issue article belongs to: its title and display title supply the name and edition
+	/// expected in the issue heading (see <see cref="ArticleSaveWarnings.FindInIssueDisplayTitle"/>), and its hidden
 	/// <c>IssueNumbering</c> override, which the issue title's running number should follow (see
 	/// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>).
 	/// </summary>
