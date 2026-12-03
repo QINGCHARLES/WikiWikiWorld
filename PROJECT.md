@@ -71,6 +71,7 @@
 - Saves warn about `{{CoverCarousel}}` properties the carousel ignores (such as `Cover=` for `CoverImage=file:`), after 93 issue stubs lost their covers that way. Deployed 2026-12-03 as `release-20261203T022907Z-1aca35b46807`; see [verification and rollback](doc/release-carousel-key-warning-2026-12-03.md).
 - Magazedia's home pages describe it as an `Organization` with its official profiles as `sameAs` (kept in `Services/MagazediaIdentity.cs`, which the footer reads), and publication pages name it as publisher; Fanfare and CRTR footers show their own name. Deployed 2026-12-03 as `release-20261203T031120Z-11f3e1ff1342`; see [verification and rollback](doc/release-organization-footers-2026-12-03.md).
 - The home grid ends on a full row while "Show more" remains (`wwwroot/js/home-grid.js` hides the incomplete rows' cards, which lead the next batch). Deployed 2026-12-03 as `release-20261203T032112Z-24e3757c7efd`; see [verification and rollback](doc/release-home-grid-rows-2026-12-03.md).
+- The Firehose link moved from the home page into every site's footer, after Sitemap. Deployed 2026-12-03 as `release-20261203T033722Z-8ee40528f4d1`; see [verification and rollback](doc/release-firehose-footer-2026-12-03.md).
 
 ## HTTP 500 reporting
 
