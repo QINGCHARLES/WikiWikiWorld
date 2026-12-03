@@ -25,6 +25,10 @@ editor never overrides facet membership on the page; a wrong membership is fixed
 
 Not built: `Filter=` and `GroupBy=` options, covers grid, topic vocabulary, facets, maintenance categories, migration.
 
+Still open: **empty categories.** A category with no members and no page stays a 404, and that includes 43 of the 46
+home page pills on production (3 December), whose curated slugs (`fashion-beauty`) no article uses. Hiding pills whose
+category is empty, or leaving them until the topic vocabulary and facets fill them, is the owner's decision.
+
 ## Where we are (live English Magazedia, 2 December 2026)
 
 | Fact | Number |
@@ -114,10 +118,12 @@ title, a one-line description from its kind ("Magazines published in the United 
 grid for publications and issues, the existing text list otherwise). When there are no members and no page, it is a 404
 as now. A written category article replaces the automatic page and is where the introduction and sections go.
 
-This one change fixes the home pills and the 506 missing pages, and it is small: the route already exists; the
+This one change fixes the missing pages of categories that have members, and it is small: the route already exists; the
 fallback renders the existing member list component.
 
-*Built 3 December as the text list only; the one-line description and covers grid are not built.*
+*Built 3 December as the text list only; the one-line description and covers grid are not built. It does not fix the
+home pills: on production, 43 of the 46 pill categories have no members, so they are still 404s, and the other three
+have one member each. The pills need the topic vocabulary (section 1) or a decision to hide empty ones.*
 
 ## 3. Sections on a category page
 
@@ -178,7 +184,7 @@ describe the original proposal, kept for the record.*
 
 | Phase | What | Size |
 | --- | --- | --- |
-| 1 | Automatic category pages when a category has members (fixes the 404s and the home pills). **Built 3 December**, with the `{{CategoryMembers}}` rename, `SkipLinked` and the missing-list warning | small |
+| 1 | Automatic category pages when a category has members (fixes their 404s; 43 of the 46 home pills have no members and stay 404). **Built 3 December**, with the `{{CategoryMembers}}` rename, `SkipLinked` and the missing-list warning | small |
 | 2 | Topic vocabulary file, save warning for unknown topics, pills read from it, parent/subtopic pills | medium |
 | 3 | Generated facet and maintenance memberships at save time (+ backfill command), editors-only maintenance | medium–large |
 | 4 | Migration script and dry run for the 508 existing categories | medium |

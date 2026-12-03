@@ -157,7 +157,8 @@ public sealed partial class CategoryMembersExtension : IMarkdownExtension
 			if (Link.IsImage || Url is null || !Url.StartsWith('/') || Url.StartsWith("//", StringComparison.Ordinal)) continue;
 			int End = Url.IndexOfAny(['?', '#']);
 			string Path = Uri.UnescapeDataString(End < 0 ? Url[1..] : Url[1..End]).TrimEnd('/');
-			if (Path.Length > 0) Slugs.Add(ArticleUrlHelper.NormalizeLookupSlug(Path));
+			// A link such as /%20 decodes to blank, which is no article (and which the slug normalizer refuses).
+			if (!string.IsNullOrWhiteSpace(Path)) Slugs.Add(ArticleUrlHelper.NormalizeLookupSlug(Path));
 		}
 		return Slugs;
 	}
