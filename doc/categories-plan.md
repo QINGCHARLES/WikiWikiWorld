@@ -33,8 +33,8 @@ category is empty, or leaving them until the topic vocabulary and facets fill th
 
 Agreed with the owner while discussing the follow-up work:
 
-- **One set of topics.** Having the home pills and the article categories as two vocabularies is wrong. Recommended,
-  and assumed by the decisions below: the pills' topics become the vocabulary, and a dry-run script maps the articles'
+- **One set of topics: the home pills are the source of truth** (confirmed by the owner, 3 December). Having the
+  home pills and the article categories as two vocabularies is wrong. The pills' topics become the vocabulary, and a dry-run script maps the articles'
   topic categories onto them (Fashion magazines → Fashion & Beauty, Automotive → Transport & Vehicles, Erotic → Adult).
   Facts from the infobox, publication groups and maintenance categories are other kinds, not a second topic set.
 - **Topic names carry no noun:** "Fashion & Beauty", not "Fashion & Beauty Publications". The site is about
