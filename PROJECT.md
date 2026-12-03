@@ -68,6 +68,7 @@
 - `PUT api/article/{slug}` returns 400, not 500, for a blank `Title`, `Text` or `RevisionReason`, as POST already did. Deployed 2026-12-02 as `release-20261202T224354Z-78f98e14b7be`; see [verification and rollback](doc/release-put-blank-fields-2026-12-02.md).
 - The bookmark lists menu marks a saved list only by its filled bookmark icon; the duplicate trailing checkmark is gone. Deployed 2026-12-03 as `release-20261203T000812Z-2d55b78a3b90`; see [verification and rollback](doc/release-bookmark-menu-check-2026-12-03.md).
 - Saving a bookmark note on the article page reopens the lists menu with the note under its list, instead of a lingering "Note saved" toast, and the icon lines up with the list name. Deployed 2026-12-03 as `release-20261203T005727Z-8897540944a3`; see [verification and rollback](doc/release-bookmark-note-menu-2026-12-03.md).
+- Saves warn about `{{CoverCarousel}}` properties the carousel ignores (such as `Cover=` for `CoverImage=file:`), after 93 issue stubs lost their covers that way. Deployed 2026-12-03 as `release-20261203T022907Z-1aca35b46807`; see [verification and rollback](doc/release-carousel-key-warning-2026-12-03.md).
 
 ## HTTP 500 reporting
 
