@@ -123,6 +123,15 @@ Genres = {
 	"trade-magazines": ["trade-professional"],
 	"computer-newsletters": ["computing"],
 	"mens-fashion-and-lifestyle": ["mens-interest", "fashion-beauty"],
+	# Subject-like genres with no matching topic, removed on 3 December 2026 by the owner's choice; every member already
+	# had topics. Digital, Online, Video and Fictional magazines stay: they describe the kind of publication, not its subject.
+	"lifestyle-magazines": [],
+	"magazines": [],
+	"pop-culture-magazines": [],
+	"cultural-magazines": [],
+	"entertainment-magazines": [],
+	"enthusiast-magazines": [],
+	"city-and-regional-magazines": [],
 }
 
 # Combined genre-and-country categories keep their country as a fact category when replaced.

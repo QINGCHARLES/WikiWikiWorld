@@ -32,14 +32,18 @@ production, every article moved to the right categories, and the home pills to f
   Fact categories (country, language, frequency, founding and closing years, defunct), publication groups (Vogue, GQ,
   Playboy magazines) and maintenance categories were left alone. Genres with no fitting topic were also left alone:
   *Lifestyle magazines* (214), *Magazines* (24), *Digital magazines*, *Pop culture*, *Cultural*, *Entertainment*,
-  *Enthusiast*, *City and regional*, *Online*, *Video* and *Fictional magazines*. They are for the owner to map or drop.
+  *Enthusiast*, *City and regional*, *Online*, *Video* and *Fictional magazines*. The owner decided the next day
+  (3 December, afternoon): the subject-like ones (Lifestyle, Magazines, Pop culture, Cultural, Entertainment,
+  Enthusiast, City and regional) are removed, since every member already had topics; *Digital*, *Online*, *Video* and
+  *Fictional magazines* stay as facts about the kind of publication.
 - **Groups:** members of the Playboy groups get Men's Interest and Adult; GQ, Men's Interest and Fashion & Beauty;
   Vogue, Fashion & Beauty; Marie Claire, Women's Interest and Fashion & Beauty.
 - **Publications with no genre category** (about 700) were given topics by reading each one's short description;
   city magazines and newspaper supplements went to General Interest, airline and city-guide titles to Travel &
-  Outdoors, alumni magazines to Education & Careers.
+  Outdoors, alumni magazines to Education & Careers. The owner chose to trust these picks rather than review them;
+  fix any on the article itself.
 - **Issues** take their publication's topics (the publication whose issue list or cover grid names the issue, else the
-  one the issue's lead links to first).
+  one the issue's lead links to first). The 30 issues neither rule matched were matched by hand in the afternoon pass.
 - Every change was saved through the API with a revision reason naming the topics added and the genres replaced. The
   mapping, the hand-chosen topics and the scripts are in `scripts/topic_migration/`.
 - **Home pills filter the grid** (`/?category=<slug>`, swapped in place with JavaScript), instead of opening category
@@ -52,7 +56,8 @@ non-topic subject categories, and a home pill for a topic only some sites use (p
 After the migration every one of the 46 topics has members (on the development copy of production: Fashion & Beauty
 695 articles, General Interest 579, News & Politics 448, down to Law & Justice, Paranormal & Esoteric, True Crime and
 Military & Defence with 2 each). The grid only shows articles with a cover or header image, so a small topic's pill can
-still show a short grid or the "Nothing in … has a cover or header image yet" message.
+still show a short grid or the "Nothing in … has a cover or header image yet" message. **All 46 pills stay** (owner,
+3 December): the small topics are small only because the titles ingested so far lean toward fashion and culture.
 
 ### Topic decisions (3 December 2026)
 

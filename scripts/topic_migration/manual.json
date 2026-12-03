@@ -256,6 +256,9 @@
 "brand-eins": [
 "business-finance"
 ],
+"brand-no-54-2020": [
+"art-design"
+],
 "bride-style": [
 "family-relationships",
 "fashion-beauty"
@@ -298,6 +301,10 @@
 "food-drink"
 ],
 "candy": [
+"fashion-beauty",
+"lgbtq"
+],
+"candy-magazine-issue-6-summer-2013": [
 "fashion-beauty",
 "lgbtq"
 ],
@@ -368,6 +375,9 @@
 "fashion-beauty"
 ],
 "clash": [
+"music"
+],
+"clash-magazine-issue-61-september-2011": [
 "music"
 ],
 "clutch": [
@@ -579,8 +589,16 @@
 "art-design",
 "photography"
 ],
+"dutch-magazine-4-africa-2002": [
+"fashion-beauty",
+"art-design",
+"photography"
+],
 "economy": [
 "business-finance"
+],
+"edge-issue-no-1": [
+"video-games"
 ],
 "editorial-magazine": [
 "art-design"
@@ -700,6 +718,12 @@
 "business-finance"
 ],
 "eye": [
+"art-design"
+],
+"eye-no-98-spring-2019": [
+"art-design"
+],
+"eye-no-99-autumn-2019": [
 "art-design"
 ],
 "fabric": [
@@ -977,6 +1001,9 @@
 "huffington": [
 "news-politics"
 ],
+"huffington-20-january-2013": [
+"news-politics"
+],
 "humo": [
 "general-interest",
 "film-tv-radio",
@@ -1002,6 +1029,18 @@
 "icon-italy": [
 "mens-interest",
 "fashion-beauty"
+],
+"icon-magazine-issue-154-april-2016": [
+"architecture",
+"art-design"
+],
+"icon-no-162-december-2016": [
+"architecture",
+"art-design"
+],
+"icon-no-172-october-2017": [
+"architecture",
+"art-design"
 ],
 "icon-spain": [
 "mens-interest",
@@ -1146,6 +1185,10 @@
 "general-interest"
 ],
 "label": [
+"art-design",
+"architecture"
+],
+"label-no-27-october-november-2017": [
 "art-design",
 "architecture"
 ],
@@ -1298,6 +1341,9 @@
 "man-on-the-moon": [
 "mens-interest"
 ],
+"man-on-the-moon-magazine-mission-one-1-march-2018": [
+"mens-interest"
+],
 "manuscript": [
 "mens-interest",
 "fashion-beauty"
@@ -1406,6 +1452,9 @@
 "more": [
 "womens-interest"
 ],
+"more-magazine-november-2009": [
+"womens-interest"
+],
 "mother-jones": [
 "news-politics"
 ],
@@ -1423,6 +1472,14 @@
 "business-finance"
 ],
 "muse": [
+"fashion-beauty",
+"art-design"
+],
+"muse-magazine-issue-24-winter-2010": [
+"fashion-beauty",
+"art-design"
+],
+"muse-no-26-summer-2011": [
 "fashion-beauty",
 "art-design"
 ],
@@ -1492,6 +1549,10 @@
 "art-design"
 ],
 "nova": [
+"womens-interest",
+"fashion-beauty"
+],
+"nova-magazine-january-1966": [
 "womens-interest",
 "fashion-beauty"
 ],
@@ -1572,6 +1633,9 @@
 "olive": [
 "food-drink"
 ],
+"olive-august-2016": [
+"food-drink"
+],
 "omnivor": [
 "food-drink"
 ],
@@ -1583,6 +1647,10 @@
 "education-careers"
 ],
 "oog": [
+"art-design",
+"history"
+],
+"oog-no-3-2010": [
 "art-design",
 "history"
 ],
@@ -1652,6 +1720,9 @@
 "philadelphia": [
 "general-interest"
 ],
+"philadelphia-magazine-november-2012": [
+"general-interest"
+],
 "photo-france": [
 "photography"
 ],
@@ -1707,6 +1778,14 @@
 "mens-interest",
 "fashion-beauty"
 ],
+"popeye-magazine-issue-871-november-2019": [
+"mens-interest",
+"fashion-beauty"
+],
+"popeye-no-790-february-2013": [
+"mens-interest",
+"fashion-beauty"
+],
 "popular-mechanics": [
 "technology",
 "science-nature"
@@ -1750,6 +1829,14 @@
 "news-politics"
 ],
 "project": [
+"film-tv-radio",
+"technology"
+],
+"project-no-13": [
+"film-tv-radio",
+"technology"
+],
+"project-no-6-may-2011": [
 "film-tv-radio",
 "technology"
 ],
@@ -1801,6 +1888,10 @@
 "music"
 ],
 "relax": [
+"fashion-beauty",
+"music"
+],
+"relax-magazine-no-66-august-2002": [
 "fashion-beauty",
 "music"
 ],
@@ -2047,6 +2138,10 @@
 "suddeutsche-zeitung-magazin-stil-leben": [
 "consumer-shopping",
 "fashion-beauty"
+],
+"sugar-ape": [
+"humour-satire",
+"film-tv-radio"
 ],
 "sunday": [
 "general-interest"
@@ -2439,6 +2534,18 @@
 "fashion-beauty",
 "art-design"
 ],
+"v-magazine-issue-26-winter-2003-2004": [
+"fashion-beauty",
+"art-design"
+],
+"v-magazine-issue-61-fall-2009": [
+"fashion-beauty",
+"art-design"
+],
+"v-no-104-winter-2016-2017": [
+"fashion-beauty",
+"art-design"
+],
 "v-spain": [
 "fashion-beauty",
 "art-design"
@@ -2498,6 +2605,12 @@
 "architecture"
 ],
 "vita": [
+"news-politics"
+],
+"vita-no-11-november-2014": [
+"news-politics"
+],
+"vita-no-3-march-2016": [
 "news-politics"
 ],
 "vixen": [

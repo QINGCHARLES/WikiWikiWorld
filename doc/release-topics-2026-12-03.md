@@ -35,6 +35,17 @@ categories with topics and approved deploying and pushing. No schema change.
 - The 748 publications that had no genre category got topics chosen from their short descriptions (`manual.json`).
   These are judgment calls made overnight; change any on the article itself.
 
+### Afternoon pass (owner's decisions)
+
+The owner decided the open questions the same afternoon: remove the subject-like leftovers (*Lifestyle magazines*,
+*Magazines*, *Pop culture*, *Cultural*, *Entertainment*, *Enthusiast*, *City and regional*; every member already had
+topics) and keep *Digital*, *Online*, *Video* and *Fictional magazines* as facts; match the 30 issues to their
+publications by hand (Sugar Ape: Humour & Satire, Film, TV & Radio); keep all 46 pills, since small topics only reflect
+the titles ingested so far; trust the overnight picks. Tried on development first (four sample articles), then run on
+a fresh read-only production copy: 354 of 3,795 articles changed, all saved, none failed. Besides the removals and the
+31 hand-matched articles, this topped up about 100 issue stubs the bots had written during the day with the rest of
+their publication's topics. Afterwards none of the seven removed categories had members on production.
+
 ## Verification
 
 - Development first, on a copy of production from the 04:00Z backup: all 3,096 changes saved with no failures, a

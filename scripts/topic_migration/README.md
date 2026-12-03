@@ -13,6 +13,12 @@ Kept for the record and for re-running on articles written later; nothing in the
 | `stats.py` | Dry run: checks the derived slugs against the site's membership index, counts coverage, and writes `todo.tsv` with publications still lacking topics |
 | `apply.py` | Writes `plan-<env>.tsv`; with `--apply`, rereads each article from the API and saves the change with a revision reason |
 
+Second pass the same afternoon, by the owner's decisions: seven subject-like genres with no matching topic
+(*Lifestyle magazines*, *Magazines*, *Pop culture*, *Cultural*, *Entertainment*, *Enthusiast*, *City and regional*) map
+to no topics in `Genres`, so they are simply removed (every member already had topics); *Digital*, *Online*, *Video* and
+*Fictional magazines* stay as facts about the kind of publication. The 30 issues whose publication was not found, and
+*Sugar Ape*, have their topics in `manual.json`.
+
 ## What a change does
 
 - Each genre category (`{{Category Fashion magazines}}`) is removed and its topics added (`{{Category Fashion & Beauty}}`).

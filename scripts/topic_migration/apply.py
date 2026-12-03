@@ -85,7 +85,10 @@ def Call(Method, Path_, Body=None):
 
 
 def Reason(Added, Removed):
-	"""The revision reason: which topics were added and which old genre categories they replace."""
+	"""The revision reason: which topics were added and which old genre categories they replace, or, when only old
+	genre categories go, that the article's topics already cover them."""
+	if not Added and Removed:
+		return ("Topics from the home page list: remove " + ", ".join(Removed) + "; the topics already describe it")[:400]
 	Text = "Topics from the home page list: add " + ", ".join(Added) if Added else "Topics from the home page list"
 	if Removed: Text += "; replaces " + ", ".join(Removed)
 	return Text[:400]
