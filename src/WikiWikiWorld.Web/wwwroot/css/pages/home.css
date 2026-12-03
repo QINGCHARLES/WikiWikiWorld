@@ -204,6 +204,11 @@
     }
 }
 
+/* Cards of an incomplete last row, hidden by home-grid.js while another batch remains; they lead the next batch. */
+.home-cover-grid > .cover-item[data-row-overflow] {
+    display: none;
+}
+
 .cover-item--header {
     & > img {
         aspect-ratio: 3 / 2;
