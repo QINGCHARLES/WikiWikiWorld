@@ -588,6 +588,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - a Markdown heading directly above `{{Citations}}`, `{{IssueContents}}` or `{{IssueCredits}}`, each of which prints its own heading (such as `## References` above `{{Citations}}`);
 - on an issue article, `{{IssueContents}}` after the first section heading instead of at the end of the lead, and `{{IssueCredits}}` with no paragraph after it (its own `{{Citation}}` or `{{Source}}` may come first), where the box floats beside nothing;
 - on an issue article, a `{{DownloadsBox}}`, `{{CoverCarousel}}` or infobox before the lead's first paragraph (only the top lines, such as `{{ShortDescription}}` and `{{Eyebrow}}`, belong above it), and an issue article with no `{{Citation}}` or `{{Source}}` at all;
+- a `{{CoverCarousel}}` property other than `CoverImage`, `AltText` or `Caption` (such as `Cover=`), which the carousel ignores;
 - a `{{CoverCarousel}}` cover with no `AltText`;
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;

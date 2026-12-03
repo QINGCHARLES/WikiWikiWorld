@@ -329,19 +329,38 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 		return Entries;
 	}
 
+	/// <summary>The property names <see cref="ParseEntries"/> reads; any other is ignored when the carousel renders.</summary>
+	private static readonly string[] KnownProperties = ["CoverImage", "AltText", "Caption"];
+
 	/// <summary>
-	/// Lists save warnings for the document's cover carousels: a cover with no <c>AltText</c>, which leaves screen
-	/// readers and search engines only the file's title in place of a description of what the cover shows.
+	/// Lists save warnings for the document's cover carousels: a property name the carousel does not read (such as
+	/// <c>Cover=</c> for <c>CoverImage=</c>), which is silently ignored and can leave the carousel without its cover; and a
+	/// cover with no <c>AltText</c>, which leaves screen readers and search engines only the file's title in place of a
+	/// description of what the cover shows.
 	/// </summary>
 	/// <param name="Document">The parsed article.</param>
-	/// <returns>One message per cover without alt text, with the carousel's line number; empty when there are none.</returns>
+	/// <returns>One message per unrecognised property and per cover without alt text, with the carousel's line number; empty when there are none.</returns>
 	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
 	{
 		ArgumentNullException.ThrowIfNull(Document);
 		List<string> Warnings = [];
 		foreach (CoverCarouselBlock Block in Document.Descendants<CoverCarouselBlock>())
 		{
-			foreach (CoverCarouselEntry Entry in ParseEntries(Block.RawContent.ToString()))
+			string Raw = Block.RawContent.ToString();
+			foreach (string Item in Raw.Split("|~|", StringSplitOptions.RemoveEmptyEntries))
+			{
+				foreach (string Property in DirectiveSyntax.SplitProperties(Item))
+				{
+					int EqPos = Property.IndexOf('=');
+					if (EqPos <= 0) continue;
+					string Key = Property[..EqPos].Trim();
+					if (Key.Length == 0 || KnownProperties.Contains(Key, StringComparer.OrdinalIgnoreCase)) continue;
+					Warnings.Add($"Line {Block.Line + 1}: {{{{CoverCarousel}}}} does not recognise {Key}=, so it is ignored. "
+						+ "Each cover needs CoverImage=file:<slug>, with AltText=… and an optional Caption=….");
+				}
+			}
+
+			foreach (CoverCarouselEntry Entry in ParseEntries(Raw))
 			{
 				if (Entry.AltText is null)
 				{
