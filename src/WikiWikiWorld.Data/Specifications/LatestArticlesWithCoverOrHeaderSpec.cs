@@ -23,7 +23,10 @@ public sealed class LatestArticlesWithCoverOrHeaderSpec : Specification<ArticleR
 	/// <param name="BeforeId">The ID of the last revision already shown, the tie-breaker for equal timestamps.</param>
 	/// <param name="Skip">A legacy offset applied after the cursor; 0 for cursor paging.</param>
 	/// <param name="Take">The maximum number of candidate articles to retrieve.</param>
-	public LatestArticlesWithCoverOrHeaderSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take)
+	/// <param name="CategorySlug">When set, only articles whose current revision belongs to this category (slug without
+	/// the <c>category:</c> prefix); <see langword="null"/> for every article.</param>
+	public LatestArticlesWithCoverOrHeaderSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take,
+		string? CategorySlug = null)
 	{
 		Query.AsNoTracking()
 			.Where(x => x.SiteId == SiteId
@@ -32,6 +35,11 @@ public sealed class LatestArticlesWithCoverOrHeaderSpec : Specification<ArticleR
 				&& x.DateDeleted == null
 				&& x.Type == ArticleType.Article
 				&& (x.Text.Contains("{{CoverCarousel") || x.Text.Contains("{{HeaderImage ")));
+
+		if (CategorySlug is not null)
+		{
+			Query.Where(x => x.CategoryMemberships.Any(m => m.CategorySlug == CategorySlug));
+		}
 
 		if (Before is not null)
 		{

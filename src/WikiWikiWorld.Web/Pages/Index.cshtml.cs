@@ -96,7 +96,7 @@ public sealed class IndexModel(
 	public const int BatchSize = 100;
 
 	/// <summary>
-	/// Gets the query string ("before=…&amp;beforeid=…") that loads the next batch, or <see langword="null"/>
+	/// Gets the query string ("before=…&amp;beforeid=…", led by "category=…&amp;" when filtered) that loads the next batch, or <see langword="null"/>
 	/// when no older candidates remain.
 	/// </summary>
 	/// <remarks>
@@ -106,6 +106,24 @@ public sealed class IndexModel(
 	/// fewer than <see cref="BatchSize"/> cards.
 	/// </remarks>
 	public string? NextPageQuery { get; private set; }
+
+	/// <summary>
+	/// Gets the category the grid is filtered to (slug without the <c>category:</c> prefix, from query <c>category</c>),
+	/// or <see langword="null"/> when the grid shows every article.
+	/// </summary>
+	/// <remarks>
+	/// The home pills link to <c>/?category={slug}</c>, so filtering works as an ordinary page load without JavaScript;
+	/// <c>home-grid.js</c> swaps the grid in place instead. Any category slug is accepted, not only the pills'.
+	/// </remarks>
+	public string? SelectedCategory { get; private set; }
+
+	/// <summary>
+	/// Builds the home page address that shows the grid filtered to a category, or every article.
+	/// </summary>
+	/// <param name="CategorySlug">The category slug, or <see langword="null"/> for the unfiltered home page.</param>
+	/// <returns>A root-relative URL such as <c>/?category=fashion-beauty</c>, or <c>/</c>.</returns>
+	public static string FilterUrl(string? CategorySlug) =>
+		CategorySlug is null ? "/" : $"/?category={Uri.EscapeDataString(CategorySlug)}";
 
 	/// <summary>
 	/// Gets the structured data describing Magazedia and this language edition, for the newest batch of Magazedia's home
@@ -121,15 +139,17 @@ public sealed class IndexModel(
 	/// <param name="Before">The timestamp of the last card already shown (query <c>before</c>), or <see langword="null"/> for the newest batch.</param>
 	/// <param name="BeforeId">The revision ID of the last card already shown (query <c>beforeid</c>).</param>
 	/// <param name="Offset">A legacy offset from older no-script links; negative values are treated as 0.</param>
+	/// <param name="Category">The category slug to filter the grid to (query <c>category</c>), or <see langword="null"/>.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The full page, or the <c>_HomeCoverItems</c> fragment for Datastar requests.</returns>
-	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
+	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, string? Category, CancellationToken CancellationToken)
 	{
 		Offset = Math.Max(0, Offset);
 		if (Before is not null && BeforeId <= 0)
 		{
 			Before = null;
 		}
+		SelectedCategory = string.IsNullOrWhiteSpace(Category) ? null : Category.Trim();
 		await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
 
 		Response.Headers.Vary = "Datastar-Request";
@@ -140,8 +160,9 @@ public sealed class IndexModel(
 			return Partial("_HomeCoverItems", this);
 		}
 
-		// The no-script fallback pages through ?before=; only the newest batch is the indexable home page.
-		if (Before is not null || Offset > 0)
+		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
+		// A filtered grid repeats what the category's own page lists.
+		if (Before is not null || Offset > 0 || SelectedCategory is not null)
 		{
 			AllowSearchEngineIndexingOfPage = false;
 		}
@@ -172,7 +193,7 @@ public sealed class IndexModel(
 	private async Task LoadBatchAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		// One extra candidate reveals whether another batch exists without a separate count query.
-		LatestArticlesWithCoverOrHeaderSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1);
+		LatestArticlesWithCoverOrHeaderSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory);
 		var Articles = await Context.ArticleRevisions
 			.WithSpecification(LatestSpec)
 			.Select(x => new { x.Id, x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
@@ -185,6 +206,10 @@ public sealed class IndexModel(
 			string Timestamp = Last.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 			NextPageQuery = string.Create(CultureInfo.InvariantCulture,
 				$"before={Uri.EscapeDataString(Timestamp)}&beforeid={Last.Id}");
+			if (SelectedCategory is not null)
+			{
+				NextPageQuery = $"category={Uri.EscapeDataString(SelectedCategory)}&{NextPageQuery}";
+			}
 		}
 
 		if (Articles.Count == 0)
@@ -399,7 +424,7 @@ public enum HomeCoverKind
 }
 
 /// <summary>
-/// A home-page category pill linking to <c>/category:{Slug}</c>.
+/// A home-page category pill, which filters the home grid to the category's members (<c>/?category={Slug}</c>).
 /// </summary>
 /// <param name="Title">The display label.</param>
 /// <param name="Slug">The fixed URL slug, without the <c>category:</c> prefix.</param>

@@ -47,9 +47,6 @@
   <data name="Add Domain Redirect" xml:space="preserve"><value>ドメイン転送を追加</value></data>
   <data name="Add download" xml:space="preserve"><value>ダウンロードを追加</value></data>
   <data name="Add note" xml:space="preserve"><value>メモを追加</value></data>
-  <data name="Category page for {0}" xml:space="preserve"><value>{0} のカテゴリページ</value></data>
-  <data name="Nobody has written this category page yet, so it lists the category's members automatically." xml:space="preserve"><value>このカテゴリのページはまだ書かれていないため、カテゴリのメンバーを自動で一覧表示しています。</value></data>
-  <data name="Write this page" xml:space="preserve"><value>このページを書く</value></data>
   <data name="adding missing information" xml:space="preserve"><value>足りない情報を加える</value></data>
   <data name="Address" xml:space="preserve"><value>アドレス</value></data>
   <data name="Admin" xml:space="preserve"><value>管理</value></data>
@@ -162,6 +159,7 @@
   <data name="Category" xml:space="preserve"><value>カテゴリ</value></data>
   <data name="Category articles" xml:space="preserve"><value>カテゴリの記事</value></data>
   <data name="Category of the article" xml:space="preserve"><value>記事の種類</value></data>
+  <data name="Category page for {0}" xml:space="preserve"><value>{0} のカテゴリページ</value></data>
   <data name="Celebrity &amp; Royalty" xml:space="preserve"><value>セレブ・王室</value></data>
   <data name="Center" xml:space="preserve"><value>中央</value></data>
   <data name="Change" xml:space="preserve"><value>変更</value></data>
@@ -242,7 +240,7 @@
   <data name="Create Article" xml:space="preserve"><value>記事を作成</value></data>
   <data name="Create list" xml:space="preserve"><value>リストを作成</value></data>
   <data name="Create New Article" xml:space="preserve"><value>新しい記事を作成</value></data>
-  <data name="Create this Page" xml:space="preserve"><value>このページを作成</value></data>
+  <data name="Create this page" xml:space="preserve"><value>このページを作成</value></data>
   <data name="Created" xml:space="preserve"><value>作成</value></data>
   <data name="Created by" xml:space="preserve"><value>作成者</value></data>
   <data name="Creating User Home Page for {0}" xml:space="preserve"><value>{0} の利用者ページを作成中</value></data>
@@ -435,8 +433,6 @@
   <data name="Games &amp; Puzzles" xml:space="preserve"><value>ゲーム・パズル</value></data>
   <data name="General Interest" xml:space="preserve"><value>総合</value></data>
   <data name="Give the member a reason for rejecting it." xml:space="preserve"><value>却下する理由をメンバーに伝えてください。</value></data>
-  <data name="Go Back" xml:space="preserve"><value>戻る</value></data>
-  <data name="Go Home" xml:space="preserve"><value>ホームへ</value></data>
   <data name="Go to image {0}" xml:space="preserve"><value>{0}枚目の画像へ</value></data>
   <data name="Go to Latest Version" xml:space="preserve"><value>最新版へ移動</value></data>
   <data name="Go to New URL" xml:space="preserve"><value>新しいURLへ移動</value></data>
@@ -630,6 +626,8 @@
   <data name="No revisions match these filters. Try a wider time range or another page title." xml:space="preserve"><value>この条件に一致する版はありません。期間を広げるか、別のページ名で試してください。</value></data>
   <data name="No submissions have this status." xml:space="preserve"><value>この状態の投稿はありません。</value></data>
   <data name="Nobody has started a conversation with you yet." xml:space="preserve"><value>まだ誰からも会話は始まっていません。</value></data>
+  <data name="Nobody has written this category page yet, so it lists the category's members automatically." xml:space="preserve"><value>このカテゴリのページはまだ書かれていないため、カテゴリのメンバーを自動で一覧表示しています。</value></data>
+  <data name="Nobody has written {0} yet." xml:space="preserve"><value>{0} はまだ誰も書いていません。</value></data>
   <data name="Not assessed" xml:space="preserve"><value>未評価</value></data>
   <data name="Not known" xml:space="preserve"><value>不明</value></data>
   <data name="Not set" xml:space="preserve"><value>未設定</value></data>
@@ -649,6 +647,7 @@
   <data name="NoteVisibility.PrivateSuffix" xml:space="preserve"><value>のリスト。このメモはあなただけが見られます。</value></data>
   <data name="NoteVisibility.PublicSuffix" xml:space="preserve"><value>のリスト。このメモは誰でも読めます。</value></data>
   <data name="Nothing in this stream. Yet." xml:space="preserve"><value>このストリームはまだ空です。</value></data>
+  <data name="Nothing in {0} has a cover or header image yet." xml:space="preserve"><value>{0} にはまだ表紙やヘッダー画像のある記事がありません。</value></data>
   <data name="Nothing saved here in this language yet. Use the bookmark button on any article to add it to this list." xml:space="preserve"><value>この言語ではまだ何も保存されていません。記事のブックマークボタンでこのリストに追加できます。</value></data>
   <data name="Nothing to preview yet." xml:space="preserve"><value>プレビューする内容はまだありません。</value></data>
   <data name="Nothing yet. Edits and talk posts will appear here." xml:space="preserve"><value>まだありません。編集やトークの投稿がここに表示されます。</value></data>
@@ -685,7 +684,7 @@
   <data name="Other languages" xml:space="preserve"><value>他の言語</value></data>
   <data name="over {0} ago" xml:space="preserve"><value>{0}以上前</value></data>
   <data name="Overview" xml:space="preserve"><value>概要</value></data>
-  <data name="Page Not Found" xml:space="preserve"><value>ページが見つかりません</value></data>
+  <data name="Page not found" xml:space="preserve"><value>ページが見つかりません</value></data>
   <data name="Page {0}" xml:space="preserve"><value>{0}ページ</value></data>
   <data name="Page {0} of {1}" xml:space="preserve"><value>{0} / {1} ページ</value></data>
   <data name="Pages edited" xml:space="preserve"><value>編集されたページ</value></data>
@@ -797,7 +796,6 @@
   <data name="Reputation" xml:space="preserve"><value>評価</value></data>
   <data name="Reputation will grow as readers cite, thank and review your work, and unlock moderation tools along the way." xml:space="preserve"><value>読者があなたの仕事を引用し、感謝し、レビューするほど評価が上がり、やがてモデレーションツールが使えるようになります。</value></data>
   <data name="Request ID:" xml:space="preserve"><value>リクエストID：</value></data>
-  <data name="Requested:" xml:space="preserve"><value>要求されたページ：</value></data>
   <data name="required" xml:space="preserve"><value>必須</value></data>
   <data name="Reset crop" xml:space="preserve"><value>切り抜きをリセット</value></data>
   <data name="Resize {0} corner with arrow keys" xml:space="preserve"><value>矢印キーで{0}の角をサイズ変更</value></data>
@@ -972,7 +970,6 @@
   <data name="The latest changes" xml:space="preserve"><value>最新の変更</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>記事のメインタイトル</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>もう一方はすべての言語からリンクが解除されます。後でもう一度リンクできます。</value></data>
-  <data name="The page you are looking for might have been removed, had its name changed, or is temporarily unavailable." xml:space="preserve"><value>お探しのページは削除されたか、名前が変わったか、一時的に利用できない可能性があります。</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>パスワードと確認用パスワードが一致しません。</value></data>
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>この刊行物は発行から長い年月がたち、著作権の保護期間が法的に終了しているか、制作者が明示的にパブリックドメインに提供しています。</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>発行者または制作者が、この号を自由な再配布と共有を認めるライセンス（例：CC BY、CC BY-NC）で公開しています。</value></data>
@@ -991,6 +988,7 @@
   <data name="Theme settings" xml:space="preserve"><value>テーマの設定</value></data>
   <data name="There are no older edits. {0}." xml:space="preserve"><value>これより古い編集はありません。{0}。</value></data>
   <data name="There is no {0} article at “{1}”." xml:space="preserve"><value>「{1}」に{0}の記事はありません。</value></data>
+  <data name="There is nothing at this address." xml:space="preserve"><value>このアドレスには何もありません。</value></data>
   <data name="These articles cite a hash that no active download has, so their box says the file is not available." xml:space="preserve"><value>これらの記事は有効なダウンロードのないハッシュを参照しているため、ボックスにはファイルを利用できないと表示されます。</value></data>
   <data name="These will be unlinked, because one of the two articles you are linking takes their language's place:" xml:space="preserve"><value>リンクする2つの記事のどちらかが同じ言語の枠を使うため、次の記事のリンクは解除されます：</value></data>
   <data name="This article has no {0} link to change. Use Add a language instead." xml:space="preserve"><value>この記事には変更する{0}のリンクがありません。「言語を追加」を使ってください。</value></data>
@@ -1118,6 +1116,7 @@
   <data name="Women's Interest" xml:space="preserve"><value>女性向け</value></data>
   <data name="Write" xml:space="preserve"><value>書く</value></data>
   <data name="Write a note first." xml:space="preserve"><value>先にメモを書いてください。</value></data>
+  <data name="Write this page" xml:space="preserve"><value>このページを書く</value></data>
   <data name="Write your article content here using Markdown..." xml:space="preserve"><value>ここに Markdown で記事の本文を書きます...</value></data>
   <data name="Write your profile" xml:space="preserve"><value>プロフィールを書く</value></data>
   <data name="Write your profile article" xml:space="preserve"><value>プロフィール記事を書きましょう</value></data>

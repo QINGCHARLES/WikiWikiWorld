@@ -18,6 +18,13 @@ public sealed class NotFoundModel(SiteResolverService SiteResolverService) : Bas
     public string? UrlSlug { get; set; }
 
     /// <summary>
+    /// Gets the missing slug when it could be an article's address, so the page can offer to create it;
+    /// <see langword="null"/> for an empty path or one with more than one segment (a missing file or route).
+    /// </summary>
+    public string? CreatableSlug =>
+        string.IsNullOrWhiteSpace(UrlSlug) || UrlSlug.Contains('/') ? null : UrlSlug;
+
+    /// <summary>
     /// Handles the GET request to display the 404 page.
     /// </summary>
     public void OnGet()

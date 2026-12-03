@@ -52,9 +52,6 @@
   <data name="Add Domain Redirect" xml:space="preserve"><value>إضافة تحويل نطاق</value></data>
   <data name="Add download" xml:space="preserve"><value>إضافة تنزيل</value></data>
   <data name="Add note" xml:space="preserve"><value>إضافة ملاحظة</value></data>
-  <data name="Category page for {0}" xml:space="preserve"><value>صفحة التصنيف {0}</value></data>
-  <data name="Nobody has written this category page yet, so it lists the category's members automatically." xml:space="preserve"><value>لم يكتب أحد صفحة هذا التصنيف بعد، لذا تعرض أعضاء التصنيف تلقائيًا.</value></data>
-  <data name="Write this page" xml:space="preserve"><value>اكتب هذه الصفحة</value></data>
   <data name="adding missing information" xml:space="preserve"><value>إضافة المعلومات الناقصة</value></data>
   <data name="Address" xml:space="preserve"><value>العنوان</value></data>
   <data name="Admin" xml:space="preserve"><value>الإدارة</value></data>
@@ -197,6 +194,7 @@
   <data name="Category" xml:space="preserve"><value>تصنيف</value></data>
   <data name="Category articles" xml:space="preserve"><value>مقالات التصنيف</value></data>
   <data name="Category of the article" xml:space="preserve"><value>فئة المقالة</value></data>
+  <data name="Category page for {0}" xml:space="preserve"><value>صفحة التصنيف {0}</value></data>
   <data name="Celebrity &amp; Royalty" xml:space="preserve"><value>المشاهير والعائلات المالكة</value></data>
   <data name="Center" xml:space="preserve"><value>الوسط</value></data>
   <data name="Change" xml:space="preserve"><value>تغيير</value></data>
@@ -277,7 +275,7 @@
   <data name="Create Article" xml:space="preserve"><value>إنشاء المقالة</value></data>
   <data name="Create list" xml:space="preserve"><value>إنشاء القائمة</value></data>
   <data name="Create New Article" xml:space="preserve"><value>إنشاء مقالة جديدة</value></data>
-  <data name="Create this Page" xml:space="preserve"><value>إنشاء هذه الصفحة</value></data>
+  <data name="Create this page" xml:space="preserve"><value>أنشئ هذه الصفحة</value></data>
   <data name="Created" xml:space="preserve"><value>أنشأ</value></data>
   <data name="Created by" xml:space="preserve"><value>أنشأها</value></data>
   <data name="Creating User Home Page for {0}" xml:space="preserve"><value>إنشاء الصفحة الشخصية لـ{0}</value></data>
@@ -510,8 +508,6 @@
   <data name="Games &amp; Puzzles" xml:space="preserve"><value>الألعاب والألغاز</value></data>
   <data name="General Interest" xml:space="preserve"><value>اهتمامات عامة</value></data>
   <data name="Give the member a reason for rejecting it." xml:space="preserve"><value>اذكر للعضو سبب الرفض.</value></data>
-  <data name="Go Back" xml:space="preserve"><value>رجوع</value></data>
-  <data name="Go Home" xml:space="preserve"><value>الصفحة الرئيسية</value></data>
   <data name="Go to image {0}" xml:space="preserve"><value>انتقل إلى الصورة {0}</value></data>
   <data name="Go to Latest Version" xml:space="preserve"><value>انتقل إلى أحدث نسخة</value></data>
   <data name="Go to New URL" xml:space="preserve"><value>انتقل إلى العنوان الجديد</value></data>
@@ -725,6 +721,8 @@
   <data name="No revisions match these filters. Try a wider time range or another page title." xml:space="preserve"><value>لا توجد نسخ تطابق هذه المرشحات. جرّب فترة زمنية أوسع أو عنوان صفحة آخر.</value></data>
   <data name="No submissions have this status." xml:space="preserve"><value>لا توجد إرسالات بهذه الحالة.</value></data>
   <data name="Nobody has started a conversation with you yet." xml:space="preserve"><value>لم يبدأ أحد محادثة معك بعد.</value></data>
+  <data name="Nobody has written this category page yet, so it lists the category's members automatically." xml:space="preserve"><value>لم يكتب أحد صفحة هذا التصنيف بعد، لذا تعرض أعضاء التصنيف تلقائيًا.</value></data>
+  <data name="Nobody has written {0} yet." xml:space="preserve"><value>لم يكتب أحد {0} بعد.</value></data>
   <data name="Not assessed" xml:space="preserve"><value>لم يُقيَّم</value></data>
   <data name="Not known" xml:space="preserve"><value>غير معروف</value></data>
   <data name="Not set" xml:space="preserve"><value>غير محدد</value></data>
@@ -744,6 +742,7 @@
   <data name="NoteVisibility.PrivateSuffix" xml:space="preserve"><value>. هذه قائمة خاصة، ولا يرى هذه الملاحظة أحد سواك.</value></data>
   <data name="NoteVisibility.PublicSuffix" xml:space="preserve"><value>. هذه قائمة عامة، ويمكن لأي شخص قراءة هذه الملاحظة.</value></data>
   <data name="Nothing in this stream. Yet." xml:space="preserve"><value>لا شيء في هذا السجل. حتى الآن.</value></data>
+  <data name="Nothing in {0} has a cover or header image yet." xml:space="preserve"><value>لا يوجد في {0} بعد ما له غلاف أو صورة رأسية.</value></data>
   <data name="Nothing saved here in this language yet. Use the bookmark button on any article to add it to this list." xml:space="preserve"><value>لم يُحفظ شيء هنا بهذه اللغة بعد. استخدم زر الحفظ في أي مقالة لإضافتها إلى هذه القائمة.</value></data>
   <data name="Nothing to preview yet." xml:space="preserve"><value>لا شيء للمعاينة بعد.</value></data>
   <data name="Nothing yet. Edits and talk posts will appear here." xml:space="preserve"><value>لا شيء بعد. ستظهر التعديلات ومشاركات النقاش هنا.</value></data>
@@ -780,7 +779,7 @@
   <data name="Other languages" xml:space="preserve"><value>لغات أخرى</value></data>
   <data name="over {0} ago" xml:space="preserve"><value>منذ أكثر من {0}</value></data>
   <data name="Overview" xml:space="preserve"><value>نظرة عامة</value></data>
-  <data name="Page Not Found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
   <data name="Page {0}" xml:space="preserve"><value>الصفحة {0}</value></data>
   <data name="Page {0} of {1}" xml:space="preserve"><value>الصفحة {0} من {1}</value></data>
   <data name="Pages edited" xml:space="preserve"><value>الصفحات المعدّلة</value></data>
@@ -907,7 +906,6 @@
   <data name="Reputation" xml:space="preserve"><value>السمعة</value></data>
   <data name="Reputation will grow as readers cite, thank and review your work, and unlock moderation tools along the way." xml:space="preserve"><value>ستنمو السمعة كلما استشهد القراء بعملك وشكروك عليه وراجعوه، وستفتح لك أدوات الإشراف مع الوقت.</value></data>
   <data name="Request ID:" xml:space="preserve"><value>معرّف الطلب:</value></data>
-  <data name="Requested:" xml:space="preserve"><value>المطلوب:</value></data>
   <data name="required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Reset crop" xml:space="preserve"><value>إعادة ضبط القصّ</value></data>
   <data name="Resize {0} corner with arrow keys" xml:space="preserve"><value>غيّر حجم الزاوية {0} بمفاتيح الأسهم</value></data>
@@ -1117,7 +1115,6 @@
   <data name="The latest changes" xml:space="preserve"><value>أحدث التعديلات</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>العنوان الرئيسي لمقالتك</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>يُلغى ربط الأخرى بكل اللغات. يمكنك ربطها مجددًا لاحقًا.</value></data>
-  <data name="The page you are looking for might have been removed, had its name changed, or is temporarily unavailable." xml:space="preserve"><value>ربما حُذفت الصفحة التي تبحث عنها أو تغيّر اسمها أو أنها غير متاحة مؤقتًا.</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>كلمة المرور وتأكيدها غير متطابقين.</value></data>
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>صدر الإصدار منذ زمن بعيد بحيث انتهت حماية حقوق نشره قانونيًا، أو خصّصه مُنشئه صراحةً للملك العام.</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>أصدر الناشر أو المُنشئ هذا العدد تحديدًا بموجب رخصة تتيح إعادة التوزيع والمشاركة بحرية (مثل CC BY وCC BY-NC).</value></data>
@@ -1136,6 +1133,7 @@
   <data name="Theme settings" xml:space="preserve"><value>إعدادات المظهر</value></data>
   <data name="There are no older edits. {0}." xml:space="preserve"><value>لا توجد تعديلات أقدم. {0}.</value></data>
   <data name="There is no {0} article at “{1}”." xml:space="preserve"><value>لا توجد مقالة {0} على «{1}».</value></data>
+  <data name="There is nothing at this address." xml:space="preserve"><value>لا يوجد شيء على هذا العنوان.</value></data>
   <data name="These articles cite a hash that no active download has, so their box says the file is not available." xml:space="preserve"><value>تستشهد هذه المقالات ببصمة لا يملكها أي تنزيل نشط، لذا يُظهر صندوقها أن الملف غير متاح.</value></data>
   <data name="These will be unlinked, because one of the two articles you are linking takes their language's place:" xml:space="preserve"><value>سيُلغى ربط هذه، لأن إحدى المقالتين اللتين تربطهما ستحل محلها في لغتها:</value></data>
   <data name="This article has no {0} link to change. Use Add a language instead." xml:space="preserve"><value>لا يوجد لهذه المقالة رابط {0} لتغييره. استخدم «إضافة لغة» بدلًا من ذلك.</value></data>
@@ -1298,6 +1296,7 @@
   <data name="Women's Interest" xml:space="preserve"><value>اهتمامات المرأة</value></data>
   <data name="Write" xml:space="preserve"><value>كتابة</value></data>
   <data name="Write a note first." xml:space="preserve"><value>اكتب ملاحظة أولًا.</value></data>
+  <data name="Write this page" xml:space="preserve"><value>اكتب هذه الصفحة</value></data>
   <data name="Write your article content here using Markdown..." xml:space="preserve"><value>اكتب محتوى مقالتك هنا باستخدام Markdown...</value></data>
   <data name="Write your profile" xml:space="preserve"><value>اكتب ملفك الشخصي</value></data>
   <data name="Write your profile article" xml:space="preserve"><value>اكتب مقالة ملفك الشخصي</value></data>

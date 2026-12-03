@@ -357,3 +357,15 @@
         }
     }
 }
+
+/* Home - results while a category pill's grid loads (home-grid.js). */
+#home-results[aria-busy="true"] {
+    opacity: 0.5;
+    transition: opacity 0.2s ease 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #home-results[aria-busy="true"] {
+        transition: none;
+    }
+}

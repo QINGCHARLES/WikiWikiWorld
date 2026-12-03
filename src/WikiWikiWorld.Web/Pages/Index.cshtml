@@ -16,10 +16,11 @@
 
 <nav class="home-categories" aria-label="@L["Categories"]">
 	<ul class="home-category-list" role="list">
-		<li><a href="/" aria-current="page">@L["All"]</a></li>
+		@* Pills filter the grid below: a plain link (/?category=…) without JavaScript, swapped in place by home-grid.js. *@
+		<li><a href="/" aria-current="@(Model.SelectedCategory is null ? "page" : null)">@L["All"]</a></li>
 		@foreach (HomeCategory Category in IndexModel.Categories)
 		{
-			<li><a href="/category:@Category.Slug">@L[Category.Title]</a></li>
+			<li><a href="@IndexModel.FilterUrl(Category.Slug)" aria-current="@(Category.Slug == Model.SelectedCategory ? "page" : null)">@L[Category.Title]</a></li>
 		}
 	</ul>
 	<details class="home-categories-toggle">
@@ -32,16 +33,23 @@
 </nav>
 
 <article>
-	@if (Model.ArticlesWithCovers.Any())
-	{
-		<div class="home-cover-grid">
-			<partial name="_HomeCoverItems" model="Model" />
-		</div>
-	}
-	else
-	{
-		<p>@L["No articles with cover images found."]</p>
-	}
+	<div id="home-results">
+		@if (Model.ArticlesWithCovers.Any())
+		{
+			<div class="home-cover-grid">
+				<partial name="_HomeCoverItems" model="Model" />
+			</div>
+		}
+		else if (Model.SelectedCategory is string Selected)
+		{
+			string Label = IndexModel.Categories.FirstOrDefault(c => c.Slug == Selected) is { } Pill ? L[Pill.Title] : Selected;
+			<p>@HL["Nothing in {0} has a cover or header image yet.", UiFormat.Strong(Label)]</p>
+		}
+		else
+		{
+			<p>@L["No articles with cover images found."]</p>
+		}
+	</div>
 
 	<p style="margin-top: 2rem;">
 		<a href="/create:">@L["Create New Article"]</a><br />
