@@ -96,6 +96,10 @@
 "health-medicine",
 "fashion-beauty"
 ],
+"alef": [
+"art-design",
+"general-interest"
+],
 "allure": [
 "fashion-beauty",
 "womens-interest"
@@ -303,6 +307,10 @@
 "car-italy": [
 "transport-vehicles"
 ],
+"carp": [
+"education-careers",
+"mens-interest"
+],
 "carson": [
 "art-design",
 "fashion-beauty"
@@ -324,6 +332,9 @@
 "cereal": [
 "travel-outdoors",
 "architecture"
+],
+"che": [
+"general-interest"
 ],
 "chilango": [
 "general-interest",
@@ -413,12 +424,21 @@
 "travel-outdoors",
 "art-design"
 ],
+"cr-fashion-book": [
+"fashion-beauty",
+"art-design"
+],
 "creatie": [
 "trade-professional",
 "art-design"
 ],
 "critic-te-arohi": [
 "education-careers"
+],
+"crotch": [
+"mens-interest",
+"photography",
+"adult"
 ],
 "crumbs": [
 "food-drink"
@@ -438,6 +458,9 @@
 "d-la-repubblica": [
 "womens-interest",
 "fashion-beauty"
+],
+"d-magazine": [
+"general-interest"
 ],
 "d2": [
 "general-interest",
@@ -483,6 +506,9 @@
 ],
 "de-morgen-magazine": [
 "general-interest"
+],
+"deinblick": [
+"art-design"
 ],
 "delayed-gratification": [
 "news-politics"
@@ -586,6 +612,10 @@
 "fashion-beauty",
 "womens-interest"
 ],
+"elle-indonesia": [
+"fashion-beauty",
+"womens-interest"
+],
 "elle-serbia": [
 "fashion-beauty",
 "womens-interest"
@@ -628,6 +658,10 @@
 "epoca-brazil": [
 "news-politics"
 ],
+"es-magazine": [
+"fashion-beauty",
+"general-interest"
+],
 "espn-the-magazine": [
 "sport-fitness"
 ],
@@ -654,6 +688,9 @@
 "esquire-spain": [
 "mens-interest",
 "fashion-beauty"
+],
+"etapes": [
+"art-design"
 ],
 "etenstijd": [
 "food-drink",
@@ -687,6 +724,10 @@
 "fhm-collections": [
 "mens-interest",
 "fashion-beauty"
+],
+"field": [
+"sport-fitness",
+"music"
 ],
 "field-the-match-day-paper": [
 "sport-fitness",
@@ -764,6 +805,10 @@
 "art-design",
 "photography",
 "music"
+],
+"galore": [
+"fashion-beauty",
+"womens-interest"
 ],
 "game-informer": [
 "video-games"
@@ -879,6 +924,9 @@
 "healthy-living": [
 "health-medicine"
 ],
+"heavy-traffic": [
+"literature-fiction"
+],
 "helden": [
 "sport-fitness"
 ],
@@ -952,6 +1000,10 @@
 "art-design"
 ],
 "icon-italy": [
+"mens-interest",
+"fashion-beauty"
+],
+"icon-spain": [
 "mens-interest",
 "fashion-beauty"
 ],
@@ -1042,6 +1094,10 @@
 "art-design",
 "photography"
 ],
+"jwrnl": [
+"art-design",
+"photography"
+],
 "k-mag": [
 "fashion-beauty",
 "art-design",
@@ -1085,6 +1141,10 @@
 "la-luna-de-metropoli": [
 "general-interest"
 ],
+"la-revista": [
+"consumer-shopping",
+"general-interest"
+],
 "label": [
 "art-design",
 "architecture"
@@ -1107,6 +1167,10 @@
 "le-nouvel-obs": [
 "news-politics"
 ],
+"le-nouvel-obs-hors-serie": [
+"news-politics",
+"ideas-criticism"
+],
 "lento": [
 "general-interest"
 ],
@@ -1128,6 +1192,9 @@
 ],
 "lets-motiv": [
 "general-interest"
+],
+"letter-to-jane": [
+"art-design"
 ],
 "life": [
 "general-interest",
@@ -1300,6 +1367,9 @@
 "mens-interest",
 "fashion-beauty"
 ],
+"mitteschon": [
+"general-interest"
+],
 "moda24": [
 "fashion-beauty",
 "business-finance"
@@ -1401,6 +1471,10 @@
 "newsweek": [
 "news-politics"
 ],
+"newton": [
+"science-nature",
+"technology"
+],
 "nico": [
 "fashion-beauty",
 "photography"
@@ -1420,6 +1494,9 @@
 "nova": [
 "womens-interest",
 "fashion-beauty"
+],
+"novum": [
+"art-design"
 ],
 "novum-magazine": [
 "art-design"
@@ -1562,6 +1639,9 @@
 "pedal": [
 "sport-fitness"
 ],
+"people": [
+"celebrity-royalty"
+],
 "people-management": [
 "trade-professional"
 ],
@@ -1612,6 +1692,9 @@
 "pleasure-garden": [
 "home-garden"
 ],
+"pm": [
+"trade-professional"
+],
 "pollen": [
 "ideas-criticism",
 "art-design"
@@ -1631,6 +1714,10 @@
 "popular-science": [
 "science-nature",
 "technology"
+],
+"populous": [
+"sport-fitness",
+"architecture"
 ],
 "port": [
 "mens-interest",
@@ -1686,6 +1773,10 @@
 ],
 "que-pasa": [
 "news-politics"
+],
+"quite-lovely": [
+"photography",
+"adult"
 ],
 "racquet": [
 "sport-fitness"
@@ -1767,6 +1858,9 @@
 "russkiy-reporter": [
 "news-politics"
 ],
+"sabato": [
+"general-interest"
+],
 "san-antonio-current": [
 "news-politics",
 "general-interest"
@@ -1788,6 +1882,10 @@
 "schon": [
 "fashion-beauty",
 "art-design"
+],
+"scout-london": [
+"travel-outdoors",
+"food-drink"
 ],
 "seattle-met": [
 "general-interest"
@@ -1815,6 +1913,9 @@
 "shortlist": [
 "mens-interest"
 ],
+"shot-of-joy": [
+"general-interest"
+],
 "sibat": [
 "music"
 ],
@@ -1824,6 +1925,10 @@
 ],
 "signatures-magazine": [
 "art-design"
+],
+"silent-magazine": [
+"sport-fitness",
+"photography"
 ],
 "silky-way": [
 "travel-outdoors"
@@ -1920,6 +2025,10 @@
 "technology",
 "consumer-shopping"
 ],
+"style-magazine": [
+"mens-interest",
+"fashion-beauty"
+],
 "stylist": [
 "womens-interest",
 "fashion-beauty"
@@ -1938,6 +2047,9 @@
 "suddeutsche-zeitung-magazin-stil-leben": [
 "consumer-shopping",
 "fashion-beauty"
+],
+"sunday": [
+"general-interest"
 ],
 "super-paper": [
 "general-interest"
@@ -1962,6 +2074,9 @@
 "hunting-shooting-angling",
 "travel-outdoors"
 ],
+"tagesspiegel-berliner": [
+"general-interest"
+],
 "take-magazine": [
 "art-design"
 ],
@@ -1976,6 +2091,10 @@
 "fashion-beauty",
 "photography",
 "art-design"
+],
+"tanked-up": [
+"sport-fitness",
+"travel-outdoors"
 ],
 "tapas": [
 "food-drink"
@@ -2146,12 +2265,20 @@
 "news-politics",
 "general-interest"
 ],
+"the-quarterly": [
+"photography",
+"literature-fiction"
+],
 "the-real-deal": [
 "trade-professional",
 "business-finance"
 ],
 "the-red-bulletin": [
 "sport-fitness"
+],
+"the-reykjavik-grapevine": [
+"travel-outdoors",
+"music"
 ],
 "the-ride-journal": [
 "sport-fitness"
@@ -2338,6 +2465,10 @@
 "film-tv-radio",
 "trade-professional"
 ],
+"vega": [
+"food-drink",
+"fashion-beauty"
+],
 "velour": [
 "lgbtq",
 "art-design",
@@ -2375,6 +2506,9 @@
 ],
 "vman": [
 "mens-interest",
+"fashion-beauty"
+],
+"vogue-gioiello": [
 "fashion-beauty"
 ],
 "voice-university-of-la-verne": [
@@ -2428,6 +2562,10 @@
 "whats-on-dubai": [
 "travel-outdoors"
 ],
+"where2go": [
+"general-interest",
+"fashion-beauty"
+],
 "white-fungus": [
 "art-design",
 "music"
@@ -2459,6 +2597,10 @@
 "work": [
 "trade-professional"
 ],
+"woth": [
+"home-garden",
+"art-design"
+],
 "wsj-magazine": [
 "consumer-shopping",
 "fashion-beauty"
@@ -2469,6 +2611,9 @@
 ],
 "xlr8r": [
 "music"
+],
+"yes-and-no": [
+"art-design"
 ],
 "yoke-magazine": [
 "ideas-criticism"

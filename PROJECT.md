@@ -73,6 +73,7 @@
 - The home grid ends on a full row while "Show more" remains (`wwwroot/js/home-grid.js` hides the incomplete rows' cards, which lead the next batch). Deployed 2026-12-03 as `release-20261203T032112Z-24e3757c7efd`; see [verification and rollback](doc/release-home-grid-rows-2026-12-03.md).
 - The Firehose link moved from the home page into every site's footer, after Sitemap. Deployed 2026-12-03 as `release-20261203T033722Z-8ee40528f4d1`; see [verification and rollback](doc/release-firehose-footer-2026-12-03.md).
 - Category pages: `{{CategoryMembers}}` (renamed from `{{CategoryArticles}}`), `SkipLinked`, automatic pages for categories with members, and the missing-list save warning. Deployed 2026-12-03 as `release-20261203T064450Z-f512358d7f9d`, with two category pages and two help pages updated afterwards; see [verification and rollback](doc/release-category-pages-2026-12-03.md).
+- Topics: every English Magazedia article moved onto the home pill topics (genre categories replaced; writers' common prompt version 24), the home pills filter the grid (`/?category=`, in place with JavaScript), and a plain 404 page with one Create button. Deployed 2026-12-03 as `release-20261203T075229Z-3a174422f754`; see [verification and rollback](doc/release-topics-2026-12-03.md).
 
 ## HTTP 500 reporting
 
