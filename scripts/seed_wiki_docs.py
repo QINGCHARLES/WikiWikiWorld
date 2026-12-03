@@ -1067,7 +1067,7 @@ Place `{{Categories}}` at the very bottom of the article:
 
 ## Category Pages
 
-Every category has a page at `/category:<slug>`. Until someone writes it, the page lists the category's members automatically, with a **Write this page** link.
+A category's page is at `/category:<slug>`. Until someone writes it, a category that has members gets a page listing them automatically, with a **Write this page** link; a category nothing belongs to has no page until one is written.
 
 A written category page is an ordinary article of type **Category**. Write an introduction, headings, notes and footnotes as you like, and put `{{CategoryMembers}}` on a line of its own where the list of members belongs:
 
