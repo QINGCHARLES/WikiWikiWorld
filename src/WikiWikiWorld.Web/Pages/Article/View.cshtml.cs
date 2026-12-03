@@ -679,7 +679,7 @@ public sealed class ViewModel(
     /// <param name="Notes">Markdown source; blank clears the note.</param>
     /// <param name="CancellationToken">A cancellation token.</param>
     /// <returns>
-    /// Razor partials that refresh the menu with the new note and confirm it in the status line; a status message when the
+    /// Razor partials that refresh the menu with the new note and clear the status line; a status message when the
     /// note is too long or the bookmark was removed meanwhile. Non-Datastar callers are rejected without changing a note.
     /// </returns>
     public async Task<IActionResult> OnPostSetBookmarkNoteAsync([FromForm] int BookmarkId, [FromForm] string? Notes, CancellationToken CancellationToken)
@@ -697,9 +697,9 @@ public sealed class ViewModel(
         IReadOnlyList<BookmarkListMembership> Before = await BookmarkService.GetListMembershipsAsync(Current.CanonicalArticleId, CurrentUser.Id, CancellationToken);
         BookmarkListMembership? Target = Before.FirstOrDefault(l => l.BookmarkId == BookmarkId);
         bool Saved = Target is not null && await BookmarkService.SetBookmarkNotesAsync(BookmarkId, Notes, CurrentUser.Id, CancellationToken);
-        string Message = !Saved
-            ? SharedResource.Text("That bookmark was removed, so the note was not saved. Reload to see your lists.")
-            : string.IsNullOrWhiteSpace(Notes) ? SharedResource.Format("Note removed from {0}.", Target!.Name) : SharedResource.Format("Note saved to {0}.", Target!.Name);
+        // A saved note needs no confirmation: bookmark-notes.js reopens the menu, where it shows under its list.
+        string Message = Saved ? string.Empty
+            : SharedResource.Text("That bookmark was removed, so the note was not saved. Reload to see your lists.");
 
         return await BookmarkStateResultAsync(CurrentUser, Current, CancellationToken, Message);
     }

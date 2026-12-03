@@ -20,6 +20,7 @@ if (Dialog) {
 		const Notes = Button.dataset.notes ?? "";
 		const ListName = Button.dataset.listName ?? "";
 		Form.elements.BookmarkId.value = Button.dataset.bookmarkId;
+		Form.dataset.listId = Button.dataset.listId ?? "";
 		Dialog.querySelector("#article-note-eyebrow").textContent = ListName;
 		// The heading carries both translated labels (data-edit-text / data-add-text) from the server.
 		const Title = Dialog.querySelector("#article-note-title");
@@ -28,6 +29,7 @@ if (Dialog) {
 		Dialog.querySelector("[data-bookmark-note-delete]").hidden = !Notes.trim();
 		Text.value = Notes;
 		UpdateCount();
+		Dialog.returnValue = "";
 		const Menu = document.querySelector("#article-bookmark details");
 		if (Menu) Menu.open = false;
 		Dialog.showModal();
@@ -73,8 +75,22 @@ if (Dialog) {
 		Form.requestSubmit();
 	});
 
-	// Return focus to the menu trigger: the row button that opened the dialog is inside the now-closed menu.
-	Dialog.addEventListener("close", () => document.getElementById("article-bookmark-trigger")?.focus());
+	// After a save (the form closes the dialog with "saved"), reopen the menu so the note shows under its list, and focus
+	// that list's note button. Otherwise, or when the save left a status message (the bookmark was removed meanwhile),
+	// return focus to the menu trigger: the row button that opened the dialog is inside the closed menu.
+	Dialog.addEventListener("close", () => {
+		const Menu = document.querySelector("#article-bookmark > details");
+		const Status = document.getElementById("article-bookmark-status");
+		if (Dialog.returnValue === "saved" && Menu && !Status?.dataset.message) {
+			Menu.open = true;
+			const NoteButton = document.querySelector(`[data-bookmark-note][data-list-id="${CSS.escape(Form.dataset.listId ?? "")}"]`);
+			if (NoteButton) {
+				NoteButton.focus();
+				return;
+			}
+		}
+		document.getElementById("article-bookmark-trigger")?.focus();
+	});
 
 	// Invoker commands close the dialog natively; this covers browsers without them.
 	if (!("command" in HTMLButtonElement.prototype)) {

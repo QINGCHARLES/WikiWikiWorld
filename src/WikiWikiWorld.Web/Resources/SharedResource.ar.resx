@@ -728,9 +728,7 @@
   <data name="Not used" xml:space="preserve"><value>غير مستخدم</value></data>
   <data name="Note" xml:space="preserve"><value>ملاحظة</value></data>
   <data name="Note for {0}" xml:space="preserve"><value>ملاحظة على {0}</value></data>
-  <data name="Note removed from {0}." xml:space="preserve"><value>أُزيلت الملاحظة من {0}.</value></data>
   <data name="Note removed." xml:space="preserve"><value>أُزيلت الملاحظة.</value></data>
-  <data name="Note saved to {0}." xml:space="preserve"><value>حُفظت الملاحظة في {0}.</value></data>
   <data name="Note saved." xml:space="preserve"><value>حُفظت الملاحظة.</value></data>
   <data name="Note to the proposer (optional)" xml:space="preserve"><value>ملاحظة لصاحب الاقتراح (اختياري)</value></data>
   <data name="Note:" xml:space="preserve"><value>ملاحظة:</value></data>

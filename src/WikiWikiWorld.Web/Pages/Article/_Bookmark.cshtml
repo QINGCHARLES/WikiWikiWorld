@@ -47,13 +47,14 @@ else
 	</form>
 
 	@* One note dialog per page, outside the bookmark form so toggle responses (which patch the menu by id) never replace
-	   it. bookmark-notes.js fills it from the chosen row's note button; Save posts it through Datastar and the response
-	   refreshes the menu and status. Ctrl+Enter saves; Esc, Cancel or a backdrop click closes without saving. *@
+	   it. bookmark-notes.js fills it from the chosen row's note button; Save posts it through Datastar, the response
+	   refreshes the menu, and the menu reopens to show the note under its list. Ctrl+Enter saves; Esc, Cancel or a
+	   backdrop click closes without saving. *@
 	<dialog id="article-note-dialog" class="bookmark-dialog bookmark-note-dialog" aria-labelledby="article-note-title" closedby="any"
 		data-signals="{_noteError: ''}">
 		<form method="post" action="@($"{Model.ArticlePath}?handler=SetBookmarkNote")" asp-antiforgery="true"
 			data-indicator="_bookmarkPending" data-error-text="@L["Could not save the note. Check your connection and try again."]"
-			data-on:submit__prevent="$_noteError = ''; @@post(el.action, {contentType: 'form', retry: 'never', retryMaxCount: 0}).then(() => $_noteError || el.closest('dialog').close()).catch(() => { $_noteError = el.dataset.errorText })"
+			data-on:submit__prevent="$_noteError = ''; @@post(el.action, {contentType: 'form', retry: 'never', retryMaxCount: 0}).then(() => $_noteError || el.closest('dialog').close('saved')).catch(() => { $_noteError = el.dataset.errorText })"
 			data-on:datastar-fetch__document="if (evt.detail.el === el &amp;&amp; evt.detail.type === 'error') $_noteError = el.dataset.errorText">
 			<input type="hidden" name="BookmarkId" value="" />
 			<div class="bookmark-editor-context">
