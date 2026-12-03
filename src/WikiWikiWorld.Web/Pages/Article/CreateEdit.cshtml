@@ -87,14 +87,26 @@
 
 				@if (Model.UrlSlug?.StartsWith('@') != true)
 				{
-					<div>
-						<div class="md3-field md3-filled">
-							<input asp-for="UrlSlug" placeholder=" " pattern="[a-z0-9\-]+" />
-							<label asp-for="UrlSlug">@L["URL Slug"]</label>
-							<span class="md-line"></span>
+					@if (Model.UrlSlug?.StartsWith(WikiWikiWorld.Web.MarkdigExtensions.CategoryMembersExtension.SlugPrefix, StringComparison.OrdinalIgnoreCase) == true)
+					{
+						@* A category page's slug is the category's identity, which {{Category}} references point at, so it is not
+						   edited here; it can also hold a colon and non-Latin letters, which the ordinary slug pattern rejects. *@
+						<div>
+							<input type="hidden" asp-for="UrlSlug" />
+							<span class="form-help">@HL["Category page for {0}", UiFormat.Strong(Model.UrlSlug)]</span>
 						</div>
-						<span class="form-help">@L["Lowercase letters, numbers, and hyphens only"]</span>
-					</div>
+					}
+					else
+					{
+						<div>
+							<div class="md3-field md3-filled">
+								<input asp-for="UrlSlug" placeholder=" " pattern="[a-z0-9\-]+" />
+								<label asp-for="UrlSlug">@L["URL Slug"]</label>
+								<span class="md-line"></span>
+							</div>
+							<span class="form-help">@L["Lowercase letters, numbers, and hyphens only"]</span>
+						</div>
+					}
 
 					<div>
 						<div class="md3-field md3-filled">

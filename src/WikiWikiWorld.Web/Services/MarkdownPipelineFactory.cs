@@ -128,7 +128,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 			.Use(new HatnoteExtension())
 			.Use(RedirectExt)
 			.Use(CategoryExt)
-			.Use(new CategoryArticlesExtension())
+			.Use(new CategoryMembersExtension())
 			.Use(FootnoteExt)
 			.Use(CitationExt)
 			.Use(InfoboxExt)

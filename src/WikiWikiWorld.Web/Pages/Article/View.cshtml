@@ -108,7 +108,7 @@
 		}
 	</div>
 }
-else if(Model.DisplayedRevision is not null)
+else if(Model.DisplayedRevision is not null && !Model.IsAutomaticCategoryPage)
 {
 	<div class="editor-info">
 		@if (Model.RecentAuthors.Count > 0)
@@ -163,7 +163,15 @@ else if(Model.DisplayedRevision is not null)
 	</div>
 }
 
-@if (Model.DisplayedRevision is not null)
+@if (Model.IsAutomaticCategoryPage && Model.DisplayedRevision is not null)
+{
+	@* Nobody has written this category's page yet; it lists the members automatically until someone does. *@
+	<p class="revision-notice">
+		@L["Nobody has written this category page yet, so it lists the category's members automatically."]
+		<a href="@($"{ArticleUrlHelper.BuildArticlePath(Model.DisplayedRevision)}/edit")" rel="nofollow">@L["Write this page"]</a>
+	</p>
+}
+else if (Model.DisplayedRevision is not null)
 {
 	string? SourcePath = Model.RevisionSourcePath;
 	<div class="article-actions" role="toolbar" aria-label="@L["Article actions"]">

@@ -402,7 +402,7 @@ public sealed class RedirectTests : IDisposable
 		ArticleRenderer Renderer = new(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog);
 		ViewModel Viewer = new(Context, Resolver, Users, Renderer, Revisions, new(Context),
 			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context),
-				new(Options.Create(new FileStorageOptions()), NullLogger<PublicationShareImageCache>.Instance)))
+				new(Options.Create(new FileStorageOptions()), NullLogger<PublicationShareImageCache>.Instance)), Pipeline)
 		{ UrlSlug = Slug };
 		Viewer.PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() };
 		Viewer.TempData = new TempDataDictionary(Http, TempDataStore);

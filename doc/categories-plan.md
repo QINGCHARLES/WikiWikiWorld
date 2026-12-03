@@ -1,9 +1,29 @@
-# Categories: plan (draft for the owner, 2026-12-02)
+# Categories: plan (draft for the owner, 2026-12-02; updated 2026-12-03)
 
 Written overnight at the owner's request ("come up with a plan for how we do that, both code and content — should
 these categories be somewhat automated? can a user lay out a category into sections. should a category warn a user
-that not all the category items are linked from a category?"). Nothing here is built yet. Each decision at the end has
-a default, so work can start from the defaults if you agree.
+that not all the category items are linked from a category?"). Each decision at the end has a default, so work can
+start from the defaults if you agree.
+
+## Status (3 December 2026)
+
+Agreed with the owner on 3 December and built (see [category pages](category-members.md)):
+
+1. **A category page is an ordinary article.** Write anything on it; `{{CategoryMembers}}` (renamed from
+   `{{CategoryArticles}}`) lists the members, found by the page's own slug.
+2. **Automatic pages:** a category with members but no written page shows its members, titled with the label editors
+   use, with a "Write this page" link. Automatic pages are `noindex` until someone writes them (decided while building:
+   about half of all categories have one member).
+3. **"You forgot the list" save warning** on a category page with members and no marker.
+4. **`{{CategoryMembers SkipLinked}}`** lists only the members the page does not link anywhere, for sectioned pages.
+   The owner chose the name over "Unlisted" (which reads as "hidden") and "SkipAlreadyLinked" ("already" suggests
+   only links above the marker). It replaces the automatic "Other" section in sections 3 and 4 below: nothing is appended
+   to a written page, and notes beside entries are written on hand-listed links rather than with a note syntax.
+
+Also discussed: facet categories accept written pages like any category (intro, notes, sections, footnotes), but an
+editor never overrides facet membership on the page; a wrong membership is fixed in the member's data.
+
+Not built: `Filter=` and `GroupBy=` options, covers grid, topic vocabulary, facets, maintenance categories, migration.
 
 ## Where we are (live English Magazedia, 2 December 2026)
 
@@ -22,8 +42,8 @@ a default, so work can start from the defaults if you agree.
 
 What already works: `{{Category Label}}` / `{{Category Label|#|slug}}` in article text, immutable slugs
 ([category-slugs.md](category-slugs.md)), membership indexed on save into `ArticleCategoryMemberships`
-([category-membership-schema.md](category-membership-schema.md)), and `{{CategoryArticles}}` on a Category-type page,
-which lists members 100 per page ([category-articles.md](category-articles.md)).
+([category-membership-schema.md](category-membership-schema.md)), and `{{CategoryArticles}}` (now `{{CategoryMembers}}`) on a Category-type page,
+which lists members 100 per page ([category-members.md](category-members.md)).
 
 The three problems that matter most:
 
@@ -95,7 +115,9 @@ grid for publications and issues, the existing text list otherwise). When there 
 as now. A written category article replaces the automatic page and is where the introduction and sections go.
 
 This one change fixes the home pills and the 506 missing pages, and it is small: the route already exists; the
-fallback renders the existing `{{CategoryArticles}}` component.
+fallback renders the existing member list component.
+
+*Built 3 December as the text list only; the one-line description and covers grid are not built.*
 
 ## 3. Sections on a category page
 
@@ -108,16 +130,16 @@ The magazines that defined London's 1990s club scene.
 [i-D](/i-d), [The Face](/the-face) and [Dazed](/dazed) …
 
 ## Club and dance titles
-{{CategoryArticles Filter=Topic:Dance music}}
+{{CategoryMembers Filter=Topic:Dance music}}
 
 ## Everything else
-{{CategoryArticles Unlisted}}
+{{CategoryMembers SkipLinked}}
 ```
 
 Two ways to fill a section, both optional:
 
-- **By hand**, with ordinary links, when the order and selection are editorial.
-- **By filter**, `{{CategoryArticles Filter=…}}`, which lists the members that also have another category or facet
+- **By hand**, with ordinary links, when the order and selection are editorial. *Built.*
+- **By filter**, `{{CategoryMembers Filter=…}}` (*not built*), which lists the members that also have another category or facet
   (`Country:United Kingdom`, `Decade:1990s`, `Topic:Dance music`), so a big category can be split without curating
   hundreds of links. A `GroupBy=Decade` (or `Country`, `Publisher`, `Letter`) option makes one heading per value
   automatically.
@@ -125,6 +147,10 @@ Two ways to fill a section, both optional:
 ## 4. "Not every member is listed" warning
 
 Recommended: **never hide members, and tell editors.**
+
+*Decided 3 December: `{{CategoryMembers SkipLinked}}` lists the members the page does not link anywhere, and a category
+page with members but no marker gets a save warning. There is no automatic "Other" section; the two bullets below
+describe the original proposal, kept for the record.*
 
 - `{{CategoryArticles Unlisted}}` lists the members not linked or listed anywhere else on the page. If the written page
   has sections but no `Unlisted` marker, the renderer appends an "Other" section automatically, so readers always reach
@@ -152,11 +178,11 @@ Recommended: **never hide members, and tell editors.**
 
 | Phase | What | Size |
 | --- | --- | --- |
-| 1 | Automatic category pages when a category has members (fixes the 404s and the home pills) | small |
+| 1 | Automatic category pages when a category has members (fixes the 404s and the home pills). **Built 3 December**, with the `{{CategoryMembers}}` rename, `SkipLinked` and the missing-list warning | small |
 | 2 | Topic vocabulary file, save warning for unknown topics, pills read from it, parent/subtopic pills | medium |
 | 3 | Generated facet and maintenance memberships at save time (+ backfill command), editors-only maintenance | medium–large |
 | 4 | Migration script and dry run for the 508 existing categories | medium |
-| 5 | `{{CategoryArticles Filter=… / GroupBy=… / Unlisted}}`, automatic "Other", unlisted-members warning | medium |
+| 5 | `{{CategoryMembers Filter=… / GroupBy=…}}` (`SkipLinked` replaced `Unlisted` and the automatic "Other", and is built) | medium |
 | 6 | Covers grid for publication and issue members on category pages | small |
 
 Phase 1 is safe to ship alone and should go first. Phases 3 and 4 change what readers see on 600 articles, so they go
@@ -168,8 +194,8 @@ through a dry run and your review, like the issue titles.
 | --- | --- |
 | Three kinds (topics written, facets and maintenance generated) | Yes |
 | Top-level topics = the 46 home pills | Yes, as they are |
-| Automatic pages for every category with members | Yes, ship phase 1 next |
+| Automatic pages for every category with members | **Decided:** yes, built 3 December; unindexed until written |
 | Facet categories removed from article text once generated | Yes, after a dry run you review |
 | Maintenance categories hidden from readers | Yes |
-| Members never hidden on a sectioned page (automatic "Other") | Yes |
+| Members never hidden on a sectioned page | **Decided:** `{{CategoryMembers SkipLinked}}` plus a missing-list save warning, not an automatic "Other" |
 | Bot stops adding facet categories | From the next prompt change |

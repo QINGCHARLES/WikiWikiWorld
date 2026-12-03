@@ -14,7 +14,8 @@ namespace WikiWikiWorld.Web.Services;
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
 /// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>) and carousel covers with no alt text
-/// (<see cref="CoverCarouselExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
+/// (<see cref="CoverCarouselExtension.FindProblems"/>), and <c>{{CategoryMembers}}</c> markers that show as text or
+/// repeat (<see cref="CategoryMembersExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
 /// (<see cref="FindMediaWikiSyntax"/>), layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
 /// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
 /// email addresses (which
@@ -64,6 +65,7 @@ public static partial class ArticleSaveWarnings
 
 		string Current = new(Prose);
 		Warnings.AddRange(FindLayoutProblems(Current, Text, IssueChecks));
+		Warnings.AddRange(CategoryMembersExtension.FindProblems(Current, Text, Document.Descendants<CategoryMembersBlock>().Count()));
 		foreach (string Marker in AddressDirectiveMarkers) MaskDirectives(Prose, Current, Marker);
 
 		Current = new string(Prose);

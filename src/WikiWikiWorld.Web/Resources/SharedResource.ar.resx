@@ -52,6 +52,9 @@
   <data name="Add Domain Redirect" xml:space="preserve"><value>إضافة تحويل نطاق</value></data>
   <data name="Add download" xml:space="preserve"><value>إضافة تنزيل</value></data>
   <data name="Add note" xml:space="preserve"><value>إضافة ملاحظة</value></data>
+  <data name="Category page for {0}" xml:space="preserve"><value>صفحة التصنيف {0}</value></data>
+  <data name="Nobody has written this category page yet, so it lists the category's members automatically." xml:space="preserve"><value>لم يكتب أحد صفحة هذا التصنيف بعد، لذا تعرض أعضاء التصنيف تلقائيًا.</value></data>
+  <data name="Write this page" xml:space="preserve"><value>اكتب هذه الصفحة</value></data>
   <data name="adding missing information" xml:space="preserve"><value>إضافة المعلومات الناقصة</value></data>
   <data name="Address" xml:space="preserve"><value>العنوان</value></data>
   <data name="Admin" xml:space="preserve"><value>الإدارة</value></data>
@@ -1372,7 +1375,7 @@
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — نقاش</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0} و{1}</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
-  <data name="{{CategoryArticles}} is available on category articles." xml:space="preserve"><value>يعمل {{CategoryArticles}} في مقالات التصنيفات فقط.</value></data>
+  <data name="{{CategoryMembers}} is available on category articles." xml:space="preserve"><value>يعمل {{CategoryMembers}} في مقالات التصنيفات فقط.</value></data>
   <data name="“{0}” is already linked as the {1} version." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بوصفها النسخة {1}.</value></data>
   <data name="“{0}” is already linked to other languages ({1}). Remove those links first, or use Add a language to merge the two groups." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بلغات أخرى ({1}). أزل تلك الروابط أولًا، أو استخدم «إضافة لغة» لدمج المجموعتين.</value></data>
   <data name="“{0}” is already linked to other languages. Linking will merge the two groups." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بلغات أخرى. سيؤدي الربط إلى دمج المجموعتين.</value></data>

@@ -20,6 +20,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="ArticleRevisionService">The article revision service.</param>
 /// <param name="BookmarkService">The bookmark service.</param>
 /// <param name="PublicationHeadBuilder">Builds catalogue metadata for current publication articles.</param>
+/// <param name="MarkdownPipelineFactory">The article pipeline, for reading a category's label from its members.</param>
 public sealed class ViewModel(
     WikiWikiWorldDbContext Context,
     SiteResolverService SiteResolverService,
@@ -27,8 +28,34 @@ public sealed class ViewModel(
     IArticleRenderer ArticleRenderer,
     ArticleRevisionService ArticleRevisionService,
     BookmarkService BookmarkService,
-    PublicationHeadBuilder PublicationHeadBuilder) : BasePageModel(SiteResolverService)
+    PublicationHeadBuilder PublicationHeadBuilder,
+    IMarkdownPipelineFactory MarkdownPipelineFactory) : BasePageModel(SiteResolverService)
 {
+	/// <summary>
+	/// Gets whether this is a category's automatic page: nobody has written <c>/category:&lt;slug&gt;</c>, but articles
+	/// belong to the category, so the page lists them (<see cref="CategoryMembersExtension.BuildAutomaticPage"/>). It has
+	/// no history, authors, discussion or bookmarks, offers a link to write the page instead of Edit, and is not indexed.
+	/// </summary>
+	public bool IsAutomaticCategoryPage { get; private set; }
+
+	/// <summary>
+	/// Builds the automatic page for a missing <c>category:</c> slug whose category has members on this site and language.
+	/// </summary>
+	/// <param name="LookupUrlSlug">The requested slug, already normalized for lookup.</param>
+	/// <param name="CancellationToken">Request cancellation.</param>
+	/// <returns>A task whose result is the unsaved page titled with the category's label, or <see langword="null"/> when
+	/// the slug is not a category's or nothing belongs to the category, which stays a 404.</returns>
+	private async Task<ArticleRevision?> BuildAutomaticCategoryPageAsync(string LookupUrlSlug, CancellationToken CancellationToken)
+	{
+		if (!LookupUrlSlug.StartsWith(CategoryMembersExtension.SlugPrefix, StringComparison.OrdinalIgnoreCase)) return null;
+		string CategorySlug = CategoryMembersExtension.CategorySlugOf(LookupUrlSlug);
+		if (CategorySlug.Length == 0
+			|| await CategoryMembersExtension.CountMembersAsync(Context, CategorySlug, SiteId, Culture, CancellationToken) == 0) return null;
+		string Label = await CategoryMembersExtension.FindLabelAsync(Context, MarkdownPipelineFactory.GetPipeline(), CategorySlug,
+			SiteId, Culture, CancellationToken);
+		return CategoryMembersExtension.BuildAutomaticPage(LookupUrlSlug, Label, SiteId, Culture);
+	}
+
 	/// <summary>Gets the hero's image description, or an empty value for decorative artwork.</summary>
 	public string HeaderImageAltText { get; private set; } = string.Empty;
 
@@ -385,7 +412,16 @@ public sealed class ViewModel(
                     return Redirect(ArticleUrlHelper.BuildArticlePath(RenamedArticle));
                 }
 
-                return NotFound();
+                if (string.IsNullOrWhiteSpace(Revision) && await BuildAutomaticCategoryPageAsync(UrlSlug, CancellationToken) is { } AutomaticPage)
+                {
+                    DisplayedRevision = AutomaticPage;
+                    IsAutomaticCategoryPage = true;
+                    IsViewingCurrentRevision = true;
+                }
+                else
+                {
+                    return NotFound();
+                }
             }
         }
 
@@ -423,10 +459,18 @@ public sealed class ViewModel(
 
         // Fetch recent authors (username and profile pic GUID) for this article.
         DateTimeOffset? MaxRevisionDate = IsViewingCurrentRevision ? null : DisplayedRevision.DateCreated;
-        RecentAuthors = await ArticleRevisionService.GetRecentAuthorsAsync(DisplayedRevision.CanonicalArticleId, MaxRevisionDate, CancellationToken);
-		ThreadCount = await ArticleRevisionService.GetThreadCountAsync(DisplayedRevision.CanonicalArticleId, CancellationToken);
+        if (!IsAutomaticCategoryPage)
+        {
+            RecentAuthors = await ArticleRevisionService.GetRecentAuthorsAsync(DisplayedRevision.CanonicalArticleId, MaxRevisionDate, CancellationToken);
+            ThreadCount = await ArticleRevisionService.GetThreadCountAsync(DisplayedRevision.CanonicalArticleId, CancellationToken);
+        }
 
-        if (IsPriorRevision)
+        if (IsAutomaticCategoryPage)
+        {
+            // A bare generated list, often of one member: search engines index a category once someone writes its page.
+            AllowSearchEngineIndexingOfPage = false;
+        }
+        else if (IsPriorRevision)
         {
             HasTitleChanged = DisplayedRevision?.Title != CurrentRevision?.Title;
             HasUrlSlugChanged = DisplayedRevision?.UrlSlug != CurrentRevision?.UrlSlug;

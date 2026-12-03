@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Services;
+using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Pages.Article;
 
@@ -130,7 +131,11 @@ public sealed class CreateEditModel(
     /// </summary>
     public bool HasExistingFile => ExistingFileRevision is not null;
 
-	/// <summary>Loads an existing article for editing or offers creation of the authenticated owner's missing user page.</summary>
+	/// <summary>
+	/// Loads an existing article for editing, offers creation of the authenticated owner's missing user page, or starts a
+	/// missing category page (a <c>category:</c> slug) as a Category article titled with the category's label and listing
+	/// its members with <c>{{CategoryMembers}}</c>.
+	/// </summary>
 	/// <param name="CancellationToken">Cancels article lookup and edit-state loading.</param>
 	/// <returns>The editor, a canonical redirect, or an authentication/ownership/missing-article response.</returns>
 	public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken = default)
@@ -145,6 +150,17 @@ public sealed class CreateEditModel(
 		ArticleRevision? CurrentArticle = await Context.ArticleRevisions.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 		if (CurrentArticle is null)
 		{
+			// "Write this page" on a category's automatic page: start a Category page that already lists the members.
+			if (UrlSlug.StartsWith(CategoryMembersExtension.SlugPrefix, StringComparison.OrdinalIgnoreCase)
+				&& CategoryMembersExtension.CategorySlugOf(UrlSlug) is { Length: > 0 } CategorySlug)
+			{
+				ModelState.Remove(nameof(UrlSlug));
+				Title = await CategoryMembersExtension.FindLabelAsync(Context, MarkdownPipelineFactory.GetPipeline(), CategorySlug,
+					SiteId, Culture, CancellationToken);
+				SelectedType = ArticleType.Category;
+				ArticleText = CategoryMembersExtension.Marker + "\n";
+				return Page();
+			}
 			if (!UrlSlug.StartsWith('@')) return NotFound("Article not found.");
 			User? CurrentUser = await UserManager.GetUserAsync(User);
 			if (CurrentUser?.UserName is not string UserName) return Challenge();
@@ -273,7 +289,7 @@ public sealed class CreateEditModel(
     /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.FindInIssueTitle"/>,
     /// <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> or <see cref="ArticleSaveWarnings.Find"/> reports problems
     /// (an issue title off the house convention, Markdown emphasis in the display title, infobox errors, email
-    /// addresses, raw YouTube addresses), they are left in
+    /// addresses, raw YouTube addresses, a category page that does not list its members), they are left in
     /// <see cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel.TempData"/> so the article page shows them, once, to
     /// the editor who saved. Problems never block the save.
     /// </summary>
@@ -289,7 +305,9 @@ public sealed class CreateEditModel(
             .. IsArticle ? ArticleSaveWarnings.FindInIssueTitle(Title, ArticleText, Publication?.IssueNumbering) : [],
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication) : [],
-            .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle)
+            .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
+            .. await CategoryMembersExtension.FindPlacementProblemsAsync(ArticleText, SelectedType, UrlSlug, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken)
         ];
         if (Problems.Count > 0)
         {

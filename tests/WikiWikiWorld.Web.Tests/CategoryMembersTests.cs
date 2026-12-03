@@ -13,19 +13,19 @@ using Xunit;
 namespace WikiWikiWorld.Web.Tests;
 
 /// <summary>Verifies category listing SQL and production rendering against SQLite.</summary>
-public sealed class CategoryArticlesTests
+public sealed class CategoryMembersTests
 {
 	/// <summary>Checks standalone syntax while preserving malformed directives and code examples.</summary>
 	[Theory]
-	[InlineData("{{CategoryArticles}}", 1)]
-	[InlineData("{{CategoryArticles}} trailing text", 0)]
-	[InlineData("`{{CategoryArticles}}`", 0)]
-	[InlineData("```\n{{CategoryArticles}}\n```", 0)]
-	[InlineData("    {{CategoryArticles}}", 0)]
+	[InlineData("{{CategoryMembers}}", 1)]
+	[InlineData("{{CategoryMembers}} trailing text", 0)]
+	[InlineData("`{{CategoryMembers}}`", 0)]
+	[InlineData("```\n{{CategoryMembers}}\n```", 0)]
+	[InlineData("    {{CategoryMembers}}", 0)]
 	public void ParsesOnlyStandaloneMarker(string Source, int Expected)
 	{
 		MarkdownDocument Document = Markdown.Parse(Source, new MarkdownPipelineFactory(new TrustedLinkDomainList()).GetPipeline());
-		Assert.Equal(Expected, Document.Descendants<CategoryArticlesBlock>().Count());
+		Assert.Equal(Expected, Document.Descendants<CategoryMembersBlock>().Count());
 	}
 
 	/// <summary>Proves bounded paging, deterministic order, scope filtering, escaping, and live membership changes.</summary>
@@ -62,7 +62,7 @@ public sealed class CategoryArticlesTests
 		await Context.SaveChangesAsync();
 		ArticleRevision Category = CreateRevision("category:fashion", "Unrelated display name") with
 		{
-			Type = ArticleType.Category, Text = "{{CategoryArticles}}"
+			Type = ArticleType.Category, Text = "{{CategoryMembers}}"
 		};
 		ArticleRenderer Renderer = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), Options.Create(new SiteConfiguration()), TestInfoboxSchemas.Catalog);
 		string First = (await Renderer.RenderAsync(Category, 1, "en", "/edit", CancellationToken.None)).Html;
@@ -91,7 +91,7 @@ public sealed class CategoryArticlesTests
 		await Connection.OpenAsync();
 		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
 		ArticleRenderer Renderer = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), Options.Create(new SiteConfiguration()), TestInfoboxSchemas.Catalog);
-		Assert.Contains("available on category articles", (await Renderer.RenderAsync(CreateRevision("plain", "Plain") with { Text = "{{CategoryArticles}}" }, 1, "en", "/edit", CancellationToken.None)).Html);
+		Assert.Contains("available on category articles", (await Renderer.RenderAsync(CreateRevision("plain", "Plain") with { Text = "{{CategoryMembers}}" }, 1, "en", "/edit", CancellationToken.None)).Html);
 		Assert.Contains("Ordinary text", (await Renderer.RenderAsync(CreateRevision("category:plain", "Plain") with { Type = ArticleType.Category }, 1, "en", "/edit", CancellationToken.None)).Html);
 	}
 

@@ -1,7 +1,7 @@
 # Category membership schema
 
 Storage, EF mapping, application save-time indexing, the backfill command, and
-`{{CategoryArticles}}` rendering are implemented. See [authoring and pagination](category-articles.md).
+`{{CategoryMembers}}` rendering (formerly `{{CategoryArticles}}`) are implemented. See [category pages](category-members.md).
 
 `ArticleCategoryMemberships` stores `ArticleRevisionId` (INTEGER, required) and
 `CategorySlug` (TEXT, required). The primary key is `(ArticleRevisionId, CategorySlug)`;

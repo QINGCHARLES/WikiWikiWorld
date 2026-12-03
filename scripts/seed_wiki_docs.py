@@ -193,7 +193,7 @@ Directives for wiki organization and references:
 * [**Redirects** `{{Redirect}}`](/wiki:redirects) — Forwards an alternate title or earlier publication name (`Redirect` article type) to a canonical article.
 * [**Footnotes** `{{Footnote}}` / `{{Footnotes}}`](/wiki:footnotes) — Inline numeric superscript notes and collected notes list.
 * [**Citations & Bibliography** `{{Citation}}` / `{{Citations}}`](/wiki:citations) — Bibliographic references (`†N`) and aggregated bibliography.
-* [**Categories** `{{Category}}` / `{{Categories}}`](/wiki:categories) — Article topic tags and category navigation button bar.
+* [**Categories** `{{Category}}` / `{{Categories}}` / `{{CategoryMembers}}`](/wiki:categories) — Article topic tags, the category navigation button bar, and category pages.
 
 ---
 
@@ -1039,7 +1039,7 @@ A long bibliography opens folded on the article page, with a **Show all citation
         "slug": "wiki:categories",
         "title": "Wiki: Categories Directive",
         "display_title": "Wiki: Categories Directive",
-        "text": """The `{{Category}}` and `{{Categories}}` directives manage article categorization and render a bottom category navigation button bar.
+        "text": """The `{{Category}}` and `{{Categories}}` directives manage article categorization and render a bottom category navigation button bar. A category's own page lists its members with `{{CategoryMembers}}`.
 
 ## Syntax
 
@@ -1063,7 +1063,38 @@ Place `{{Categories}}` at the very bottom of the article:
 
 * **Silent Inline Markers:** `{{Category ...}}` produces no direct inline output where it is written; it registers the article in the specified category.
 * **Styled Category Buttons:** `{{Categories}}` aggregates all tags and outputs a list of button badges linking to `/category:<slug>` (e.g. `/category:technology-magazines`).
-* **Slug Generation:** Category names are trimmed, lowercased, and converted to kebab-case (spaces replaced by hyphens).
+* **Slug Generation:** Category names are trimmed, lowercased, and converted to kebab-case (spaces replaced by hyphens, punctuation removed). To keep a category's address when you change its name, give the slug explicitly: `{{Category Fashion periodicals|#|fashion-magazines}}`.
+
+## Category Pages
+
+Every category has a page at `/category:<slug>`. Until someone writes it, the page lists the category's members automatically, with a **Write this page** link.
+
+A written category page is an ordinary article of type **Category**. Write an introduction, headings, notes and footnotes as you like, and put `{{CategoryMembers}}` on a line of its own where the list of members belongs:
+
+```markdown
+Fashion magazines cover clothing, beauty and the people who make them.
+
+{{CategoryMembers}}
+```
+
+### Sections
+
+To group members, list some by hand with ordinary links, adding a note after any of them, and finish with `{{CategoryMembers SkipLinked}}`. It lists only the members the page does not already link, so nobody appears twice:
+
+```markdown
+## The style press
+
+- [i-D](/i-d), which started as a stapled fanzine in 1980
+- [The Face](/the-face)
+
+## Everything else
+
+{{CategoryMembers SkipLinked}}
+```
+
+* **What counts as linked:** an ordinary link such as `[i-D](/i-d)` anywhere on the page, above or below the list. A name mentioned without a link does not count.
+* **Headings:** `{{CategoryMembers}}` prints its own "Articles in this category" heading; `{{CategoryMembers SkipLinked}}` prints none, so write your own above it.
+* **One list per page.** Saving warns about a second list, a misspelt option, the old name `{{CategoryArticles}}`, and a category page that does not list its members at all.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

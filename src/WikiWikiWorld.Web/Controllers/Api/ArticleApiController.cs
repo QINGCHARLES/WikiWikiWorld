@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using WikiWikiWorld.Web.Services;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Controllers.Api;
  
@@ -166,7 +167,7 @@ public class ArticleApiController(
             return BadRequest(Ex.Message);
         }
 
-        return Ok(new ArticleSaveResult("Article revision updated successfully.", await FindSaveWarningsAsync(Model.Title, Model.Text, Model.DisplayTitle, Model.Type, SiteId, CancellationToken)));
+        return Ok(new ArticleSaveResult("Article revision updated successfully.", await FindSaveWarningsAsync(Model.Title, Model.Text, Model.DisplayTitle, Model.Type, TargetUrlSlug, SiteId, Culture, CancellationToken)));
     }
 
     /// <summary>
@@ -351,7 +352,7 @@ public class ArticleApiController(
                     // The article is committed and the staged file is recoverable, so this
                     // is a success: startup recovery finalizes the file. Reporting an error
                     // here would invite a duplicate-create retry.
-                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, SiteId, CancellationToken)));
+                    return Ok(new ArticleSaveResult("Article created successfully. The uploaded file is awaiting filesystem recovery.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, UrlSlug, SiteId, Culture, CancellationToken)));
                 }
             }
         }
@@ -366,7 +367,7 @@ public class ArticleApiController(
             throw;
         }
 
-        return Ok(new ArticleSaveResult("Article created successfully.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, SiteId, CancellationToken)));
+        return Ok(new ArticleSaveResult("Article created successfully.", await FindSaveWarningsAsync(Title, Text, DisplayTitle, Type, UrlSlug, SiteId, Culture, CancellationToken)));
     }
 
     /// <summary>
@@ -465,18 +466,22 @@ public class ArticleApiController(
     /// Lists what the author should fix in the saved title, display title and text (see
     /// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>, <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> and
     /// <see cref="ArticleSaveWarnings.Find"/>), so API authors such as agents learn about an issue title that breaks the
-    /// house convention, Markdown emphasis in the display title, a misspelt infobox key, an email address or a raw
-    /// YouTube address. Runs after the save succeeds and never blocks it.
+    /// house convention, Markdown emphasis in the display title, a misspelt infobox key, an email address, a raw
+    /// YouTube address, or a category page that does not list its members
+    /// (<see cref="CategoryMembersExtension.FindPlacementProblemsAsync"/>). Runs after the save succeeds and never blocks it.
     /// </summary>
     /// <param name="Title">The title that was saved.</param>
     /// <param name="Text">The text that was saved.</param>
     /// <param name="DisplayTitle">The display title that was saved, if any.</param>
     /// <param name="Type">The saved article's type. Issue-article checks apply only to ordinary articles: a cover File
     /// article carries an issue Eyebrow, but its title ("Cover of …") and text follow other rules.</param>
+    /// <param name="UrlSlug">The saved article's slug, which names the category a category page lists.</param>
     /// <param name="SiteId">The site the article belongs to.</param>
-    /// <param name="CancellationToken">The cancellation token, for reading the issue's publication.</param>
+    /// <param name="Culture">The saved article's language, for counting a category's members.</param>
+    /// <param name="CancellationToken">The cancellation token, for reading the issue's publication and counting members.</param>
     /// <returns>The warnings found, title and display-title warnings first; empty when there are none.</returns>
-    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, ArticleType Type, int SiteId, CancellationToken CancellationToken)
+    private async Task<IReadOnlyList<string>> FindSaveWarningsAsync(string? Title, string? Text, string? DisplayTitle, ArticleType Type,
+        string UrlSlug, int SiteId, string Culture, CancellationToken CancellationToken)
     {
         bool IsArticle = Type == ArticleType.Article;
         IssuePublication? Publication = IsArticle ? await ArticleRevisionService.FindIssuePublicationAsync(Title, Text, CancellationToken) : null;
@@ -485,7 +490,9 @@ public class ArticleApiController(
             .. IsArticle ? ArticleSaveWarnings.FindInIssueTitle(Title, Text, Publication?.IssueNumbering) : [],
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication) : [],
-            .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle)
+            .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
+            .. await CategoryMembersExtension.FindPlacementProblemsAsync(Text, Type, UrlSlug, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken)
         ];
     }
 }

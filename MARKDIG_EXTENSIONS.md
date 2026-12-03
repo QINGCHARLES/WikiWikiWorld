@@ -50,6 +50,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `Footnote` / `Footnotes` | `FootnoteExtension` | Inline + block | Inline notes and collected note list |
 | `Citation` / `Citations` | `CitationExtension` | Inline + block | Bibliographic references and bibliography |
 | `Category` / `Categories` | `CategoryExtension` | Inline + block | Article categories and category link list |
+| `CategoryMembers` | `CategoryMembersExtension` | Block | On a category page, the list of the category's members |
 | `Infobox` (legacy `PublicationIssueInfobox`) | `InfoboxExtension` | Container block | Facts box whose fields, order and labels come from the site's infobox schema |
 | `CoverGrid` | `CoverGridExtension` | Container block | Grid of publication issue covers |
 | `CoverCarousel` | `CoverCarouselExtension` | Container block | Standalone cover carousel |
@@ -427,6 +428,33 @@ The publication began in 1993.{{Citation author=Smith, Jane |#| author=Doe, John
 - Links use `/category:<slug>`.
 - Every `Categories` block renders all its categories as one list of pills, the same size as the site's other list pills such as the show-more button. A list taller than about three rows is clipped to two and a half with a fade, and a "Show all categories" button below opens it, the same treatment as a long citation list (`wwwroot/js/article-view.js`); keyboard focus reaching the clipped part also opens it. Without JavaScript, and in print, every category shows. Normally use one block.
 
+### `CategoryMembers`
+
+On a category page (Type: Category, slug `category:<slug>`), lists the articles that belong to that category, found
+by the page's own slug. The page is otherwise an ordinary article: write an introduction, headings and notes around it.
+
+```markdown
+Fashion magazines cover clothing, beauty and the people who make them.
+
+{{CategoryMembers}}
+```
+
+| Form | Lists | Heading |
+| --- | --- | --- |
+| `{{CategoryMembers}}` | Every member | Prints "Articles in this category" |
+| `{{CategoryMembers SkipLinked}}` | Only members the page does not link anywhere with an ordinary root-relative Markdown link | None; write your own, such as "Everything else" |
+
+- The marker must be on a line of its own. Use one per page: hand-list members in sections with ordinary links, notes
+  and all, then finish with `{{CategoryMembers SkipLinked}}`.
+- 100 members per page, paged with `?CategoryPage=N`; the list is always current.
+- A category with members but no written page shows an automatic, unindexed page whose text is `{{CategoryMembers}}`,
+  with a "Write this page" link.
+- Formerly `{{CategoryArticles}}`, which now shows as text and gets a save warning.
+- Save warnings cover the old name, unknown options, a marker inside a sentence, two lists on a page, the marker on a
+  page that is not a category page, and a category page with members but no list.
+
+Full rules, including what counts as a link: [doc/category-members.md](doc/category-members.md).
+
 ## Container directives
 
 Container directives may be written on one line, but the multi-line forms are easier to maintain.
@@ -590,6 +618,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - on an issue article, a `{{DownloadsBox}}`, `{{CoverCarousel}}` or infobox before the lead's first paragraph (only the top lines, such as `{{ShortDescription}}` and `{{Eyebrow}}`, belong above it), and an issue article with no `{{Citation}}` or `{{Source}}` at all;
 - a `{{CoverCarousel}}` property other than `CoverImage`, `AltText` or `Caption` (such as `Cover=`), which the carousel ignores;
 - a `{{CoverCarousel}}` cover with no `AltText`;
+- `{{CategoryMembers}}` problems ([category pages](doc/category-members.md#save-warnings)): the old `{{CategoryArticles}}` name, an option other than `SkipLinked`, the marker inside a sentence (each shows as text), more than one list on a page, the marker on a page that is not a category page, and a category page whose category has members but which lists none of them (no line number);
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;
 - `{{Image}}` directives with unknown properties, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Size` combined with `full`/`breakout`/`max`, or `CaptionPosition=top` without `Caption`;

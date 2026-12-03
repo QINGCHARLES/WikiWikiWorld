@@ -123,7 +123,7 @@
 
 ## Category membership storage
 
-- Schema, EF mapping, save-time indexing, the `backfill-categories` maintenance command, and `{{CategoryArticles}}` are implemented for revision-owned `ArticleCategoryMemberships`. Category slugs are immutable identities, independent of display names. The listing uses indexed membership lookups with 100 links per page. External SQL writers bypass indexing and require a subsequent backfill. See [category list authoring](doc/category-articles.md).
+- Schema, EF mapping, save-time indexing, the `backfill-categories` maintenance command, and `{{CategoryMembers}}` (formerly `{{CategoryArticles}}`; `SkipLinked` lists only members the page does not link) are implemented for revision-owned `ArticleCategoryMemberships`. Category slugs are immutable identities, independent of display names. The listing uses indexed membership lookups with 100 links per page. A category with members but no written page shows an automatic, unindexed page that lists them. External SQL writers bypass indexing and require a subsequent backfill. See [category pages](doc/category-members.md) and the [categories plan](doc/categories-plan.md).
 - Existing databases require an explicitly applied additive SQL script; there are no automatic startup migrations. See [schema, application and verification procedure](doc/category-membership-schema.md).
 
 ## Article languages
