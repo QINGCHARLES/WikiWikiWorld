@@ -67,6 +67,7 @@
 - Saves warn about MediaWiki markup (`[[Title|slug]]` links, `== Heading ==`, `''italic''`), CoverCarousel covers with no `AltText`, side boxes above an issue article's first paragraph, issue articles with no citations, and an infobox `Issue` that differs from the title's designation. Common prompt 23 forbids MediaWiki markup outright. Deployed 2026-12-02 as `release-20261202T221221Z-da9cf636840a`, replaced 8 minutes later by `release-20261202T222007Z-a65cbe6f6cbf` (no issue checks on cover File articles), after MaggieTheBot wrote MediaWiki markup into every new issue article from about 19:40 UTC; see [verification and rollback](doc/release-mediawiki-warnings-2026-12-02.md).
 - `PUT api/article/{slug}` returns 400, not 500, for a blank `Title`, `Text` or `RevisionReason`, as POST already did. Deployed 2026-12-02 as `release-20261202T224354Z-78f98e14b7be`; see [verification and rollback](doc/release-put-blank-fields-2026-12-02.md).
 - The bookmark lists menu marks a saved list only by its filled bookmark icon; the duplicate trailing checkmark is gone. Deployed 2026-12-03 as `release-20261203T000812Z-2d55b78a3b90`; see [verification and rollback](doc/release-bookmark-menu-check-2026-12-03.md).
+- Saving a bookmark note on the article page reopens the lists menu with the note under its list, instead of a lingering "Note saved" toast, and the icon lines up with the list name. Deployed 2026-12-03 as `release-20261203T005727Z-8897540944a3`; see [verification and rollback](doc/release-bookmark-note-menu-2026-12-03.md).
 
 ## HTTP 500 reporting
 
