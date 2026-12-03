@@ -52,7 +52,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `Category` / `Categories` | `CategoryExtension` | Inline + block | Article categories and category link list |
 | `CategoryMembers` | `CategoryMembersExtension` | Block | On a category page, the list of the category's members |
 | `Infobox` (legacy `PublicationIssueInfobox`) | `InfoboxExtension` | Container block | Facts box whose fields, order and labels come from the site's infobox schema |
-| `CoverGrid` | `CoverGridExtension` | Container block | Grid of publication issue covers |
+| `CoverGrid` | `CoverGridExtension` | Container block | Publication issue grid with linked covers and placeholders |
 | `CoverCarousel` | `CoverCarouselExtension` | Container block | Standalone cover carousel |
 | `Timeline` | `TimelineExtension` | Container block | Chronological milestone list |
 | `IssueCredits` | `IssueCreditsExtension` | Container block | Featured and collapsible contributor groups |
@@ -546,6 +546,8 @@ Title=Issue 4
 - `Title=` supplies a plain-text caption and overrides the article title in the grid when both are present.
 - `CoverImage=` points directly to a file article, optionally using the `file:` prefix. An explicit cover takes precedence over the article's cover. If there is no issue article, a resolved cover links to its file article and uses its title when no caption was supplied.
 - A tile whose cover cannot be resolved shows **Cover unavailable**. It links to the issue article if one exists. A title alone creates an unlinked placeholder, even if the grid contains no covers.
+
+When publishing an issue, add its current slug to the publication's grid or start an `## Issue covers` section if the publication has no suitable issue heading or grid. If the issue already has a title-only or cover-only entry, put the slug and `|#|` at the start of that entry. Check the rendered tile on the publication article, including when the issue has no cover. See the [CoverGrid authoring guide](https://en.magazedia.com/wiki:cover-grid) and [issue publishing workflow](prompts/magazedia-issue.md#update-the-publications-covergrid).
 
 ### `CoverCarousel`
 

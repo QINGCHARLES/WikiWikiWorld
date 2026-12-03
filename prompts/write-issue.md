@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 5, 3 December 2026. How an agent in Antigravity renders, inspects, checks and publishes an issue article. The article rules are in `magazedia-common.md` and `magazedia-issue.md`; this file points to their sections instead of restating them, so follow the sections it names. This is procedure metadata, not article text.
+Version 6, 3 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -33,7 +33,7 @@ Before reading the issue, open the front cover and one interior page with photog
 
 1. View the front and back covers, any spine or gatefold, every contents page, the masthead, colophon or imprint, and any editor's letter. Cross-check the user's metadata against them (issue prompt, section 2, "Establish identity").
 2. Stop and ask before drafting when the critical input exception applies (issue prompt, section 1). Keep `.local/issue-work/<run-id>/` so you need not render again after the user replies. Do not stop for optional details that are merely absent (same section).
-3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. Take five things from it:
+3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. If the result is a redirect, follow it to the current publication article. Record its slug for the grid update in step 8.9, then take these five things from it:
    - its exact `Title`, which begins the issue title (issue prompt, section 2);
    - its `DisplayTitle`, which supplies the publication name, edition lines, and any candidate logo (issue prompt, section 2, "Logo");
    - its Eyebrow, which decides the issue Eyebrow: `ZINE` gives `ZINEISSUE` (common rules, section 7);
@@ -44,6 +44,7 @@ Before reading the issue, open the front cover and one interior page with photog
 4. Choose the issue title and slug (issue prompt, section 2) with `python scripts/issue_titles.py "<publication Title>" "<designation as printed>" --country "<Country>" --display "<publication heading chosen for this issue>"` (adding `--numbering "<IssueNumbering>"` when the publication has one), which also prints the display title. Choose the heading with issue prompt section 2, "Logo", and pass it with real line breaks. Settle every problem the script lists before going on. Then `GET api/article/<issue-slug>`:
    - **404:** you will create the article in step 8.
    - **200, and the user asked to update or rewrite this article:** you will update it in step 8. Read its current text now, and keep any `{{HeaderImage …}}` line exactly where it is (common rules, section 7).
+   - **200, and this is a retry of your own interrupted publish:** confirm the issue is the one you published and resume at step 8.8.
    - **200, and the user did not ask for an update:** stop and ask before doing more work.
 5. Check the other articles the draft may link to: neighbouring issues, contributors, the publisher, categories, and existing cover `file:` articles. Link only to slugs that exist; never write an unverified `Image` or `DownloadsBox` reference.
 
@@ -91,9 +92,10 @@ Search the web (`search_web`) for what was written about this issue when it appe
    Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
 7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
 8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the order of the DownloadsBox (when present), CoverCarousel and infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
-9. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
+9. **Publication grid for every newly published issue:** follow issue prompt section 9, “Update the publication's CoverGrid,” and magazine prompt section 4, “CoverGrid.” Fetch the publication again in the issue's environment. Update or start the correct grid with the issue's current slug. Use the publication update form of the API command with `--prompts common=<N>,magazine=<M>`, then check the saved publication page. If a retry starts here, reuse the published issue slug and the latest publication revision.
+10. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
 
 ## 9. Clean up and report
 
-1. After a clean save and page check, or once a draft has been given, delete exactly `.local/issue-work/<run-id>`. Resolve the path first, and delete only if the run id is not empty and the path is inside `.local/issue-work/` but is not that folder itself. Never delete `.local/issue-work/` or `.local/`, which holds the API tokens. If the save, the warnings or the page check failed, keep the folder and say where it is.
+1. After the issue and publication grid checks are complete, or once a draft has been given, delete exactly `.local/issue-work/<run-id>`. Resolve the path first, and delete only if the run id is not empty and the path is inside `.local/issue-work/` but is not that folder itself. Never delete `.local/issue-work/` or `.local/`, which holds the API tokens. If a save, a warning or a page check blocked completion, keep the folder and say where it is.
 2. Reply with the Notes for the editor (common rules, section 12; issue prompt, section 10).

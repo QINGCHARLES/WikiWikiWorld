@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 33, 3 December 2026 (CoverGrid supports caption overrides, cover files without issue articles, and missing-cover tiles). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 34, 3 December 2026 (maintain the publication's CoverGrid as issue articles are published). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -191,7 +191,14 @@ The ShortDescription becomes SEO/meta-description text. Use one concise sentence
 
 Use internal links (common rules, section 6) for closely related subjects: a predecessor or successor publication, a title split into a separate article (section 1), a sister or parent publication, an issue article, or the publisher. Timeline descriptions may also link.
 
-Use [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid) to show a group of verified issues in order. Use the existing issue slug when available and add `|#| Title=...` to set a grid caption. Use `Title=... |#| CoverImage=file:...` when only an uploaded cover is available, or `Title=...` for an issue with neither a cover nor an article.
+### CoverGrid
+
+List verified issue articles in the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid). When a publication article is created after some of its issue articles, include those verified issues in its grid. Each newly published issue belongs in the grid even if it has no cover.
+
+- Use the grid for the relevant edition, title or run. Keep the established order and insert the issue in its place. Start a new grid in publication order under an existing issue heading, or add `## Issue covers` before External links or the article's end matter if there is no suitable heading.
+- Add one line with the current issue slug. A bare slug uses the issue article's title and primary cover and shows a placeholder when no cover resolves. Use `|#| Title=...` for a caption override.
+- If that issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. Preserve the curated caption and any explicit cover reference. Match the issue by edition and verified date, number or cover file before reusing the entry. If the issue is already linked in the right grid, leave its entry in place.
+- For a verified issue that still has no article, use `Title=... |#| CoverImage=file:...` when an uploaded cover exists, or `Title=...` to show a missing-cover tile. A shared publication article may have separate grids for distinct runs or names.
 
 ### Infobox Publication — optional publication facts
 

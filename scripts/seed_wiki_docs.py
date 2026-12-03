@@ -175,7 +175,7 @@ Components specifically tailored for magazine archives:
 
 * [**Infobox** `{{Infobox Publication}}` / `{{Infobox PublicationIssue}}`](/wiki:infobox) — Sidebar facts box for a publication or one of its issues.
 * [**Cover Carousel** `{{CoverCarousel}}`](/wiki:cover-carousel) — Standalone multi-cover slide carousel.
-* [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery of publication issues with covers or placeholders.
+* [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery on the publication article. Add each new issue or start a grid when publishing.
 
 ### Content & Layout Directives
 Stylistic elements for editorial presentation:
@@ -789,6 +789,8 @@ CoverImage=file:wired-issue-1-variant |#| AltText=Variant cover |#| Caption=Subs
 
 Each cover links to its file article, so clicking or tapping a cover opens its file page. On a touch screen, a swipe moves between covers without opening the link, and the arrows and dots are separate buttons. A cover whose file is missing is shown as a placeholder without a link.
 
+The publication's [CoverGrid](/wiki:cover-grid) uses the first `CoverImage=` from the issue's carousel unless the grid entry supplies its own cover. Add the issue to that grid after publishing it.
+
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
     },
@@ -817,8 +819,15 @@ An issue slug uses that article's title and primary `CoverCarousel` cover. Add `
 
 Each tile links to the issue article when there is one, or to the cover's file article when only the cover exists. A missing cover displays **Cover unavailable**. A title by itself creates an unlinked placeholder.
 
-> [!TIP]
-> The Cover Grid is commonly placed on publication franchise pages (e.g. `/wired-franchise`) to showcase chronologically ordered issues in a series.
+## Keeping the issue grid current
+
+After publishing an issue article, open the article for its publication or edition and add the issue's current URL slug to the appropriate grid. For a publication that changed names or has separate runs, use the grid for the issue's own name or run. Keep the grid's existing order.
+
+If there is no grid, start one under the publication's issue heading. If it has no issue heading, add `## Issue covers` before External links or the end matter. Start the grid with the new issue's slug even if it has no cover.
+
+If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. This keeps the caption and any explicit cover and makes the tile link to the issue. For example, change `Title=Issue 4` to `wired-issue-4 |#| Title=Issue 4`.
+
+After saving the publication article, check that exactly one tile in the correct grid links to the issue and shows the cover or **Cover unavailable**.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

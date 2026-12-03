@@ -101,6 +101,8 @@ Base Path: `/api/article`
   - `401 Unauthorized`: Missing or invalid token.
   - `409 Conflict`: An article with the slug already exists.
 
+After creating a Magazedia issue article, edit the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid) using the update operation below. See the [issue publishing workflow](../prompts/magazedia-issue.md#update-the-publications-covergrid) for starting a grid, reusing an existing tile and checking the rendered link.
+
 ### Update Article Revision
 - **Endpoint**: `PUT /api/article/{UrlSlug}`
 - **Description**: Updates an existing article by creating a new revision and setting it as the current one.

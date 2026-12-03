@@ -5,10 +5,10 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | File | Version | Use it for |
 | --- | --- | --- |
 | [magazedia-common.md](magazedia-common.md) | 25 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
-| [magazedia-magazine.md](magazedia-magazine.md) | 33 | An article about a whole publication: a magazine, zine, journal, mook, newsletter, or fictional magazine |
+| [magazedia-magazine.md](magazedia-magazine.md) | 34 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 22 | An article about one issue of a publication, usually from page scans |
-| [write-issue.md](write-issue.md) | 5 | Antigravity's step-by-step procedure for an issue article from a PDF or scan folder: rendering and page counts, checking the agent can see images, batches for subagents, the create and update paths, cleanup. It holds no article rules; it points to sections of the common and issue prompts |
+| [magazedia-issue.md](magazedia-issue.md) | 23 | An article about one issue, including the publication grid update after publishing |
+| [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 
 ## How an agent writes an article
 
@@ -16,7 +16,8 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 2. **Fill in the inputs.** `[MAGAZINE_NAME]` is the publication's name as requested. The issue prompt's section 1 lists its other inputs (issue designation, page images, known slugs). An agent working without a person supplies what it can establish and records the rest in the Notes for the editor.
 3. **Research, write, and verify** as the prompts direct. Inspected scans, including issues in the local archive at `M:\Magazedia\Magazines (Sorted)\`, may be cited without a URL (common rules, section 3).
 4. **Publish** through [`scripts/wiki_api.py`](../scripts/wiki_api.py) as `MaggieTheBot` on production, or `DevvyTheBot` on development (common rules, section 11), passing `--prompts` with the versions read in step 1. The tool refuses the save if a prompt has changed on `main` since then; reread it, recheck the draft and save again. Fix every save warning the API returns, then load the page and check it renders.
-5. **Report** the Notes for the editor in the reply (common rules, section 12): what was published, title and status decisions, conflicts, omissions, and articles worth adding.
+5. **For each newly published issue, update its publication's CoverGrid.** Follow the issue prompt's section 9, “Update the publication's CoverGrid,” and the magazine prompt's section 4, “CoverGrid.” Check that the tile appears and links to the issue before reporting the work as complete.
+6. **Report** the Notes for the editor in the reply (common rules, section 12): what was published, title and status decisions, the grid result for a new issue, conflicts, omissions, and articles worth adding.
 
 One agent writes one publication's article. To write several, give each publication its own agent.
 
@@ -36,10 +37,12 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Put a rule in `magazedia-common.md` when it applies to both kinds of article; put it in the magazine or issue prompt only when it is specific to that kind. Never copy a rule into both.
 - Bump the changed file's version and date in its header and in the table above, and add a line to the change log below. Keep the header's `Version N, ` form: `wiki_api.py` reads it, and a bump makes the tool refuse saves from drafts written under the older version until they are rechecked. Push the change, since the tool compares against `main` and `origin/main`. A version number belongs to one file; the common rules are versioned separately from the other two.
 - Keep section numbers stable where possible. If a common section is renumbered, update every "common rules, section N" reference in the other two files.
-- `write-issue.md` names sections and subsection headings of the common and issue prompts. When one of those is renumbered or renamed, update it in the same commit. `wiki_api.py` does not check its version, so nothing else will catch a stale reference.
+- `write-issue.md` names sections and subsection headings of the common, magazine and issue prompts. When one of those is renumbered or renamed, update it in the same commit. `wiki_api.py` does not check the workflow's version, so nothing else will catch a stale reference.
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **3 December 2026 — issue 23, magazine 34, write-issue 6.** After publishing an issue, add it to the publication's CoverGrid or start a grid, then verify the rendered link. Reuse any existing tile for the issue.
 
 - **3 December 2026 — magazine 33.** CoverGrid supports a caption override, a cover file with no issue article, and missing-cover tiles.
 

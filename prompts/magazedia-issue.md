@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 22, 3 December 2026 (issue headings use a verified period masthead or plain text; section 2). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 23, 3 December 2026 (add each new issue to its publication's CoverGrid; section 9). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -612,7 +612,7 @@ The remaining documented features are optional platform capabilities, not a chec
 | Feature | Treatment in this prompt |
 | --- | --- |
 | `Source` | For provenance on File articles, not a replacement for citations in the issue article. Omit here |
-| `CoverGrid` | Intended for collections of linked issue articles, normally on publication or franchise pages. Omit from an individual-issue summary |
+| `CoverGrid` | Omit from the individual issue article. Add its slug to the publication's grid after publishing, as described in section 9 |
 | `Timeline` | Omit by default; do not inflate one issue into a publishing-history timeline |
 | `PullQuote` | Use under the common rules (section 6, Pull quotes). In an issue article the editor's letter, the cover story and the issue's interviews are the usual sources; quote the issue as printed |
 | `YouTube` | Omit unless the user requests a relevant verified video. Then use `{{YouTube [Verified video ID or accepted URL] |#| Title=[Factual title]}}`, with optional `StartSeconds` and `Caption`. Accepted references include an 11-character ID, standard watch URL, youtu.be URL, Shorts URL, or youtube-nocookie.com embed URL. Do not invent the required title or link; a video embed is not evidence by itself |
@@ -671,7 +671,16 @@ Before publishing, silently perform these checks, together with the common final
 11. **Markup and order:** one single-line ShortDescription comes first, ideally 80–160 characters, followed by one Eyebrow and, when the issue has its own name, a place in the run, a special status or a notable fate (section 8, "Eyebrow and Subtitle"), a short cited Subtitle that does not repeat the display title, as an ordinal or otherwise, or present a cover subject or section as the issue's name; the lead is unheaded. No HeaderImage has been added, and any existing HeaderImage line is unchanged. Publication names are italicized in prose; ordinary directive values are plain text, with only the documented Markdown exceptions. All structured components close before their citations. Follow section 8's article order, with one Citations marker, one Footnotes marker only when needed, Stub only when section 1 or the user calls for it, and Categories last if categories are used. No manual heading duplicates an automatic one (Citations, Footnotes, In This Issue, Credits, Categories), and no empty optional component, unsupported property, or invented slug remains. Every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject, and every non-Latin name in prose is romanized under the common rules (section 5) and section 4.
 12. **Later coverage:** the section 7 searches were run in the issue's language and in English. Reception, controversy, sales and collectibility claims rest on eligible sources and are attributed; none rests on a marketplace listing or a publication-wide average.
 
-When the inputs are ready and any critical input problem is resolved, publish the article and report the Notes for the editor (common rules, sections 11 and 12). Do not include upload acknowledgments or a preamble.
+When the inputs are ready and any critical input problem is resolved, publish the article under common rules section 11. After creating an issue, complete the publication grid check below before reporting the Notes for the editor. Do not include upload acknowledgments or a preamble.
+
+### Update the publication's CoverGrid
+
+1. After the issue save succeeds and the issue renders, use its verified current slug. On the same site, culture and environment, fetch the publication article identified in section 2. Follow a publication redirect to its current article. Use the specific edition's article when it exists. For shared articles about a renamed publication, use the grid for the name or run under which the issue appeared.
+2. Read the current magazine prompt, section 4, “CoverGrid,” and follow it to add the issue once in publication order. Start a grid when the publication has none, even for an issue without a cover. If the issue is already listed correctly, verify it without saving a new revision. If the publication cannot be identified or has no article, report the missing grid update in the Notes for the editor. Keep the published issue and propose the publication article when it is missing.
+3. Save a changed grid as a separate publication revision through the update procedure in common rules section 11, using the verified common and magazine prompt versions. Re-fetch the publication just before saving and merge the grid change into any newer revision. When a batch adds several issues to the same publication, have one writer apply and verify the grid edits for that publication. Preserve the title, display title, metadata and unrelated article text. Fix warnings introduced by the grid edit and report any existing warnings that need separate editorial work.
+4. Load the publication page and confirm that one tile links to the new issue in the correct grid, showing its cover or the **Cover unavailable** placeholder. If saving or verification fails, report the publication and issue slugs and the specific blocker. On retry, check both current articles and resume the grid update from the published issue's slug.
+
+Apply this step only when publishing or finishing an interrupted publish. Draft-only work makes no grid edits.
 
 ## 10. Notes for the editor
 
@@ -680,6 +689,7 @@ Use these items, together with the common items (section 12):
 - **Title and slug:** the article title and URL slug you chose under section 2. If they differ from the user's request or the issue's special title, say why in one sentence.
 - **Mode:** whether the article was written from full page images or in cover-and-listing mode, and, for the latter, what material would allow a full article.
 - **Files:** the cover File articles you uploaded or reused, by slug; any slug that already held a different image; and proposed titles and slugs, under section 2's patterns, for covers you could not extract.
+- **Publication grid:** link to the publication and say whether the issue tile was added, replaced a placeholder, or was already present. If the update is pending, give the reason.
 - **Conflicts:** material disagreements between the issue, its contents page, cover lines, and external sources, and which you followed.
 - **Left out:** notable material you could not support or read, only when it affects a specific editorial decision or follow-up. Skip routine copy defects and inventories of missing pages.
 - **Unverified readings:** names in non-Latin scripts whose romanization you could not verify.
