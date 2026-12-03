@@ -3,6 +3,7 @@
 	<nav aria-label="@L["Footer links"]">
 		<a href="/Search">@L["Search"]</a>
 		<a href="/info:sitemap">@L["Sitemap"]</a>
+		<a href="/firehose:">@L["Firehose"]</a>
 		<a href="/privacy-policy:">@L["Privacy Policy"]</a>
 		<a href="@(User?.Identity is { IsAuthenticated: true, Name: { } SettingsUserName } ? $"/@{Uri.EscapeDataString(SettingsUserName)}/settings" : "/settings/theme:")">@L["Theme"]</a>
 	</nav>

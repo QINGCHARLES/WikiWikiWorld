@@ -88,6 +88,7 @@
 						<li><a href="@(EnglishOrigin + "/wiki:formatting")" hreflang="en">@L["Wiki Help"]</a></li>
 					}
 					<li><a href="/info:sitemap">@L["Sitemap"]</a></li>
+					<li><a href="/firehose:">@L["Firehose"]</a></li>
 					<li><a href="@(User?.Identity is { IsAuthenticated: true, Name: { } SettingsUserName } ? $"/@{Uri.EscapeDataString(SettingsUserName)}/settings" : "/settings/theme:")">@L["Theme"]</a></li>
 				</ul>
 			</li>

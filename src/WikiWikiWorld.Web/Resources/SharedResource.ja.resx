@@ -1089,7 +1089,6 @@
   <data name="View My Profile" xml:space="preserve"><value>プロフィールを見る</value></data>
   <data name="View revision ↗" xml:space="preserve"><value>版を表示 ↗</value></data>
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
-  <data name="View the Firehose" xml:space="preserve"><value>ファイアホースを見る</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>審査待ち（{0}）</value></data>

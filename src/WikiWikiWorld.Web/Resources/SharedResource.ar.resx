@@ -1269,7 +1269,6 @@
   <data name="View My Profile" xml:space="preserve"><value>عرض ملفي الشخصي</value></data>
   <data name="View revision ↗" xml:space="preserve"><value>عرض النسخة ↗</value></data>
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
-  <data name="View the Firehose" xml:space="preserve"><value>عرض السجل الحي</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>بانتظار المراجعة ({0})</value></data>
