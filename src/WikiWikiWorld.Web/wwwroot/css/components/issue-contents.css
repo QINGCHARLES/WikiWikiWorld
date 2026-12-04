@@ -42,8 +42,8 @@
 }
 
 /* Each group is a two-column grid: page figures, then text. Its list and entries subgrid into
-   it, so the figure column fits the widest page label in the group and the section label lines
-   up with the titles. */
+   it, so the figure column fits the widest page label in the group (up to the labels' width cap)
+   and the section label lines up with the titles. */
 .issue-contents-group {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -149,7 +149,11 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     text-align: end;
-    white-space: nowrap;
+    /* The figure column sizes to its widest label, so a long list of pages ("40, 44, 46, …")
+       would starve the titles of width. Labels up to a split ("18, 106–108") or a featured
+       three-digit range ("106–125") stay on one line; anything longer wraps inside this cap. */
+    max-inline-size: 12rem;
+    text-wrap: balance;
     color: var(--contents-number);
 
     /* "p." shrinks to a small muted prefix beside the figures. */
