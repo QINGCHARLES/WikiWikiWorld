@@ -55,6 +55,8 @@ project.fragment.lock.json
 
 # Local runtime data
 data/
+# Drafted articles waiting to be published (scripts/publish_unpublished_articles.py); deleted once live
+unpublished_articles/
 *.db
 *.db-shm
 *.db-wal
