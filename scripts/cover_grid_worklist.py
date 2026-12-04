@@ -176,7 +176,7 @@ def Main() -> int:
                 "Slug": Publication["UrlSlug"], "Title": Publication["Title"],
                 "Eyebrow": (re.findall(r"\{\{Eyebrow ([A-Z]+)\}\}", PublicationText) or [None])[0],
                 "IssueHeadings": [Heading.strip() for Heading in re.findall(r"(?m)^[ \t]*## +(.*)$", PublicationText)
-                                  if re.search(r"issue|cover", Heading, re.IGNORECASE)],
+                                  if re.search(r"\b(?:issues?|covers?)\b", Heading, re.IGNORECASE)],
                 "GridSlugs": GridSlugs(PublicationText), "LinkedAs": [], "Issues": []}
         if Link.group(1).lower() != Record["Slug"] and Link.group(1).lower() not in Record["LinkedAs"]:
             Record["LinkedAs"].append(Link.group(1).lower())

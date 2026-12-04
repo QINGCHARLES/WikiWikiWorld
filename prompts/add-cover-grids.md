@@ -1,6 +1,6 @@
 # Antigravity procedure: add issue CoverGrids to publication articles
 
-Version 2, 3 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 3, 4 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 This run edits only the `## Issues` section of publication articles. It never edits issue articles, never creates a publication article, and never rewrites any other part of a publication article, even one that breaks a rule.
 
@@ -21,7 +21,7 @@ This run edits only the `## Issues` section of publication articles. It never ed
    - `ToAdd`, `OldStyleTitles`, `OtherNames` and `GridSlugsNotFound`: the issues not yet in a grid, how many issues have old-style titles, the other names found, and grid slugs that match none of the issues.
 
    An issue link to a publication that was renamed, such as `/v-magazine` for the article now at `/v`, is already resolved to the current article.
-3. Publications with `ToAdd` of 0 and nothing in `GridSlugsNotFound` are done: skip them. Skip a publication whose `IssueHeadings` holds anything other than `Issues` or `Issue covers`, such as `List of issues`, and list it in the report: merging an existing list of issues into the grid is the user's decision, not this run's. `IssuesWithoutPublicationLink` and `LinkedPublicationsWithoutArticle` are for the report only (step 6). Do not fix them in this run.
+3. Publications with `ToAdd` of 0 and nothing in `GridSlugsNotFound` are done: skip them. Skip a publication that already has its own list of issues, such as a `## List of issues` section, and list it in the report: merging an existing list of issues into the grid is the user's decision, not this run's. `IssueHeadings` shows every `##` heading that mentions issues or covers. Most are prose sections, such as `Notable covers` or `Notable issues and articles`: they are not lists of issues, so process the publication normally, and leave them where they are, with `## Issues` after them. `IssuesWithoutPublicationLink` and `LinkedPublicationsWithoutArticle` are for the report only (step 6). Do not fix them in this run.
 
 ## 3. Pilot first
 
