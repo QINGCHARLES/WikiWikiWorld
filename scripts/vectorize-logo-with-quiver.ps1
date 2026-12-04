@@ -32,6 +32,18 @@ if ($CropBytes.Length -lt 8 -or $CropBytes.Length -gt $MaxInputBytes -or
 	throw 'The crop must be a PNG no larger than 12 MiB.'
 }
 
+# Arrow draws everything it is given. A colour crop with a photo, cover lines or paper texture is redrawn in
+# full and can run out of output tokens before the letters are done (Rolling Stone, 4 December 2026), so
+# accept only a black-on-white mask such as the arrow-input.png that scripts/trace_masthead.py writes.
+$MaxSaturation = [double] (& magick $Crop.FullName -colorspace HSL -channel G -separate +channel -format '%[fx:maxima]' info:)
+$GrayLevels = [double] (& magick $Crop.FullName -colorspace Gray '(' +clone -threshold 50% ')' -compose difference -composite -format '%[fx:mean]' info:)
+if ($LASTEXITCODE -ne 0) {
+	throw 'ImageMagick could not read the crop.'
+}
+if ($MaxSaturation -gt 0.1 -or $GrayLevels -gt 0.02) {
+	throw 'The crop must be black ink on white with nothing else in it. Make it with scripts/trace_masthead.py and send its arrow-input.png.'
+}
+
 $CropSha256 = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($CropBytes)).ToLowerInvariant()
 $ResultDirectory = Join-Path $LocalDirectory 'quiver-logos' $Model $CropSha256
 $null = [System.IO.Directory]::CreateDirectory($ResultDirectory)

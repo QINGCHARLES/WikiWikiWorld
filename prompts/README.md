@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 27 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 24 | An article about one issue, including the publication grid update after publishing |
+| [magazedia-issue.md](magazedia-issue.md) | 25 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 | [add-cover-grids.md](add-cover-grids.md) | 3 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
@@ -42,6 +42,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **4 December 2026 — issue 25.** A historical issue logo must match that issue's own cover letter for letter; a file showing today's mark is the brand logo whatever its title says. New historical logos are traced with `scripts/trace_masthead.py` from full-size scans (masthead at least 600 px wide, such as the Internet Archive's), never from the site's own cover uploads; otherwise the heading is text. A Gemini batch that day traced five logos from 500 px covers and relabelled the modern *GQ* mark as 1957; see the [logo workflow](../doc/magazine-logo-workflow.md).
 
 - **4 December 2026 — common 27.** In a color masthead, solid black or white lettering and symbols against the page take the site's heading color. Emblems and details that depend on their original contrast keep their fills. The [logo workflow](../doc/magazine-logo-workflow.md) explains how to find, review, and verify existing examples.
 

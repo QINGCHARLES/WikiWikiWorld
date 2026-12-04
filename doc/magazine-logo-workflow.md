@@ -26,6 +26,8 @@ Logo tokens live in an article's `DisplayTitle` field and are parsed by [`Displa
   - If the masthead design matches the current brand logo, reuse the publication's `{brand}-logo` file. A change of ink alone can use the same mask.
   - If the publication later renamed or adopted a materially different masthead (e.g. *The Observer Magazine* relaunching as *O Magazine* with a new sunburst **O** mark in April 2026), upload a separate historical logo file (`the-observer-magazine-logo`, or `{brand}-{era}-logo` when the name stayed the same) for issues from that era while keeping the latest logo (`o-magazine-logo`) on the publication page.
   - Use a text heading when a suitable File article is unavailable or the period match cannot be established. Keep the title's edition lines and record any proposed artwork in the Notes for the editor.
+- **Match each issue's own cover, letter by letter.** Before wiring a historical logo to an issue, put the logo beside that issue's cover and compare the letterforms: the shape of each letter, tails and swashes, weight, inlines and outlines, and any secondary words. A date range in the File article's title is not evidence. One file holds one masthead design. When two issues' covers show different designs, they need two files, or text.
+- **Never relabel a current mark as historical.** Commons and Wikipedia logos are almost always the current or most recent mark. A file whose artwork matches today's mark is the brand logo, whatever its title says. Example: `gq-1957-logo` (uploaded 4 December 2026) was the modern *GQ* letterforms in black, labelled "1957–1970s", and was wired to the November 1959 cover (a wide, light GQ whose Q has a hanging tail) and the Winter 1974-1975 cover (a heavy GQ with an inline). Neither matched. Both issues now use text.
 
 ### Choosing whether to preserve color
 
@@ -155,125 +157,90 @@ Fetch the publication's homepage HTML with a normal browser `User-Agent` and che
 
 ### Tier 4 — High-Resolution Cover Scans *(last resort)*
 - Use only for defunct titles with no official presence, or for a historical issue-era logo (Section 1). For a continuing title's brand page, go back to Tiers 1–2.
-- Crop the masthead from a high-res cover scan on Internet Archive (`archive.org`) or Wikipedia.
-- Prefer clean, high-contrast covers where the masthead is unoccluded.
-- **Crop generously.** Leave a clear margin of background around every letter, including descenders, swashes, and italic overhangs. The tracer crops tightly on its own; a tight hand crop is the most common way letters get cut off.
+- **The cover on the issue page is not a tracing source.** Magazedia's cover uploads are usually 365–650 px wide, so the masthead is 200–500 px across. At that size counters close up, i-dots and serifs blur, and every trace comes out wavy. All five faulty logos of 4 December 2026 were traced from these uploads.
+- **The masthead must be at least 600 px wide in the scan.** `scripts/trace_masthead.py` refuses anything narrower. Find a full-resolution scan instead:
+  - **Internet Archive.** Search with the JSON API, which needs no key: `https://archive.org/advancedsearch.php?q=title:(popular mechanics) AND year:1937&fl[]=identifier&fl[]=title&fl[]=date&rows=50&output=json`. `https://archive.org/metadata/{identifier}` lists the item's files. Take a single page out of a `_jp2.zip` without downloading the whole volume: list it with `https://archive.org/download/{identifier}/{name}_jp2.zip/` and fetch the `..._0000.jp2` link it shows (page 0 is usually the front cover), then convert it with `magick page.jp2 page.png`. These scans run to 3000–5000 px wide. The Google Books API has no anonymous quota.
+  - **Another issue with the same masthead.** When a cover photo, cover line or sticker covers part of the masthead, use an issue from the same period where it is clear, and say which cover you traced in the File article. The May 1937 *Popular Mechanics* logo is traced from the April 1937 cover, because May's illustration hides the foot of the first M.
+- If no scan of the right period is large enough, use the publication name as text and record the needed scan in the Notes for the editor. Do not upscale a small cover and trace that, and do not send it to Arrow: Arrow then invents the detail the scan lacks.
+- **Crop generously, and erase rather than crop.** Leave a clear margin of background around every letter, including descenders, swashes, and italic overhangs. When a cover line, photo or another word sits close to the masthead, keep the wide crop and erase the intruder (`--erase`), or pick it out by ink colour (`--ink`). A tight crop that avoids a neighbour cuts the letters instead: the 2009 *Popular Mechanics* trace lost the tops of its P and l that way. The final SVG's clip check cannot catch this, because the tracer pads whatever it is given.
 
 ---
 
-## 4. Bitmap-to-SVG Vectorization Pipeline (Python + OpenCV + NumPy)
+## 4. Bitmap-to-SVG Vectorization Pipeline
 
-### Why OpenCV `findContours` Instead of `vtracer`
-`vtracer --colormode binary` emits separate white and black `<path>` elements (including background rectangles and disconnected counter-shapes) that frequently break CSS mask mode—producing solid boxes, filled-in letter holes, or missing letters.
+Trace with [`scripts/trace_masthead.py`](../scripts/trace_masthead.py), not a script of your own. It applies the checks below to every run, and each check matches a fault that reached the live site when agents wrote their own trace scripts.
 
-Instead, extract a clean binary foreground mask and trace **every** contour with `cv2.findContours(Bin, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)` into a **single** `<path fill-rule="evenodd" d="..."/>`. This guarantees topology-correct letter holes every time.
-
-### Step A — Foreground Mask Extraction Recipes
-
-Choose the extraction strategy that matches the source image:
-
-| Source appearance | Mask formula (OpenCV BGR / BGRA `Img`) |
-| --- | --- |
-| **Transparent PNG** | Use alpha channel `Img[:, :, 3]`. *Watch out:* verify `alpha.min() < 250` and inspect the image—some PNGs have an opaque white background with a single stray transparent corner pixel. |
-| **Black logo on white** | `255 - cv2.cvtColor(Img, cv2.COLOR_BGR2GRAY)` |
-| **White logo on black** | `cv2.cvtColor(Img, cv2.COLOR_BGR2GRAY)` |
-| **Red letters + black 3D drop shadow** | `np.clip(R - np.maximum(G, B), 0, 255)` — strips the baked-in black shadow completely. |
-| **Yellow letters + black outline/shadow** | `np.clip((R + G) / 2.0 - B, 0, 255)` |
-| **White letters + colored/black outline** | `((B > 225) & (G > 225) & (R > 225) & (A > 200)).astype(np.uint8) * 255` |
-| **Cream/pink letters on dark red/maroon** | Green channel `Img[:, :, 1]` gives clean contrast. |
-| **Specific ink color on photo/white cover** | Euclidean RGB distance from target ink color: `dist < threshold`. |
-
-### Step B — Upscale, Smooth, Clean, and Trace
-
-- **Upscaling:** For small sources (<600px wide), upscale `Scale = 4` to `8` with `cv2.INTER_CUBIC` and apply `cv2.GaussianBlur(..., sigma = Scale * 0.4..0.55)` before thresholding at `> 128`. For large sources (≥1200px wide), keep `Scale = 1` with light blur (`0.35–0.4`).
-- **Despeckling:** Remove tiny noise islands with `cv2.connectedComponentsWithStats` (`area < MinArea`).
-- **Manual cleanup on the binary mask before tracing:**
-  - **Trim 1–3px borders** on cropped cover JPEGs (scans often have a 1px white or dark edge line on row 0).
-  - **Erase taglines and `®`/`™` marks:** Small `®`/`™` symbols often lose their inner letter and trace as an ugly hollow circle.
-  - **Symmetric letter repair:** When a cover subject slightly occludes a symmetric letter (e.g. hair covering the bottom of an `o`), mirror the clean half onto the occluded pixels before tracing.
-- **Edge check on the mask before tracing:** after trimming any scan border, run `ink_touches_edge(Mask)` (Section 5). If any ink touches the outermost row or column, the crop has cut a letter. Go back to the source and re-crop with a wider margin; do not trace it.
-- **Contour simplification:** `cv2.approxPolyDP(contour, eps, True)` with `eps` around `0.14–0.25 * Scale` for upscaled sources, or `0.35–0.55` for native 1500–2500px sources.
-
-### Reference OpenCV Tracer
-
-```python
-import cv2
-import numpy as np
-
-def mask_to_svg(
-    Mask: np.ndarray,
-    Scale: int = 1,
-    BlurSigma: float = 0.4,
-    MinAreaPx: int = 20,
-    ApproxEps: float = 0.4,
-    PaddingPx: int = 2,
-) -> str:
-    """Converts a single-channel 0..255 foreground mask into a mask-mode SVG."""
-    Work = Mask
-    if Scale > 1:
-        Work = cv2.resize(Work, None, fx=Scale, fy=Scale, interpolation=cv2.INTER_CUBIC)
-    if BlurSigma > 0:
-        Work = cv2.GaussianBlur(Work, (0, 0), BlurSigma)
-
-    Bin = (Work > 128).astype(np.uint8) * 255
-
-    # Despeckle small connected components
-    NumLabels, Labels, Stats, _ = cv2.connectedComponentsWithStats(Bin, connectivity=8)
-    Clean = np.zeros_like(Bin)
-    for i in range(1, NumLabels):
-        if Stats[i, cv2.CC_STAT_AREA] >= MinAreaPx:
-            Clean[Labels == i] = 255
-
-    # Tight crop to non-zero pixels
-    Ys, Xs = np.where(Clean > 0)
-    if len(Xs) == 0:
-        raise ValueError("Foreground mask is empty after cleanup.")
-    X0, X1 = int(Xs.min()), int(Xs.max()) + 1
-    Y0, Y1 = int(Ys.min()), int(Ys.max()) + 1
-    Cropped = Clean[Y0:Y1, X0:X1]
-
-    # Pad so contours never touch image borders
-    Padded = cv2.copyMakeBorder(
-        Cropped, PaddingPx, PaddingPx, PaddingPx, PaddingPx,
-        cv2.BORDER_CONSTANT, value=0,
-    )
-    H, W = Padded.shape
-
-    Contours, _ = cv2.findContours(Padded, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-    PathParts: list[str] = []
-    for Contour in Contours:
-        Approx = cv2.approxPolyDP(Contour, ApproxEps, True)
-        if len(Approx) < 3:
-            continue
-        Pts = Approx.reshape(-1, 2)
-        Seg = f"M{Pts[0, 0]} {Pts[0, 1]}" + "".join(
-            f"L{x} {y}" for x, y in Pts[1:]
-        ) + "Z"
-        PathParts.append(Seg)
-
-    D = "".join(PathParts)
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" '
-        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'preserveAspectRatio="xMidYMid meet" fill="currentColor">\n'
-        f'  <path fill-rule="evenodd" d="{D}"/>\n'
-        f'</svg>\n'
-    )
+```powershell
+python scripts/trace_masthead.py scan.png --crop X Y W H --ink red --erase X Y W H --out .local/logo-work/{file-slug}
 ```
+
+`--crop` and `--erase` are in scan pixels. Erase as many boxes as needed. It writes into the `--out` folder:
+
+| File | What it is |
+| --- | --- |
+| `trace.svg` | A local trace that meets the Section 2 contract, as one even-odd path |
+| `arrow-input.png` | The masthead alone, black on white, padded and upscaled to 2048 px: the only acceptable Arrow input |
+| `mask.png` | The cleaned mask at scan resolution |
+| `compare.png` | The scan crop above the trace at the same width (Section 5, Step 2) |
+| `zoom.png` | The four smallest shapes, scan above trace at 4x: dots, small words and their counters |
+| `report.json` | Masthead width, shape and counter counts for mask and trace, specks removed, and any refusal |
+
+It refuses, with exit code 1, when:
+
+- ink touches an edge of the crop, so the crop cuts a letter or holds neighbouring ink;
+- the masthead is under 600 px wide in the scan. `--allow-small` lifts this only for a clean official logo file (Section 3, Tier 1), whose edges are sharp at any size, never for a cover scan;
+- the rendered trace has a different number of shapes or counters from the mask, so a dot, small letter or counter was lost or merged;
+- the rendered trace touches its own canvas edge.
+
+It removes only specks far smaller than a letter (0.2% of the median shape), so an i-dot or full stop is never treated as dirt. It fills only pinholes of that size, so counters stay open.
+
+### Choosing `--ink`
+
+Isolate the masthead's own ink, so that cover lines and photos in other colours drop out without cropping:
+
+| Source appearance | `--ink` |
+| --- | --- |
+| Black or dark logo on a light ground | `dark` |
+| White logo on a dark ground | `light` |
+| Red letters, including with a baked-in black 3D shadow | `red` (R − max(G, B), which drops the shadow) |
+| Blue letters | `blue` |
+| Green letters | `green` |
+| Yellow letters with a black outline or shadow | `yellow` |
+| Any specific ink, such as cream on maroon or a metallic | `color:#RRGGBB:90`: distance from the ink colour, with a tolerance |
+
+Raise `--threshold` (default 128) when the trace is heavier than the scan. Bleed and the anti-aliased halo then stay out of the letters.
+
+### Manual cleanup
+
+- **Taglines, cover lines, `®` and `™`:** erase them with `--erase`. A small `®` traces as a hollow circle.
+- **A letter covered by the cover subject:** trace a cover from the same period where the masthead is clear (Section 3, Tier 4). Do not repaint the missing part from the rest of the letter.
+- **A counter lost to resolution, with no larger scan to be found:** a small counter the scan cannot resolve, such as the eye of an e in a secondary word, may be restored from the letter's own geometry: its outline inset by the stroke width, cut at the crossbar. Add it as a new subpath and leave the rest of the artwork alone. Record the repair in the File article. The e's of *People*'s "weekly" were restored this way on 4 December 2026. This applies only to a hole the print certainly has; never invent a part the cover hides or does not show.
+- **Two letters that touch:** this is often how they were printed. The shape count then falls by one, which is not a fault.
 
 ### Paid fallback — Quiver Arrow 2.5
 
-Use Arrow after trying the OpenCV trace when you have a clear, period-correct source but the local SVG still has visibly rough curves or distorted lettering. First compare the foreground mask with the uncropped original. Fix stray marks and recrop if the mask cuts into a letter. Arrow can carry flaws from the crop into the SVG, as it did with the stray stroke beside the M in Mary Beth's Bean Bag World.
+Arrow redraws the masthead with smooth curves. Use it when the local trace is faithful but its edges are rough or wavy, which is usual for letterpress and halftone print. It cannot add detail the scan does not hold. *Popular Mechanics* 1937 is the reference case: an April 1937 scan, masked with the tracer, then redrawn by Arrow.
 
-1. Export the isolated masthead as a PNG with breathing room on all sides. Keep the uncropped source and the local SVG for comparison. Quiver accepts PNG inputs up to 12 MiB and 4096 × 4096 pixels. [Quiver image-to-SVG reference](https://docs.quiver.ai/developers/models/image-to-svg)
-2. For a paid run, save a live key with Arrow 2.5 access in the Git-ignored `.local/quiver-api-key.txt`. Then run this command from the repository root with PowerShell 7.4 or later.
+1. **Send only `arrow-input.png` from `scripts/trace_masthead.py`.** Arrow draws everything in its input. Given a colour crop holding a cover photo, a dateline and paper texture, it reproduced those as well and exhausted its output tokens halfway through the letters (Rolling Stone, 4 December 2026). [The command](../scripts/vectorize-logo-with-quiver.ps1) now refuses any input that is not black ink on white. A clean mask costs about 7,000 output tokens. Quiver accepts PNG inputs up to 12 MiB and 4096 × 4096 pixels. [Quiver image-to-SVG reference](https://docs.quiver.ai/developers/models/image-to-svg)
+2. **Run it.** For a paid run, save a live key with Arrow 2.5 access in the Git-ignored `.local/quiver-api-key.txt`, then run this from the repository root with PowerShell 7.4 or later:
 
    ```powershell
-   pwsh -File scripts/vectorize-logo-with-quiver.ps1 -InputPng .local/masthead.png
+   pwsh -File scripts/vectorize-logo-with-quiver.ps1 -InputPng .local/logo-work/{file-slug}/arrow-input.png
    ```
 
-   [The command](../scripts/vectorize-logo-with-quiver.ps1) saves `raw.svg` and the response and usage in `run.json` under `.local/quiver-logos/arrow-2.5/{crop-sha256}/`. Identical PNG bytes reuse the saved result, even if the file was renamed or the key has been removed. The request has a 12,000 output token cap. Quiver also bills input usage. The Mary Beth test used about $0.14 at the published rates. On a request failure or timeout, check Quiver Usage before deciding whether to run again. [Quiver pricing](https://docs.quiver.ai/developers/pricing)
-3. Copy the raw result to a working SVG. Prepare it for the intended display mode using Section 2 where applicable. Remove any background geometry that would become solid ink in mask mode. Compare both traces with the uncropped source and follow Section 5's XML, clipping and visual checks. Preview at phone and desktop heading widths. Use Section 6 to upload the approved candidate. If neither trace is faithful, use a text heading.
+   It saves `raw.svg`, and the response with its usage in `run.json`, under `.local/quiver-logos/arrow-2.5/{crop-sha256}/`. Identical PNG bytes reuse the saved result, even if the file was renamed or the key has been removed. The request asks for at most 12,000 output tokens, but that does not bound the bill: a run on 4 December 2026 was billed 16,908. Quiver also bills input usage. A run costs about $0.15 at the published rates. On a request failure or timeout, check Quiver Usage before deciding whether to run again. [Quiver pricing](https://docs.quiver.ai/developers/pricing)
+3. **Finish and check it** with [`scripts/finish_arrow_svg.py`](../scripts/finish_arrow_svg.py):
+
+   ```powershell
+   python scripts/finish_arrow_svg.py .local/quiver-logos/arrow-2.5/{sha}/raw.svg --input .local/logo-work/{file-slug}/arrow-input.png --out .local/logo-work/{file-slug}/arrow.svg
+   ```
+
+   It drops paper-coloured background rectangles and the fills, sets `fill="currentColor"`, and fits the viewBox to the rendered ink plus 2 px. It refuses strokes, images, gradients, transforms and light-filled shapes, which vanish or turn solid in mask mode. It then registers the result on the input and compares them:
+   - It refuses when more than 0.2% of the ink differs by more than 0.5% of the masthead's width, which means Arrow added a mark or dropped a serif or dot.
+   - It refuses when the number of counters differs.
+   - The `-diff.png` it writes shows ink only in the input in red and ink only in Arrow's result in blue. Disagreements beyond the tolerance are black.
+4. Compare `arrow.svg`, `trace.svg` and the scan in Section 5 and upload whichever is more faithful. Say in the File article which cover was traced and that Arrow redrew it.
+
 
 ---
 
@@ -310,6 +277,8 @@ def svg_is_clipped(SvgPath: str, RawPngPath: str) -> bool:
 
 If `svg_is_clipped` returns `True`, do not upload. For a traced logo, re-crop the source with a wider margin (Section 3, Tier 4). For a native SVG, re-fit the viewBox from a render (Section 2).
 
+**A passing clip check does not prove the letters are whole.** A tracer pads whatever crop it receives, so a letter already cut by the crop passes this check with a clean margin. For traces, the crop-edge check in `scripts/trace_masthead.py` is the one that counts, together with Step 2's comparison against the uncropped cover.
+
 ### Step 2 — Side-by-Side Comparison with the Source (mandatory)
 
 **Compare the Magazedia render with the source image(s).**
@@ -324,6 +293,9 @@ If `svg_is_clipped` returns `True`, do not upload. For a traced logo, re-crop th
   ```
 
 - Compare stroke weight, letter tips and serifs, counters, letter spacing, and the extremities (ascenders, descenders, swashes, italic overhangs, the first and last letters). Any difference you can see is a defect to fix before upload.
+- **Zoom in on the smallest parts at 4x or more:** secondary words, i-dots, full stops and their counters. At 760 px the whole masthead fits, but a 2 px counter does not show. The filled e's in *People*'s "weekly" passed a 760 px comparison. `scripts/trace_masthead.py` writes this view as `zoom.png`. Check that the cover's own detail is reproduced, no more and no less: the 2009–2013 *Popular Mechanics* covers print the i of *Mechanics* without a dot, so the trace has none either.
+- **Compare with every issue the file will head**, not only the one you traced: put the render above each of those covers' mastheads in one montage. List the file's existing users at `/file:{slug}/links`.
+- **Report the evidence.** For each logo, give the path of its comparison image (and `zoom.png`) in your report. A claim such as "counters punched cleanly" without an image behind it is not a check.
 
 When working in batches, put each source/render pair into one montage (`magick montage`, or `-append` with a colored separator strip *outside* the white borders).
 
@@ -334,7 +306,8 @@ When working in batches, put each source/render pair into one montage (`magick m
 - [ ] **No background box or edge slivers?** No leftover bounding rectangle or 1px scan line along any edge.
 - [ ] **No clipped letters?** The clip check passed, and ascenders, descenders, rounded bottoms (`e`, `o`, `s`), and italics are completely intact compared with the source.
 - [ ] **No baked-in drop shadow or stray marks?** Shadows stripped cleanly; no stray `®`/`™` circles or tagline fragments.
-- [ ] **Crisp edges?** No stair-stepping or jagged low-res artifacts (if jagged, look for a higher-res source on the publisher's site before settling).
+- [ ] **Crisp edges?** No stair-stepping, wavy or jagged edges. If the edges are rough, find a larger scan (Section 3, Tier 4). If the scan is large and the print itself is rough, use Arrow (Section 4).
+- [ ] **Right period for every issue?** The letterforms match the cover of each issue that uses the file (Section 1).
 
 ### Step 3 — Live Page Check (after upload)
 
@@ -418,10 +391,10 @@ If you replaced an existing logo revision while the user had the article open in
 | Half the logo disappears after cleaning | Stripped `<mask id="mask-2">` but left `mask="url(#mask-2)"` on `<g>`/`<path>` | Strip all `mask="..."` and `clip-path="..."` attributes alongside `<defs>` |
 | Logo looks fine in ImageMagick but is zoomed/cut off in browsers | The exported SVG carries inline `style="d:path('...')"` with different (unscaled) coordinates; browsers apply the CSS `d` property over the `d="..."` attribute, ImageMagick ignores it | Strip `style="..."` attributes, first moving any `fill-rule:evenodd` into a `fill-rule` attribute, then match `viewBox`/`width`/`height` to the paths you keep |
 | Curves scrambled in ImageMagick or browser | Compact SVG arc flags (`00`, `10` without spaces) | Run `expand_compact_arcs()` on path `d` attributes |
-| Cleaned native `.svg` is blank or a black rectangle | Fake SVG wrapping `<image xlink:href="data:image/png;base64,...">` | Base64-decode the embedded PNG and trace with OpenCV |
+| Cleaned native `.svg` is blank or a black rectangle | Fake SVG wrapping `<image xlink:href="data:image/png;base64,...">` | Base64-decode the embedded PNG and trace it with `scripts/trace_masthead.py` |
 | Native `.svg` appears empty after stripping `<defs>` | Real vector `<path>` lived inside `<defs>` for a `<clipPath>` | Extract the `<path>` from `<defs>` directly |
-| Letter holes (`O`, `A`, `e`) filled solid | `vtracer` separate paths or wrong fill-rule | Use OpenCV `findContours(RETR_LIST)` into one `<path fill-rule="evenodd">` |
-| Letters look bloated / fused with shadow | Grayscale trace included baked-in black 3D drop shadow | Isolate ink channel first (e.g. `R - max(G, B)` for red letters) |
+| Letter holes (`O`, `A`, `e`) filled solid | `vtracer` separate paths or wrong fill-rule | Trace with `scripts/trace_masthead.py`, which writes one `<path fill-rule="evenodd">` |
+| Letters look bloated / fused with shadow | Grayscale trace included baked-in black 3D drop shadow | Isolate the ink first (`--ink red` and similar, Section 4) |
 | Thin horizontal line along top/bottom edge | 1px scan border on cropped cover JPEG hidden by montage divider | Trim 1–3px border on scans and always add `-bordercolor white -border 16` to previews |
 | Letter cut off flat at the edge (descender, swash, first or last letter) | Source crop too tight, or viewBox fitted by reading path numbers (wrong with relative commands, `transform`, strokes) | Run the Section 5 clip check on a raw render; re-crop with a wide margin, or re-fit the viewBox from a render |
 | Letters missing after cleaning a native SVG | Letters drawn with `<use href="#glyph">` / sprite `<symbol>`, and `<use>` was stripped | Inline the referenced paths before stripping `<use>` and `<defs>` |
@@ -429,5 +402,10 @@ If you replaced an existing logo revision while the user had the article open in
 | Outline-only shapes render as solid blobs or vanish | Stroke-only paths (`fill="none"` + `stroke`); mask mode renders fills only | Convert strokes to outlines (Stroke to Path) before cleaning |
 | Trace renders heavier / bolder than the source | Threshold too low, so the anti-aliased halo and ink bleed became part of the letters | Raise the threshold toward the ink core (e.g. `> 160–200` instead of `> 128`) and re-compare side by side. Fill only small interior holes (halftone or paper-texture pinholes below a minimum area) so the real counters stay open |
 | Preview approved, but the live title looks wrong | Preview judged on its own, or only in ImageMagick | Do the side-by-side with the uncropped source (Section 5) and the live browser screenshot (Section 6) |
+| Small counters filled solid (the e's in a secondary word such as "weekly") | Traced from a cover where the word is a few pixels high, and checked only at full-masthead size | Trace from a larger scan, and check `zoom.png` at 4x (Section 5, Step 2) |
+| Letter tops or bottoms sliced flat, yet the clip check passes | The crop was tightened to avoid a cover line; the tracer then padded the cut letters | Crop wide and `--erase` the neighbour, or pick out the masthead with `--ink`; the tracer refuses ink on the crop edge |
+| Wavy, lumpy edges | Traced from a 200–500 px masthead (the on-site cover upload) | Find a scan where the masthead is at least 600 px wide (Section 3, Tier 4); use Arrow on a large, faithful mask if the print itself is rough |
+| Arrow stops mid-drawing or returns a picture with background and strokes | It was sent a colour crop with a photo, cover lines or paper texture | Send only `arrow-input.png` from the tracer; the Quiver command refuses anything else |
+| Historical logo wired to issues whose covers show a different design | The file's date range in its title was trusted, or the current mark was relabelled | Compare the render with each issue's own cover (Section 1); one design per file, otherwise text |
 | Jagged edges after tracing | Source PNG was low-res (<400px wide) | Check parent publisher site, merch store, or media kit for a 1200–2000px PNG |
 | `scripts/wiki_api.py` JSON parse fails | Line 1 of stdout is the HTTP status code (`200`) | Split on first newline: `json.loads(out.split("\n", 1)[1])` |
