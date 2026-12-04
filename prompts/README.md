@@ -9,6 +9,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 24 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
+| [add-cover-grids.md](add-cover-grids.md) | 1 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
 
@@ -37,10 +38,12 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Put a rule in `magazedia-common.md` when it applies to both kinds of article; put it in the magazine or issue prompt only when it is specific to that kind. Never copy a rule into both.
 - Bump the changed file's version and date in its header and in the table above, and add a line to the change log below. Keep the header's `Version N, ` form: `wiki_api.py` reads it, and a bump makes the tool refuse saves from drafts written under the older version until they are rechecked. Push the change, since the tool compares against `main` and `origin/main`. A version number belongs to one file; the common rules are versioned separately from the other two.
 - Keep section numbers stable where possible. If a common section is renumbered, update every "common rules, section N" reference in the other two files.
-- `write-issue.md` names sections and subsection headings of the common, magazine and issue prompts. When one of those is renumbered or renamed, update it in the same commit. `wiki_api.py` does not check the workflow's version, so nothing else will catch a stale reference.
+- `write-issue.md` and `add-cover-grids.md` name sections and subsection headings of the common, magazine and issue prompts. When one of those is renumbered or renamed, update it in the same commit. `wiki_api.py` does not check the workflow's version, so nothing else will catch a stale reference.
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **3 December 2026 — add-cover-grids 1.** A one-time procedure, with `scripts/cover_grid_worklist.py`, for adding the issue CoverGrid to every publication article that has issue articles. It edits only the Issues section and checks that nothing else changed before each save. It stops after a five-publication pilot for review.
 
 - **3 December 2026 — common 26, magazine 35, issue 24.** A test for significant and minor name changes (common section 2). Issues from before a significant renaming keep the former name in their title, display title and infobox `Publication` link text, which still points to the shared article. Issue grids go under `## Issues`, with a `###` grid per significant name; grids of more than 100 tiles fold and are divided into periods with `Group=` lines. The renderer drops a publication name shared by every caption in a grid.
 
