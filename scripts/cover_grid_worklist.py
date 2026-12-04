@@ -17,11 +17,14 @@ import argparse
 import json
 from pathlib import Path
 import re
+import ssl
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wiki_api import RepositoryRoot, Send, TokenFile  # noqa: E402 (scripts is a folder, not a package)
+from wiki_api import RepositoryRoot, ResolveTarget, Send, TokenFile  # noqa: E402 (scripts is a folder, not a package)
 
 IssueSearches = ["Infobox PublicationIssue", "ISSUE}}"]
 IssueMarker = re.compile(r"(?m)^\s*(?:\{\{Infobox PublicationIssue\b|\{\{Eyebrow [A-Z]*ISSUE\}\})")
@@ -55,6 +58,41 @@ def GridSlugs(Text: str) -> list[str]:
     return Slugs
 
 
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    """Make urllib report a redirect response instead of following it, so its Location header can be read."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: N802 (urllib's method name)
+        """Decline to follow the redirect; urllib then raises it as an HTTPError."""
+        return None
+
+
+def RenamedSlug(Environment: str, Slug: str) -> str | None:
+    """Return the current slug of an article renamed away from Slug, or None.
+
+    An article moved with the API's NewUrlSlug has no record at its old slug, so the API answers 404; the article page
+    at the old address redirects to the new one instead. This asks the page and reads the redirect's target.
+    """
+    BaseUrl, HostHeader = ResolveTarget(Environment, None)
+    Request = urllib.request.Request(BaseUrl + "/" + urllib.parse.quote(Slug), method="GET",
+                                     headers={"Host": HostHeader} if HostHeader else {})
+    Opener = urllib.request.build_opener(NoRedirects, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    try:
+        with Opener.open(Request, timeout=60):
+            return None
+    except urllib.error.HTTPError as Error:
+        Location = Error.headers.get("Location") if Error.code in (301, 302, 307, 308) else None
+    NewSlug = urllib.parse.unquote(urllib.parse.urlsplit(Location).path).strip("/").lower() if Location else ""
+    return NewSlug if NewSlug and "/" not in NewSlug and NewSlug != Slug else None
+
+
+def DesignationFree(Title: str) -> str:
+    """Return the publication part of an issue title: the text before ` - `, or, for an issue still titled in the
+    older `Name (designation)` form, the text before its final parenthesis."""
+    if " - " in Title:
+        return Title.split(" - ")[0]
+    return re.sub(r"\s*\([^()]*\)\s*$", "", Title)
+
+
 def ReadPublication(Environment: str, Slug: str, Token: str, Cache: dict[str, dict | None]) -> dict | None:
     """Return the current publication article for a linked slug, following up to five redirects; None when missing."""
     Seen: list[str] = []
@@ -64,6 +102,10 @@ def ReadPublication(Environment: str, Slug: str, Token: str, Cache: dict[str, di
         Seen.append(Slug)
         Status, Article = Get(Environment, f"/api/article/{urllib.parse.quote(Slug)}", Token)
         if Article is None or not isinstance(Article, dict):
+            NewSlug = RenamedSlug(Environment, Slug) if Status == 404 else None
+            if NewSlug is not None:
+                Slug = NewSlug
+                continue
             Cache[Slug] = None
             break
         Target = RedirectTarget.search(Article["Text"]) if Article.get("Type") == "Redirect" else None
@@ -137,7 +179,8 @@ def Main() -> int:
                 "GridSlugs": GridSlugs(PublicationText), "LinkedAs": [], "Issues": []}
         if Link.group(1).lower() != Record["Slug"] and Link.group(1).lower() not in Record["LinkedAs"]:
             Record["LinkedAs"].append(Link.group(1).lower())
-        Prefix = Issue["Title"].split(" - ")[0]
+        Prefix = DesignationFree(Issue["Title"])
+        Entry["OldStyleTitle"] = " - " not in Issue["Title"]
         Entry["InGrid"] = Issue["UrlSlug"] in Record["GridSlugs"]
         Entry["OtherName"] = Prefix if Prefix != Record["Title"] else None
         Record["Issues"].append(Entry)
@@ -148,6 +191,7 @@ def Main() -> int:
     for Record in Ordered:
         Record["IssueCount"] = len(Record["Issues"])
         Record["ToAdd"] = sum(1 for Entry in Record["Issues"] if not Entry["InGrid"])
+        Record["OldStyleTitles"] = sum(1 for Entry in Record["Issues"] if Entry["OldStyleTitle"])
         Record["OtherNames"] = sorted({Entry["OtherName"] for Entry in Record["Issues"] if Entry["OtherName"]})
         Known = {Entry["Slug"] for Entry in Record["Issues"]}
         Record["GridSlugsNotFound"] = [Slug for Slug in Record["GridSlugs"] if Slug not in Known]
@@ -162,6 +206,9 @@ def Main() -> int:
           f"{sum(R['ToAdd'] for R in Ordered)} not yet in a grid; "
           f"{sum(1 for R in Ordered if R['OtherNames'])} with issues under another name; "
           f"largest {Ordered[0]['IssueCount'] if Ordered else 0}.")
+    print(f"{sum(R['OldStyleTitles'] for R in Ordered)} issues in "
+          f"{sum(1 for R in Ordered if R['OldStyleTitles'])} publications still have titles without ' - ' "
+          "(not yet normalized; renaming them later changes their slugs).")
     print(f"{len(NoLink)} issues have no Publication link; "
           f"{len(Missing)} linked publications have no article ({sum(len(V) for V in Missing.values())} issues).")
     print(f"Wrote {Arguments.out}")

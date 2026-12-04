@@ -1,6 +1,6 @@
 # Antigravity procedure: add issue CoverGrids to publication articles
 
-Version 1, 3 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 2, 3 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 This run edits only the `## Issues` section of publication articles. It never edits issue articles, never creates a publication article, and never rewrites any other part of a publication article, even one that breaks a rule.
 
@@ -17,8 +17,10 @@ This run edits only the `## Issues` section of publication articles. It never ed
 2. Each entry in `Publications` holds:
    - `Slug`, `Title` and `Eyebrow`: the current publication article (a redirected link is already followed); `LinkedAs` lists the older slugs its issues link to;
    - `IssueHeadings` and `GridSlugs`: the article's `##` headings that mention issues or covers, and the slugs already in its grids;
-   - `Issues`: every issue that links to it, with its `Slug`, `Title`, infobox `Issue` and `CoverDate`, `InGrid`, and `OtherName`, which is set when the title begins with a name other than the publication's `Title`;
-   - `ToAdd`, `OtherNames` and `GridSlugsNotFound`: the issues not yet in a grid, the other names found, and grid slugs that match none of the issues.
+   - `Issues`: every issue that links to it, with its `Slug`, `Title`, infobox `Issue` and `CoverDate`, `InGrid`, `OldStyleTitle`, and `OtherName`, which is set when the title begins with a name other than the publication's `Title`. `OldStyleTitle` marks a title not yet in the issue-title convention, such as *The New Yorker (April 1, 1972)*; its publication part is read from before the final parenthesis. Such an issue belongs in the grid like any other. Do not retitle it: renaming issues is a separate job;
+   - `ToAdd`, `OldStyleTitles`, `OtherNames` and `GridSlugsNotFound`: the issues not yet in a grid, how many issues have old-style titles, the other names found, and grid slugs that match none of the issues.
+
+   An issue link to a publication that was renamed, such as `/v-magazine` for the article now at `/v`, is already resolved to the current article.
 3. Publications with `ToAdd` of 0 and nothing in `GridSlugsNotFound` are done: skip them. Skip a publication whose `IssueHeadings` holds anything other than `Issues` or `Issue covers`, such as `List of issues`, and list it in the report: merging an existing list of issues into the grid is the user's decision, not this run's. `IssuesWithoutPublicationLink` and `LinkedPublicationsWithoutArticle` are for the report only (step 6). Do not fix them in this run.
 
 ## 3. Pilot first
@@ -39,6 +41,7 @@ After the user approves the pilot, work through the remaining publications in wo
    - An `OtherName` that differs from the `Title` only as the test in common rules section 2 allows (a leading *The* or *A*, a possessive 's, punctuation, capitalization, the word "Magazine") is a minor change: those issues go in the main grid.
    - An `OtherName` that passes that test as a different name is a significant former name. Its issues get their own `###` grid, headed with the name in italics and the years the article gives for it, earliest name first: `### *Intelligent Life* (2007–2016)`, then `### *1843* (2016–present)`. If the article gives no years for that name, skip the whole publication and put it in the report.
    - An `OtherName` that is a different edition or run the article covers gets its own `###` grid in the same way.
+   - An `OtherName` that is not a name at all, such as *Sideburn Issue 4*, is a title in neither form: put the issue in the main grid and list it in the report.
    - An `OtherName` the article does not mention at all may be an issue linked to the wrong publication. Leave that issue out and put it in the report.
 3. **Order each grid.** Apply magazine prompt section 4, "Order". Use each issue's title, `Issue` and `CoverDate`: running number first, then volume and issue, then date. Follow the publication's own sequence for seasons, double issues and specials. When two issues cannot be placed relative to each other, choose the more likely order and list the pair in the report.
 4. **Keep what is there.** Apply "Existing tiles" in magazine prompt section 4. Keep every existing line, in its place, with its curated caption, `CoverImage` and title-only tiles. Put a reused tile's slug at the start of its line, followed by `|#|`. Leave the slugs in `GridSlugsNotFound` where they are and list them in the report.

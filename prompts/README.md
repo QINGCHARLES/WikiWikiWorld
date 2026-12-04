@@ -9,7 +9,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 24 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [add-cover-grids.md](add-cover-grids.md) | 1 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
+| [add-cover-grids.md](add-cover-grids.md) | 2 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
 
@@ -42,6 +42,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **3 December 2026 — add-cover-grids 2.** The worklist follows publication links to renamed articles (`/v-magazine` to `/v`) and reads the publication name from issues still titled in the older `Name (designation)` form, which go in the main grid instead of being taken for a former name.
 
 - **3 December 2026 — add-cover-grids 1.** A one-time procedure, with `scripts/cover_grid_worklist.py`, for adding the issue CoverGrid to every publication article that has issue articles. It edits only the Issues section and checks that nothing else changed before each save. It stops after a five-publication pilot for review.
 
