@@ -10,18 +10,10 @@
 const Results = document.getElementById("home-results");
 const Pills = document.querySelector(".home-category-list");
 
-/** Reads how many columns a card spans ("span 2" for header cards on wider grids). */
-function SpanOf(Card) {
-	const Match = /span\s+(\d+)/.exec(getComputedStyle(Card).gridColumnStart);
-	return Match ? Number(Match[1]) : 1;
-}
-
 /**
- * Keeps one grid's last row full. Shows every card, then, while another batch exists, hides every card from the last
- * incomplete row onwards, until no visible row is incomplete. A row other than the last can be short too: a two-column
- * header card that does not fit beside a single cover moves down, and dense packing leaves the gap empty when only
- * header cards follow. Hiding cards can also reopen a gap one row up that dense packing had filled with one of them,
- * hence the repeated passes. Returns a function that stops watching the grid, for when the grid is replaced.
+ * Keeps one grid's last row full. Shows every card, then, while another batch exists, hides the cards of the last row
+ * when it is incomplete; the first row always stays, so a small first batch never shows nothing. Returns a function
+ * that stops watching the grid, for when the grid is replaced.
  */
 function WatchGrid(Grid) {
 	function TrimLastRow() {
@@ -30,22 +22,9 @@ function WatchGrid(Grid) {
 		if (!Grid.querySelector(":scope > #home-more") || Cards.length === 0) return;
 
 		const Columns = getComputedStyle(Grid).gridTemplateColumns.split(" ").filter(Boolean).length;
-		let Visible = Cards;
-		for (;;) {
-			const Tops = Visible.map(Card => Math.round(Card.getBoundingClientRect().top));
-			const Used = new Map();
-			Visible.forEach((Card, i) => Used.set(Tops[i], (Used.get(Tops[i]) ?? 0) + SpanOf(Card)));
-			const ShortTops = [...Used].filter(([, Span]) => Span < Columns).map(([Top]) => Top);
-			if (ShortTops.length === 0) return;
-			// Keep the first row even when it is short, so a small first batch never shows nothing.
-			const From = Math.max(...ShortTops);
-			if (From === Math.min(...Tops)) return;
-			Visible = Visible.filter((Card, i) => {
-				if (Tops[i] < From) return true;
-				Card.setAttribute("data-row-overflow", "");
-				return false;
-			});
-		}
+		const Overflow = Cards.length % Columns;
+		if (Overflow === 0 || Cards.length < Columns) return;
+		for (const Card of Cards.slice(-Overflow)) Card.setAttribute("data-row-overflow", "");
 	}
 
 	TrimLastRow();
@@ -135,6 +114,36 @@ async function ShowResults(Url) {
 		}
 	}
 }
+
+/**
+ * Sends a matted cover's hover label out of whichever edge of its mat has more room in the viewport: the bottom by
+ * default (and always without JavaScript), the top when the label would run off the bottom and there is more space
+ * above. Runs as the pointer or keyboard focus arrives, before the label's slide starts.
+ *
+ * Changing edge also changes where the hidden label waits (tucked behind the mat's bottom or top edge). The slide
+ * would otherwise start from the old edge's hiding place and drop in from the wrong side, so the label is first
+ * snapped to the new hiding place with no transition (data-label-placing, home.css) and then let go.
+ */
+function PlaceLabel(Event) {
+	const Card = Event.target.closest?.(".cover-item");
+	const Label = Card?.querySelector(".cover-title");
+	if (!Label) return;
+	const CardBox = Card.getBoundingClientRect();
+	const Below = innerHeight - CardBox.bottom;
+	const Above = CardBox.top;
+	const OnTop = Below < Label.offsetHeight && Above > Below;
+	if (OnTop === Card.hasAttribute("data-label-edge")) return;
+
+	Card.setAttribute("data-label-placing", "");
+	if (OnTop) Card.setAttribute("data-label-edge", "top");
+	else Card.removeAttribute("data-label-edge");
+	getComputedStyle(Label).translate; // Applies the hidden position at the new edge before the transition can start.
+	Card.removeAttribute("data-label-placing");
+}
+
+// Delegated from the results, which outlive the grids that pills and "Show more" swap in.
+Results?.addEventListener("pointerover", PlaceLabel);
+Results?.addEventListener("focusin", PlaceLabel);
 
 if (Results && Pills) {
 	WatchResults();

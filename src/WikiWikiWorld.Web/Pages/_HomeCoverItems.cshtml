@@ -13,10 +13,20 @@
 		HomeCoverKind.Issue => "cover-title--issue",
 		_ => null
 	};
-	<a href="/@Article.UrlSlug" aria-label="@Article.Title" class="@(Article.IsHeaderImage ? "cover-item cover-item--header" : "cover-item")">
-		@* Grid cells are 12.5–25rem: one column on phones, two on small tablets; header cards span two columns. *@
-		<img src="@Article.ImageUrl" srcset="@Article.SrcSet" sizes="@(Article.SrcSet is null ? null : Article.IsHeaderImage ? "(max-width: 28rem) 100vw, 40rem" : "(max-width: 28rem) 100vw, (max-width: 42rem) 50vw, 20rem")" alt="" data-focus="@Article.ImageFocus" />
-		<span class="cover-title display-title @TitleVariant" style="@Article.TitleFitStyle" aria-hidden="true" data-ignore="true">@Html.Raw(Article.TitleHtml)</span>
+	// The touch-screen inscription's parts: the publication, then each issue identifier.
+	string[] Parts = Article.Title.Split(" - ");
+	<a href="/@Article.UrlSlug" aria-label="@Article.Title" class="cover-item">
+		@* Grid cells are 13.4–28rem: one column on phones, two on small tablets. *@
+		@* The card is the mat; the frame is the area inside its margin, which the picture and its title overlay share. *@
+		<span class="cover-frame">
+			<img src="@Article.ImageUrl" srcset="@Article.SrcSet" sizes="@(Article.SrcSet is null ? null : "(max-width: 28rem) 100vw, (max-width: 42rem) 50vw, 20rem")" alt="" />
+			<span class="cover-title display-title @TitleVariant" style="@Article.TitleFitStyle" aria-hidden="true" data-ignore="true">@Html.Raw(Article.TitleHtml)</span>
+		</span>
+		@* Touch screens only (home.css): the title written on the mat's bottom margin, since they have no hover label.
+		   Issue parts ("Vol. 48 Issue 2", "6 December 2012") are each kept on one line (nowrap spans; the response's
+		   HTML prettifier turns no-break spaces into plain ones), so a wrapped line breaks between parts or inside
+		   the publication's name, never mid-part. *@
+		<span class="cover-inscription" aria-hidden="true"><span>@Parts[0]@foreach (string Part in Parts.Skip(1)){<text> · </text><span>@Part</span>}</span></span>
 	</a>
 }
 @if (Model.NextPageQuery is string NextPageQuery)

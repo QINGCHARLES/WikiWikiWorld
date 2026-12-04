@@ -9,7 +9,7 @@ using WikiWikiWorld.Web.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// Page model for the home page, displaying a grid of recent articles with covers or fallback header images.
+/// Page model for the home page, displaying a grid of recent articles with covers.
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
@@ -86,7 +86,7 @@ public sealed class IndexModel(
 	];
 
 	/// <summary>
-	/// Gets the list of articles with their resolved cover or header image information to display.
+	/// Gets the list of articles with their resolved cover information to display.
 	/// </summary>
 	public List<ArticleWithCover> ArticlesWithCovers { get; private set; } = [];
 
@@ -182,7 +182,8 @@ public sealed class IndexModel(
 
 	/// <summary>
 	/// Populates <see cref="ArticlesWithCovers"/> and <see cref="NextPageQuery"/> with one batch of the article
-	/// grid, preferring each article's cover image and falling back to its first resolved header image.
+	/// grid. An article whose cover does not resolve (a missing or deleted file) is left out; a header image is
+	/// never used instead, since the grid mounts covers on mats.
 	/// Resolves display titles for both publications and issues.
 	/// </summary>
 	/// <param name="Before">The timestamp of the last card already shown, or <see langword="null"/> for the newest batch.</param>
@@ -193,7 +194,7 @@ public sealed class IndexModel(
 	private async Task LoadBatchAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		// One extra candidate reveals whether another batch exists without a separate count query.
-		LatestArticlesWithCoverOrHeaderSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory);
+		LatestArticlesWithCoverSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory);
 		var Articles = await Context.ArticleRevisions
 			.WithSpecification(LatestSpec)
 			.Select(x => new { x.Id, x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
@@ -218,7 +219,7 @@ public sealed class IndexModel(
 		}
 
 		List<(string Title, string? DisplayTitle, string UrlSlug, DateTimeOffset DateCreated,
-			HomeCoverKind Kind, string? CoverSlug, IReadOnlyList<HeaderImageReference> Headers)> Candidates = [with(capacity: Articles.Count)];
+			HomeCoverKind Kind, string? CoverSlug)> Candidates = [with(capacity: Articles.Count)];
 		HashSet<string> ImageSlugs = [with(StringComparer.OrdinalIgnoreCase)];
 
 		foreach (var Article in Articles)
@@ -232,18 +233,8 @@ public sealed class IndexModel(
 				ImageSlugs.Add(NormalizedCoverSlug);
 			}
 
-			IReadOnlyList<HeaderImageReference> Headers = ArticleCoverReference.ExtractHeaders(Article.Text);
-			foreach (HeaderImageReference Header in Headers)
-			{
-				string NormalizedHeaderSlug = SlugHelper.GenerateSlug(Header.Slug);
-				if (!string.IsNullOrEmpty(NormalizedHeaderSlug))
-				{
-					ImageSlugs.Add(NormalizedHeaderSlug);
-				}
-			}
-
 			HomeCoverKind Kind = GetCoverKind(Article.Text, SiteId == 1 && !string.IsNullOrEmpty(NormalizedCoverSlug));
-			Candidates.Add((Article.Title, Article.DisplayTitle, Article.UrlSlug, Article.DateCreated, Kind, NormalizedCoverSlug, Headers));
+			Candidates.Add((Article.Title, Article.DisplayTitle, Article.UrlSlug, Article.DateCreated, Kind, NormalizedCoverSlug));
 		}
 
 		if (ImageSlugs.Count == 0)
@@ -284,8 +275,6 @@ public sealed class IndexModel(
 			Candidates.Select(c => c.DisplayTitle), Context, SiteId, Culture, CancellationToken);
 		foreach (var Candidate in Candidates)
 		{
-			string TitleHtml = DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos);
-			string? TitleFitStyle = DisplayTitleHelper.BuildFitStyle(Candidate.DisplayTitle, Candidate.Title);
 			if (TryResolveImageUrl(SiteId, Candidate.CoverSlug, ImageArticleLookup, FileLookup, out string? CoverUrl, out string? CoverSrcSet))
 			{
 				ArticlesWithCovers.Add(new ArticleWithCover(
@@ -294,37 +283,16 @@ public sealed class IndexModel(
 					CoverUrl,
 					Candidate.DateCreated,
 					Candidate.Kind,
-					TitleHtml,
-					TitleFitStyle,
+					DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos),
+					DisplayTitleHelper.BuildFitStyle(Candidate.DisplayTitle, Candidate.Title),
 					SrcSet: CoverSrcSet));
-				continue;
-			}
-
-			foreach (HeaderImageReference Header in Candidate.Headers)
-			{
-				string NormalizedHeaderSlug = SlugHelper.GenerateSlug(Header.Slug);
-				if (TryResolveImageUrl(SiteId, NormalizedHeaderSlug, ImageArticleLookup, FileLookup, out string? HeaderUrl, out string? HeaderSrcSet))
-				{
-					ArticlesWithCovers.Add(new ArticleWithCover(
-						Candidate.Title,
-						Candidate.UrlSlug,
-						HeaderUrl,
-						Candidate.DateCreated,
-						Candidate.Kind,
-						TitleHtml,
-						TitleFitStyle,
-						IsHeaderImage: true,
-						ImageFocus: Header.Focus,
-						SrcSet: HeaderSrcSet));
-					break;
-				}
 			}
 		}
 	}
 
 	/// <summary>
 	/// Classifies a grid entry using its eyebrow, then its publication infobox. A cover reference can
-	/// identify a legacy Magazedia issue even if its cover file is missing and the grid uses its header.
+	/// identify a legacy Magazedia issue that has neither.
 	/// </summary>
 	/// <param name="Text">The article Markdown.</param>
 	/// <param name="HasLegacyIssueCover">Whether the Magazedia article references a cover.</param>
@@ -386,17 +354,15 @@ public sealed class IndexModel(
 }
 
 /// <summary>
-/// Represents an article summary with its resolved cover or fallback header image for display on the index page.
+/// Represents an article summary with its resolved cover for display on the index page.
 /// </summary>
 /// <param name="Title">The title of the article.</param>
 /// <param name="UrlSlug">The URL slug of the article.</param>
-/// <param name="ImageUrl">The URL of the cover or header image.</param>
+/// <param name="ImageUrl">The URL of the cover image.</param>
 /// <param name="DateCreated">The creation date of the current article revision.</param>
 /// <param name="Kind">The subject classification used to select the title's visibility.</param>
 /// <param name="TitleHtml">The safely rendered title overlay, including any logo configured for the article.</param>
 /// <param name="TitleFitStyle">The article heading's width estimates for fitting title text to the card, when applicable.</param>
-/// <param name="IsHeaderImage"><see langword="true"/> when <paramref name="ImageUrl"/> came from a fallback <c>{{HeaderImage}}</c> rather than a cover.</param>
-/// <param name="ImageFocus">Optional vertical focus (<c>"top"</c>, <c>"center"</c>, or <c>"bottom"</c>) for header images.</param>
 /// <param name="SrcSet">The image's <c>srcset</c> of smaller display sizes plus the original, or <see langword="null"/> when it has none.</param>
 public sealed record ArticleWithCover(
 	string Title,
@@ -406,8 +372,6 @@ public sealed record ArticleWithCover(
 	HomeCoverKind Kind,
 	string TitleHtml,
 	string? TitleFitStyle,
-	bool IsHeaderImage = false,
-	string? ImageFocus = null,
 	string? SrcSet = null);
 
 /// <summary>Distinguishes publication brands and issues from other articles in the homepage grid.</summary>

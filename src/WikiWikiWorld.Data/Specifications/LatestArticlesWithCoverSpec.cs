@@ -4,18 +4,19 @@ using WikiWikiWorld.Data.Models;
 namespace WikiWikiWorld.Data.Specifications;
 
 /// <summary>
-/// Retrieves recent standard articles for a site and culture that contain a <c>{{CoverCarousel}}</c>
-/// or <c>{{HeaderImage}}</c> directive, newest current revision first.
+/// Retrieves recent standard articles for a site and culture that contain a <c>{{CoverCarousel}}</c> directive,
+/// newest current revision first. Articles with only a <c>{{HeaderImage}}</c> are not candidates: the home grid
+/// shows covers alone.
 /// </summary>
 /// <remarks>
 /// Pages continue from a cursor (the last revision shown, by timestamp and ID) rather than an offset, so an
 /// article created or edited after the first page loaded moves to the top without shifting later pages and
 /// repeating cards the reader already has. An offset is still accepted for old no-script links.
 /// </remarks>
-public sealed class LatestArticlesWithCoverOrHeaderSpec : Specification<ArticleRevision>
+public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 {
 	/// <summary>
-	/// Initializes a new instance of the <see cref="LatestArticlesWithCoverOrHeaderSpec"/> class.
+	/// Initializes a new instance of the <see cref="LatestArticlesWithCoverSpec"/> class.
 	/// </summary>
 	/// <param name="SiteId">The site identifier to filter by.</param>
 	/// <param name="Culture">The culture code to filter by.</param>
@@ -25,7 +26,7 @@ public sealed class LatestArticlesWithCoverOrHeaderSpec : Specification<ArticleR
 	/// <param name="Take">The maximum number of candidate articles to retrieve.</param>
 	/// <param name="CategorySlug">When set, only articles whose current revision belongs to this category (slug without
 	/// the <c>category:</c> prefix); <see langword="null"/> for every article.</param>
-	public LatestArticlesWithCoverOrHeaderSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take,
+	public LatestArticlesWithCoverSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take,
 		string? CategorySlug = null)
 	{
 		Query.AsNoTracking()
@@ -34,7 +35,7 @@ public sealed class LatestArticlesWithCoverOrHeaderSpec : Specification<ArticleR
 				&& x.IsCurrent
 				&& x.DateDeleted == null
 				&& x.Type == ArticleType.Article
-				&& (x.Text.Contains("{{CoverCarousel") || x.Text.Contains("{{HeaderImage ")));
+				&& x.Text.Contains("{{CoverCarousel"));
 
 		if (CategorySlug is not null)
 		{

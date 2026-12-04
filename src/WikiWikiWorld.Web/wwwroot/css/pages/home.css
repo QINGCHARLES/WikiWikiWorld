@@ -160,18 +160,16 @@
     }
 }
 
-/* Home - recent articles grid (0.7:1 portrait issue covers and 2-column landscape header cards).
-   Breaks out of main's 65ch prose column so columns scale with the viewport up to 115rem (8 columns). */
+/* Home - recent articles grid of matted covers.
+   Breaks out of main's 65ch prose column so columns scale with the viewport up to 115rem (7 columns). */
 .home-cover-grid {
-    --cover-grid-min: 12.5rem;
+    --cover-grid-min: 13.4rem;
     --cover-grid-gap: 1.5rem;
     --cover-grid-max: 115rem;
     --cover-grid-inline-size: min(100vw - 2 * var(--grid-gutter), var(--cover-grid-max));
 
-    container: home-grid / inline-size;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cover-grid-min)), 1fr));
-    grid-auto-flow: dense;
     gap: var(--cover-grid-gap);
     inline-size: var(--cover-grid-inline-size);
     max-inline-size: none;
@@ -179,69 +177,67 @@
     margin-inline: calc((100% - var(--cover-grid-inline-size)) / 2);
 }
 
+/* Matted cards: each card is a mat (a fixed-shape block of warm grey) with the picture mounted inside its
+   margin and a shadow under it, like a print or a magazine laid on board. Covers are shown whole
+   (object-fit: contain), whatever their shape; the shadow is a drop-shadow filter, which follows the painted
+   picture rather than the letterboxed box, so a square or landscape cover gets a shadow of its own shape.
+   The mat's margins are fractions of a single column's width W, so every card has the same margins. */
+.home-cover-grid {
+    --mat-ratio: 0.73;
+    --mat-pad-block: 0.16;
+    --mat-pad-inline: 0.13;
+    --mat-color: var(--color-paper-well);
+    /* The shadows: a hairline edge (so a pale cover still parts from the pale mat), then one soft shadow cast down
+       and to the left, as if lit from the upper right. The shadow is a solid darker shade of the mat, not
+       translucent black, so it reads as shade on the board rather than a grey smudge (after Playboy's archive,
+       which uses rgb(127 126 113) -4px 5px 10px under a 136px cover). --shadow-unit is 1% of the frame's width,
+       resolved at the picture, so shadows scale with the mat. */
+    --shadow-unit: 1cqi;
+    --mat-shade: color-mix(in oklab, var(--mat-color) 62%, var(--color-black));
+    --mat-shadow:
+        drop-shadow(0 0 0.6px color-mix(in oklab, var(--mat-shade) 70%, transparent))
+        drop-shadow(calc(-2.9 * var(--shadow-unit)) calc(3.7 * var(--shadow-unit)) calc(7.4 * var(--shadow-unit)) var(--mat-shade));
+    --mat-shadow-lifted:
+        drop-shadow(0 0 0.6px color-mix(in oklab, var(--mat-shade) 70%, transparent))
+        drop-shadow(calc(-3.8 * var(--shadow-unit)) calc(5.5 * var(--shadow-unit)) calc(10 * var(--shadow-unit)) var(--mat-shade));
+}
+
 .cover-item {
     container-type: inline-size;
-    display: block;
-    align-self: start;
+    box-sizing: border-box;
     position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-self: start;
+    aspect-ratio: var(--mat-ratio);
+    padding: calc(var(--mat-pad-block) * 100%) calc(var(--mat-pad-inline) * 100%);
+    background: var(--mat-color);
     text-decoration: none;
     color: inherit;
-    border-radius: 4px;
 
     &:focus-visible {
         outline: 2px solid var(--color-primary);
-        outline-offset: 4px;
+        outline-offset: 2px;
     }
+}
+
+.cover-frame {
+    position: relative;
+    display: block;
+    min-block-size: 0;
 
     & > img {
         display: block;
         inline-size: 100%;
-        block-size: auto;
-        object-fit: cover;
-        aspect-ratio: 0.7 / 1;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgb(var(--color-black-rgb) / 0.1);
+        block-size: 100%;
+        object-fit: contain;
+        filter: var(--mat-shadow);
     }
 }
 
 /* Cards of an incomplete last row, hidden by home-grid.js while another batch remains; they lead the next batch. */
 .home-cover-grid > .cover-item[data-row-overflow] {
     display: none;
-}
-
-.cover-item--header {
-    & > img {
-        aspect-ratio: 3 / 2;
-        object-position: top;
-    }
-
-    & > img[data-focus="center"] {
-        object-position: center;
-    }
-
-    & > img[data-focus="bottom"] {
-        object-position: bottom;
-    }
-}
-
-/* Once at least two 12.5rem columns plus one 1.5rem gap (26.5rem) fit, header-backed cards span two
-   columns (~1.48:1 landscape) and match the exact image height of a single-column 0.7:1 cover in the
-   same grid: 1 column width W = (cardInlineSize - gap) / 2, and W / 0.7 = 5 * (cardInlineSize - gap) / 7. */
-@container home-grid (inline-size >= 26.5rem) {
-    .cover-item--header {
-        grid-column: span 2;
-
-        & > img {
-            aspect-ratio: 1.48 / 1;
-        }
-    }
-
-    @supports (block-size: 1cqi) {
-        .cover-item--header > img {
-            aspect-ratio: auto;
-            block-size: calc(5 * (100cqi - var(--cover-grid-gap)) / 7);
-        }
-    }
 }
 
 /* "Show more": the last grid cell, spanning every column. Datastar replaces it with the next batch.
@@ -320,40 +316,188 @@
     visibility: hidden;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .cover-title:not(.cover-title--publication) {
-        visibility: hidden;
+/* Matted covers: the title becomes a leaf of mat board (the publication's logo, then the issue number and date)
+   that slides out from behind the mat's bottom edge on hover or keyboard focus, or its top edge when home-grid.js
+   finds more room above (data-label-edge="top"). The leaf is fully composed at its finished size and only moves:
+   it is painted beneath its own mat (the mat is the card's ::before, the leaf sits under it at z-index 0), so the
+   mat hides whatever has not yet passed its edge. Each card is its own stacking context, raised above its
+   neighbours while its leaf is out, so the leaf passes over the next row but never over its own mat. The leaf is
+   laid against the mat (the card, its containing block; the frame stays unpositioned) and never takes the
+   pointer, so it cannot keep this card hovered or swallow a click meant for the card it covers.
+   Light comes from above: a bottom leaf casts its shadow below; a top leaf's cast shadow falls under the mat, so
+   only a soft edge shows along its top. Neither has a shadow at the sides. Neither marks the join, so the leaf reads as one piece with the mat. */
+.cover-item {
+    --label-slide: 0.3s;
+
+    z-index: 0;
+    background: none;
+    /* Raised while its leaf is out, and until the leaf has slid back, so the leaf passes over the neighbours. */
+    transition: z-index 0s linear var(--label-slide);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: var(--mat-color);
     }
 
-    .cover-item:hover > .cover-title {
-        visibility: visible;
+    &:is(:hover, :focus-visible) {
+        z-index: 2;
+        transition-delay: 0s;
+    }
+
+    & .cover-frame {
+        position: static;
+
+        & > img {
+            position: relative;
+            z-index: 2;
+        }
+    }
+
+    & .cover-title {
+        container-type: inline-size;
+        z-index: 0;
+        box-sizing: border-box;
+        /* Tucked 1px under the mat (and padded 1px more to match), so no antialiased seam shows at the join. The
+           content sits against the joined edge, close to the cover; the far edge keeps the breathing room. */
+        inset-block: calc(100% - 1px) auto;
+        inset-inline: 0;
+        padding: calc(0.15rem + 1px) 0.9rem 1rem;
+        background: var(--mat-color);
+        /* A shadow along the far edge only: the spread cancels the blur at the sides. */
+        box-shadow: 0 14px 12px -12px var(--mat-shade);
+        color: var(--color-foreground);
+        filter: none;
         opacity: 1;
+        visibility: hidden;
+        pointer-events: none;
+        font-family: var(--font-family-san-serif);
+        font-size: var(--step--1);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        line-height: 1.35;
+        text-align: center;
+        text-transform: uppercase;
+        translate: 0 -100%;
+        transition: translate var(--label-slide) ease-out, visibility 0s linear var(--label-slide);
+
+        & .title-logo {
+            justify-content: center;
+            margin-block: 0 0.45rem;
+            font-size: 1.6rem;
+        }
+
+        & .title-logo--themed {
+            justify-items: center;
+        }
+
+        & .title-logo > :is(.title-logo__graphic, .title-logo__img) {
+            --logo-inline-limit: min(100cqi, 11rem);
+            --logo-block-limit: 1.5em;
+        }
+
+        & .title-logo__img {
+            filter: none;
+        }
     }
 
-    .cover-item:hover > img {
-        box-shadow: 0 4px 16px rgb(var(--color-black-rgb) / 0.2);
+    &[data-label-edge="top"] .cover-title {
+        inset-block: auto calc(100% - 1px);
+        padding-block: 1rem calc(0.15rem + 1px);
+        translate: 0 100%;
+        box-shadow: 0 -10px 10px -10px color-mix(in oklab, var(--mat-shade) 60%, transparent);
     }
 }
 
-.cover-item:focus-visible > .cover-title {
+.cover-item:focus-visible .cover-title {
     visibility: visible;
-    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
 }
 
-/* A card backed by a header image (an issue or article with no cover) shows a photo with no masthead or
-   cover lines, so its title is the only thing that says what it is: always shown, at full strength. Placed
-   after the hover rules so it outranks the hidden-until-hover titles at equal specificity. */
-.cover-item--header > .cover-title {
-    visibility: visible;
-    opacity: 1;
+/* Hover lifts the picture off its mat (the mat stays put) and brings out its label. */
+@media (hover: hover) and (pointer: fine) {
+    .cover-item:hover .cover-frame > img {
+        filter: var(--mat-shadow-lifted);
+    }
+
+    .cover-item:hover .cover-title {
+        visibility: visible;
+        translate: 0 0;
+        transition-delay: 0s;
+    }
+}
+
+/* Set by home-grid.js for one style pass when a card's label changes edge: the label jumps, unanimated, to its
+   hiding place behind the new edge, so the slide that follows starts there. Outranks the hover and focus rules. */
+.cover-item.cover-item[data-label-placing] .cover-title {
+    visibility: hidden;
+    translate: 0 -100%;
+    transition: none;
+}
+
+.cover-item.cover-item[data-label-placing][data-label-edge="top"] .cover-title {
+    translate: 0 100%;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .cover-item {
-        transition: transform 0.2s ease-in-out;
+    .cover-frame > img {
+        transition: translate 0.2s ease-in-out, filter 0.2s ease-in-out;
+    }
 
-        &:hover {
-            transform: translateY(-5px);
+    .cover-item:hover .cover-frame > img {
+        translate: 0 -4px;
+    }
+}
+
+/* Reduced motion: the label appears and disappears in place instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+    .cover-item {
+        --label-slide: 0s;
+    }
+}
+
+/* Without hover (touch screens), the name and issue are written small on the mat's bottom margin instead, like
+   an inscription on a mounted print. The margin's height is padBlock * W, and the inscription's 100cqi is the
+   card's inside width, W * (1 - 2 * padInline). Two lines at most, so a long title keeps its issue and date. */
+.cover-inscription {
+    display: none;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+    .cover-item .cover-inscription {
+        position: absolute;
+        z-index: 2;
+        inset-inline: 0;
+        inset-block-end: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        block-size: calc(var(--mat-pad-block) * 100cqi / (1 - 2 * var(--mat-pad-inline)));
+        padding-inline: calc(var(--mat-pad-inline) * 100cqi / (1 - 2 * var(--mat-pad-inline)));
+        color: var(--color-paper-ink-soft);
+        font-family: var(--font-family-san-serif);
+        font-size: clamp(0.625rem, 4cqi, 0.8rem);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        line-height: 1.25;
+        text-align: center;
+        text-wrap: balance;
+        text-transform: uppercase;
+
+        & > span {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+
+            & > span {
+                white-space: nowrap;
+            }
         }
     }
 }
