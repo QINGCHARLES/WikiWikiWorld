@@ -4,7 +4,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 26 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 27 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 24 | An article about one issue, including the publication grid update after publishing |
@@ -42,6 +42,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **4 December 2026 — common 27.** In a color masthead, solid black or white lettering and symbols against the page take the site's heading color. Emblems and details that depend on their original contrast keep their fills. The [logo workflow](../doc/magazine-logo-workflow.md) explains how to find, review, and verify existing examples.
 
 - **4 December 2026 — add-cover-grids 3.** Only an existing list of issues, such as `## List of issues`, makes the run skip a publication; prose sections such as `Notable covers` are left in place and the publication is processed. The worklist matches "issue" and "cover" as whole words, so `Editorial profile and coverage` is no longer reported.
 - **3 December 2026 — add-cover-grids 2.** The worklist follows publication links to renamed articles (`/v-magazine` to `/v`) and reads the publication name from issues still titled in the older `Name (designation)` form, which go in the main grid instead of being taken for a former name.
