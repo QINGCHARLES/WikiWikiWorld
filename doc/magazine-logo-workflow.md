@@ -261,6 +261,20 @@ def mask_to_svg(
     )
 ```
 
+### Paid fallback — Quiver Arrow 2.5
+
+Use Arrow after trying the OpenCV trace when you have a clear, period-correct source but the local SVG still has visibly rough curves or distorted lettering. First compare the foreground mask with the uncropped original. Fix stray marks and recrop if the mask cuts into a letter. Arrow can carry flaws from the crop into the SVG, as it did with the stray stroke beside the M in Mary Beth's Bean Bag World.
+
+1. Export the isolated masthead as a PNG with breathing room on all sides. Keep the uncropped source and the local SVG for comparison. Quiver accepts PNG inputs up to 12 MiB and 4096 × 4096 pixels. [Quiver image-to-SVG reference](https://docs.quiver.ai/developers/models/image-to-svg)
+2. For a paid run, save a live key with Arrow 2.5 access in the Git-ignored `.local/quiver-api-key.txt`. Then run this command from the repository root with PowerShell 7.4 or later.
+
+   ```powershell
+   pwsh -File scripts/vectorize-logo-with-quiver.ps1 -InputPng .local/masthead.png
+   ```
+
+   [The command](../scripts/vectorize-logo-with-quiver.ps1) saves `raw.svg` and the response and usage in `run.json` under `.local/quiver-logos/arrow-2.5/{crop-sha256}/`. Identical PNG bytes reuse the saved result, even if the file was renamed or the key has been removed. The request has a 12,000 output token cap. Quiver also bills input usage. The Mary Beth test used about $0.14 at the published rates. On a request failure or timeout, check Quiver Usage before deciding whether to run again. [Quiver pricing](https://docs.quiver.ai/developers/pricing)
+3. Copy the raw result to a working SVG. Prepare it for the intended display mode using Section 2 where applicable. Remove any background geometry that would become solid ink in mask mode. Compare both traces with the uncropped source and follow Section 5's XML, clipping and visual checks. Preview at phone and desktop heading widths. Use Section 6 to upload the approved candidate. If neither trace is faithful, use a text heading.
+
 ---
 
 ## 5. Mandatory Visual Verification Before Upload

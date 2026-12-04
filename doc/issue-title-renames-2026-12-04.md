@@ -11,7 +11,7 @@ The 2 December pass ([issue-title-renames-2026-12-02.md](issue-title-renames-202
 ## Left for the owner (60 old-style titles)
 
 - 27 whose title names a publication other than the linked article: a former name or a separate series (*Advertising Age* / *Ad Age*, *Dazed & Confused* / *Dazed*, *Cincinnati* / *Cincinnati Magazine*). Issue prompt 24 keeps a significant former name in the title.
-- 25 designations the parser could not settle (*125 Magazine (Issue 17, Religion)*, *Baumeister (B11, November 2015)*, *Cinefex № 1*, *Edge Issue No. 1*). One is a duplicate: `bloomberg-businessweek-december-8-14-2014` and `bloomberg-businessweek-8-14-december-2014` are the same issue and need merging.
+- 25 designations the parser could not settle (*125 Magazine (Issue 17, Religion)*, *Baumeister (B11, November 2015)*, *Cinefex № 1*, *Edge Issue No. 1*). One is a duplicate: `bloomberg-businessweek-december-8-14-2014` and `bloomberg-businessweek-8-14-december-2014` were the same issue, the 85th Anniversary Issue with split-run covers. They were merged on 4 December into `bloomberg-businessweek-8-14-december-2014`, which now shows both covers (the AK-47 and the pill); the other slug is a redirect, and the duplicate grid line was removed.
 - 8 winter seasons printed with one year.
 
 The other 71 problem entries already have convention titles; most are former-name questions.
