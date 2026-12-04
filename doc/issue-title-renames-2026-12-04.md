@@ -25,3 +25,13 @@ The other 71 problem entries already have convention titles; most are former-nam
 ## Undoing
 
 As for the first pass: `PUT` the plan entry's `title` and `display` back with `NewUrlSlug` set to its old `slug`.
+
+## Missing Eyebrows
+
+The same stubs had no Eyebrow, so their pages showed no "Magazine Issue" label. `scripts/add_issue_eyebrows.py` adds the issue Eyebrow matching the publication's type (issue prompt 24, section 8) directly after a leading ShortDescription, or at the top of the text, and changes nothing else. The slug list was every article in the plan's snapshot with an `{{Infobox PublicationIssue}}` and no Eyebrow line (322, at their slugs after the renames above).
+
+- All 322 belong to magazines: 234 publications have the MAGAZINE Eyebrow, and the rest are publication stubs with no Eyebrow of their own. The site has only three ZINE or NEWSLETTER publications, and none of them was involved. Every issue got `{{Eyebrow MAGAZINEISSUE}}`.
+- Applied as MaggieTheBot with reason "Add the missing issue Eyebrow (issue prompt 24, section 8)": a canary of two (`the-new-york-times-magazine-21-july-1974` at the top of the text, `cinefex-no-1` after its ShortDescription), then the rest. 322 updated, 0 failed. Log: `.local/issue-eyebrows/apply-prod.log`.
+- Verified: the canaries and 15 random pages show the "Magazine Issue" label, covers still render, and the container logged no errors.
+
+Not changed: 10 issues spell the Eyebrow `{{Eyebrow MAGAZINE ISSUE}}` with a space, which the renderer does not recognise, so they also show no label: `coucou-no-60-december-2017`, `dazed-no-274-winter-2021-2022`, `elle-uk-july-2012`, `epoca-brazil-no-977-13-march-2017`, `new-scientist-netherlands-no-19-february-2015`, `panorama-no-2483-vol-51-issue-51-11-december-2013`, `popeye-no-823-november-2015`, `vogue-france-may-1963`, `wallpaper-august-2012`, `gq-italy-no-141-june-2011`.
