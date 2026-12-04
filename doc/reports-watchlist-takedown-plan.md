@@ -50,17 +50,31 @@ DownloadsBox links), is shielded from money damages for that material only if it
 
 Magazedia hosts magazine cover scans and links to full copies, so this is the most exposed of the five sites.
 
-**What registration does not cover.** § 512(c) protects material stored "at the direction of a user". A lot of the
-riskiest material here is put up by the operator, not by users:
+**What registration covers here.** § 512(c) protects material stored "at the direction of a user". It does not
+protect what the operator posts itself.
 
-- MaggieTheBot is the operator's own account, and it writes articles and uploads covers.
-- Download records are added by administrators, after checking each file.
-- The upload page tells members that "another contributor will download, verify, and post it".
+- **Covers.** MaggieTheBot is the operator's own account, so the covers it uploads rest on fair use, not on the safe
+  harbor. The owner's position (2026-12-04): showing a cover to identify the issue an article is about is fair use,
+  and a takedown notice for a cover is unlikely. This plan proceeds on that basis. If a notice for a cover does
+  arrive, it goes through the same takedown process as anything else.
+- **Downloads.** Members submit files at `/wiki:upload`. An administrator checks each file for malware, checks that
+  it matches what the member described, and credits the member as "Provided by". The owner compares this to
+  YouTube's checks before a video goes up. A review queue does not by itself lose the safe harbor. In
+  [Mavrix v. LiveJournal](https://cdn.ca9.uscourts.gov/datastore/opinions/2017/08/30/14-56596.pdf) (9th Cir.,
+  amended 2017, pp. 20–22), the court said manual screening "for infringement or other harmful material" can still
+  count as making users' posts accessible. It drew the line at "extensive, manual, and substantive" review.
+  LiveJournal's moderators approved about a third of submissions, chosen for their content. To stay on the right side
+  of that line:
+  - Keep the check to malware, whether the file matches the submission, and whether the claimed copyright exemption
+    is credible. Do not pick which issues to accept on editorial grounds.
+  - Keep the member as "Provided by", as the queue already does. A download record an administrator adds directly,
+    not from a submission, is the operator's own post.
+  - What the reviewer sees still counts. Infringement that is "objectively obvious" to a reasonable person is "red
+    flag" knowledge (Mavrix, p. 24). When the reviewer sees that, the file has to be rejected, notice or no notice.
+    The likeliest case is a recent issue of a magazine still in print, submitted under the fair-use exemption.
 
-The safe harbor probably does not reach material the operator, its bot or its administrators post. Checking files
-before posting them may also count as knowledge under § 512(c)(1)(A) and (d)(1). Registration is still worth doing
-and cheap, but it may not cover Magazedia's main exposure. That question is the first one for a lawyer (see the
-end of this plan).
+Registration is cheap and worth doing either way. What a lawyer should still look at is listed at the end of this
+plan.
 
 ### Facts checked (2026-12-04)
 
@@ -351,10 +365,14 @@ Each has a default that is safe and reversible. Work proceeds on the default unl
 
 ### Open questions for a lawyer (not settled by this plan)
 
-- **How much of the material the safe harbor covers.** Covers uploaded by MaggieTheBot, download links added by
-  administrators after checking the files, and article text written by the operator's bot are probably not "stored
-  at the direction of a user". What protects them (fair use for cover images, for example), and should the download
-  workflow change?
+- **The download review queue.** Does the queue, as it works now, stay within what Mavrix allows? It screens for
+  malware, whether the file matches the submission and the claimed exemption, and it credits the member. How should
+  reviewers treat a complete issue submitted under the fair-use exemption? And does pre-screening count as the "right
+  and ability to control" in § 512(c)(1)(B)? Mavrix, p. 26, cites prescreening as an example of the "something more"
+  that test needs.
+- **Covers** (lower priority, by the owner's call). Cover images posted by MaggieTheBot rest on fair use, not the safe
+  harbor. Is that fair use still clear when the full-size scan is publicly served, as well as the size shown in the
+  article?
 - **EU Digital Services Act** ([Regulation 2022/2065](https://eur-lex.europa.eu/eli/reg/2022/2065/oj)). Hosting
   services are expected to provide a notice-and-action mechanism (Art. 16) and statements of reasons (Art. 17).
   Providers outside the EU that offer services in the EU are expected to appoint a legal representative there
