@@ -543,6 +543,7 @@ Title=Issue 4
 ```
 
 - A slug at the start of a line points to an issue article on the current culture host. By default the tile uses that article's title and its first `CoverCarousel` cover.
+- **Renamed issues.** A slug that no current article holds but that an article had before a rename resolves to that article, as the article page's redirect does. The tile keeps its caption and cover and links to the new address, so renaming an issue never breaks a grid. The stored slug is not rewritten; the next editor to touch the grid can replace it with the current one.
 - `Title=` supplies a plain-text caption and overrides the article title in the grid when both are present.
 - `CoverImage=` points directly to a file article, optionally using the `file:` prefix. An explicit cover takes precedence over the article's cover. If there is no issue article, a resolved cover links to its file article and uses its title when no caption was supplied.
 - A tile whose cover cannot be resolved shows **Cover unavailable**. It links to the issue article if one exists. A title alone creates an unlinked placeholder, even if the grid contains no covers.

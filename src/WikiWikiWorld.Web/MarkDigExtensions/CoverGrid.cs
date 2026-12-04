@@ -318,6 +318,10 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 	/// <summary>
 	/// Resolves issue and cover references in batches and preserves the authored order of tiles.
 	/// </summary>
+	/// <remarks>
+	/// An issue slug that no current article holds is followed to the article it belonged to before a rename, as the
+	/// article page's redirect does, so renaming an issue keeps its tile's caption, cover and link (to the new address).
+	/// </remarks>
 	/// <param name="Document">The markdown document to process.</param>
 	/// <param name="Context">The database context (for fetching article and file info).</param>
 	/// <param name="SiteId">The current site ID.</param>
@@ -348,6 +352,32 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 			.Select(x => new { x.UrlSlug, x.Title, x.Text, x.Type })
 			.ToListAsync(CancellationToken);
 		var ArticleLookup = Articles.ToDictionary(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase);
+
+		// A slug no current article holds may belong to an article renamed since the grid was written: follow it to
+		// that article's current revision, as the article page's redirect does, so the tile keeps its cover and link.
+		HashSet<string> FormerSlugs = [with(StringComparer.OrdinalIgnoreCase), .. ArticleSlugs.Where(Slug => !ArticleLookup.ContainsKey(Slug))];
+		if (FormerSlugs.Count > 0)
+		{
+			var FormerRevisions = await Context.ArticleRevisions.AsNoTracking()
+				.Where(x => x.SiteId == SiteId && x.Culture == Culture && FormerSlugs.Contains(x.UrlSlug) && !x.IsCurrent && x.DateDeleted == null)
+				.Select(x => new { x.UrlSlug, x.CanonicalArticleId, x.DateCreated })
+				.ToListAsync(CancellationToken);
+			Dictionary<string, Guid> FormerArticleIds = FormerRevisions
+				.GroupBy(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(Group => Group.Key, Group => Group.MaxBy(x => x.DateCreated)!.CanonicalArticleId, StringComparer.OrdinalIgnoreCase);
+			HashSet<Guid> RenamedIds = [.. FormerArticleIds.Values];
+			var RenamedArticles = await Context.ArticleRevisions.AsNoTracking()
+				.Where(x => x.SiteId == SiteId && x.Culture == Culture && RenamedIds.Contains(x.CanonicalArticleId) && x.IsCurrent && x.DateDeleted == null)
+				.Select(x => new { x.CanonicalArticleId, Article = new { x.UrlSlug, x.Title, x.Text, x.Type } })
+				.ToListAsync(CancellationToken);
+			var RenamedLookup = RenamedArticles.ToDictionary(x => x.CanonicalArticleId, x => x.Article);
+			foreach ((string FormerSlug, Guid ArticleId) in FormerArticleIds)
+			{
+				if (!RenamedLookup.TryGetValue(ArticleId, out var Renamed)) continue;
+				ArticleLookup[FormerSlug] = Renamed;
+				if (!Articles.Any(x => x.UrlSlug.Equals(Renamed.UrlSlug, StringComparison.OrdinalIgnoreCase))) Articles.Add(Renamed);
+			}
+		}
 
 		Dictionary<string, string> ArticleCoverSlugs = new(StringComparer.OrdinalIgnoreCase);
 		foreach (var Article in Articles)
