@@ -159,8 +159,9 @@ public static partial class ArticleSaveWarnings
 	[GeneratedRegex(@"^(?<n>\d+)(?:\.\d+)?(?:-(?<n>\d+))?$")]
 	private static partial Regex RunningNumberRegex();
 
-	/// <summary>An Eyebrow naming an issue type, such as <c>{{Eyebrow MAGAZINEISSUE}}</c>.</summary>
-	[GeneratedRegex(@"\{\{Eyebrow\s+[A-Z]*ISSUE\s*\}\}")]
+	/// <summary>An Eyebrow naming an issue type, such as <c>{{Eyebrow MAGAZINEISSUE}}</c>; like the Eyebrow parser, it
+	/// ignores case and the spaces, hyphens and underscores in <c>MAGAZINE ISSUE</c>.</summary>
+	[GeneratedRegex(@"\{\{Eyebrow\s+[A-Z][A-Z _-]*ISSUE\s*\}\}", RegexOptions.IgnoreCase)]
 	private static partial Regex IssueEyebrowRegex();
 
 	/// <summary>En dashes, em dashes and similar dash characters.</summary>

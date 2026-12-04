@@ -13,8 +13,9 @@ namespace WikiWikiWorld.Web.Services;
 /// <remarks>
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
-/// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>) and carousel covers with no alt text
-/// (<see cref="CoverCarouselExtension.FindProblems"/>), and <c>{{CategoryMembers}}</c> markers that show as text or
+/// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>), carousel covers with no alt text
+/// (<see cref="CoverCarouselExtension.FindProblems"/>), Eyebrows that show no label or are not in canonical form, and
+/// issue infoboxes with no issue Eyebrow (<see cref="EyebrowExtension.FindProblems"/>), and <c>{{CategoryMembers}}</c> markers that show as text or
 /// repeat (<see cref="CategoryMembersExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
 /// (<see cref="FindMediaWikiSyntax"/>), layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
 /// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
@@ -55,7 +56,8 @@ public static partial class ArticleSaveWarnings
 			.. ImageExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindUnquoted(Document, Text),
-			.. CoverCarouselExtension.FindProblems(Document)
+			.. CoverCarouselExtension.FindProblems(Document),
+			.. EyebrowExtension.FindProblems(Document, IssueChecks)
 		];
 
 		// Masking with spaces keeps every remaining character at its original position, so line numbers stay right.

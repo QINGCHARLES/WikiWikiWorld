@@ -222,7 +222,7 @@ Place the directive on its own line near the top of the article:
 
 ## Supported Types
 
-The `TYPE` parameter is case-insensitive and must match one of the following recognized values:
+The `TYPE` parameter must match one of the following recognized values. Case, spaces, hyphens and underscores are ignored, so `MAGAZINE ISSUE` reads as `MAGAZINEISSUE`, but write the value as shown:
 
 | Type Value | Rendered Label | Description |
 | :--- | :--- | :--- |
@@ -245,7 +245,8 @@ The `TYPE` parameter is case-insensitive and must match one of the following rec
 
 * **Block Placement:** Must appear on its own line as a standalone block.
 * **First Occurrence Wins:** Only the first valid eyebrow directive in the document is used. Duplicate tags are silently ignored.
-* **Unknown Types:** Any unrecognized type string is silently consumed with no HTML output.
+* **Unknown Types:** Any unrecognized type string is consumed with no HTML output, so the page shows no label. Saving such an article returns a warning that lists the valid values.
+* **Issue Articles:** Saving an article that has an `{{Infobox PublicationIssue}}` but no issue Eyebrow returns a warning to add one, such as `{{Eyebrow MAGAZINEISSUE}}`.
 * **Metadata Output:** Stores the display label in the document's `Eyebrow` metadata key, which the article template renders directly above the `<h1>` heading.
 
 ## Example

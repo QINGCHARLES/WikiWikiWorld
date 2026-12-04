@@ -162,11 +162,57 @@ public sealed class EyebrowExtension : IMarkdownExtension
 	/// <returns><see langword="true"/> for magazine, zine, journal and newsletter issues; otherwise <see langword="false"/>.</returns>
 	public static bool IsPublicationIssue(EyebrowType Type) =>
 		Type is EyebrowType.MagazineIssue or EyebrowType.ZineIssue or EyebrowType.JournalIssue or EyebrowType.NewsletterIssue;
+
+	/// <summary>
+	/// Lists save warnings for the document's Eyebrows: a type the parser does not recognise (the page then shows no
+	/// label), a recognised type written in another form than its canonical name (such as <c>MAGAZINE ISSUE</c>, which
+	/// renders but escapes scripts that look for <c>MAGAZINEISSUE</c>), and an <c>{{Infobox PublicationIssue}}</c> with no
+	/// issue Eyebrow (the issue page then shows no issue label).
+	/// </summary>
+	/// <param name="Document">The parsed article.</param>
+	/// <param name="IssueChecks">Whether to check that an issue infobox has an issue Eyebrow; <see langword="false"/> for
+	/// File and other non-article types, as for the other issue-layout checks.</param>
+	/// <returns>One plain-English message per problem; empty when there are none.</returns>
+	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document, bool IssueChecks = true)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+
+		List<string> Problems = [];
+		List<EyebrowBlock> Eyebrows = [.. Document.Descendants<EyebrowBlock>()];
+		foreach (EyebrowBlock Eyebrow in Eyebrows)
+		{
+			if (Eyebrow.IsMalformed)
+			{
+				Problems.Add($"Line {Eyebrow.Line + 1}: \"{Eyebrow.RawType}\" is not an Eyebrow type, so the page shows no "
+					+ $"label. Use one of {string.Join(", ", EyebrowBlockParser.TypeNames)}.");
+				continue;
+			}
+
+			string Canonical = EyebrowBlockParser.NameOf(Eyebrow.Type);
+			if (!string.Equals(Eyebrow.RawType, Canonical, StringComparison.Ordinal))
+			{
+				Problems.Add($"Line {Eyebrow.Line + 1}: write {{{{Eyebrow {Eyebrow.RawType}}}}} as {{{{Eyebrow {Canonical}}}}}, "
+					+ "the form other articles and tools use.");
+			}
+		}
+
+		bool HasIssueInfobox = IssueChecks && Document.Descendants<InfoboxBlock>()
+			.Any(x => string.Equals(x.TypeName, "PublicationIssue", StringComparison.OrdinalIgnoreCase));
+		if (HasIssueInfobox && !Eyebrows.Any(x => !x.IsMalformed && IsPublicationIssue(x.Type)))
+		{
+			Problems.Add("This article has an {{Infobox PublicationIssue}} but no issue Eyebrow, so the page shows no issue "
+				+ "label. Add {{Eyebrow MAGAZINEISSUE}} after the ShortDescription (ZINEISSUE, JOURNALISSUE or "
+				+ "NEWSLETTERISSUE for a zine, journal or newsletter).");
+		}
+
+		return Problems;
+	}
 }
 
 /// <summary>
 /// Parses the <c>{{Eyebrow TYPE}}</c> block syntax.
-/// Consumes unrecognised type values as malformed blocks with no output or label.
+/// Type names are matched without regard to case, spaces, hyphens or underscores, so <c>MAGAZINE ISSUE</c> reads as
+/// <c>MAGAZINEISSUE</c>. Consumes unrecognised type values as malformed blocks with no output or label.
 /// </summary>
 public sealed class EyebrowBlockParser : BlockParser
 {
@@ -174,32 +220,62 @@ public sealed class EyebrowBlockParser : BlockParser
 	private const string MarkerEnd = "}}";
 
 	/// <summary>
-	/// Maps raw type strings (case-insensitive) to <see cref="EyebrowType"/> enum values.
+	/// The canonical type names, in the order save warnings list them, with the type each one names.
+	/// </summary>
+	private static readonly (string Name, EyebrowType Type)[] CanonicalTypes =
+	[
+		("MAGAZINE", EyebrowType.Magazine),
+		("MAGAZINEISSUE", EyebrowType.MagazineIssue),
+		("FRANCHISE", EyebrowType.Franchise),
+		("ZINE", EyebrowType.Zine),
+		("ZINEISSUE", EyebrowType.ZineIssue),
+		("JOURNAL", EyebrowType.Journal),
+		("JOURNALISSUE", EyebrowType.JournalIssue),
+		("NEWSLETTER", EyebrowType.Newsletter),
+		("NEWSLETTERISSUE", EyebrowType.NewsletterIssue),
+		("PERSON", EyebrowType.Person),
+		("PUBLISHER", EyebrowType.Publisher),
+		("ORGANIZATION", EyebrowType.Organization),
+		("MOVIE", EyebrowType.Movie),
+		("SHORTFILM", EyebrowType.ShortFilm),
+		("SERIES", EyebrowType.Series),
+		("EPISODE", EyebrowType.Episode),
+		("STUDIO", EyebrowType.Studio),
+		("DISTRIBUTOR", EyebrowType.Distributor),
+		("FESTIVAL", EyebrowType.Festival),
+		("AWARD", EyebrowType.Award)
+	];
+
+	/// <summary>
+	/// Maps type names with their separators removed (case-insensitive) to <see cref="EyebrowType"/> values.
 	/// </summary>
 	private static readonly FrozenDictionary<string, EyebrowType> TypeLookup =
-		new Dictionary<string, EyebrowType>(StringComparer.OrdinalIgnoreCase)
-		{
-			["MAGAZINE"] = EyebrowType.Magazine,
-			["MAGAZINEISSUE"] = EyebrowType.MagazineIssue,
-			["FRANCHISE"] = EyebrowType.Franchise,
-			["ZINE"] = EyebrowType.Zine,
-			["ZINEISSUE"] = EyebrowType.ZineIssue,
-			["JOURNAL"] = EyebrowType.Journal,
-			["JOURNALISSUE"] = EyebrowType.JournalIssue,
-			["NEWSLETTER"] = EyebrowType.Newsletter,
-			["NEWSLETTERISSUE"] = EyebrowType.NewsletterIssue,
-			["PERSON"] = EyebrowType.Person,
-			["PUBLISHER"] = EyebrowType.Publisher,
-			["ORGANIZATION"] = EyebrowType.Organization,
-			["MOVIE"] = EyebrowType.Movie,
-			["SHORTFILM"] = EyebrowType.ShortFilm,
-			["SERIES"] = EyebrowType.Series,
-			["EPISODE"] = EyebrowType.Episode,
-			["STUDIO"] = EyebrowType.Studio,
-			["DISTRIBUTOR"] = EyebrowType.Distributor,
-			["FESTIVAL"] = EyebrowType.Festival,
-			["AWARD"] = EyebrowType.Award
-		}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+		CanonicalTypes.ToFrozenDictionary(x => x.Name, x => x.Type, StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>
+	/// Maps each <see cref="EyebrowType"/> to its canonical type name, such as <c>MAGAZINEISSUE</c>.
+	/// </summary>
+	private static readonly FrozenDictionary<EyebrowType, string> CanonicalNames =
+		CanonicalTypes.ToFrozenDictionary(x => x.Type, x => x.Name);
+
+	/// <summary>
+	/// Gets every canonical type name, such as <c>MAGAZINE</c> and <c>MAGAZINEISSUE</c>, in a fixed order.
+	/// </summary>
+	public static IReadOnlyList<string> TypeNames { get; } = [.. CanonicalTypes.Select(x => x.Name)];
+
+	/// <summary>
+	/// Returns the canonical type name for an eyebrow type.
+	/// </summary>
+	/// <param name="Type">The eyebrow type.</param>
+	/// <returns>The name an author writes, such as <c>MAGAZINEISSUE</c> for <see cref="EyebrowType.MagazineIssue"/>.</returns>
+	public static string NameOf(EyebrowType Type) => CanonicalNames[Type];
+
+	/// <summary>
+	/// Reduces a written type to its lookup key by removing spaces, hyphens and underscores.
+	/// </summary>
+	/// <param name="RawType">The type as written, already trimmed.</param>
+	/// <returns>The type without separators, such as <c>MAGAZINEISSUE</c> for <c>MAGAZINE ISSUE</c>.</returns>
+	private static string LookupKey(string RawType) => string.Concat(RawType.Where(x => x is not (' ' or '-' or '_')));
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="EyebrowBlockParser"/> class.
@@ -221,11 +297,11 @@ public sealed class EyebrowBlockParser : BlockParser
 
 		string RawType = Line.Text.Substring(ContentStart, EndPos - ContentStart).Trim();
 
-		if (!TypeLookup.TryGetValue(RawType, out EyebrowType Type))
+		if (!TypeLookup.TryGetValue(LookupKey(RawType), out EyebrowType Type))
 		{
-			// Unrecognised type — consume the block silently (no output)
+			// Unrecognised type: consume the block with no output; save warnings report it.
 			Processor.Line.Start = EndPos + MarkerEnd.Length;
-			Processor.NewBlocks.Push(new EyebrowBlock(this) { Type = Type, IsMalformed = true });
+			Processor.NewBlocks.Push(new EyebrowBlock(this) { Type = Type, RawType = RawType, IsMalformed = true });
 			return BlockState.BreakDiscard;
 		}
 
@@ -233,7 +309,8 @@ public sealed class EyebrowBlockParser : BlockParser
 
 		EyebrowBlock Block = new(this)
 		{
-			Type = Type
+			Type = Type,
+			RawType = RawType
 		};
 
 		Processor.NewBlocks.Push(Block);
@@ -250,6 +327,11 @@ public sealed class EyebrowBlock : LeafBlock
 	/// Gets or sets the parsed eyebrow type.
 	/// </summary>
 	public required EyebrowType Type { get; init; }
+
+	/// <summary>
+	/// Gets the type as the author wrote it, trimmed, such as <c>MAGAZINE ISSUE</c>; save warnings quote it.
+	/// </summary>
+	public string RawType { get; init; } = string.Empty;
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the block had an unrecognised type string.

@@ -128,10 +128,10 @@ Selects a fixed article-type label displayed above the title.
 | `PUBLISHER` | Publisher |
 | `ORGANIZATION` | Organization |
 
-- Values are case-insensitive.
+- Values are matched without regard to case, spaces, hyphens or underscores, so `MAGAZINE ISSUE` and `magazine-issue` read as `MAGAZINEISSUE`. Write the canonical form; a save warning names it.
 - Metadata key: `Eyebrow`.
 - The first valid block is used.
-- Only the values above are supported. An unknown value is consumed rather than displayed as source text and must be corrected by the author. Replace removed `MAGAZINEFRANCHISE` values with `FRANCHISE`.
+- Only the values above (and the film values in the source) are supported. An unknown value is consumed rather than displayed as source text, so the page shows no label; a save warning lists the valid values. Replace removed `MAGAZINEFRANCHISE` values with `FRANCHISE`.
 
 ### `Source`
 
@@ -620,7 +620,7 @@ Title=Acquisition |#| Date=October 1998 |#| Description=The title was acquired b
 
 Saving an article never fails because of these checks, but `ArticleSaveWarnings` reports, with line numbers:
 
-- on an issue article (an ordinary article whose `{{Eyebrow}}` ends in `ISSUE`; a cover File article carries the same Eyebrow but gets none of the issue-article checks), a title that breaks the issue-title convention `Publication - № N - Vol. X Issue Y - Date`: no ` - ` after the publication, parentheses or commas in the designation, en or em dashes, `No.`/`Nr.`/`#` instead of `№`, a volume not written `Vol. 3`, leading zeros, abbreviated months, month-first dates, two-digit years, two months or seasons joined by a hyphen instead of a slash, or a bare `Issue N` that should be `№ N` (no line number: the title is not part of the text). `scripts/issue_titles.py` builds a compliant title, slug and display title;
+- on an issue article (an ordinary article whose `{{Eyebrow}}` ends in `ISSUE`, in any case and with any spaces, hyphens or underscores; a cover File article carries the same Eyebrow but gets none of the issue-article checks), a title that breaks the issue-title convention `Publication - № N - Vol. X Issue Y - Date`: no ` - ` after the publication, parentheses or commas in the designation, en or em dashes, `No.`/`Nr.`/`#` instead of `№`, a volume not written `Vol. 3`, leading zeros, abbreviated months, month-first dates, two-digit years, two months or seasons joined by a hyphen instead of a slash, or a bare `Issue N` that should be `№ N` (no line number: the title is not part of the text). `scripts/issue_titles.py` builds a compliant title, slug and display title;
 - on an issue article, an infobox `Issue` field that differs from the title's numbering parts (those starting `№`, `Vol.` or `Issue`, or in the publication's `IssueNumbering` form, joined with ` - `), such as `Issue 35` under a title ending `№ 35`; a date-only designation is not compared;
 - Markdown emphasis in the display title (`*Milk*`, `**Milk**`, `_Milk_`), which is plain text and would show the markers; logo-token fallbacks such as `[[Wallpaper*|#|wallpaper-logo]]` and a lone marker that belongs to a name are not reported (no line number: the display title is not part of the text);
 - on an issue article, a display title that omits its publication's heading name or edition. Logo tokens contribute their fallback text, and runs of whitespace count as one space. A display title that starts with the text of the infobox `Publication` link, without its emphasis markers, also passes, so an issue published under a significant former name can start with that name (`Publication=[*Intelligent Life*](/1843)`). An empty display title uses the article title and skips this check;
@@ -630,6 +630,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - on an issue article, a `{{DownloadsBox}}`, `{{CoverCarousel}}` or infobox before the lead's first paragraph (only the top lines, such as `{{ShortDescription}}` and `{{Eyebrow}}`, belong above it), and an issue article with no `{{Citation}}` or `{{Source}}` at all;
 - a `{{CoverCarousel}}` property other than `CoverImage`, `AltText` or `Caption` (such as `Cover=`), which the carousel ignores;
 - a `{{CoverCarousel}}` cover with no `AltText`;
+- an `{{Eyebrow}}` with a value it does not recognise, which shows no label, listing the valid values; a recognised value written in another form than its canonical name (`MAGAZINE ISSUE` for `MAGAZINEISSUE`); and, on an ordinary article, an `{{Infobox PublicationIssue}}` with no issue Eyebrow (no line number);
 - `{{CategoryMembers}}` problems ([category pages](doc/category-members.md#save-warnings)): the old `{{CategoryArticles}}` name, an option other than `SkipLinked`, the marker inside a sentence (each shows as text), more than one list on a page, the marker on a page that is not a category page, and a category page whose category has members but which lists none of them (no line number);
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;
