@@ -156,7 +156,8 @@ def Main() -> int:
         if not isinstance(Issue, dict):
             continue
         Text = Fence.sub("", Issue["Text"].replace("\r\n", "\n"))
-        if Issue.get("Type") == "Redirect" or not IssueMarker.search(Text):
+        # Cover file articles quote their issue's infobox, so only ordinary articles count as issues.
+        if Issue.get("Type") != "Article" or not IssueMarker.search(Text):
             continue
         Entry = {"Slug": Issue["UrlSlug"], "Title": Issue["Title"], "Issue": Field(Text, "Issue"),
                  "CoverDate": Field(Text, "CoverDate")}
