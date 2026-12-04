@@ -1,8 +1,8 @@
 """Plan and apply the rename of Magazedia issue articles to the issue-title convention.
 
 The convention and its parser live in scripts/issue_titles.py (issue prompt, section 2). This script finds every
-issue article (an Eyebrow ending in ISSUE), works out its publication from the infobox's Publication link, and
-proposes the new title, slug and display title.
+issue article (an Eyebrow ending in ISSUE, or an Infobox PublicationIssue), works out its publication from the
+infobox's Publication link, and proposes the new title, slug and display title.
 
     python scripts/normalize_issue_titles.py plan prod --out .local/issue-titles/plan.json
     python scripts/normalize_issue_titles.py report .local/issue-titles/plan.json --out .local/issue-titles/report.html
@@ -32,8 +32,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import issue_titles  # noqa: E402
 import wiki_api  # noqa: E402
 
-IssueEyebrowRegex = re.compile(r"\{\{Eyebrow\s+[A-Z]*ISSUE\s*\}\}")
-RevisionReason = "Normalize issue title to the house convention (issue prompt 19, section 2)"
+# An issue article has an {{Eyebrow ...ISSUE}} line or an {{Infobox PublicationIssue}}; many stubs have only the
+# infobox (the same test as scripts/cover_grid_worklist.py).
+IssueMarkerRegex = re.compile(r"(?m)^\s*(?:\{\{Infobox PublicationIssue\b|\{\{Eyebrow\s+[A-Z]*ISSUE\s*\}\})")
+RevisionReason = "Normalize issue title to the house convention (issue prompt 24, section 2)"
 
 
 def Headers(Environment: str) -> dict[str, str]:
@@ -120,7 +122,7 @@ def PlanPublications(Articles: dict[str, dict]) -> list[dict]:
     for Slug, Article in sorted(Articles.items()):
         Title = Article["Title"]
         NewTitle = WithoutDisambiguator(Title)
-        if NewTitle == Title or IssueEyebrowRegex.search(Article.get("Text") or ""):
+        if NewTitle == Title or IssueMarkerRegex.search(Article.get("Text") or ""):
             continue
         Display = Article.get("DisplayTitle")
         Entry = {"kind": "publication", "slug": Slug, "title": Title, "display": Display, "revisionId": Article.get("Id"),
@@ -139,10 +141,10 @@ def PlanPublications(Articles: dict[str, dict]) -> list[dict]:
 def PlanArticles(Articles: dict[str, dict]) -> list[dict]:
     """Build one plan entry per issue article, then one per publication article that drops a disambiguator."""
     Entries: list[dict] = []
-    ByTitle = {A["Title"]: Slug for Slug, A in Articles.items() if not IssueEyebrowRegex.search(A.get("Text") or "")}
+    ByTitle = {A["Title"]: Slug for Slug, A in Articles.items() if not IssueMarkerRegex.search(A.get("Text") or "")}
     for Slug, Article in sorted(Articles.items()):
         Text = Article.get("Text") or ""
-        if not IssueEyebrowRegex.search(Text):
+        if not IssueMarkerRegex.search(Text):
             continue
         Entry = {"slug": Slug, "title": Article["Title"], "display": Article.get("DisplayTitle"),
                  "revisionId": Article.get("Id"), "problems": [], "notes": []}
