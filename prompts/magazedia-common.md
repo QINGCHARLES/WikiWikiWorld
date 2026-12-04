@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 27, 4 December 2026 (solid black or white masthead elements against the page use the heading color; section 7). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 28, 4 December 2026 (Samir Husni's guide is an eligible source without a URL; marketplace listings and enthusiast index sites are not; section 3). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -68,7 +68,7 @@ Dates found on Wikipedia and its mirrors are leads, not evidence, even when many
 
 Read catalogue scope, provenance, methodology, and date-precision notes, not just isolated fields. If a record identifies dates as estimated, imported without verification, or potentially imprecise, institutional hosting does not make them exact. Apply each qualification to the affected claims; other directly established facts remain usable. Confirm the needed precision with eligible evidence, otherwise use a supported broader date or omit the detail. These notes constrain claim selection internally; do not reproduce research limitations in the article. Missing issues or gaps in holdings do not establish a publishing interruption or resumption.
 
-Do not cite Wikipedia, Grokipedia, Fandom/Wikia, other wiki sites, Reddit, personal blogs, self-published commentary, social-media posts, third-party press-release reposts, affiliate/SEO pages, or content farms. Only the expressly permitted first-party, catalogue, institutional-event, and fictional-work uses are exceptions to the self-published-material exclusion. Expertise or a professional byline alone does not make an author-run commentary site eligible; a specialist publication may qualify through an established editorial operation. Reproducing an editor's letter does not exempt an otherwise ineligible host or make its surrounding commentary first-party evidence. Do not silently waive these rules.
+Do not cite Wikipedia, Grokipedia, Fandom/Wikia, other wiki sites, Reddit, forums, auction and marketplace listings (eBay and similar), personal blogs and enthusiasts' own index sites, self-published commentary, social-media posts, third-party press-release reposts, affiliate/SEO pages, or content farms. Only the expressly permitted first-party, catalogue, institutional-event, and fictional-work uses are exceptions to the self-published-material exclusion. Expertise or a professional byline alone does not make an author-run commentary site eligible; a specialist publication may qualify through an established editorial operation. Reproducing an editor's letter does not exempt an otherwise ineligible host or make its surrounding commentary first-party evidence. Do not silently waive these rules.
 
 **Wikipedia is never a valid citation source.** You may follow its references to original material, but inspect the original source and apply all eligibility and claim-support checks before citing it. Otherwise omit the claim. Exclude prohibited sites from searches where possible.
 
@@ -76,7 +76,7 @@ Use first-party sources for the descriptive facts allowed above, not to establis
 
 ### Scans you have inspected
 
-**A scan of the publication that you have directly inspected is an eligible primary source without a public URL.** This covers page images supplied with the task and issues read from the local archive at `M:\Magazedia\Magazines (Sorted)\` (with `pdftotext` and page images from `pdftoppm`; inspect the page image whenever layout decides a name, date, role, or relationship). For these sources only, omit `url` when no verified issue or page URL exists. This is the only exception to the mandatory-URL rule in section 9; it does not permit uncited claims or invented links.
+**A scan of the publication that you have directly inspected is an eligible primary source without a public URL.** This covers page images supplied with the task and issues read from the local archive at `M:\Magazedia\Magazines (Sorted)\` (with `pdftotext` and page images from `pdftoppm`; inspect the page image whenever layout decides a name, date, role, or relationship). For these sources only, omit `url` when no verified issue or page URL exists. This and Samir Husni's guide (below) are the only exceptions to the mandatory-URL rule in section 9; neither permits uncited claims or invented links.
 
 For a scan citation, identify the source work and issue clearly and supply a precise locator. Use `pages` for actual printed pagination. When the issue has no number, include its verified date in the whole-issue `title`. For a separately titled article in a date-only issue, retain its actual title and append a factual parenthetical issue designation, such as `Actual Article Title (March 1987 issue) (primary source)`. This identifies the source without pretending that the date is an issue number or part of the printed article title. Do not invent a `date` property.
 
@@ -86,7 +86,17 @@ An original article's title and byline should identify that article, even if sev
 
 If the user provides a permanent issue URL, verify that it identifies this exact issue before including it. An issue-specific catalogue record may identify an inspected printed work, but its record alone does not support unseen contents. A magazine homepage, unrelated archive landing page, or guessed page anchor is insufficient. Do not imply that the online version was inspected when only the supplied images were examined.
 
-All external sources still require a real, verified URL identifying the inspected source. Cite their actual titles and metadata. For a catalogue record used on its own, cite the record and its issuing institution, not the described item's metadata as though its pages had been read.
+All external sources still require a real, verified URL identifying the inspected source, except Samir Husni's guide (below). Cite their actual titles and metadata. For a catalogue record used on its own, cite the record and its issuing institution, not the described item's metadata as though its pages had been read.
+
+### Samir Husni's guide
+
+***Samir Husni's Guide to New Consumer Magazines*** is an eligible source without a URL. [`prompts/husni_magazines.json`](husni_magazines.json) is distilled from its annual editions: each entry gives the edition (`source_book`), the page (`book_page`) and the details the guide lists for a new magazine, such as its title, launch year, publisher, category, frequency, editor and cover price. A magazine listed there existed, and the facts in its entry may be stated on the guide's authority. Cite the edition and page the entry gives:
+
+```text
+{{Citation author=Samir Husni |#| title=Samir Husni's Guide to New Consumer Magazines |#| year=[edition year from source_book] |#| pages=[book_page]}}
+```
+
+When the guide is the article's only source, the article is a short stub stating what the entry gives, with status-neutral wording and `{{Stub}}`. Where a later eligible source disagrees with the guide on a date, name or publisher, follow that source and mention the guide's figure only if the difference matters.
 
 ## 4. Prose
 
@@ -294,7 +304,7 @@ Bracketed values in syntax examples are placeholders for instructions only. Repl
 
 Every factual body paragraph must have appropriate inline citations. Check support **per claim**, not merely per paragraph: one citation does not cover assertions absent from that source. If several claims need different sources, place their citations accordingly. Every factual table entry also needs support. ShortDescription and Timeline summarize facts already established in cited prose, as specified here.
 
-Every Citation must have a real source URL. A plausible address or an unrelated homepage is insufficient. Print material is eligible only when a verifiable online record identifies it and the relevant content has actually been checked. The only exception is a scan you have inspected yourself (section 3).
+Every Citation must have a real source URL. A plausible address or an unrelated homepage is insufficient. Print material is eligible only when a verifiable online record identifies it and the relevant content has actually been checked. The only exceptions are a scan you have inspected yourself and Samir Husni's guide (section 3).
 
 Capture a source's byline, full title, publication or explicit update date, and issuing publication when first inspecting it, then reuse that record consistently. Do not omit displayed authors, including credited staff bylines, merely because the source is official or primary. Never invent bibliographic metadata. A magazine issue's cover year is not automatically the publication year of a retailer's listing. Do not substitute today's year, an access year, an event year, a URL directory year, or a site-wide copyright year for a verified source date.
 

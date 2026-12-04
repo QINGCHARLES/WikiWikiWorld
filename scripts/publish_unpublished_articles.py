@@ -1,133 +1,295 @@
-"""Publish queued JSON articles from unpublished_articles/ via scripts/wiki_api.py.
+"""Publish a batch of drafted Magazedia articles from unpublished_articles/ in one run.
 
-unpublished_articles/ is gitignored: drop drafted article JSON there, publish with --delete-on-success, and
-remove the published titles from prompts/husni_magazines.json in the same change.
+Drop the drafts' JSON files into unpublished_articles/ (gitignored; the format is prompts/magazedia-batch-handoff.md)
+and run this. Each draft passes the gates below or is held: a held file stays in the queue and the summary says why.
+A draft that passes is created through scripts/wiki_api.py and its file is deleted. On prod, its entry is also removed
+from prompts/husni_magazines.json and its DomainsToPropose are proposed as trusted. Commit the Husni list afterwards.
+
+Gates: the JSON has the required fields; the declared prompt versions are the current ones on main; the title has no
+"(magazine)"; the text has at least one citation; no citation points at a blocked host (BlockedHostPattern); the slug
+is free on the target. --cite-husni adds the draft's Husni entry as a citation to its opening paragraph when the text
+does not cite the guide yet, which lets a Husni-only stub through (common rules, section 3, "Samir Husni's guide").
 
 Usage:
   python scripts/publish_unpublished_articles.py --dry-run
   python scripts/publish_unpublished_articles.py --env prod
-  python scripts/publish_unpublished_articles.py --env prod --delete-on-success
-  python scripts/publish_unpublished_articles.py unpublished_articles/surface.json
+  python scripts/publish_unpublished_articles.py --env prod --cite-husni unpublished_articles/warbird.json
 """
 
 import argparse
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 
 RepositoryRoot = Path(__file__).resolve().parent.parent
 WikiApiScript = RepositoryRoot / "scripts" / "wiki_api.py"
 DefaultQueueDir = RepositoryRoot / "unpublished_articles"
+HusniFile = RepositoryRoot / "prompts" / "husni_magazines.json"
+RequiredFields = ("Slug", "Title", "Prompts", "Text")
+HusniCitationTitle = "Samir Husni's Guide to New Consumer Magazines"
+
+# Hosts a citation may never point at: the common prompt's prohibited sites (section 3), marketplaces and auctions,
+# social media, open blog platforms, forums, and enthusiast index sites earlier batches cited. Matched against the
+# URL's host and its subdomains; "forum" also matches a /forum path.
+BlockedHostPattern = re.compile(
+    r"(^|\.)("
+    r"wikipedia\.org|grokipedia\.com|fandom\.com|wikia\.com|reddit\.com"
+    r"|ebay\.[a-z.]+|worthpoint\.com|etsy\.com|mercadolivre\.com\.br|mercadolibre\.[a-z.]+|auctions\.yahoo\.co\.jp"
+    r"|facebook\.com|instagram\.com|twitter\.com|x\.com|tiktok\.com|pinterest\.[a-z.]+"
+    r"|blogspot\.com|wordpress\.com|goodreads\.com"
+    r"|99wspeedshop\.com|stangbangers\.com"
+    r")$")
+ForumPattern = re.compile(r"(^|[./])forums?([./]|$)")
+CitationPattern = re.compile(r"\{\{Citation ([^{}]*?)\}\}")
+UrlPattern = re.compile(r"(?:^|\|#\|)\s*url=([^|]+?)\s*(?=\|#\||$)")
 
 
-def RunWikiApi(Args: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run scripts/wiki_api.py with the current Python interpreter and UTF-8 output."""
-    return subprocess.run(
-        [sys.executable, str(WikiApiScript), *Args],
-        cwd=str(RepositoryRoot),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+@dataclass
+class Draft:
+    """One queued article: its file, parsed JSON, and the outcome of this run."""
+
+    File: Path
+    Data: dict = field(default_factory=dict)
+    Status: str = "pending"
+    Detail: str = ""
 
 
-def ParseStatus(Output: str) -> tuple[int | None, str]:
-    """Parse wiki_api.py stdout where line 1 is the HTTP status code and the rest is the body."""
-    Lines = Output.strip().splitlines()
-    if not Lines:
-        return None, ""
+def RunWikiApi(Args: list[str]) -> tuple[int | None, str, str]:
+    """Run scripts/wiki_api.py and return (HTTP status from its first stdout line, the rest of stdout, stderr)."""
+    Result = subprocess.run([sys.executable, str(WikiApiScript), *Args], cwd=str(RepositoryRoot),
+        capture_output=True, text=True, encoding="utf-8")
+    Lines = Result.stdout.strip().splitlines()
     try:
-        return int(Lines[0].strip()), "\n".join(Lines[1:]).strip()
+        Status = int(Lines[0].strip()) if Lines else None
     except ValueError:
-        return None, Output.strip()
+        Status = None
+    return Status, "\n".join(Lines[1:] if Status is not None else Lines).strip(), Result.stderr.strip()
 
 
-def PublishFile(Path_: Path, Environment: str, DryRun: bool, DeleteOnSuccess: bool) -> bool:
-    """Publish a single queued article JSON file. Returns True on success or dry-run."""
-    Payload = json.loads(Path_.read_text(encoding="utf-8"))
-    Slug = Payload["Slug"]
-    Title = Payload["Title"]
-    DisplayTitle = Payload.get("DisplayTitle", "")
-    ArticleType = Payload.get("Type", "Article")
-    RevisionReason = Payload.get("RevisionReason", f"Create {Title} article")
-    Prompts = Payload.get("Prompts", "common=27,magazine=35")
-    Text = Payload["Text"]
+def NormalizeTitle(Title: str) -> str:
+    """Reduce a magazine title to lowercase letters and digits, with "&" read as "and", for matching Husni entries."""
+    return re.sub(r"[^a-z0-9]", "", Title.lower().replace("&", "and"))
 
-    if DryRun:
-        print(f"[DRY RUN] Would POST api/article/{Slug} | Title={Title!r} | Prompts={Prompts} | {len(Text)} chars")
-        return True
 
-    Check = RunWikiApi(["request", Environment, "GET", f"api/article/{Slug}"])
-    Status, _ = ParseStatus(Check.stdout)
+def CitedUrls(Text: str) -> list[str]:
+    """Return the url values of every Citation block in an article's text."""
+    return [Match.group(1) for Citation in CitationPattern.finditer(Text) for Match in UrlPattern.finditer(Citation.group(1))]
+
+
+def BlockedUrls(Text: str) -> list[str]:
+    """Return the cited URLs whose host is blocked or whose host or path marks a forum."""
+    Blocked = []
+    for Url in CitedUrls(Text):
+        Parts = urllib.parse.urlsplit(Url)
+        Host = (Parts.hostname or "").lower().removeprefix("www.")
+        if BlockedHostPattern.search(Host) or ForumPattern.search(Host) or ForumPattern.search(Parts.path.lower()):
+            Blocked.append(Url)
+    return Blocked
+
+
+def FindHusniEntry(Entries: list[dict], Data: dict) -> tuple[int | None, str]:
+    """Find a draft's Husni entry by its HusniTitle field, or its Title when it has none.
+
+    Returns (index, "") for a single match, or (None, reason) when there is no entry or more than one.
+    """
+    Wanted = NormalizeTitle(Data.get("HusniTitle") or Data["Title"])
+    Matches = [Index for Index, Entry in enumerate(Entries) if NormalizeTitle(Entry.get("title", "")) == Wanted]
+    if len(Matches) == 1:
+        return Matches[0], ""
+    return None, "no Husni entry" if not Matches else f"{len(Matches)} Husni entries share that title"
+
+
+def HusniCitation(Entry: dict) -> str | None:
+    """Build the Citation block for a Husni entry from its edition and page, or None when the entry lacks them."""
+    Edition = re.search(r"\((\d{4})\)", Entry.get("source_book", ""))
+    if Edition is None or not Entry.get("book_page"):
+        return None
+    return (f"{{{{Citation author=Samir Husni |#| title={HusniCitationTitle} |#| year={Edition.group(1)} "
+        f"|#| pages={Entry['book_page']}}}}}")
+
+
+def AddCitationToLead(Text: str, Citation: str) -> str | None:
+    """Append a citation to the end of the article's opening paragraph (the first one starting with the bold title).
+
+    Returns the new text, or None when no opening paragraph is found.
+    """
+    Paragraphs = Text.split("\n\n")
+    for Index, Paragraph in enumerate(Paragraphs):
+        if Paragraph.lstrip().startswith("***"):
+            Paragraphs[Index] = Paragraph.rstrip() + " " + Citation
+            return "\n\n".join(Paragraphs)
+    return None
+
+
+def CheckPrompts(Declared: str, Cache: dict[str, str | None]) -> str | None:
+    """Return why a draft's declared prompt versions would be refused, or None; each distinct value is checked once."""
+    if Declared not in Cache:
+        sys.path.insert(0, str(WikiApiScript.parent))
+        import wiki_api  # noqa: E402 (scripts/ is a folder of scripts, not a package)
+        Cache[Declared] = wiki_api.CheckPromptVersions(Declared)
+    return Cache[Declared]
+
+
+def Gate(Draft_: Draft, HusniEntries: list[dict], CiteHusni: bool, PromptCache: dict[str, str | None]) -> str | None:
+    """Run the offline gates on a draft, adding a Husni citation first when asked; return the reason to hold, or None."""
+    Data = Draft_.Data
+    Missing = [Name for Name in RequiredFields if not Data.get(Name)]
+    if Missing:
+        return "missing " + ", ".join(Missing)
+    if re.search(r"\(magazine\)", Data["Title"], re.IGNORECASE):
+        return 'title has "(magazine)" (common rules, section 2)'
+    Problem = CheckPrompts(Data["Prompts"], PromptCache)
+    if Problem:
+        return Problem
+    if CiteHusni and HusniCitationTitle not in Data["Text"]:
+        Index, Reason = FindHusniEntry(HusniEntries, Data)
+        Citation = HusniCitation(HusniEntries[Index]) if Index is not None else None
+        if Citation is None:
+            return f"--cite-husni: {Reason or 'Husni entry has no edition or page'}"
+        Text = AddCitationToLead(Data["Text"], Citation)
+        if Text is None:
+            return "--cite-husni: no opening paragraph starting with the bold title"
+        Data["Text"] = Text
+    if not CitationPattern.search(Data["Text"]):
+        return "no citations (cite the Husni entry, or rerun with --cite-husni)"
+    Blocked = BlockedUrls(Data["Text"])
+    if Blocked:
+        return "cites blocked host(s): " + ", ".join(sorted({urllib.parse.urlsplit(Url).hostname or Url for Url in Blocked}))
+    return None
+
+
+def Publish(Draft_: Draft, Environment: str) -> None:
+    """Create the article unless its slug is taken, recording the outcome on the draft."""
+    Data = Draft_.Data
+    Slug = Data["Slug"]
+    Status, _, _ = RunWikiApi(["request", Environment, "GET", f"api/article/{Slug}"])
     if Status == 200:
-        print(f"[SKIP] {Slug}: article already exists on {Environment}.")
-        return False
-
+        Draft_.Status, Draft_.Detail = "held", f"/{Slug} already exists on {Environment}"
+        return
     with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8", delete=False) as TempFile:
-        TempFile.write(Text)
+        TempFile.write(Data["Text"])
         TempPath = Path(TempFile.name)
-
     try:
-        Args = [
-            "request",
-            Environment,
-            "POST",
-            f"api/article/{Slug}",
-            "--form",
-            f"Title={Title}",
-            "--form",
-            f"Type={ArticleType}",
-            "--form-file",
-            f"Text={TempPath}",
-            "--form",
-            f"RevisionReason={RevisionReason}",
-            "--prompts",
-            Prompts,
-        ]
-        if DisplayTitle:
-            Args.extend(["--form", f"DisplayTitle={DisplayTitle}"])
-
-        Result = RunWikiApi(Args)
+        Args = ["request", Environment, "POST", f"api/article/{Slug}",
+            "--form", f"Title={Data['Title']}", "--form", f"Type={Data.get('Type') or 'Article'}",
+            "--form-file", f"Text={TempPath}",
+            "--form", f"RevisionReason={Data.get('RevisionReason') or 'Create ' + Data['Title'] + ' article'}",
+            "--prompts", Data["Prompts"]]
+        if Data.get("DisplayTitle"):
+            Args += ["--form", f"DisplayTitle={Data['DisplayTitle']}"]
+        Status, Body, Error = RunWikiApi(Args)
     finally:
         TempPath.unlink(missing_ok=True)
+    if Status is None or not 200 <= Status < 300:
+        Draft_.Status, Draft_.Detail = "failed", f"status {Status}: {Body or Error}"[:300]
+        return
+    try:
+        Warnings = json.loads(Body).get("Warnings") or []
+    except json.JSONDecodeError:
+        Warnings = []
+    Draft_.Status, Draft_.Detail = "published", "; ".join(Warnings)
 
-    Status, Body = ParseStatus(Result.stdout)
-    if Result.returncode != 0 or Status is None or not (200 <= Status < 300):
-        print(f"[FAIL] {Slug}: status={Status} stdout={Body!r} stderr={Result.stderr.strip()!r}", file=sys.stderr)
-        return False
 
-    print(f"[OK] {Slug} ({Status}): {Body}")
-    if DeleteOnSuccess:
-        Path_.unlink()
-        print(f"     Removed {Path_}")
-    return True
+def ProposeDomains(Domains: list[str], Reason: str, Environment: str) -> list[str]:
+    """Propose each domain as trusted (common rules, section 11); return a line per domain with its outcome."""
+    Lines = []
+    for Domain in Domains:
+        Domain = Domain.strip().lower().removeprefix("www.")
+        if not Domain or BlockedHostPattern.search(Domain):
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as TempFile:
+            json.dump({"Domain": Domain, "Reason": Reason}, TempFile, ensure_ascii=False)
+            TempPath = Path(TempFile.name)
+        try:
+            Status, Body, _ = RunWikiApi(["request", Environment, "POST", "api/trusted-domains", "--json", str(TempPath)])
+        finally:
+            TempPath.unlink(missing_ok=True)
+        Lines.append(f"{Domain}: " + ("proposed" if Status == 200 else "already trusted or proposed" if Status == 409
+            else f"status {Status} {Body[:120]}"))
+    return Lines
+
+
+def LoadHusni() -> tuple[list[dict], bool]:
+    """Read the Husni list and whether the working copy uses CRLF line endings, so a rewrite keeps its format."""
+    Raw = HusniFile.read_bytes()
+    return json.loads(Raw.decode("utf-8")), b"\r\n" in Raw
+
+
+def SaveHusni(Entries: list[dict], Crlf: bool) -> None:
+    """Write the Husni list in its own format: one-space indent, unescaped UTF-8, no trailing newline."""
+    Bytes = json.dumps(Entries, indent=1, ensure_ascii=False).encode("utf-8")
+    HusniFile.write_bytes(Bytes.replace(b"\n", b"\r\n") if Crlf else Bytes)
 
 
 def Main() -> int:
+    """Gate, publish and tidy the queue, then print one summary; exit 1 if any draft was held or failed."""
     Parser = argparse.ArgumentParser(description="Publish queued Magazedia articles from unpublished_articles/.")
-    Parser.add_argument("files", nargs="*", help="Specific JSON files to publish (defaults to unpublished_articles/*.json)")
-    Parser.add_argument("--env", choices=["prod", "dev"], default="prod", help="Target Magazedia environment")
-    Parser.add_argument("--dry-run", action="store_true", help="Print what would be published without calling the API")
-    Parser.add_argument("--delete-on-success", action="store_true", help="Delete each JSON file after a 2xx publish")
+    Parser.add_argument("files", nargs="*", help="specific JSON files (default: every unpublished_articles/*.json)")
+    Parser.add_argument("--env", choices=["prod", "dev"], default="prod", help="target environment (default: prod)")
+    Parser.add_argument("--dry-run", action="store_true", help="run the gates and report; send and change nothing")
+    Parser.add_argument("--cite-husni", action="store_true", help="cite each draft's Husni entry in its opening paragraph")
+    Parser.add_argument("--keep-files", action="store_true", help="keep each draft's file after it is published")
     Args = Parser.parse_args()
 
-    Targets = [Path(F) for F in Args.files] if Args.files else sorted(DefaultQueueDir.glob("*.json"))
-    if not Targets:
+    Files = [Path(F) for F in Args.files] if Args.files else sorted(DefaultQueueDir.glob("*.json"))
+    if not Files:
         print("No queued article JSON files found.")
         return 0
-
-    Succeeded = 0
-    Failed = 0
-    for Target in Targets:
-        if PublishFile(Target, Args.env, Args.dry_run, Args.delete_on_success):
-            Succeeded += 1
+    HusniEntries, HusniCrlf = LoadHusni()
+    PromptCache: dict[str, str | None] = {}
+    Drafts = [Draft(File) for File in Files]
+    for Draft_ in Drafts:
+        try:
+            Draft_.Data = json.loads(Draft_.File.read_text(encoding="utf-8-sig"))
+        except (OSError, json.JSONDecodeError) as Error:
+            Draft_.Status, Draft_.Detail = "held", f"unreadable: {Error}"
+            continue
+        Reason = Gate(Draft_, HusniEntries, Args.cite_husni, PromptCache)
+        if Reason:
+            Draft_.Status, Draft_.Detail = "held", Reason
+        elif Args.dry_run:
+            Draft_.Status = "ready"
         else:
-            Failed += 1
+            Publish(Draft_, Args.env)
 
-    print(f"\nDone: {Succeeded} succeeded, {Failed} failed/skipped.")
-    return 0 if Failed == 0 else 1
+    PruneIndexes: set[int] = set()
+    PruneNotes, DomainLines = [], []
+    for Draft_ in (D for D in Drafts if D.Status == "published"):
+        if not Args.keep_files:
+            Draft_.File.unlink()
+        if Args.env != "prod":
+            continue
+        Index, Reason = FindHusniEntry(HusniEntries, Draft_.Data)
+        if Index is None:
+            PruneNotes.append(f"{Draft_.Data['Slug']}: {Reason}; remove it by hand if it is listed under another title")
+        else:
+            PruneIndexes.add(Index)
+        DomainLines += ProposeDomains(Draft_.Data.get("DomainsToPropose") or [],
+            f"Official site cited in the Magazedia article {Draft_.Data['Title']}", Args.env)
+    if PruneIndexes:
+        SaveHusni([Entry for Index, Entry in enumerate(HusniEntries) if Index not in PruneIndexes], HusniCrlf)
+
+    for Label in ("published", "ready", "held", "failed"):
+        Group = [D for D in Drafts if D.Status == Label]
+        if Group:
+            print(f"\n{Label.upper()} ({len(Group)})")
+            for Draft_ in Group:
+                Name = Draft_.Data.get("Slug") or Draft_.File.name
+                print(f"  {Name}" + (f": {Draft_.Detail}" if Draft_.Detail else ""))
+    if PruneIndexes or PruneNotes:
+        print(f"\nHUSNI LIST: removed {len(PruneIndexes)} entr{'y' if len(PruneIndexes) == 1 else 'ies'}")
+        for Note in PruneNotes:
+            print(f"  {Note}")
+    if DomainLines:
+        print("\nTRUSTED DOMAINS")
+        for Line in DomainLines:
+            print(f"  {Line}")
+    return 1 if any(D.Status in ("held", "failed") for D in Drafts) else 0
 
 
 if __name__ == "__main__":
