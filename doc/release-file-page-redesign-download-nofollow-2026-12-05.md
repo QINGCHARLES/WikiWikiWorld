@@ -17,7 +17,7 @@ Production moved to `b0afa598025c` at 4:59 p.m. CST on December 5 (22:59 UTC). T
 - The download button was rendered from the release source with the trusted list set to `archive.org`.
   - An `ausfile.com` address got `rel="nofollow noopener noreferrer"`.
   - An `archive.org` address got `rel="noopener noreferrer"`.
-  - Production has no download box that shows a button right now: `edge-issue-no-1`, `cinefex-no-1`, `fruits` and `details` all show "Download file not available". So the change can't be seen on a live page yet.
+  - In production, the box on `gq-style-usa-summer-2017` (hash `c3b3ac9d…d305`) rendered its button with `rel="nofollow noopener noreferrer"`. The production record's address for that hash is the placeholder `https://example.com`, while development holds an `ausfile.com` address.
 - In production, `file:w-logo` showed the plate, caption, backdrop toggle and File details card at 1200×800.
   - The image rendered at its stored 181×287.
   - Choosing Checker set the plate's matte and moved `aria-pressed` to that button.
