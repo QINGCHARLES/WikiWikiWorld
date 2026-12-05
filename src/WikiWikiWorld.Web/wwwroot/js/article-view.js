@@ -15,6 +15,7 @@
 
 	CollapseLongCitationLists();
 	CollapseLongCategoryLists();
+	InitFilePanel();
 	window.addEventListener("hashchange", ExpandCitationsForHash);
 
 	document.addEventListener("click", function (Event)
@@ -329,5 +330,166 @@
 		}, { once: true });
 
 		ActivationLink.replaceWith(Iframe);
+	}
+
+	/**
+	 * Enhances the File article view with a backdrop matte toggle (Mat / Light / Dark / Checker)
+	 * and, when multiple file versions exist, live preview switching from the File History list.
+	 * Without JavaScript the toggle and hint stay hidden and every link opens the original file.
+	 */
+	function InitFilePanel()
+	{
+		const Panel = document.getElementById("file-info-panel");
+		if (!Panel)
+		{
+			return;
+		}
+
+		const Plate = Panel.querySelector(".file-plate");
+		const MatteControls = Panel.querySelector(".file-matte-toggle");
+		if (Plate instanceof HTMLElement && MatteControls instanceof HTMLElement)
+		{
+			MatteControls.hidden = false;
+			const Buttons = Array.from(MatteControls.querySelectorAll("button[data-file-matte]"));
+			for (const Button of Buttons)
+			{
+				Button.addEventListener("click", function ()
+				{
+					const Matte = Button.dataset.fileMatte || "mat";
+					Plate.dataset.matte = Matte;
+					for (const Other of Buttons)
+					{
+						Other.setAttribute("aria-pressed", Other === Button ? "true" : "false");
+					}
+				});
+			}
+		}
+
+		const HistoryRows = Array.from(document.querySelectorAll("#file-history-panel [data-file-rev-item='true']"));
+		if (HistoryRows.length < 2)
+		{
+			return;
+		}
+
+		const Hint = document.querySelector("#file-history-panel .file-history-hint");
+		if (Hint instanceof HTMLElement)
+		{
+			Hint.hidden = false;
+		}
+
+		const PreviewImg = Panel.querySelector(".file-plate-link img");
+		const PreviewLink = Panel.querySelector(".file-plate-link");
+		const FullLink = Panel.querySelector(".file-details-full-link");
+		const CaptionEl = Panel.querySelector(".file-plate-caption");
+		const DimensionsEl = Panel.querySelector("[data-file-spec='dimensions']");
+		const FormatEl = Panel.querySelector("[data-file-spec='format']");
+		const SizeEl = Panel.querySelector("[data-file-spec='size']");
+
+		/**
+		 * Updates the top file preview stage and details card to show the selected history row.
+		 * @param {HTMLElement} Row The selected file history list item.
+		 */
+		function SelectRevisionRow(Row)
+		{
+			const Url = Row.dataset.revUrl;
+			if (!Url || !(PreviewImg instanceof HTMLImageElement))
+			{
+				return;
+			}
+
+			for (const Other of HistoryRows)
+			{
+				Other.dataset.active = Other === Row ? "true" : "false";
+			}
+
+			PreviewImg.src = Url;
+			if (Row.dataset.revSrcset)
+			{
+				PreviewImg.srcset = Row.dataset.revSrcset;
+			}
+			else
+			{
+				PreviewImg.removeAttribute("srcset");
+			}
+
+			const Width = Number.parseInt(Row.dataset.revWidth || "", 10);
+			const Height = Number.parseInt(Row.dataset.revHeight || "", 10);
+			if (Number.isFinite(Width) && Width > 0 && Number.isFinite(Height) && Height > 0)
+			{
+				PreviewImg.width = Width;
+				PreviewImg.height = Height;
+				PreviewImg.style.setProperty("--file-width", String(Width));
+				PreviewImg.style.setProperty("--file-height", String(Height));
+			}
+			else
+			{
+				PreviewImg.removeAttribute("width");
+				PreviewImg.removeAttribute("height");
+				PreviewImg.style.removeProperty("--file-width");
+				PreviewImg.style.removeProperty("--file-height");
+			}
+
+			if (Row.dataset.revAlt)
+			{
+				PreviewImg.alt = Row.dataset.revAlt;
+			}
+			if (PreviewLink instanceof HTMLAnchorElement)
+			{
+				PreviewLink.href = Url;
+			}
+			if (FullLink instanceof HTMLAnchorElement)
+			{
+				FullLink.href = Url;
+			}
+			if (CaptionEl && Row.dataset.revCaption)
+			{
+				CaptionEl.textContent = Row.dataset.revCaption;
+			}
+			if (DimensionsEl && Row.dataset.revDimensions)
+			{
+				DimensionsEl.textContent = Row.dataset.revDimensions;
+			}
+			if (FormatEl && Row.dataset.revFormat)
+			{
+				FormatEl.textContent = Row.dataset.revFormat;
+			}
+			if (SizeEl && Row.dataset.revSize)
+			{
+				SizeEl.textContent = Row.dataset.revSize;
+			}
+		}
+
+		for (const Row of HistoryRows)
+		{
+			if (!(Row instanceof HTMLElement))
+			{
+				continue;
+			}
+
+			Row.dataset.fileRevInteractive = "true";
+			Row.tabIndex = 0;
+
+			Row.addEventListener("click", function (Event)
+			{
+				if (Event.target instanceof Element && Event.target.closest("a, button"))
+				{
+					return;
+				}
+				SelectRevisionRow(Row);
+			});
+
+			Row.addEventListener("keydown", function (Event)
+			{
+				if (Event.target instanceof Element && Event.target.closest("a, button"))
+				{
+					return;
+				}
+				if (Event.key === "Enter" || Event.key === " ")
+				{
+					Event.preventDefault();
+					SelectRevisionRow(Row);
+				}
+			});
+		}
 	}
 })();

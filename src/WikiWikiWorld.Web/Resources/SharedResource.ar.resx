@@ -203,6 +203,7 @@
   <data name="Changed" xml:space="preserve"><value>عُدّل</value></data>
   <data name="Changes" xml:space="preserve"><value>التعديلات</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>آخر فحص {0} · يُفحص كل 30 ثانية</value></data>
+  <data name="Checker" xml:space="preserve"><value>شبكة الشفافية</value></data>
   <data name="Checking for new changes…" xml:space="preserve"><value>جارٍ البحث عن تعديلات جديدة…</value></data>
   <data name="Children &amp; Youth" xml:space="preserve"><value>الأطفال والشباب</value></data>
   <data name="Choose a JPG, PNG, GIF, WebP, AVIF, or SVG image." xml:space="preserve"><value>اختر صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG.</value></data>
@@ -224,13 +225,11 @@
   <data name="Clear list" xml:space="preserve"><value>إفراغ القائمة</value></data>
   <data name="Clear list…" xml:space="preserve"><value>إفراغ القائمة…</value></data>
   <data name="Clear this list?" xml:space="preserve"><value>إفراغ هذه القائمة؟</value></data>
-  <data name="Codec" xml:space="preserve"><value>الترميز</value></data>
   <data name="Codec / Format" xml:space="preserve"><value>الترميز / الصيغة</value></data>
   <data name="Collecting &amp; Antiques" xml:space="preserve"><value>الاقتناء والتحف</value></data>
   <data name="Columnist" xml:space="preserve"><value>كاتب عمود</value></data>
   <data name="Comics &amp; Manga" xml:space="preserve"><value>القصص المصورة والمانغا</value></data>
   <data name="Coming soon" xml:space="preserve"><value>قريبًا</value></data>
-  <data name="Comment:" xml:space="preserve"><value>تعليق:</value></data>
   <data name="Community" xml:space="preserve"><value>المجتمع</value></data>
   <data name="Complete issue" xml:space="preserve"><value>عدد كامل</value></data>
   <data name="Computing" xml:space="preserve"><value>الحوسبة</value></data>
@@ -437,9 +436,9 @@
   <data name="Festival" xml:space="preserve"><value>مهرجان</value></data>
   <data name="File" xml:space="preserve"><value>ملف</value></data>
   <data name="file article" xml:space="preserve"><value>مقالة ملف</value></data>
+  <data name="File details" xml:space="preserve"><value>تفاصيل الملف</value></data>
   <data name="File History" xml:space="preserve"><value>سجل الملف</value></data>
   <data name="File migration" xml:space="preserve"><value>ترحيل الملفات</value></data>
-  <data name="File Size" xml:space="preserve"><value>حجم الملف</value></data>
   <data name="FileHistory.VersionsRecorded|few" xml:space="preserve"><value>{0} نسخ مسجّلة لهذا الملف.</value></data>
   <data name="FileHistory.VersionsRecorded|many" xml:space="preserve"><value>{0} نسخة مسجّلة لهذا الملف.</value></data>
   <data name="FileHistory.VersionsRecorded|one" xml:space="preserve"><value>نسخة واحدة مسجّلة لهذا الملف.</value></data>
@@ -665,6 +664,7 @@
   <data name="Markdown supported · Blank line for new paragraph" xml:space="preserve"><value>يدعم Markdown · سطر فارغ لفقرة جديدة</value></data>
   <data name="Markdown: {0}, {1}, {2}, a blank line for a new paragraph." xml:space="preserve"><value>Markdown: {0}، {1}، {2}، وسطر فارغ لفقرة جديدة.</value></data>
   <data name="Masthead" xml:space="preserve"><value>الترويسة</value></data>
+  <data name="Mat" xml:space="preserve"><value>لوح العرض</value></data>
   <data name="Member's notes" xml:space="preserve"><value>ملاحظات العضو</value></data>
   <data name="Members' page" xml:space="preserve"><value>صفحة الأعضاء</value></data>
   <data name="Men's Interest" xml:space="preserve"><value>اهتمامات الرجل</value></data>
@@ -792,6 +792,7 @@
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>أو أفلت صورة هنا، أو الصق صورة منسوخة بـ Ctrl+V / ⌘V. حتى 50 ميبيبايت؛ وقد تتجاوز الصور الكبيرة ذاكرة جهازك.</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>أو افتح رابط صورة</value></data>
   <data name="Organization" xml:space="preserve"><value>منظمة</value></data>
+  <data name="Original" xml:space="preserve"><value>الأصلي</value></data>
   <data name="Original filename (optional)" xml:space="preserve"><value>اسم الملف الأصلي (اختياري)</value></data>
   <data name="Other" xml:space="preserve"><value>أخرى</value></data>
   <data name="Other languages" xml:space="preserve"><value>لغات أخرى</value></data>
@@ -832,9 +833,9 @@
   <data name="Posted" xml:space="preserve"><value>منشور في المقالة</value></data>
   <data name="Prepare a header image" xml:space="preserve"><value>جهّز صورة ترويسة</value></data>
   <data name="Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Preview backdrop" xml:space="preserve"><value>خلفية المعاينة</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="Previous image" xml:space="preserve"><value>الصورة السابقة</value></data>
-  <data name="Previous version" xml:space="preserve"><value>نسخة سابقة</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
   <data name="Private" xml:space="preserve"><value>خاصة</value></data>
   <data name="Private conversation" xml:space="preserve"><value>محادثة خاصة</value></data>
@@ -987,6 +988,7 @@
   <data name="Search.SuggestionsAvailable|zero" xml:space="preserve"><value>لا اقتراحات.</value></data>
   <data name="Search: {0}" xml:space="preserve"><value>بحث: {0}</value></data>
   <data name="Searching..." xml:space="preserve"><value>جارٍ البحث...</value></data>
+  <data name="Select a version to preview above." xml:space="preserve"><value>اختر نسخة لمعاينتها أعلاه.</value></data>
   <data name="Select at least one proposal to confirm." xml:space="preserve"><value>حدد اقتراحًا واحدًا على الأقل لتأكيده.</value></data>
   <data name="Select at least one proposal to deny." xml:space="preserve"><value>حدد اقتراحًا واحدًا على الأقل لرفضه.</value></data>
   <data name="Select {0}" xml:space="preserve"><value>تحديد {0}</value></data>
@@ -1260,7 +1262,6 @@
   <data name="Trusted domains" xml:space="preserve"><value>النطاقات الموثوقة</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>النطاقات الموثوقة ({0})</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>نطاقات الروابط الموثوقة</value></data>
-  <data name="Type" xml:space="preserve"><value>النوع</value></data>
   <data name="Unable to load the migration report." xml:space="preserve"><value>تعذّر تحميل تقرير الترحيل.</value></data>
   <data name="Undo" xml:space="preserve"><value>تراجع</value></data>
   <data name="Undo expired or the list has changed." xml:space="preserve"><value>انتهت مهلة التراجع أو تغيّرت القائمة.</value></data>
@@ -1269,7 +1270,6 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>إلغاء ربط هذه المقالة بكل اللغات</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>حتى {0} أشخاص. يمكن لكل المذكورين القراءة والرد، ولا يمكن تغيير المشاركين لاحقًا.</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>حُدِّث {0}</value></data>
-  <data name="Upload a new version of this file" xml:space="preserve"><value>رفع نسخة جديدة من هذا الملف</value></data>
   <data name="Upload cancelled. Select an image to try again." xml:space="preserve"><value>أُلغي رفع الصورة. اختر صورة لإعادة المحاولة.</value></data>
   <data name="Upload new file version" xml:space="preserve"><value>رفع نسخة جديدة من الملف</value></data>
   <data name="Upload New Version" xml:space="preserve"><value>رفع نسخة جديدة</value></data>

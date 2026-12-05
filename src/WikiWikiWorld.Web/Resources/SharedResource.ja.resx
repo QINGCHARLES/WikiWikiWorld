@@ -168,6 +168,7 @@
   <data name="Changed" xml:space="preserve"><value>変更</value></data>
   <data name="Changes" xml:space="preserve"><value>変更</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>{0}に確認 · 30秒ごとに確認します</value></data>
+  <data name="Checker" xml:space="preserve"><value>市松模様</value></data>
   <data name="Checking for new changes…" xml:space="preserve"><value>新しい変更を確認しています…</value></data>
   <data name="Children &amp; Youth" xml:space="preserve"><value>子ども・若者</value></data>
   <data name="Choose a JPG, PNG, GIF, WebP, AVIF, or SVG image." xml:space="preserve"><value>JPG、PNG、GIF、WebP、AVIF、SVG のいずれかの画像を選択してください。</value></data>
@@ -189,13 +190,11 @@
   <data name="Clear list" xml:space="preserve"><value>リストを空にする</value></data>
   <data name="Clear list…" xml:space="preserve"><value>リストを空にする…</value></data>
   <data name="Clear this list?" xml:space="preserve"><value>このリストを空にしますか？</value></data>
-  <data name="Codec" xml:space="preserve"><value>コーデック</value></data>
   <data name="Codec / Format" xml:space="preserve"><value>コーデック／形式</value></data>
   <data name="Collecting &amp; Antiques" xml:space="preserve"><value>コレクション・骨董</value></data>
   <data name="Columnist" xml:space="preserve"><value>コラムニスト</value></data>
   <data name="Comics &amp; Manga" xml:space="preserve"><value>コミック・マンガ</value></data>
   <data name="Coming soon" xml:space="preserve"><value>近日公開</value></data>
-  <data name="Comment:" xml:space="preserve"><value>コメント：</value></data>
   <data name="Community" xml:space="preserve"><value>コミュニティ</value></data>
   <data name="Complete issue" xml:space="preserve"><value>号全体</value></data>
   <data name="Computing" xml:space="preserve"><value>コンピューター</value></data>
@@ -397,9 +396,9 @@
   <data name="Festival" xml:space="preserve"><value>映画祭</value></data>
   <data name="File" xml:space="preserve"><value>ファイル</value></data>
   <data name="file article" xml:space="preserve"><value>ファイル記事</value></data>
+  <data name="File details" xml:space="preserve"><value>ファイルの詳細</value></data>
   <data name="File History" xml:space="preserve"><value>ファイルの履歴</value></data>
   <data name="File migration" xml:space="preserve"><value>ファイル移行</value></data>
-  <data name="File Size" xml:space="preserve"><value>ファイルサイズ</value></data>
   <data name="FileHistory.VersionsRecorded|other" xml:space="preserve"><value>このファイルには{0}件の版が記録されています。</value></data>
   <data name="Filename" xml:space="preserve"><value>ファイル名</value></data>
   <data name="Filename or hash" xml:space="preserve"><value>ファイル名またはハッシュ</value></data>
@@ -565,6 +564,7 @@
   <data name="Markdown supported · Blank line for new paragraph" xml:space="preserve"><value>Markdown 対応 · 空行で段落を分けます</value></data>
   <data name="Markdown: {0}, {1}, {2}, a blank line for a new paragraph." xml:space="preserve"><value>Markdown：{0}、{1}、{2}、空行で段落を分けます。</value></data>
   <data name="Masthead" xml:space="preserve"><value>マストヘッド</value></data>
+  <data name="Mat" xml:space="preserve"><value>マット</value></data>
   <data name="Member's notes" xml:space="preserve"><value>メンバーのメモ</value></data>
   <data name="Members' page" xml:space="preserve"><value>メンバー用ページ</value></data>
   <data name="Men's Interest" xml:space="preserve"><value>男性向け</value></data>
@@ -692,6 +692,7 @@
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>またはここに画像をドロップするか、コピーした画像を Ctrl+V / ⌘V で貼り付けます。最大50 MiB。大きな画像は端末のメモリを超えることがあります。</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>または画像のURLを開く</value></data>
   <data name="Organization" xml:space="preserve"><value>組織</value></data>
+  <data name="Original" xml:space="preserve"><value>オリジナル</value></data>
   <data name="Original filename (optional)" xml:space="preserve"><value>元のファイル名（任意）</value></data>
   <data name="Other" xml:space="preserve"><value>その他</value></data>
   <data name="Other languages" xml:space="preserve"><value>他の言語</value></data>
@@ -732,9 +733,9 @@
   <data name="Posted" xml:space="preserve"><value>掲載済み</value></data>
   <data name="Prepare a header image" xml:space="preserve"><value>ヘッダー画像を用意する</value></data>
   <data name="Preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Preview backdrop" xml:space="preserve"><value>プレビュー背景</value></data>
   <data name="Previous" xml:space="preserve"><value>前へ</value></data>
   <data name="Previous image" xml:space="preserve"><value>前の画像</value></data>
-  <data name="Previous version" xml:space="preserve"><value>以前の版</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="Private" xml:space="preserve"><value>非公開</value></data>
   <data name="Private conversation" xml:space="preserve"><value>非公開の会話</value></data>
@@ -862,6 +863,7 @@
   <data name="Search.SuggestionsAvailable|other" xml:space="preserve"><value>候補が{0}件あります。矢印キーで選べます。</value></data>
   <data name="Search: {0}" xml:space="preserve"><value>検索：{0}</value></data>
   <data name="Searching..." xml:space="preserve"><value>検索中...</value></data>
+  <data name="Select a version to preview above." xml:space="preserve"><value>上のプレビューに表示するバージョンを選択します。</value></data>
   <data name="Select at least one proposal to confirm." xml:space="preserve"><value>承認する提案を1件以上選択してください。</value></data>
   <data name="Select at least one proposal to deny." xml:space="preserve"><value>却下する提案を1件以上選択してください。</value></data>
   <data name="Select {0}" xml:space="preserve"><value>{0} を選択</value></data>
@@ -1075,7 +1077,6 @@
   <data name="Trusted domains" xml:space="preserve"><value>信頼ドメイン</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>信頼ドメイン（{0}）</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>信頼リンクドメイン</value></data>
-  <data name="Type" xml:space="preserve"><value>種類</value></data>
   <data name="Unable to load the migration report." xml:space="preserve"><value>移行レポートを読み込めませんでした。</value></data>
   <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
   <data name="Undo expired or the list has changed." xml:space="preserve"><value>元に戻せる期限が過ぎたか、リストが変更されました。</value></data>
@@ -1084,7 +1085,6 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>この記事をすべての言語からリンク解除</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>最大{0}人まで。一覧の全員が読んで返信でき、参加者は後から変更できません。</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>{0}に更新</value></data>
-  <data name="Upload a new version of this file" xml:space="preserve"><value>このファイルの新しい版をアップロード</value></data>
   <data name="Upload cancelled. Select an image to try again." xml:space="preserve"><value>アップロードをキャンセルしました。再試行するには画像を選択してください。</value></data>
   <data name="Upload new file version" xml:space="preserve"><value>ファイルの新しい版をアップロード</value></data>
   <data name="Upload New Version" xml:space="preserve"><value>新しい版をアップロード</value></data>
