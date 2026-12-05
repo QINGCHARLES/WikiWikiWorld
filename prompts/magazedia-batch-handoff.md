@@ -1,6 +1,6 @@
 # Handing over a batch of drafted articles
 
-Version 2, 4 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
+Version 3, 4 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
 
 ## What to deliver
 
@@ -48,3 +48,7 @@ When nothing else turns up, write the stub from the entry alone rather than leav
 - has a slug that already exists on Magazedia.
 
 A held draft waits for a person to fix or discard it, so avoid these and the whole batch goes through in one run.
+
+## Write the site's syntax, not MediaWiki's
+
+The site shows MediaWiki markup as raw text (common rules, section 6). A batch of 50 came in with `[[Category:X]]`, `== Heading ==` and `'''''bold italic'''''` throughout, and infobox keys such as `Location`, `Headquarters`, `Founded` and `Category` that the Publication infobox does not have. The script now converts these before publishing, but write `{{Category X}}`, `## Heading`, `***bold italic***` and `*italic*`, use only the infobox fields the magazine prompt lists (`BasedIn`, `FirstIssue`, `FinalIssue` and so on), and end the citations with `{{Citations}}`, then `{{Stub}}` where it applies, then the categories.

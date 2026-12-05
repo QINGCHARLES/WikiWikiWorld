@@ -5,6 +5,9 @@ and run this. Each draft passes the gates below or is held: a held file stays in
 A draft that passes is created through scripts/wiki_api.py and its file is deleted. On prod, its entry is also removed
 from prompts/husni_magazines.json and its DomainsToPropose are proposed as trusted. Commit the Husni list afterwards.
 
+Before the citation gates, each draft's text is normalized (NormalizeMarkup): MediaWiki markup and infobox keys the
+schema lacks are converted to the site's syntax, because the API saves them anyway and only warns afterwards.
+
 Gates: the JSON has the required fields; the declared prompt versions are the current ones on main; the title has no
 "(magazine)"; the text has at least one citation; no citation points at a blocked host (BlockedHostPattern); the slug
 is free on the target. --cite-husni adds the draft's Husni entry as a citation to its opening paragraph when the text
@@ -45,6 +48,14 @@ BlockedHostPattern = re.compile(
     r"|99wspeedshop\.com|stangbangers\.com"
     r")$")
 ForumPattern = re.compile(r"(^|[./])forums?([./]|$)")
+
+# Infobox Publication keys drafts have used that the schema (src/WikiWikiWorld.Web/InfoboxSchemas/magazedia.json)
+# lacks: the key they mean, or None to drop the line (a Husni category is not a field).
+InfoboxKeyFixes = {
+    "location": "BasedIn", "headquarters": "BasedIn", "founded": "FirstIssue", "first issue": "FirstIssue",
+    "launched": "FirstIssue", "final issue": "FinalIssue", "ceased": "FinalIssue", "last issue": "FinalIssue",
+    "category": None, "genre": None, "formertitles": None, "former titles": None, "type": None,
+}
 CitationPattern = re.compile(r"\{\{Citation ([^{}]*?)\}\}")
 UrlPattern = re.compile(r"(?:^|\|#\|)\s*url=([^|]+?)\s*(?=\|#\||$)")
 
@@ -126,6 +137,57 @@ def AddCitationToLead(Text: str, Citation: str) -> str | None:
     return None
 
 
+def FixInfoboxKeys(Block: str) -> str:
+    """Rename or drop Infobox Publication lines whose key the schema lacks, keeping the first value for a renamed key."""
+    Lines = Block.split("\n")
+    Present = {Line.split("=", 1)[0].strip() for Line in Lines[1:] if "=" in Line}
+    Kept = [Lines[0]]
+    for Line in Lines[1:]:
+        Key = Line.split("=", 1)[0].strip() if "=" in Line else ""
+        if Key.lower() not in InfoboxKeyFixes:
+            Kept.append(Line)
+            continue
+        Target = InfoboxKeyFixes[Key.lower()]
+        if Target is not None and Target not in Present:
+            Kept.append(Target + "=" + Line.split("=", 1)[1])
+            Present.add(Target)
+    # The last field line must not end with a separator once a trailing line has been dropped.
+    for Index in range(len(Kept) - 1, 0, -1):
+        if Kept[Index].strip() == "}}":
+            if Index > 1:
+                Kept[Index - 1] = re.sub(r"\s*\|#\|\s*$", "", Kept[Index - 1])
+            break
+    return "\n".join(Kept)
+
+
+def NormalizeMarkup(Text: str) -> str:
+    """Convert the MediaWiki habits drafting agents fall into to the site's syntax (common rules, sections 6 and 10).
+
+    Bold and italic apostrophes become asterisks, "== Heading ==" becomes "## Heading", [[Category:X]] becomes
+    {{Category X}} and any other [[link]] becomes its name as plain text. Infobox Publication keys the schema lacks are renamed
+    or dropped. A text with citations gets its {{Citations}} marker, and {{Stub}} moves after it, before the categories.
+    """
+    Text = Text.replace("\r\n", "\n")
+    Text = re.sub(r"'''''(.+?)'''''", r"***\1***", Text)
+    Text = re.sub(r"'''(.+?)'''", r"**\1**", Text)
+    Text = re.sub(r"''(.+?)''", r"*\1*", Text)
+    Text = re.sub(r"(?m)^(={2,6})\s*(.+?)\s*\1\s*$", lambda M: "#" * len(M.group(1)) + " " + M.group(2), Text)
+    Text = re.sub(r"\[\[\s*Category\s*:\s*([^\]|]+?)\s*(?:\|[^\]]*)?\]\]", r"{{Category \1}}", Text)
+    # A [[Name|#|file]] masthead is site syntax and stays; a [[Name]] or [[Name|slug]] link keeps only its name.
+    Text = re.sub(r"\[\[(?![^\]]*\|#\|)([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", Text)
+    Text = re.sub(r"\{\{Infobox Publication\n.*?\n\}\}", lambda M: FixInfoboxKeys(M.group(0)), Text, flags=re.DOTALL)
+    if CitationPattern.search(Text):
+        HadStub = re.search(r"(?m)^\{\{Stub\}\}\s*$", Text) is not None
+        Text = re.sub(r"(?m)^\{\{Stub\}\}\s*\n?", "", Text)
+        if "{{Citations}}" not in Text:
+            EndMatter = re.search(r"(?m)^\{\{(?:Category |Categories\}\})", Text)
+            Position = EndMatter.start() if EndMatter else len(Text)
+            Text = Text[:Position].rstrip() + "\n\n{{Citations}}\n\n" + Text[Position:].lstrip()
+        if HadStub:
+            Text = Text.replace("{{Citations}}", "{{Citations}}\n\n{{Stub}}", 1)
+    return re.sub(r"\n{3,}", "\n\n", Text).strip() + "\n"
+
+
 def CheckPrompts(Declared: str, Cache: dict[str, str | None]) -> str | None:
     """Return why a draft's declared prompt versions would be refused, or None; each distinct value is checked once."""
     if Declared not in Cache:
@@ -146,6 +208,7 @@ def Gate(Draft_: Draft, HusniEntries: list[dict], CiteHusni: bool, PromptCache: 
     Problem = CheckPrompts(Data["Prompts"], PromptCache)
     if Problem:
         return Problem
+    Data["Text"] = NormalizeMarkup(Data["Text"])
     if CiteHusni and HusniCitationTitle not in Data["Text"]:
         Index, Reason = FindHusniEntry(HusniEntries, Data)
         Citation = HusniCitation(HusniEntries[Index]) if Index is not None else None
@@ -154,7 +217,7 @@ def Gate(Draft_: Draft, HusniEntries: list[dict], CiteHusni: bool, PromptCache: 
         Text = AddCitationToLead(Data["Text"], Citation)
         if Text is None:
             return "--cite-husni: no opening paragraph starting with the bold title"
-        Data["Text"] = Text
+        Data["Text"] = NormalizeMarkup(Text)
     if not CitationPattern.search(Data["Text"]):
         return "no citations (cite the Husni entry, or rerun with --cite-husni)"
     Blocked = BlockedUrls(Data["Text"])
