@@ -1194,7 +1194,7 @@ Adding the `|#|color` option (or `|#|mode=color`) renders the logo as an unmaske
 * White-on-color rectangular badges whose outer canvas is transparent, and
 * Multi-tone shaded vector artwork.
 
-Unmasked logos still receive the heading's 3D extrusion shadow along their outer alpha silhouette. Because `<img src="….svg">` inherits the page's active `color-scheme`, a single SVG can adapt dark neutral inks for dark mode with an inline `<style>` block (`:root { color-scheme: light dark; }` and `@media (prefers-color-scheme: dark)` or `light-dark()`).
+Unmasked logos still receive the heading's 3D extrusion shadow along their outer alpha silhouette. Do not make a single SVG adapt to dark mode with an inline `<style>` block (`color-scheme`, `@media (prefers-color-scheme: dark)` or `light-dark()`): Safari and iPhone browsers resolve those from the device's dark mode setting, not the page's, so the dark-mode colors show on the light page. When part of a logo needs different colors in each theme, use a light/dark pair (below).
 
 ### 3. Separate Light & Dark Logos (`|~|` or `,`)
 
