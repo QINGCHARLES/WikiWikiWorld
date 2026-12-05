@@ -308,12 +308,17 @@ else if (Model.DisplayedRevision is not null)
 			<section id="file-info-panel">
 				<figure>
 					<a href="@Model.FileImageUrl">
-						@* The preview fits the article column (about 44rem) and 70vh; the link opens the original. *@
+						@* The preview fits the article column (about 44rem) and 70vh; the link opens the original.
+						   The stored size gives it dimensions even when the file has none of its own, such as an SVG
+						   with only a viewBox, which would otherwise collapse to nothing in this flex layout. *@
+						@{ bool HasFileSize = Model.FileWidthPx > 0 && Model.FileHeightPx > 0; }
 						<img src="@Model.FileImageUrl"
 							 srcset="@Model.FileImageSrcSet"
 							 sizes="@(Model.FileImageSrcSet is null ? null : "(max-width: 44rem) 100vw, 44rem")"
 							 alt="@Model.PlainTextTitle"
-
+							 width="@(HasFileSize ? Model.FileWidthPx : (int?)null)"
+							 height="@(HasFileSize ? Model.FileHeightPx : (int?)null)"
+							 style="@(HasFileSize ? $"--file-width: {Model.FileWidthPx}; --file-height: {Model.FileHeightPx};" : null)"
 							 loading="eager" />
 					</a>
 				</figure>

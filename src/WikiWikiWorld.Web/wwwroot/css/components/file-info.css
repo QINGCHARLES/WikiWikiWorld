@@ -34,6 +34,13 @@
 	box-shadow: 0 2px 12px rgb(var(--color-black-rgb) / 0.12);
 }
 
+/* With its stored width and height the image has a fixed width, so a separate max-height would squash it.
+   Fold the 70vh cap into max-width instead, so width and height always shrink together. */
+#file-info-panel > figure img[width][height] {
+	max-width: min(100%, calc(70vh * var(--file-width) / var(--file-height)));
+	max-height: none;
+}
+
 #file-info-panel > dl {
 	margin: 0;
 	padding: 0;
