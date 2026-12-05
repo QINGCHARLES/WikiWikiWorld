@@ -1,6 +1,6 @@
 # Handing over a batch of drafted articles
 
-Version 4, 4 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
+Version 5, 5 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
 
 ## What to deliver
 
@@ -48,6 +48,10 @@ When nothing else turns up, write the stub from the entry alone rather than leav
 - has a slug that already exists on Magazedia.
 
 A held draft waits for a person to fix or discard it, so avoid these and the whole batch goes through in one run.
+
+## Titles take no year
+
+Title the article by the plain name, *Anvil* at `anvil`, even when other publications elsewhere shared it. Common rules, section 2, allow a parenthetical only to separate two Magazedia articles with the same name, so check the wiki first: add "(1995)" only when an article already holds the plain slug, and use `{{TitleSuffix …}}` to tell readers which one this is. The script retitles `Name (1995)` at `name-1995` to the plain name when that slug is free.
 
 ## Write the site's syntax, not MediaWiki's
 

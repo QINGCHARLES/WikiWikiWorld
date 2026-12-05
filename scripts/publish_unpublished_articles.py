@@ -226,9 +226,29 @@ def Gate(Draft_: Draft, HusniEntries: list[dict], CiteHusni: bool, PromptCache: 
     return None
 
 
+def DropFreeYearDisambiguator(Data: dict, Environment: str) -> str:
+    """Retitle "Name (1995)" at /name-1995 to plain "Name" at /name when no article holds /name yet.
+
+    Common rules, section 2, allow a parenthetical only to separate two Magazedia subjects that share a name; drafting
+    agents add a year to dodge namesakes the wiki does not have. Returns a note for the summary, or "" when unchanged.
+    """
+    Match = re.fullmatch(r"(.+?) \((\d{4})\)", Data["Title"])
+    if Match is None or not Data["Slug"].endswith("-" + Match.group(2)):
+        return ""
+    PlainSlug = Data["Slug"].removesuffix("-" + Match.group(2))
+    Status, _, _ = RunWikiApi(["request", Environment, "GET", f"api/article/{PlainSlug}"])
+    if Status != 404:
+        return ""
+    Data["Title"], Data["Slug"] = Match.group(1), PlainSlug
+    if Data.get("DisplayTitle") == Match.group(1):
+        Data["DisplayTitle"] = ""
+    return f'dropped "({Match.group(2)})": no other article is called {Match.group(1)}'
+
+
 def Publish(Draft_: Draft, Environment: str) -> None:
     """Create the article unless its slug is taken, recording the outcome on the draft."""
     Data = Draft_.Data
+    Note = DropFreeYearDisambiguator(Data, Environment)
     Slug = Data["Slug"]
     Status, _, _ = RunWikiApi(["request", Environment, "GET", f"api/article/{Slug}"])
     if Status == 200:
@@ -255,7 +275,7 @@ def Publish(Draft_: Draft, Environment: str) -> None:
         Warnings = json.loads(Body).get("Warnings") or []
     except json.JSONDecodeError:
         Warnings = []
-    Draft_.Status, Draft_.Detail = "published", "; ".join(Warnings)
+    Draft_.Status, Draft_.Detail = "published", "; ".join(([Note] if Note else []) + Warnings)
 
 
 def ProposeDomains(Domains: list[str], Reason: str, Environment: str) -> list[str]:
