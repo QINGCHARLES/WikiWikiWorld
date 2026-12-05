@@ -27,6 +27,9 @@ Logo tokens live in an article's `DisplayTitle` field and are parsed by [`Displa
   - If the publication later renamed or adopted a materially different masthead (e.g. *The Observer Magazine* relaunching as *O Magazine* with a new sunburst **O** mark in April 2026), upload a separate historical logo file (`the-observer-magazine-logo`, or `{brand}-{era}-logo` when the name stayed the same) for issues from that era while keeping the latest logo (`o-magazine-logo`) on the publication page.
   - When no File article fits, make one (Section 3, through Tier 5). A text heading is the last resort: use it only when the period match cannot be established, or when Tier 5 has been tried and failed. Keep the title's edition lines and record the artwork still needed in the Notes for the editor.
 - **Match each issue's own cover, letter by letter.** Before wiring a historical logo to an issue, put the logo beside that issue's cover and compare the letterforms: the shape of each letter, tails and swashes, weight, inlines and outlines, and any secondary words. A date range in the File article's title is not evidence. One file holds one masthead design. When two issues' covers show different designs, they need two files, or text.
+  - Trace the design, not the placement. When a cover's edge or trim cuts into the masthead, complete the cut letters (from vector artwork of the same letters fitted to the trace, or from a curve fitted to the visible edge) instead of copying the flat cut. Leave a cut only where no source shows how the letter ends, and say so in the File article.
+  - Compare against the cover file itself: the article's `CoverImage=file:{slug}`, then `GET api/file/{slug}` for its URL. The page's `og:image` is a 1200×630 share card, not the cover.
+  - Check an existing file's colours and arrangement as well as its letters. `the-big-issue-2012-logo` kept a white panel that the masked heading painted solid, and `gq-style-2014-logo` set GQ and Style side by side, while the 2014–2016 covers stack a giant G over Q with Style running vertically (it now holds that stack, traced from four covers, and the one-off launch cover of Spring/Summer 2014 has a text heading). `nme-2010-logo` was an outlined NME that no 2010–2015 cover printed; those covers use the current `nme-logo` letters.
 - **Never relabel a current mark as historical.** Commons and Wikipedia logos are almost always the current or most recent mark. A file whose artwork matches today's mark is the brand logo, whatever its title says. Example: `gq-1957-logo` (uploaded 4 December 2026) was the modern *GQ* letterforms in black, labelled "1957–1970s", and was wired to the November 1959 cover (a wide, light GQ whose Q has a hanging tail) and the Winter 1974-1975 cover (a heavy GQ with an inline). Neither matched. Winter 1974-1975 now uses `gq-1974-logo`, a geometric redraw (Section 3, Tier 5); November 1959 uses `gq-1959-logo`, traced from a 1600 px bookseller's photograph and cleaned with Arrow.
 
 ### Choosing whether to preserve color
@@ -349,8 +352,12 @@ Uploads a new file revision under the same slug, automatically bumping the `{Rev
 ```powershell
 python scripts/wiki_api.py request prod POST api/file/{brand}-logo `
   --file "File=path/to/logo.svg" `
-  --form "Culture=en"
+  --form "Culture=en" `
+  --form "Source=https://example.com/where-the-artwork-came-from" `
+  --form "RevisionReason=Why the artwork changed"
 ```
+
+Pass `Source` again on every file revision. A revision posted without it stores no source, even when the earlier revision had one.
 
 ### Wire `DisplayTitle` on the Publication Article
 Use `--prompts skip` because DisplayTitle-only updates are mechanical, not article prose rewrites.
