@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 28 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 25 | An article about one issue, including the publication grid update after publishing |
+| [magazedia-issue.md](magazedia-issue.md) | 26 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 1 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 3 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **4 December 2026 — issue 26.** Text is now the last resort for a historical issue logo, not the answer whenever no full-size scan exists. The [logo workflow](../doc/magazine-logo-workflow.md) adds Tier 5: clean third-party artwork (such as Logopedia's) registered against the period covers, then a geometric redraw from several covers, each recorded in the File article. Dealer photographs (eBay, Shopify and Amazon images) join Tier 4's scan sources. The owner asked for this after the issue 25 cleanup turned the *GQ*, *Popular Mechanics* and *Rolling Stone* headings it could not trace back into text; `gq-1974-logo` and `rolling-stone-1969-logo` were made under Tier 5, `popular-mechanics-2014-logo` from the 2009 trace and a measured dot, and `gq-1959-logo` from a 1600 px bookseller's photograph cleaned with Arrow.
 
 - **4 December 2026 — common 28, batch-handoff 1.** *Samir Husni's Guide to New Consumer Magazines*, the source of `husni_magazines.json`, is an eligible source without a URL: a magazine it lists existed, and an article may rest on its entry alone as a stub (section 3, "Samir Husni's guide"). The owner decided this after a Gemini batch of 50 left 23 drafts with nothing cited, or cited only to pages that never named the magazine. Section 3 now names auction and marketplace listings, forums and enthusiasts' own index sites as ineligible; that batch had cited eBay and 99wspeedshop.com. `magazedia-batch-handoff.md` gives the JSON format for drafts handed over in bulk, and `scripts/publish_unpublished_articles.py` publishes a batch in one run, holding back drafts that fail its checks.
 
