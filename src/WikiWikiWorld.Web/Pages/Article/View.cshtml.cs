@@ -236,11 +236,6 @@ public sealed class ViewModel(
     public string? FileMimeType { get; private set; }
 
     /// <summary>
-    /// Gets the original filename of the uploaded file.
-    /// </summary>
-    public string? FileOriginalFilename { get; private set; }
-
-    /// <summary>
     /// Gets the file size in bytes.
     /// </summary>
     public long FileSizeBytes { get; private set; }
@@ -563,7 +558,6 @@ public sealed class ViewModel(
                 FileImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename);
                 FileImageSrcSet = ImageUrlHelper.BuildSrcSet(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename, TargetFile.ImageWidthPixels);
                 FileMimeType = TargetFile.MimeType;
-                FileOriginalFilename = TargetFile.Filename;
                 FileSizeBytes = TargetFile.FileSizeBytes;
                 FileCodec = FormatCodecName(TargetFile.MimeType, TargetFile.Filename);
 
@@ -926,7 +920,7 @@ public sealed class ViewModel(
 /// </summary>
 /// <param name="Id">The unique file revision identifier.</param>
 /// <param name="CanonicalFileId">The canonical file identifier.</param>
-/// <param name="Filename">The original filename.</param>
+/// <param name="Filename">The uploader's original filename. Not shown to readers; its extension builds this revision's image and display-size URLs.</param>
 /// <param name="FileImageUrl">The public image URL for this specific revision.</param>
 /// <param name="MimeType">The MIME type.</param>
 /// <param name="Codec">The friendly image codec or format name.</param>
