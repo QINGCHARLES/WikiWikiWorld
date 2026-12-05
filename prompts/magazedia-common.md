@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 28, 4 December 2026 (Samir Husni's guide is an eligible source without a URL; marketplace listings and enthusiast index sites are not; section 3). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 29, 4 December 2026 (a missing masthead logo is made before the heading falls back to text; section 7, "Mastheads"). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -267,7 +267,7 @@ Write one sentence, "For …, see …." or "Not to be confused with …", linkin
 
 **Display title.** The article's `DisplayTitle` (sent with the article when it is published, not written in its text) is the page heading only. It is plain text and never Markdown: never italicise it, because `*Stash*` shows the asterisks. Leave it empty or equal to the title, unless a line break should replace a ` - ` separator (`Outlander\nIssue 01`) or a logo token is wanted. The article's `Title` names it everywhere else.
 
-**Mastheads.** Use the theme-colored mask (`[[Publication|#|file-slug]]`) by default. In a color masthead, match solid black or white lettering or symbols against the page to the site's heading color. Preserve publisher colors only when they identify a distinctive emblem, distinguish a documented edition or era, or keep essential details legible. Use the publication name as text when suitable artwork is unavailable. Follow the [magazine logo workflow](../doc/magazine-logo-workflow.md) when choosing, preparing, or changing a logo.
+**Mastheads.** Use the theme-colored mask (`[[Publication|#|file-slug]]`) by default. In a color masthead, match solid black or white lettering or symbols against the page to the site's heading color. Preserve publisher colors only when they identify a distinctive emblem, distinguish a documented edition or era, or keep essential details legible. When no suitable artwork exists, make it as the logo workflow's sourcing order (Section 3) directs, up to its last tier; use the publication name as text only when that fails, and say what was tried in the Notes for the editor. Follow the [magazine logo workflow](../doc/magazine-logo-workflow.md) when choosing, preparing, or changing a logo.
 
 ## 8. Infoboxes
 

@@ -4,12 +4,12 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 28 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 29 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 26 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 1 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 2 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 3 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **4 December 2026 — common 29, batch-handoff 2.** The masthead rule in section 7 no longer sends a heading to text whenever no artwork exists: the agent makes the logo by the [logo workflow](../doc/magazine-logo-workflow.md)'s sourcing order, through Tier 5, and uses text only when that fails, saying what was tried. This matches issue 26; the old wording let an agent skip making a logo the issue prompt now asks for. The handoff example now declares `common=29`.
 
 - **4 December 2026 — issue 26.** Text is now the last resort for a historical issue logo, not the answer whenever no full-size scan exists. The [logo workflow](../doc/magazine-logo-workflow.md) adds Tier 5: clean third-party artwork (such as Logopedia's) registered against the period covers, then a geometric redraw from several covers, each recorded in the File article. Dealer photographs (eBay, Shopify and Amazon images) join Tier 4's scan sources. The owner asked for this after the issue 25 cleanup turned the *GQ*, *Popular Mechanics* and *Rolling Stone* headings it could not trace back into text; `gq-1974-logo` and `rolling-stone-1969-logo` were made under Tier 5, `popular-mechanics-2014-logo` from the 2009 trace and a measured dot, and `gq-1959-logo` from a 1600 px bookseller's photograph cleaned with Arrow.
 

@@ -1,6 +1,6 @@
 # Handing over a batch of drafted articles
 
-Version 1, 4 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
+Version 2, 4 December 2026. For an agent that writes Magazedia magazine articles but cannot publish them, such as Gemini working through `husni_magazines.json`. Write each article under the common and magazine prompts as usual (`prompts/README.md`); this file only says how to hand the drafts over. This is prompt metadata, not article text.
 
 ## What to deliver
 
@@ -12,7 +12,7 @@ One JSON file per article, named `<Slug>.json`, all in one zip. Do not commit th
   "Title": "Coffee Journal",
   "DisplayTitle": "",
   "Type": "Article",
-  "Prompts": "common=28,magazine=35",
+  "Prompts": "common=29,magazine=35",
   "RevisionReason": "Create Coffee Journal article",
   "HusniTitle": "Coffee Journal",
   "DomainsToPropose": ["example-official-site.com"],
