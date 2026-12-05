@@ -4,12 +4,12 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 29 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 30 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 26 | An article about one issue, including the publication grid update after publishing |
 | [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 3 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 4 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 3 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
@@ -44,6 +44,7 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 
 ## Change log
 
+- **4 December 2026 — common 30, batch-handoff 4.** Section 7 told the writer to judge the ShortDescription and TitleSuffix "after finishing the article", which reads as a first-draft step; an agent revising an article tended to keep both, though a revision can make either wrong (a count in the suffix that has grown, a frequency or status the ShortDescription no longer matches). A new paragraph, "Revising an article", and the matching check in the final list make every revision recheck both against the revised text. The outdated "once the site supports it" note about TitleSuffix is gone. The handoff example now declares `common=30`.
 - **4 December 2026 — batch-handoff 3.** A Gemini batch of 50 was written in MediaWiki markup, with infobox keys the Publication schema lacks, and the API only warns about both after saving. `scripts/publish_unpublished_articles.py` now converts that markup and those keys before publishing (`NormalizeMarkup`), and the handoff asks for the site's syntax.
 - **4 December 2026 — common 29, batch-handoff 2.** The masthead rule in section 7 no longer sends a heading to text whenever no artwork exists: the agent makes the logo by the [logo workflow](../doc/magazine-logo-workflow.md)'s sourcing order, through Tier 5, and uses text only when that fails, saying what was tried. This matches issue 26; the old wording let an agent skip making a logo the issue prompt now asks for. The handoff example now declares `common=29`.
 
