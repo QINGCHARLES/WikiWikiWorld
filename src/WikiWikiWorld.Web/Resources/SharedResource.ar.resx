@@ -166,6 +166,7 @@
   <data name="Bottom" xml:space="preserve"><value>الأسفل</value></data>
   <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
   <data name="Browse all sections, categories, files, and pages on {0} ({1})." xml:space="preserve"><value>تصفّح كل الأقسام والتصنيفات والملفات والصفحات في {0} ({1}).</value></data>
+  <data name="Browse files" xml:space="preserve"><value>استعراض الملفات</value></data>
   <data name="Browse {0} indexed entries on {1} ({2}), or fetch the machine-readable {3}." xml:space="preserve"><value>تصفّح {0} مدخلًا مفهرسًا في {1} ({2})، أو احصل على {3} المقروءة آليًا.</value></data>
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>تصفّح {0} في {1} ({2}).</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>تتصفح تعديلات سابقة</value></data>
@@ -187,6 +188,7 @@
   <data name="Calendar.Edits|two" xml:space="preserve"><value>تعديلان</value></data>
   <data name="Calendar.Edits|zero" xml:space="preserve"><value>{0} تعديل</value></data>
   <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Cancel upload" xml:space="preserve"><value>إلغاء الرفع</value></data>
   <data name="Canonical File Id" xml:space="preserve"><value>معرّف الملف الأساسي</value></data>
   <data name="Categories" xml:space="preserve"><value>التصنيفات</value></data>
   <data name="Categories appear here once the articles you edit are categorised." xml:space="preserve"><value>تظهر التصنيفات هنا بعد تصنيف المقالات التي تحررها.</value></data>
@@ -203,14 +205,17 @@
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>آخر فحص {0} · يُفحص كل 30 ثانية</value></data>
   <data name="Checking for new changes…" xml:space="preserve"><value>جارٍ البحث عن تعديلات جديدة…</value></data>
   <data name="Children &amp; Youth" xml:space="preserve"><value>الأطفال والشباب</value></data>
+  <data name="Choose a JPG, PNG, GIF, WebP, AVIF, or SVG image." xml:space="preserve"><value>اختر صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG.</value></data>
   <data name="Choose a language and enter the article's address." xml:space="preserve"><value>اختر لغة وأدخل عنوان المقالة.</value></data>
   <data name="Choose a language and enter the other article's address." xml:space="preserve"><value>اختر لغة وأدخل عنوان المقالة الأخرى.</value></data>
   <data name="Choose a listed copyright status." xml:space="preserve"><value>اختر حالة حقوق نشر من القائمة.</value></data>
   <data name="Choose a listed status." xml:space="preserve"><value>اختر حالة من القائمة.</value></data>
   <data name="Choose an image smaller than 50 MiB." xml:space="preserve"><value>اختر صورة أصغر من 50 ميبيبايت.</value></data>
+  <data name="Choose an image up to 10 MiB." xml:space="preserve"><value>اختر صورة لا يتجاوز حجمها 10 MiB.</value></data>
   <data name="Choose at least one other recipient." xml:space="preserve"><value>اختر مستلمًا آخر واحدًا على الأقل.</value></data>
   <data name="Choose at most {0} recipients." xml:space="preserve"><value>اختر {0} مستلمين كحد أقصى.</value></data>
   <data name="Choose how the site looks on this device. Your preference is remembered in this browser." xml:space="preserve"><value>اختر مظهر الموقع على هذا الجهاز. يُحفظ اختيارك في هذا المتصفح.</value></data>
+  <data name="Choose one image at a time." xml:space="preserve"><value>اختر صورة واحدة في كل مرة.</value></data>
   <data name="Choose which article to keep for each language that both groups have." xml:space="preserve"><value>اختر المقالة التي تريد إبقاءها لكل لغة موجودة في المجموعتين.</value></data>
   <data name="Choose…" xml:space="preserve"><value>اختر…</value></data>
   <data name="Citations" xml:space="preserve"><value>المراجع</value></data>
@@ -364,6 +369,8 @@
   <data name="Downloads" xml:space="preserve"><value>التنزيلات</value></data>
   <data name="Downloads ({0})" xml:space="preserve"><value>التنزيلات ({0})</value></data>
   <data name="Drag the frame or its corners. Use arrow keys to move or resize; hold Shift for 10 pixels. Double-click the frame to reset. Zoom in and scroll for detail." xml:space="preserve"><value>اسحب الإطار أو زواياه. استخدم مفاتيح الأسهم للتحريك أو تغيير الحجم؛ واضغط Shift للتحريك 10 بكسلات. انقر نقرًا مزدوجًا على الإطار لإعادة ضبطه. كبّر ومرّر لرؤية التفاصيل.</value></data>
+  <data name="Drop an image here" xml:space="preserve"><value>أفلت صورة هنا</value></data>
+  <data name="Drop to select image" xml:space="preserve"><value>أفلت الصورة لاختيارها</value></data>
   <data name="e.g. Ones to read next" xml:space="preserve"><value>مثلًا: للقراءة لاحقًا</value></data>
   <data name="Earlier" xml:space="preserve"><value>أقدم</value></data>
   <data name="Earlier changes" xml:space="preserve"><value>تعديلات سابقة</value></data>
@@ -426,7 +433,6 @@
   <data name="Family &amp; Relationships" xml:space="preserve"><value>الأسرة والعلاقات</value></data>
   <data name="Farming &amp; Rural Life" xml:space="preserve"><value>الزراعة والحياة الريفية</value></data>
   <data name="Fashion &amp; Beauty" xml:space="preserve"><value>الأزياء والجمال</value></data>
-  <data name="Featured Image" xml:space="preserve"><value>الصورة المميزة</value></data>
   <data name="Feed pagination" xml:space="preserve"><value>تصفح السجل</value></data>
   <data name="Festival" xml:space="preserve"><value>مهرجان</value></data>
   <data name="File" xml:space="preserve"><value>ملف</value></data>
@@ -525,6 +531,7 @@
   <data name="Heads up" xml:space="preserve"><value>تنبيه</value></data>
   <data name="Health &amp; Medicine" xml:space="preserve"><value>الصحة والطب</value></data>
   <data name="HEIC decoding failed." xml:space="preserve"><value>فشل فك ترميز HEIC.</value></data>
+  <data name="Help catalogue print history" xml:space="preserve"><value>ساهم في توثيق تاريخ المطبوعات</value></data>
   <data name="Help grow the archive by pointing us at a copy of a publication (magazine, fanzine, bookazine, mook, etc.) you have hosted on a file-transfer service. Another contributor will download, verify, and post it." xml:space="preserve"><value>ساعد في توسيع الأرشيف بإرشادنا إلى نسخة من إصدار (مجلة، مجلة مستقلة، كتاب-مجلة، موك، إلخ) رفعتها على خدمة لنقل الملفات. سيقوم مساهم آخر بتنزيلها والتحقق منها ونشرها.</value></data>
   <data name="History" xml:space="preserve"><value>التاريخ</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
@@ -547,8 +554,11 @@
   <data name="I am the sole creator, author, or publisher of this publication and hold 100% of the distribution rights." xml:space="preserve"><value>أنا المُنشئ أو المؤلف أو الناشر الوحيد لهذا الإصدار وأملك كامل حقوق التوزيع.</value></data>
   <data name="I have obtained direct, explicit written permission from the publisher, author, or current copyright owner to upload and distribute this digital copy." xml:space="preserve"><value>حصلت على إذن كتابي مباشر وصريح من الناشر أو المؤلف أو مالك حقوق النشر الحالي لرفع هذه النسخة الرقمية وتوزيعها.</value></data>
   <data name="Ideas &amp; Criticism" xml:space="preserve"><value>الأفكار والنقد</value></data>
+  <data name="If a magazine is missing, start its page. Add a publication, an issue, or an obscure fanzine so others can find it. Upload a cover, note the details, and grow the collection." xml:space="preserve"><value>إذا كانت هناك مجلة مفقودة، أنشئ صفحتها. أضف مطبوعة أو عدداً أو مجلة معجبين نادرة ليتمكن الآخرون من العثور عليها. ارفع صورة الغلاف، ودوّن التفاصيل، وساهم في توسيع المجموعة.</value></data>
+  <data name="Image" xml:space="preserve"><value>صورة</value></data>
   <data name="Image description (optional)" xml:space="preserve"><value>وصف الصورة (اختياري)</value></data>
   <data name="Image revision was created, but the uploaded file is awaiting filesystem recovery: {0}" xml:space="preserve"><value>أُنشئت نسخة الصورة، لكن الملف المرفوع ينتظر الاستعادة في نظام الملفات: {0}</value></data>
+  <data name="Image uploaded and article saved." xml:space="preserve"><value>تم رفع الصورة وحفظ المقالة.</value></data>
   <data name="Improved by" xml:space="preserve"><value>حسّنها</value></data>
   <data name="In the spotlight" xml:space="preserve"><value>تحت الضوء</value></data>
   <data name="In This Issue" xml:space="preserve"><value>في هذا العدد</value></data>
@@ -721,6 +731,7 @@
   <data name="No new header was created." xml:space="preserve"><value>لم تُنشأ ترويسة جديدة.</value></data>
   <data name="No pages currently link to this article." xml:space="preserve"><value>لا توجد صفحات تربط بهذه المقالة حاليًا.</value></data>
   <data name="No picture selected." xml:space="preserve"><value>لم تُختر صورة.</value></data>
+  <data name="No preview for this file" xml:space="preserve"><value>لا تتوفر معاينة لهذا الملف</value></data>
   <data name="No profile article yet" xml:space="preserve"><value>لا توجد مقالة ملف شخصي بعد</value></data>
   <data name="No proposals are waiting." xml:space="preserve"><value>لا توجد مقترحات بانتظار المراجعة.</value></data>
   <data name="No results found for &quot;{0}&quot;." xml:space="preserve"><value>لا توجد نتائج لـ«{0}».</value></data>
@@ -775,9 +786,9 @@
   <data name="Opening picture…" xml:space="preserve"><value>جارٍ فتح الصورة…</value></data>
   <data name="Optional multi-line title with custom formatting" xml:space="preserve"><value>عنوان اختياري متعدد الأسطر بتنسيق مخصص</value></data>
   <data name="Optional: briefly describe your changes. It appears in the article's history." xml:space="preserve"><value>اختياري: صف تغييراتك باختصار. يظهر في سجل المقالة.</value></data>
-  <data name="Optional: Choose a new image file (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB) to replace the current version. The previous version will be preserved in the file history." xml:space="preserve"><value>اختياري: اختر ملف صورة جديدًا (JPG وPNG وGIF وWebP وAVIF وSVG - حتى 10 ميغابايت) ليحل محل النسخة الحالية. ستُحفظ النسخة السابقة في سجل الملف.</value></data>
   <data name="Optional: Custom display title with formatting" xml:space="preserve"><value>اختياري: عنوان عرض مخصص بتنسيق</value></data>
-  <data name="Optional: Upload a featured image (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB)" xml:space="preserve"><value>اختياري: ارفع صورة مميزة (JPG وPNG وGIF وWebP وAVIF وSVG - حتى 10 ميغابايت)</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 10 MiB.</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB. The previous version stays in the file history." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 10 MiB. تبقى النسخة السابقة في سجل الملف.</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>أو أفلت صورة هنا، أو الصق صورة منسوخة بـ Ctrl+V / ⌘V. حتى 50 ميبيبايت؛ وقد تتجاوز الصور الكبيرة ذاكرة جهازك.</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>أو افتح رابط صورة</value></data>
   <data name="Organization" xml:space="preserve"><value>منظمة</value></data>
@@ -898,6 +909,7 @@
   <data name="Religion &amp; Belief" xml:space="preserve"><value>الدين والمعتقد</value></data>
   <data name="Remember me" xml:space="preserve"><value>تذكّرني</value></data>
   <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Remove image" xml:space="preserve"><value>إزالة الصورة</value></data>
   <data name="Remove introduction" xml:space="preserve"><value>إزالة المقدمة</value></data>
   <data name="Remove link" xml:space="preserve"><value>إزالة الرابط</value></data>
   <data name="Remove {0} from this list" xml:space="preserve"><value>إزالة {0} من هذه القائمة</value></data>
@@ -920,6 +932,7 @@
   <data name="Restore" xml:space="preserve"><value>استعادة</value></data>
   <data name="Restore download" xml:space="preserve"><value>استعادة التنزيل</value></data>
   <data name="Restoring makes the download available in articles again." xml:space="preserve"><value>تعيد الاستعادة إتاحة التنزيل في المقالات.</value></data>
+  <data name="Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
   <data name="Retry loading cultures" xml:space="preserve"><value>إعادة تحميل اللغات</value></data>
   <data name="Return to Article" xml:space="preserve"><value>العودة إلى المقالة</value></data>
   <data name="Revert to Previous Revision" xml:space="preserve"><value>الرجوع إلى النسخة السابقة</value></data>
@@ -947,6 +960,7 @@
   <data name="Saved to {0}. Your earlier note is back." xml:space="preserve"><value>حُفظت في {0}. استُعيدت ملاحظتك السابقة.</value></data>
   <data name="Saved {0}" xml:space="preserve"><value>حُفظت {0}</value></data>
   <data name="Saved, but the article needs attention." xml:space="preserve"><value>حُفظت، لكن المقالة تحتاج إلى مراجعة.</value></data>
+  <data name="Saving article…" xml:space="preserve"><value>جارٍ حفظ المقالة…</value></data>
   <data name="Say whose site it is, such as &quot;Official site of Rolling Stone magazine&quot;." xml:space="preserve"><value>اذكر لمن يعود الموقع، مثل "الموقع الرسمي لمجلة Rolling Stone".</value></data>
   <data name="Say why this domain should be trusted, such as whose official site it is." xml:space="preserve"><value>اذكر سبب توثيق هذا النطاق، مثل الجهة التي يعود إليها موقعه الرسمي.</value></data>
   <data name="Scan and move legacy image files." xml:space="preserve"><value>افحص ملفات الصور القديمة وانقلها.</value></data>
@@ -977,6 +991,7 @@
   <data name="Select at least one proposal to deny." xml:space="preserve"><value>حدد اقتراحًا واحدًا على الأقل لرفضه.</value></data>
   <data name="Select {0}" xml:space="preserve"><value>تحديد {0}</value></data>
   <data name="Selected article could not be found for the specified site and culture." xml:space="preserve"><value>تعذّر العثور على المقالة المختارة في الموقع واللغة المحددين.</value></data>
+  <data name="Selected image removed." xml:space="preserve"><value>تمت إزالة الصورة المحددة.</value></data>
   <data name="Selected:" xml:space="preserve"><value>المختارة:</value></data>
   <data name="Send message" xml:space="preserve"><value>إرسال الرسالة</value></data>
   <data name="Send reply" xml:space="preserve"><value>إرسال الرد</value></data>
@@ -1107,6 +1122,7 @@
   <data name="That submission no longer exists." xml:space="preserve"><value>هذا الإرسال لم يعد موجودًا.</value></data>
   <data name="The account is unavailable or was changed. Refresh the directory and try again." xml:space="preserve"><value>الحساب غير متاح أو تغيّر. حدّث القائمة وحاول مجددًا.</value></data>
   <data name="The chosen URL slug conflicts with a reserved system path and cannot be used." xml:space="preserve"><value>يتعارض المعرّف النصي المختار مع مسار محجوز للنظام ولا يمكن استخدامه.</value></data>
+  <data name="The connection was lost during upload. Try again." xml:space="preserve"><value>انقطع الاتصال أثناء رفع الصورة. أعد المحاولة.</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>نُشرت النسخة الحالية في {0}.</value></data>
   <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>يمكن أن يتكون ملخص التعديل من {0} حرف على الأكثر.</value></data>
   <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>الموسوعة قيد الصنع</value></data>
@@ -1118,6 +1134,7 @@
   <data name="The following pages link here:" xml:space="preserve"><value>الصفحات التالية تربط هنا:</value></data>
   <data name="The http or https address the Download button opens." xml:space="preserve"><value>عنوان http أو https الذي يفتحه زر التنزيل.</value></data>
   <data name="The image processor could not start. Reload the page and try again." xml:space="preserve"><value>تعذّر تشغيل معالج الصور. أعد تحميل الصفحة وحاول مجددًا.</value></data>
+  <data name="The image will upload when you save the article." xml:space="preserve"><value>ستُرفع الصورة عند حفظ المقالة.</value></data>
   <data name="The ingestion queue is not configured correctly. Please contact a site administrator." xml:space="preserve"><value>قائمة الاستقبال غير مُعدّة بشكل صحيح. يرجى التواصل مع مدير الموقع.</value></data>
   <data name="The latest changes" xml:space="preserve"><value>أحدث التعديلات</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>العنوان الرئيسي لمقالتك</value></data>
@@ -1126,8 +1143,12 @@
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>صدر الإصدار منذ زمن بعيد بحيث انتهت حماية حقوق نشره قانونيًا، أو خصّصه مُنشئه صراحةً للملك العام.</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>أصدر الناشر أو المُنشئ هذا العدد تحديدًا بموجب رخصة تتيح إعادة التوزيع والمشاركة بحرية (مثل CC BY وCC BY-NC).</value></data>
   <data name="The pulse" xml:space="preserve"><value>النبض</value></data>
+  <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>تعذّر التأكد من حفظ المقالة. تحقّق منها قبل إعادة المحاولة.</value></data>
   <data name="The selected proposals are no longer waiting for review." xml:space="preserve"><value>الاقتراحات المحددة لم تعد بانتظار المراجعة.</value></data>
   <data name="The title of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>تغيّر عنوان هذه المقالة من «{0}» إلى «{1}».</value></data>
+  <data name="The upload could not be authorized. Check that you are signed in and try again." xml:space="preserve"><value>تعذّر التصريح برفع الصورة. تأكّد من تسجيل الدخول ثم أعد المحاولة.</value></data>
+  <data name="The upload timed out. Try again." xml:space="preserve"><value>انتهت مهلة رفع الصورة. أعد المحاولة.</value></data>
+  <data name="The upload was rejected. Your changes are still in the editor." xml:space="preserve"><value>رُفض رفع الصورة. لا تزال تغييراتك موجودة في المحرّر.</value></data>
   <data name="The URL of the article this is the header for, e.g. spider-man or gq-style-usa-summer-2023." xml:space="preserve"><value>عنوان المقالة التي هذه ترويستها، مثل spider-man أو gq-style-usa-summer-2023.</value></data>
   <data name="The URL of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>تغيّر عنوان URL لهذه المقالة من «{0}» إلى «{1}».</value></data>
   <data name="the {0} article “{1}”" xml:space="preserve"><value>المقالة {0} «{1}»</value></data>
@@ -1155,6 +1176,7 @@
   <data name="This editor needs JavaScript to process pictures on your device. Enable JavaScript to use it." xml:space="preserve"><value>يحتاج هذا المحرر إلى JavaScript لمعالجة الصور على جهازك. فعّل JavaScript لاستخدامه.</value></data>
   <data name="This editor requires a current browser with WebAssembly and OffscreenCanvas. Try an up-to-date Chrome, Edge, Firefox, or Safari." xml:space="preserve"><value>يتطلب هذا المحرر متصفحًا حديثًا يدعم WebAssembly وOffscreenCanvas. جرّب إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.</value></data>
   <data name="This entry was already removed." xml:space="preserve"><value>أُزيل هذا المدخل بالفعل.</value></data>
+  <data name="This file is empty. Choose a different image." xml:space="preserve"><value>هذا الملف فارغ. اختر صورة أخرى.</value></data>
   <data name="This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>تتجاوز هذه الترويسة حد الرفع في الويكي البالغ 10 ميبيبايت. اخفض الجودة أو اختر قصًّا أصغر، ثم نزّلها مجددًا.</value></data>
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>تعذّر فك ترميز صورة HEIC/HEIF هذه. جرّب حفظها بصيغة PNG أو JPEG.</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>هذه {0}، أول ما يراه القراء هنا. يصبح {1} فيها عبارة ترويستك، و{2} نبذتك ذات السطر الواحد.</value></data>
@@ -1248,10 +1270,13 @@
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>حتى {0} أشخاص. يمكن لكل المذكورين القراءة والرد، ولا يمكن تغيير المشاركين لاحقًا.</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>حُدِّث {0}</value></data>
   <data name="Upload a new version of this file" xml:space="preserve"><value>رفع نسخة جديدة من هذا الملف</value></data>
+  <data name="Upload cancelled. Select an image to try again." xml:space="preserve"><value>أُلغي رفع الصورة. اختر صورة لإعادة المحاولة.</value></data>
   <data name="Upload new file version" xml:space="preserve"><value>رفع نسخة جديدة من الملف</value></data>
   <data name="Upload New Version" xml:space="preserve"><value>رفع نسخة جديدة</value></data>
+  <data name="Upload progress" xml:space="preserve"><value>تقدّم الرفع</value></data>
   <data name="Upload queue" xml:space="preserve"><value>قائمة الرفع</value></data>
   <data name="Uploaded images, covers, and media pages" xml:space="preserve"><value>الصور المرفوعة والأغلفة وصفحات الوسائط</value></data>
+  <data name="Uploading image…" xml:space="preserve"><value>جارٍ رفع الصورة…</value></data>
   <data name="URL Slug" xml:space="preserve"><value>المعرّف النصي في العنوان</value></data>
   <data name="Use 8–100 characters, including uppercase and lowercase letters, a number and a symbol." xml:space="preserve"><value>استخدم من 8 إلى 100 حرف، تتضمن حروفًا لاتينية كبيرة وصغيرة ورقمًا ورمزًا.</value></data>
   <data name="Use Markdown formatting for rich text. Embed a video with {0}." xml:space="preserve"><value>استخدم تنسيق Markdown للنص المنسق. ضمّن فيديو باستخدام {0}.</value></data>
@@ -1362,6 +1387,7 @@
   <data name="{0} of {1} selected proposals denied." xml:space="preserve"><value>تم رفض {0} من أصل {1} من الاقتراحات المحددة.</value></data>
   <data name="{0} on {1} between {2} and {3}." xml:space="preserve"><value>{0} خلال {1} بين {2} و{3}.</value></data>
   <data name="{0} progress: {1} of {2}" xml:space="preserve"><value>تقدّم {0}: {1} من {2}</value></data>
+  <data name="{0} s left" xml:space="preserve"><value>متبقٍ {0} ث</value></data>
   <data name="{0} to link this article to another language." xml:space="preserve"><value>{0} لربط هذه المقالة بلغة أخرى.</value></data>
   <data name="{0} to reply." xml:space="preserve"><value>{0} للرد.</value></data>
   <data name="{0} to start a discussion." xml:space="preserve"><value>{0} لبدء نقاش.</value></data>
@@ -1380,6 +1406,7 @@
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — لغات أخرى</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — نقاش</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0} و{1}</value></data>
+  <data name="{0}/s" xml:space="preserve"><value>{0}/ث</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
   <data name="{{CategoryMembers}} is available on category articles." xml:space="preserve"><value>يعمل {{CategoryMembers}} في مقالات التصنيفات فقط.</value></data>
   <data name="“{0}” is already linked as the {1} version." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بوصفها النسخة {1}.</value></data>

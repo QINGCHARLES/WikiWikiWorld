@@ -513,3 +513,227 @@
         transition: none;
     }
 }
+
+/* Home - "Create New Article" print-proof invitation block below the cover grid.
+   Matches the cover grid's breakout width and pairs brand ink + lime with a fanned stack of
+   magazine silhouettes that opens on hover or focus. */
+.home-create-cta {
+    --create-max: 115rem;
+    --create-inline-size: min(100vw - 2 * var(--grid-gutter), var(--create-max));
+
+    position: relative;
+    overflow: clip;
+    inline-size: var(--create-inline-size);
+    max-inline-size: none;
+    margin-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 0;
+    margin-inline: calc((100% - var(--create-inline-size)) / 2);
+    padding: clamp(2rem, 1.4rem + 3vw, 4.25rem) clamp(1.5rem, 1rem + 3vw, 4rem);
+    box-sizing: border-box;
+    background: var(--color-brand-ink);
+    color: var(--uchu-yang);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    align-items: center;
+    gap: clamp(2rem, 1.2rem + 3vw, 4.5rem);
+
+    /* Subtle registration crop marks in opposite corners. */
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inline-size: 14px;
+        block-size: 14px;
+        border-color: color-mix(in oklch, var(--color-brand-lime) 45%, transparent);
+        border-style: solid;
+        pointer-events: none;
+    }
+
+    &::before {
+        inset-block-start: 16px;
+        inset-inline-start: 16px;
+        border-width: 1.5px 0 0 1.5px;
+    }
+
+    &::after {
+        inset-block-end: 16px;
+        inset-inline-end: 16px;
+        border-width: 0 1.5px 1.5px 0;
+    }
+}
+
+.home-create-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1rem, 0.8rem + 0.7vw, 1.5rem);
+    z-index: 1;
+
+    & h2 {
+        margin: 0;
+        font-family: var(--font-family-wide-grotesque);
+        font-stretch: 112%;
+        font-weight: 850;
+        font-size: clamp(2rem, 1.4rem + 2.8vw, 3.6rem);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+        color: var(--color-white);
+        text-wrap: balance;
+    }
+
+    & p {
+        margin: 0;
+        max-inline-size: 48ch;
+        font-family: var(--font-family-serif);
+        font-size: var(--step-0);
+        line-height: 1.5;
+        color: var(--color-text-on-dark-muted);
+    }
+}
+
+a.button.home-create-button {
+    margin-block-start: var(--space-2xs);
+    --button-gap: 0.55em;
+    --button-padding: 0.9em 1.7em;
+    --button-font-size: var(--step--1);
+    font-family: var(--font-family-san-serif);
+    letter-spacing: 0;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Sprite <use> SVGs have no intrinsic aspect ratio; size explicitly so width:auto does not expand to 300px. */
+    & > svg {
+        inline-size: 1.15em;
+        block-size: 1.15em;
+        width: 1.15em;
+        height: 1.15em;
+        flex: none;
+    }
+}
+
+.home-create-stack {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: clamp(14rem, 12rem + 5vw, 18.5rem);
+    text-decoration: none;
+    color: inherit;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-brand-lime);
+        outline-offset: 6px;
+    }
+}
+
+.home-create-issue {
+    position: absolute;
+    inline-size: clamp(9.25rem, 8rem + 3vw, 11.75rem);
+    aspect-ratio: 0.74;
+    padding: 0.9rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-origin: bottom left;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-create-issue--back {
+    background: oklch(34% 0.012 255);
+    border: 1px solid oklch(46% 0.012 255);
+    transform: translate(-18%, 2%) rotate(-10deg);
+    box-shadow: -8px 12px 24px rgb(0 0 0 / 0.35);
+}
+
+.home-create-issue--mid {
+    background: var(--color-paper-cream);
+    color: var(--color-brand-ink);
+    transform: translate(-4%, 1%) rotate(-3deg);
+    box-shadow: -8px 14px 28px rgb(0 0 0 / 0.38);
+}
+
+.home-create-issue--front {
+    background: var(--color-brand-lime);
+    color: var(--color-brand-ink);
+    transform: translate(12%, 0%) rotate(4deg);
+    box-shadow: -10px 18px 34px rgb(0 0 0 / 0.45);
+}
+
+.home-create-cta:is(:hover, :focus-within) .home-create-issue--back {
+    transform: translate(-28%, 4%) rotate(-17deg);
+}
+
+.home-create-cta:is(:hover, :focus-within) .home-create-issue--mid {
+    transform: translate(-6%, 0%) rotate(-5deg);
+}
+
+.home-create-cta:is(:hover, :focus-within) .home-create-issue--front {
+    transform: translate(20%, -5%) rotate(9deg);
+}
+
+.home-create-spine {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.45rem;
+    inline-size: 1px;
+    background: currentColor;
+    opacity: 0.16;
+}
+
+.home-create-bar {
+    block-size: 0.85rem;
+    inline-size: 72%;
+    background: currentColor;
+    opacity: 0.85;
+}
+
+.home-create-issue--back .home-create-bar {
+    background: oklch(55% 0.012 255);
+}
+
+.home-create-mark {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-brand-ink);
+
+    & svg {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+    }
+}
+
+.home-create-folio {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: var(--font-family-wide-grotesque);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-create-barcode {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    block-size: 1.1rem;
+
+    & span {
+        display: block;
+        block-size: 100%;
+        background: currentColor;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-create-button,
+    .home-create-issue {
+        transition: none;
+    }
+}

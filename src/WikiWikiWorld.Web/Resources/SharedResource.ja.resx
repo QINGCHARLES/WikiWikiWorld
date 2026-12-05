@@ -141,6 +141,7 @@
   <data name="Bottom" xml:space="preserve"><value>下</value></data>
   <data name="Breadcrumb" xml:space="preserve"><value>パンくずリスト</value></data>
   <data name="Browse all sections, categories, files, and pages on {0} ({1})." xml:space="preserve"><value>{0}（{1}）のすべてのセクション、カテゴリ、ファイル、ページを閲覧できます。</value></data>
+  <data name="Browse files" xml:space="preserve"><value>ファイルを選択</value></data>
   <data name="Browse {0} indexed entries on {1} ({2}), or fetch the machine-readable {3}." xml:space="preserve"><value>{1}（{2}）の索引付き項目{0}件を閲覧するか、機械可読な{3}を取得できます。</value></data>
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>{1}（{2}）の{0}を閲覧できます。</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>以前の変更を表示中</value></data>
@@ -152,6 +153,7 @@
   <data name="Calendar.Days|other" xml:space="preserve"><value>{0}日</value></data>
   <data name="Calendar.Edits|other" xml:space="preserve"><value>{0}回の編集</value></data>
   <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Cancel upload" xml:space="preserve"><value>アップロードをキャンセル</value></data>
   <data name="Canonical File Id" xml:space="preserve"><value>正規ファイルID</value></data>
   <data name="Categories" xml:space="preserve"><value>カテゴリ</value></data>
   <data name="Categories appear here once the articles you edit are categorised." xml:space="preserve"><value>編集した記事にカテゴリが付くと、ここに表示されます。</value></data>
@@ -168,14 +170,17 @@
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>{0}に確認 · 30秒ごとに確認します</value></data>
   <data name="Checking for new changes…" xml:space="preserve"><value>新しい変更を確認しています…</value></data>
   <data name="Children &amp; Youth" xml:space="preserve"><value>子ども・若者</value></data>
+  <data name="Choose a JPG, PNG, GIF, WebP, AVIF, or SVG image." xml:space="preserve"><value>JPG、PNG、GIF、WebP、AVIF、SVG のいずれかの画像を選択してください。</value></data>
   <data name="Choose a language and enter the article's address." xml:space="preserve"><value>言語を選び、記事のアドレスを入力してください。</value></data>
   <data name="Choose a language and enter the other article's address." xml:space="preserve"><value>言語を選び、もう一方の記事のアドレスを入力してください。</value></data>
   <data name="Choose a listed copyright status." xml:space="preserve"><value>一覧から著作権の状態を選んでください。</value></data>
   <data name="Choose a listed status." xml:space="preserve"><value>一覧から状態を選んでください。</value></data>
   <data name="Choose an image smaller than 50 MiB." xml:space="preserve"><value>50 MiB より小さい画像を選んでください。</value></data>
+  <data name="Choose an image up to 10 MiB." xml:space="preserve"><value>10 MiB 以下の画像を選択してください。</value></data>
   <data name="Choose at least one other recipient." xml:space="preserve"><value>ほかの宛先を1人以上選んでください。</value></data>
   <data name="Choose at most {0} recipients." xml:space="preserve"><value>宛先は{0}人までです。</value></data>
   <data name="Choose how the site looks on this device. Your preference is remembered in this browser." xml:space="preserve"><value>この端末でのサイトの見た目を選びます。設定はこのブラウザに保存されます。</value></data>
+  <data name="Choose one image at a time." xml:space="preserve"><value>画像は一度に1枚選択してください。</value></data>
   <data name="Choose which article to keep for each language that both groups have." xml:space="preserve"><value>両方のグループにある言語ごとに、残す記事を選んでください。</value></data>
   <data name="Choose…" xml:space="preserve"><value>選択…</value></data>
   <data name="Citations" xml:space="preserve"><value>出典</value></data>
@@ -324,6 +329,8 @@
   <data name="Downloads" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Downloads ({0})" xml:space="preserve"><value>ダウンロード（{0}）</value></data>
   <data name="Drag the frame or its corners. Use arrow keys to move or resize; hold Shift for 10 pixels. Double-click the frame to reset. Zoom in and scroll for detail." xml:space="preserve"><value>枠や角をドラッグします。矢印キーで移動・サイズ変更でき、Shift を押すと10ピクセルずつ動きます。枠をダブルクリックするとリセットします。拡大してスクロールすると細部を確認できます。</value></data>
+  <data name="Drop an image here" xml:space="preserve"><value>ここに画像をドロップ</value></data>
+  <data name="Drop to select image" xml:space="preserve"><value>ドロップして画像を選択</value></data>
   <data name="e.g. Ones to read next" xml:space="preserve"><value>例：次に読むもの</value></data>
   <data name="Earlier" xml:space="preserve"><value>前へ</value></data>
   <data name="Earlier changes" xml:space="preserve"><value>以前の変更</value></data>
@@ -386,7 +393,6 @@
   <data name="Family &amp; Relationships" xml:space="preserve"><value>家族・人間関係</value></data>
   <data name="Farming &amp; Rural Life" xml:space="preserve"><value>農業・田舎暮らし</value></data>
   <data name="Fashion &amp; Beauty" xml:space="preserve"><value>ファッション・美容</value></data>
-  <data name="Featured Image" xml:space="preserve"><value>アイキャッチ画像</value></data>
   <data name="Feed pagination" xml:space="preserve"><value>フィードのページ送り</value></data>
   <data name="Festival" xml:space="preserve"><value>映画祭</value></data>
   <data name="File" xml:space="preserve"><value>ファイル</value></data>
@@ -445,6 +451,7 @@
   <data name="Heads up" xml:space="preserve"><value>お知らせ</value></data>
   <data name="Health &amp; Medicine" xml:space="preserve"><value>健康・医学</value></data>
   <data name="HEIC decoding failed." xml:space="preserve"><value>HEIC のデコードに失敗しました。</value></data>
+  <data name="Help catalogue print history" xml:space="preserve"><value>印刷物の歴史を一緒に記録しよう</value></data>
   <data name="Help grow the archive by pointing us at a copy of a publication (magazine, fanzine, bookazine, mook, etc.) you have hosted on a file-transfer service. Another contributor will download, verify, and post it." xml:space="preserve"><value>ファイル転送サービスにアップロードした刊行物（雑誌、ファンジン、ムックなど）のコピーを教えて、アーカイブづくりに協力してください。ほかの投稿者がダウンロードして確認し、掲載します。</value></data>
   <data name="History" xml:space="preserve"><value>歴史</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>← 記事に戻る</value></data>
@@ -462,8 +469,11 @@
   <data name="I am the sole creator, author, or publisher of this publication and hold 100% of the distribution rights." xml:space="preserve"><value>私はこの刊行物の唯一の制作者・著者・発行者で、配布権のすべてを持っています。</value></data>
   <data name="I have obtained direct, explicit written permission from the publisher, author, or current copyright owner to upload and distribute this digital copy." xml:space="preserve"><value>このデジタルコピーをアップロードして配布することについて、発行者・著者・現在の著作権者から直接、明示的な書面での許可を得ています。</value></data>
   <data name="Ideas &amp; Criticism" xml:space="preserve"><value>思想・批評</value></data>
+  <data name="If a magazine is missing, start its page. Add a publication, an issue, or an obscure fanzine so others can find it. Upload a cover, note the details, and grow the collection." xml:space="preserve"><value>載っていない雑誌があれば、新しいページを作りましょう。雑誌や特定の号、レアな同人誌を追加して、他の読者が見つけられるようにしましょう。表紙をアップロードし、詳細を記録してコレクションを広げてください。</value></data>
+  <data name="Image" xml:space="preserve"><value>画像</value></data>
   <data name="Image description (optional)" xml:space="preserve"><value>画像の説明（任意）</value></data>
   <data name="Image revision was created, but the uploaded file is awaiting filesystem recovery: {0}" xml:space="preserve"><value>画像の版は作成されましたが、アップロードしたファイルはファイルシステムの復旧待ちです：{0}</value></data>
+  <data name="Image uploaded and article saved." xml:space="preserve"><value>画像をアップロードし、記事を保存しました。</value></data>
   <data name="Improved by" xml:space="preserve"><value>編集者</value></data>
   <data name="In the spotlight" xml:space="preserve"><value>注目</value></data>
   <data name="In This Issue" xml:space="preserve"><value>この号の内容</value></data>
@@ -621,6 +631,7 @@
   <data name="No new header was created." xml:space="preserve"><value>新しいヘッダーは作成されませんでした。</value></data>
   <data name="No pages currently link to this article." xml:space="preserve"><value>現在この記事にリンクしているページはありません。</value></data>
   <data name="No picture selected." xml:space="preserve"><value>画像が選ばれていません。</value></data>
+  <data name="No preview for this file" xml:space="preserve"><value>このファイルはプレビューできません</value></data>
   <data name="No profile article yet" xml:space="preserve"><value>プロフィール記事はまだありません</value></data>
   <data name="No proposals are waiting." xml:space="preserve"><value>審査待ちの提案はありません。</value></data>
   <data name="No results found for &quot;{0}&quot;." xml:space="preserve"><value>「{0}」の検索結果はありません。</value></data>
@@ -675,9 +686,9 @@
   <data name="Opening picture…" xml:space="preserve"><value>画像を開いています…</value></data>
   <data name="Optional multi-line title with custom formatting" xml:space="preserve"><value>任意：書式付きの複数行タイトル</value></data>
   <data name="Optional: briefly describe your changes. It appears in the article's history." xml:space="preserve"><value>任意：変更内容を簡潔に説明してください。記事の履歴に表示されます。</value></data>
-  <data name="Optional: Choose a new image file (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB) to replace the current version. The previous version will be preserved in the file history." xml:space="preserve"><value>任意：現在の版と置き換える新しい画像ファイル（JPG、PNG、GIF、WebP、AVIF、SVG、最大10MB）を選びます。以前の版はファイルの履歴に残ります。</value></data>
   <data name="Optional: Custom display title with formatting" xml:space="preserve"><value>任意：書式付きの表示タイトル</value></data>
-  <data name="Optional: Upload a featured image (JPG, PNG, GIF, WebP, AVIF, SVG - max 10MB)" xml:space="preserve"><value>任意：アイキャッチ画像をアップロード（JPG、PNG、GIF、WebP、AVIF、SVG、最大10MB）</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、10 MiB まで。</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB. The previous version stays in the file history." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、10 MiB まで。以前のバージョンはファイル履歴に残ります。</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>またはここに画像をドロップするか、コピーした画像を Ctrl+V / ⌘V で貼り付けます。最大50 MiB。大きな画像は端末のメモリを超えることがあります。</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>または画像のURLを開く</value></data>
   <data name="Organization" xml:space="preserve"><value>組織</value></data>
@@ -783,6 +794,7 @@
   <data name="Religion &amp; Belief" xml:space="preserve"><value>宗教・信仰</value></data>
   <data name="Remember me" xml:space="preserve"><value>ログイン状態を保持</value></data>
   <data name="Remove" xml:space="preserve"><value>削除</value></data>
+  <data name="Remove image" xml:space="preserve"><value>選択した画像を取り除く</value></data>
   <data name="Remove introduction" xml:space="preserve"><value>紹介文を削除</value></data>
   <data name="Remove link" xml:space="preserve"><value>リンクを解除</value></data>
   <data name="Remove {0} from this list" xml:space="preserve"><value>{0} をこのリストから削除</value></data>
@@ -805,6 +817,7 @@
   <data name="Restore" xml:space="preserve"><value>復元</value></data>
   <data name="Restore download" xml:space="preserve"><value>ダウンロードを復元</value></data>
   <data name="Restoring makes the download available in articles again." xml:space="preserve"><value>復元すると、記事で再びダウンロードできるようになります。</value></data>
+  <data name="Retry" xml:space="preserve"><value>再試行</value></data>
   <data name="Retry loading cultures" xml:space="preserve"><value>言語の読み込みを再試行</value></data>
   <data name="Return to Article" xml:space="preserve"><value>記事に戻る</value></data>
   <data name="Revert to Previous Revision" xml:space="preserve"><value>前の版に戻す</value></data>
@@ -832,6 +845,7 @@
   <data name="Saved to {0}. Your earlier note is back." xml:space="preserve"><value>{0} に保存しました。以前のメモも戻りました。</value></data>
   <data name="Saved {0}" xml:space="preserve"><value>{0}に保存</value></data>
   <data name="Saved, but the article needs attention." xml:space="preserve"><value>保存しましたが、記事に確認が必要です。</value></data>
+  <data name="Saving article…" xml:space="preserve"><value>記事を保存しています…</value></data>
   <data name="Say whose site it is, such as &quot;Official site of Rolling Stone magazine&quot;." xml:space="preserve"><value>誰のサイトかを書いてください。例：「Rolling Stone 誌の公式サイト」。</value></data>
   <data name="Say why this domain should be trusted, such as whose official site it is." xml:space="preserve"><value>このドメインを信頼すべき理由を書いてください。たとえば、誰の公式サイトかなど。</value></data>
   <data name="Scan and move legacy image files." xml:space="preserve"><value>旧形式の画像ファイルをスキャンして移行します。</value></data>
@@ -852,6 +866,7 @@
   <data name="Select at least one proposal to deny." xml:space="preserve"><value>却下する提案を1件以上選択してください。</value></data>
   <data name="Select {0}" xml:space="preserve"><value>{0} を選択</value></data>
   <data name="Selected article could not be found for the specified site and culture." xml:space="preserve"><value>指定したサイトと言語で、選んだ記事が見つかりませんでした。</value></data>
+  <data name="Selected image removed." xml:space="preserve"><value>選択した画像を取り除きました。</value></data>
   <data name="Selected:" xml:space="preserve"><value>選択中：</value></data>
   <data name="Send message" xml:space="preserve"><value>メッセージを送信</value></data>
   <data name="Send reply" xml:space="preserve"><value>返信を送信</value></data>
@@ -957,6 +972,7 @@
   <data name="That submission no longer exists." xml:space="preserve"><value>この投稿はもう存在しません。</value></data>
   <data name="The account is unavailable or was changed. Refresh the directory and try again." xml:space="preserve"><value>アカウントを利用できないか、変更されています。一覧を更新してから再試行してください。</value></data>
   <data name="The chosen URL slug conflicts with a reserved system path and cannot be used." xml:space="preserve"><value>選んだURLスラッグはシステムの予約パスと重なるため使えません。</value></data>
+  <data name="The connection was lost during upload. Try again." xml:space="preserve"><value>アップロード中に接続が切れました。もう一度お試しください。</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>現在の版は{0}に公開されました。</value></data>
   <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>編集の要約は最大{0}文字までです。</value></data>
   <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>つくられていく百科事典</value></data>
@@ -968,6 +984,7 @@
   <data name="The following pages link here:" xml:space="preserve"><value>次のページがここにリンクしています：</value></data>
   <data name="The http or https address the Download button opens." xml:space="preserve"><value>「ダウンロード」ボタンが開く http または https のアドレス。</value></data>
   <data name="The image processor could not start. Reload the page and try again." xml:space="preserve"><value>画像処理を開始できませんでした。ページを再読み込みしてもう一度お試しください。</value></data>
+  <data name="The image will upload when you save the article." xml:space="preserve"><value>記事を保存すると画像がアップロードされます。</value></data>
   <data name="The ingestion queue is not configured correctly. Please contact a site administrator." xml:space="preserve"><value>受付キューが正しく設定されていません。サイト管理者に連絡してください。</value></data>
   <data name="The latest changes" xml:space="preserve"><value>最新の変更</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>記事のメインタイトル</value></data>
@@ -976,8 +993,12 @@
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>この刊行物は発行から長い年月がたち、著作権の保護期間が法的に終了しているか、制作者が明示的にパブリックドメインに提供しています。</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>発行者または制作者が、この号を自由な再配布と共有を認めるライセンス（例：CC BY、CC BY-NC）で公開しています。</value></data>
   <data name="The pulse" xml:space="preserve"><value>パルス</value></data>
+  <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>保存を確認できませんでした。再試行する前に記事を確認してください。</value></data>
   <data name="The selected proposals are no longer waiting for review." xml:space="preserve"><value>選択した提案はすでに審査されています。</value></data>
   <data name="The title of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>この記事のタイトルは「{0}」から「{1}」に変わりました。</value></data>
+  <data name="The upload could not be authorized. Check that you are signed in and try again." xml:space="preserve"><value>アップロードが許可されませんでした。ログインしていることを確認してから、もう一度お試しください。</value></data>
+  <data name="The upload timed out. Try again." xml:space="preserve"><value>アップロードがタイムアウトしました。もう一度お試しください。</value></data>
+  <data name="The upload was rejected. Your changes are still in the editor." xml:space="preserve"><value>アップロードが拒否されました。変更内容は編集画面に残っています。</value></data>
   <data name="The URL of the article this is the header for, e.g. spider-man or gq-style-usa-summer-2023." xml:space="preserve"><value>このヘッダーを使う記事のURL。例：spider-man、gq-style-usa-summer-2023</value></data>
   <data name="The URL of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>この記事のURLは「{0}」から「{1}」に変わりました。</value></data>
   <data name="the {0} article “{1}”" xml:space="preserve"><value>{0}の記事「{1}」</value></data>
@@ -1005,6 +1026,7 @@
   <data name="This editor needs JavaScript to process pictures on your device. Enable JavaScript to use it." xml:space="preserve"><value>このエディターは端末上で画像を処理するために JavaScript が必要です。JavaScript を有効にしてください。</value></data>
   <data name="This editor requires a current browser with WebAssembly and OffscreenCanvas. Try an up-to-date Chrome, Edge, Firefox, or Safari." xml:space="preserve"><value>このエディターには WebAssembly と OffscreenCanvas に対応した最新のブラウザが必要です。最新の Chrome、Edge、Firefox、Safari をお試しください。</value></data>
   <data name="This entry was already removed." xml:space="preserve"><value>この項目はすでに削除されています。</value></data>
+  <data name="This file is empty. Choose a different image." xml:space="preserve"><value>このファイルは空です。別の画像を選択してください。</value></data>
   <data name="This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>このヘッダーはウィキのアップロード上限（10 MiB）を超えています。画質を下げるか切り抜きを小さくして、もう一度ダウンロードしてください。</value></data>
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>この HEIC/HEIF 画像をデコードできませんでした。PNG か JPEG で保存し直してください。</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>これは{0}で、読者が最初に目にするものです。{1} が見出しのエピグラフに、{2} が1行の紹介文になります。</value></data>
@@ -1063,10 +1085,13 @@
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>最大{0}人まで。一覧の全員が読んで返信でき、参加者は後から変更できません。</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>{0}に更新</value></data>
   <data name="Upload a new version of this file" xml:space="preserve"><value>このファイルの新しい版をアップロード</value></data>
+  <data name="Upload cancelled. Select an image to try again." xml:space="preserve"><value>アップロードをキャンセルしました。再試行するには画像を選択してください。</value></data>
   <data name="Upload new file version" xml:space="preserve"><value>ファイルの新しい版をアップロード</value></data>
   <data name="Upload New Version" xml:space="preserve"><value>新しい版をアップロード</value></data>
+  <data name="Upload progress" xml:space="preserve"><value>アップロードの進行状況</value></data>
   <data name="Upload queue" xml:space="preserve"><value>アップロード待ちリスト</value></data>
   <data name="Uploaded images, covers, and media pages" xml:space="preserve"><value>アップロードされた画像・表紙・メディアのページ</value></data>
+  <data name="Uploading image…" xml:space="preserve"><value>画像をアップロードしています…</value></data>
   <data name="URL Slug" xml:space="preserve"><value>URLスラッグ</value></data>
   <data name="Use 8–100 characters, including uppercase and lowercase letters, a number and a symbol." xml:space="preserve"><value>8〜100文字で、英大文字・英小文字・数字・記号をそれぞれ含めてください。</value></data>
   <data name="Use Markdown formatting for rich text. Embed a video with {0}." xml:space="preserve"><value>書式には Markdown を使います。動画は {0} で埋め込めます。</value></data>
@@ -1177,6 +1202,7 @@
   <data name="{0} of {1} selected proposals denied." xml:space="preserve"><value>選択した {1} 件の提案のうち {0} 件を却下しました。</value></data>
   <data name="{0} on {1} between {2} and {3}." xml:space="preserve"><value>{2}から{3}までの{1}で{0}。</value></data>
   <data name="{0} progress: {1} of {2}" xml:space="preserve"><value>{0} の進捗：{2}中{1}</value></data>
+  <data name="{0} s left" xml:space="preserve"><value>残り {0} 秒</value></data>
   <data name="{0} to link this article to another language." xml:space="preserve"><value>この記事を他の言語にリンクするには{0}してください。</value></data>
   <data name="{0} to reply." xml:space="preserve"><value>返信するには{0}してください。</value></data>
   <data name="{0} to start a discussion." xml:space="preserve"><value>ディスカッションを始めるには{0}してください。</value></data>
@@ -1195,6 +1221,7 @@
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — 他の言語</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — トーク</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0}{1}</value></data>
+  <data name="{0}/s" xml:space="preserve"><value>{0}/秒</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}</value></data>
   <data name="{{CategoryMembers}} is available on category articles." xml:space="preserve"><value>{{CategoryMembers}} はカテゴリ記事でのみ使えます。</value></data>
   <data name="“{0}” is already linked as the {1} version." xml:space="preserve"><value>「{0}」はすでに{1}版としてリンクされています。</value></data>

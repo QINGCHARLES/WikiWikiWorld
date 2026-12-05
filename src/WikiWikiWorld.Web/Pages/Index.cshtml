@@ -1,7 +1,9 @@
 @page
 @model IndexModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	ViewData["Title"] = L["Home page"];
+	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
 }
 @section PageHead {
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
@@ -51,9 +53,44 @@
 		}
 	</div>
 
-	<p style="margin-top: 2rem;">
-		<a href="/create:">@L["Create New Article"]</a><br />
-	</p>
+	<section class="home-create-cta" aria-labelledby="home-create-heading">
+		<div class="home-create-copy">
+			<h2 id="home-create-heading">@L["Help catalogue print history"]</h2>
+			<p>@L["If a magazine is missing, start its page. Add a publication, an issue, or an obscure fanzine so others can find it. Upload a cover, note the details, and grow the collection."]</p>
+			<a class="button home-create-button" data-button-variant="primary" href="/create:">
+				<svg aria-hidden="true"><use href="@IconSpriteUrl#Add"></use></svg>
+				<span>@L["Create New Article"]</span>
+			</a>
+		</div>
+		<a class="home-create-stack" href="/create:" aria-label="@L["Create New Article"]">
+			<span class="home-create-issue home-create-issue--back" aria-hidden="true">
+				<span class="home-create-spine"></span>
+				<span class="home-create-bar"></span>
+				<span class="home-create-folio"><span>№ 14</span></span>
+			</span>
+			<span class="home-create-issue home-create-issue--mid" aria-hidden="true">
+				<span class="home-create-spine"></span>
+				<span class="home-create-bar"></span>
+				<span class="home-create-folio">
+					<span>VOL. 3</span>
+					<span class="home-create-barcode">
+						<span style="inline-size:2px"></span><span style="inline-size:1px"></span><span style="inline-size:3px"></span><span style="inline-size:1px"></span><span style="inline-size:2px"></span>
+					</span>
+				</span>
+			</span>
+			<span class="home-create-issue home-create-issue--front" aria-hidden="true">
+				<span class="home-create-spine"></span>
+				<span class="home-create-bar"></span>
+				<span class="home-create-mark">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+				</span>
+				<span class="home-create-folio">
+					<span>NEW ISSUE</span>
+					<span>+</span>
+				</span>
+			</span>
+		</a>
+	</section>
 </article>
 
 @section Scripts {
