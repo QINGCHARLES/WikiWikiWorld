@@ -35,6 +35,19 @@ SQLite (`SQLite Error 10: 'disk I/O error'`) and restarted eight times.
 - In production the container runs as UID 1654. The Magazedia home page and `gq-style-usa-summer-2017` returned
   HTTP 200 after the recovery.
 
+## Production use: GQ Style (USA) Summer 2017
+
+The owner's local copy of the issue was 43,901,650 bytes with SHA-256
+`c25b2575753ad1393b74e9078e050d73bdc6e427d30f206524ecbb0fde2bccbe`. The record the page offered was `c3b3ac9d…d305`, at
+48,215,851 bytes. At 23:41 UTC, QINGCHARLES moved the page to the local copy through the API.
+
+- Created record 3 with the new hash and size. It copied the rest of record 2, including the placeholder address
+  `https://example.com`, which replaced the hijacked ausfile.com link.
+- Changed the box on `gq-style-usa-summer-2017` to the new hash, as a new article revision.
+- Deleted record 2.
+
+The live page shows the new hash, "PDF · 42 MB", "Provided by @QINGCHARLES", and a `nofollow` button.
+
 ## Rollback
 
 The previous image is pinned on the host and in GHCR. The rollback reuses the production data mount.
