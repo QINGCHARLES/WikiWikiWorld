@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Infrastructure;
@@ -14,11 +15,13 @@ namespace WikiWikiWorld.Web.Controllers.Api;
 /// </summary>
 /// <param name="SiteResolverService">Resolves the site a new record belongs to.</param>
 /// <param name="Downloads">Reads and changes download records with the same rules as the admin pages.</param>
+/// <param name="UserManager">Finds the account named as a record's uploader.</param>
 [Route("api/downloads")]
 [ApiController]
 [Produces("application/json")]
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = nameof(Permission.ManageDownloads))]
-public sealed class DownloadApiController(SiteResolverService SiteResolverService, DownloadAdminService Downloads) : ControllerBase
+public sealed class DownloadApiController(SiteResolverService SiteResolverService, DownloadAdminService Downloads,
+	UserManager<User> UserManager) : ControllerBase
 {
 	/// <summary>
 	/// Lists one page of this site's download records, newest first.
@@ -51,25 +54,28 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 		await ReadAsync(Id, CancellationToken) is DownloadApiRecord Record ? Ok(Record) : NotFound("That download does not exist.");
 
 	/// <summary>
-	/// Creates a download record for this site. The caller is shown publicly as "Provided by".
+	/// Creates a download record for this site. The account named by <see cref="DownloadApiInput.UploadedByUserName"/> is
+	/// shown publicly as "Provided by"; without one, the caller is.
 	/// </summary>
 	/// <param name="Input">The record's values, including the file's SHA-256 as 64 hexadecimal digits.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
-	/// <returns>201 with the new record; 400 when a value is invalid or another active record already has the hash.</returns>
+	/// <returns>201 with the new record; 400 when a value is invalid, the uploader does not exist, or another active record already has the hash.</returns>
 	[HttpPost]
 	[Consumes("application/json")]
 	[ProducesResponseType<DownloadApiRecord>(StatusCodes.Status201Created)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 	[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 	[ProducesResponseType(StatusCodes.Status403Forbidden)]
-	public async Task<IActionResult> CreateAsync(DownloadInput Input, CancellationToken CancellationToken)
+	public async Task<IActionResult> CreateAsync(DownloadApiInput Input, CancellationToken CancellationToken)
 	{
 		Guid? UserId = PermissionService.GetUserId(User);
 		if (UserId is null) return Unauthorized();
+		Guid? UploaderId = await FindUploaderAsync(Input.UploadedByUserName);
+		if (UploaderId == Guid.Empty) return BadRequest($"There is no account named {Input.UploadedByUserName!.Trim()}.");
 
 		UseEnglishMessages();
 		(int SiteId, string _) = SiteResolverService.ResolveSiteAndCulture();
-		return await Downloads.CreateAsync(SiteId, Input, UserId.Value, CancellationToken) switch
+		return await Downloads.CreateAsync(SiteId, Input, UploaderId ?? UserId.Value, CancellationToken) switch
 		{
 			DownloadChanged Changed => Created($"/api/downloads/{Changed.Id}", await ReadAsync(Changed.Id, CancellationToken)),
 			DownloadRefused Refused => BadRequest(Refused.Message),
@@ -79,12 +85,13 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 
 	/// <summary>
 	/// Replaces a record's details with the values sent; fields left out are cleared. The hash cannot change: send the
-	/// record's own hash or none.
+	/// record's own hash or none. <see cref="DownloadApiInput.UploadedByUserName"/> changes "Provided by" when sent and
+	/// leaves it unchanged when left out.
 	/// </summary>
 	/// <param name="Id">The record identifier.</param>
 	/// <param name="Input">The record's values.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
-	/// <returns>200 with the changed record; 400 when a value is invalid or the hash differs; 404 when there is no such record.</returns>
+	/// <returns>200 with the changed record; 400 when a value is invalid, the hash differs or the uploader does not exist; 404 when there is no such record.</returns>
 	[HttpPut("{Id:long}")]
 	[Consumes("application/json")]
 	[ProducesResponseType<DownloadApiRecord>(StatusCodes.Status200OK)]
@@ -92,7 +99,7 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 	[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 	[ProducesResponseType(StatusCodes.Status403Forbidden)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
-	public async Task<IActionResult> UpdateAsync(long Id, DownloadInput Input, CancellationToken CancellationToken)
+	public async Task<IActionResult> UpdateAsync(long Id, DownloadApiInput Input, CancellationToken CancellationToken)
 	{
 		if (await Downloads.GetAsync(Id, CancellationToken) is not DownloadDetail Existing) return NotFound("That download does not exist.");
 		if (!string.IsNullOrWhiteSpace(Input.HashSha256)
@@ -100,9 +107,11 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 		{
 			return BadRequest("A download's hash cannot change, because articles cite it. Create a record with the new hash, point the articles' boxes at it, then delete this one.");
 		}
+		Guid? UploaderId = await FindUploaderAsync(Input.UploadedByUserName);
+		if (UploaderId == Guid.Empty) return BadRequest($"There is no account named {Input.UploadedByUserName!.Trim()}.");
 
 		UseEnglishMessages();
-		return await Downloads.UpdateAsync(Id, Input, CancellationToken) switch
+		return await Downloads.UpdateAsync(Id, Input, CancellationToken, UploaderId) switch
 		{
 			DownloadChanged Changed => Ok(await ReadAsync(Changed.Id, CancellationToken)),
 			DownloadRefused Refused => BadRequest(Refused.Message),
@@ -161,6 +170,18 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 	}
 
 	/// <summary>
+	/// Finds the account a request names as uploader. A leading <c>@</c> is ignored, and deleted accounts do not count.
+	/// </summary>
+	/// <param name="UserName">The username sent, if any.</param>
+	/// <returns>The account's id; <see langword="null"/> when no name was sent; <see cref="Guid.Empty"/> when no such account exists.</returns>
+	private async Task<Guid?> FindUploaderAsync(string? UserName)
+	{
+		if (string.IsNullOrWhiteSpace(UserName)) return null;
+		User? Account = await UserManager.FindByNameAsync(UserName.Trim().TrimStart('@'));
+		return Account is { DateDeleted: null } ? Account.Id : Guid.Empty;
+	}
+
+	/// <summary>
 	/// Makes the service's refusal messages English. API responses are an English contract (PROJECT.md), and resource
 	/// keys are the English text, so the invariant culture yields them unchanged.
 	/// </summary>
@@ -199,6 +220,16 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 			UsedBy = [.. UsedBy.Select(Usage => new DownloadApiUsage(Usage.Culture, Usage.UrlSlug, Usage.Title))]
 		};
 	}
+}
+
+/// <summary>The body of <c>POST api/downloads</c> and <c>PUT api/downloads/{id}</c>: the admin form's values and the uploader.</summary>
+public sealed record DownloadApiInput : DownloadInput
+{
+	/// <summary>
+	/// Gets the username to show as "Provided by", such as <c>Magzilla</c>. On create, the caller is used when it is left
+	/// out; on update, the uploader is left unchanged.
+	/// </summary>
+	public string? UploadedByUserName { get; init; }
 }
 
 /// <summary>A download record as the API returns it.</summary>

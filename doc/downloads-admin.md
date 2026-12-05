@@ -45,14 +45,15 @@ English message, and an unknown id is 404. JSON property names are PascalCase.
 | --- | --- |
 | `GET api/downloads?Search=&Deleted=&Page=` | Lists one page of 50 records, newest first. `Search` matches the filename or the start of a hash. |
 | `GET api/downloads/{id}` | Gets one record, deleted or not, with `UsedBy`: the current articles whose boxes cite its hash. |
-| `POST api/downloads` | Creates a record (201). The body has `HashSha256`, `Filename`, `MimeType`, `FileSizeBytes` and `DownloadUrl`, plus optional `OriginalFilename`, `Quality`, `NeedsOcr`, `IsComplete`, `Description`, `CopyrightStatusId` and `DownloadUrlStatusId`. The caller becomes "Provided by". |
-| `PUT api/downloads/{id}` | Replaces the record's details with the body, and fields left out are cleared. A different `HashSha256` is refused. |
+| `POST api/downloads` | Creates a record (201). The body has `HashSha256`, `Filename`, `MimeType`, `FileSizeBytes` and `DownloadUrl`, plus optional `OriginalFilename`, `Quality`, `NeedsOcr`, `IsComplete`, `Description`, `CopyrightStatusId`, `DownloadUrlStatusId` and `UploadedByUserName`. The named account becomes "Provided by"; without one, the caller does. |
+| `PUT api/downloads/{id}` | Replaces the record's details with the body, and fields left out are cleared, except `UploadedByUserName`: send it to change "Provided by", or leave it out to keep the uploader. A different `HashSha256` is refused. |
 | `DELETE api/downloads/{id}` | Deletes the record, as the admin page does. |
 | `POST api/downloads/{id}/restore` | Restores a deleted record. |
 
 **A file whose hash changed** (a different copy of the issue) is a new record:
 
-1. Create a record with the new hash and size.
+1. Create a record with the new hash and size. Copy the old record's `UploadedByUserName` (Magzilla for the site's own
+   uploads), or the caller becomes "Provided by".
 2. Change each article in the old record's `UsedBy` to the new hash with `PUT api/article/{slug}`.
 3. Delete the old record.
 

@@ -32,8 +32,8 @@ public sealed record DownloadLookups
 	public required IReadOnlyList<DownloadLookup> Copyrights { get; init; }
 }
 
-/// <summary>The values an administrator enters for a download record.</summary>
-public sealed record DownloadInput
+/// <summary>The values an administrator enters for a download record. Not sealed: the API's body adds the uploader.</summary>
+public record DownloadInput
 {
 	/// <summary>Gets the SHA-256 of the file as 64 hexadecimal digits; used only when creating, because articles cite it.</summary>
 	public string? HashSha256 { get; init; }
@@ -372,8 +372,10 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 	/// <param name="Id">The record identifier.</param>
 	/// <param name="Input">The entered values; its hash is ignored.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <param name="UploadedByUserId">The account to show as "Provided by" from now on; <see langword="null"/> leaves it unchanged.</param>
 	/// <returns>The changed record, or why it was refused.</returns>
-	public async Task<DownloadOutcome> UpdateAsync(long Id, DownloadInput Input, CancellationToken CancellationToken)
+	public async Task<DownloadOutcome> UpdateAsync(long Id, DownloadInput Input, CancellationToken CancellationToken,
+		Guid? UploadedByUserId = null)
 	{
 		if (await ValidateAsync(Input, CancellationToken) is DownloadRefused Invalid) return Invalid;
 		string Filename = Input.Filename!.Trim();
@@ -384,19 +386,23 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		DateTimeOffset Now = DateTimeOffset.UtcNow;
 		int Changed = await Context.DownloadUrls.IgnoreQueryFilters([WikiWikiWorldDbContext.SoftDeleteFilter])
 			.Where(d => d.Id == Id)
-			.ExecuteUpdateAsync(Set => Set
-				.SetProperty(d => d.Filename, Filename)
-				.SetProperty(d => d.OriginalFilename, OriginalFilename)
-				.SetProperty(d => d.MimeType, MimeType)
-				.SetProperty(d => d.FileSizeBytes, Input.FileSizeBytes)
-				.SetProperty(d => d.DownloadUrls, Address)
-				.SetProperty(d => d.Quality, Input.Quality)
-				.SetProperty(d => d.NeedsOcr, Input.NeedsOcr)
-				.SetProperty(d => d.IsComplete, Input.IsComplete)
-				.SetProperty(d => d.Description, Description)
-				.SetProperty(d => d.CopyrightStatusId, Input.CopyrightStatusId)
-				.SetProperty(d => d.DownloadUrlStatusId, Input.DownloadUrlStatusId)
-				.SetProperty(d => d.DateModified, Now), CancellationToken);
+			.ExecuteUpdateAsync(Set =>
+			{
+				Set.SetProperty(d => d.Filename, Filename)
+					.SetProperty(d => d.OriginalFilename, OriginalFilename)
+					.SetProperty(d => d.MimeType, MimeType)
+					.SetProperty(d => d.FileSizeBytes, Input.FileSizeBytes)
+					.SetProperty(d => d.DownloadUrls, Address)
+					.SetProperty(d => d.Quality, Input.Quality)
+					.SetProperty(d => d.NeedsOcr, Input.NeedsOcr)
+					.SetProperty(d => d.IsComplete, Input.IsComplete)
+					.SetProperty(d => d.Description, Description)
+					.SetProperty(d => d.CopyrightStatusId, Input.CopyrightStatusId)
+					.SetProperty(d => d.DownloadUrlStatusId, Input.DownloadUrlStatusId)
+					.SetProperty(d => d.DateModified, Now);
+				if (UploadedByUserId is Guid Uploader)
+					Set.SetProperty(d => d.UploadedByUserId, Uploader);
+			}, CancellationToken);
 		return Changed == 1
 			? new DownloadChanged(Id, Filename)
 			: new DownloadRefused(SharedResource.Text("That download no longer exists."));
