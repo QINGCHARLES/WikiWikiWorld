@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Data.Specifications;
@@ -233,11 +234,35 @@ public sealed class CreateEditModel(
         }
     }
 
+	/// <summary>Tracks whether the image revision already committed before a later step reported an error.</summary>
+	private bool UploadRevisionCommitted { get; set; }
+
+	/// <summary>Saves the article and returns JSON when the image uploader requests it, so the editor can retain the draft on failure.</summary>
+	/// <param name="CancellationToken">Cancels the revision or file workflow.</param>
+	/// <returns>The ordinary form result, or the saved URL or error for an enhanced upload.</returns>
+	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
+	{
+		IActionResult Result = await SaveArticleAsync(CancellationToken);
+		if (UploadedFile is not { Length: > 0 } || Request.Headers.Accept != "application/json") return Result;
+
+		return Result switch
+		{
+			RedirectResult Saved => new JsonResult(new { Url = Saved.Url }),
+			PageResult when ErrorMessage is not null => new JsonResult(new { Error = ErrorMessage })
+			{
+				StatusCode = UploadRevisionCommitted ? StatusCodes.Status409Conflict : StatusCodes.Status422UnprocessableEntity
+			},
+			_ => Result
+		};
+	}
+
 	/// <summary>Creates or edits the submitted article, retaining draft values and mode on validation failure.</summary>
 	/// <param name="CancellationToken">Cancels the revision or file workflow.</param>
 	/// <returns>A redirect after saving, the submitted form with errors, or an authentication/ownership refusal.</returns>
-	/// <remarks>User-page requests force the User article type before validation; file attachments cannot change that type.</remarks>
-	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
+	/// <remarks>
+	/// The editor processes uploads for File articles and retains its validation for User and Redirect articles.
+	/// </remarks>
+	private async Task<IActionResult> SaveArticleAsync(CancellationToken CancellationToken)
 	{
 		if (User.Identity?.IsAuthenticated != true) return Challenge();
 		Guid? CurrentUserId = GetCurrentUserId();
@@ -253,6 +278,9 @@ public sealed class CreateEditModel(
 				return Page();
 			}
 		}
+
+		// A file picked before a type change can still be submitted by the native form.
+		if (SelectedType is not (ArticleType.File or ArticleType.Redirect)) UploadedFile = null;
 
 		if (string.IsNullOrWhiteSpace(Title) || string.IsNullOrWhiteSpace(UrlSlug) || string.IsNullOrWhiteSpace(ArticleText))
 		{
@@ -373,7 +401,6 @@ public sealed class CreateEditModel(
             {
                 StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(UploadedFile, SiteId, Guid.NewGuid(), CancellationToken);
                 CanonicalFileId = StagedUpload.CanonicalFileId;
-                SelectedType = ArticleType.File;
             }
             catch (Exception Ex)
             {
@@ -456,6 +483,7 @@ public sealed class CreateEditModel(
 
             if (StagedUpload is not null && CreatedFileRevision is not null)
             {
+                UploadRevisionCommitted = true;
                 try
                 {
                     FileUploadStorageService.FinalizeStagedUpload(StagedUpload, SiteId, CreatedFileRevision.Id);
@@ -574,7 +602,6 @@ public sealed class CreateEditModel(
         try
         {
             StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(UploadedFile, SiteId, TargetCanonicalFileId, CancellationToken);
-            SelectedType = ArticleType.File;
         }
         catch (Exception Ex)
         {
@@ -679,6 +706,7 @@ public sealed class CreateEditModel(
 
             if (StagedUpload is not null && CreatedFileRevision is not null)
             {
+                UploadRevisionCommitted = true;
                 try
                 {
                     FileUploadStorageService.FinalizeStagedUpload(StagedUpload, SiteId, CreatedFileRevision.Id);
