@@ -100,7 +100,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 		HeaderImageExtension HeaderImageExt = new();
 		EyebrowExtension EyebrowExt = new();
 		SubtitleExtension SubtitleExt = new();
-		DownloadsBoxExtension DownloadsBoxExt = new();
+		DownloadsBoxExtension DownloadsBoxExt = new(ApprovedLinkDomains);
 		PullQuoteExtension PullQuoteExt = new();
 
 		CategoryExtension CategoryExt = new();

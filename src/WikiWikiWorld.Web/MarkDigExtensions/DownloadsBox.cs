@@ -97,12 +97,9 @@ public class DownloadsBoxBlockParser : BlockParser
 /// <summary>
 /// Renders the <see cref="DownloadsBoxBlock"/> as an HTML aside element.
 /// </summary>
-public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
+/// <param name="ApprovedDomains">The live trusted-domain list; a download hosted on one of these domains is followed, any other gets <c>nofollow</c>.</param>
+public class DownloadsBoxBlockRenderer(IReadOnlyList<string> ApprovedDomains) : HtmlObjectRenderer<DownloadsBoxBlock>
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="DownloadsBoxBlockRenderer"/> class.
-    /// </summary>
-    public DownloadsBoxBlockRenderer() { }
 
     /// <inheritdoc/>
     protected override void Write(HtmlRenderer Renderer, DownloadsBoxBlock Block)
@@ -115,7 +112,7 @@ public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
 
         if (Block.CachedDownload is not null)
         {
-            RenderDownload(Renderer, Block.CachedDownload, Block.UploadedByUserName);
+            RenderDownload(Renderer, Block.CachedDownload, Block.UploadedByUserName, ApprovedDomains);
         }
         else
         {
@@ -131,7 +128,8 @@ public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
     /// <param name="Renderer">The HTML renderer.</param>
     /// <param name="Download">The download URL information.</param>
     /// <param name="UploadedByUserName">The username of the uploader, if available.</param>
-    private static void RenderDownload(HtmlRenderer Renderer, DownloadUrl Download, String? UploadedByUserName)
+    /// <param name="ApprovedDomains">Trusted domains whose download links are followed; every other host gets <c>nofollow</c>.</param>
+    private static void RenderDownload(HtmlRenderer Renderer, DownloadUrl Download, String? UploadedByUserName, IReadOnlyList<string> ApprovedDomains)
     {
         String FileSizeText = FormatFileSize(Download.FileSizeBytes);
         String FileFormatText = Path.GetExtension(Download.Filename).TrimStart('.').ToUpperInvariant();
@@ -156,7 +154,12 @@ public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
 
         // Render download button
         // EnrichAsync only caches records whose address is an absolute http(s) URL; it is still encoded as an attribute value.
-        Renderer.Write($"<a class=\"button\" data-hash=\"{HtmlEscape(Download.HashSha256)}\" href=\"{HtmlEscape(Download.DownloadUrls ?? string.Empty)}\" target=\"_blank\" rel=\"noopener noreferrer\">");
+        // Addresses are user-submitted, so they follow the same trusted-domain nofollow rule as other outside links.
+        String Address = Download.DownloadUrls ?? string.Empty;
+        String RelValue = WikiWikiWorld.Web.Helpers.LinkDomainHelper.IsApprovedDomain(Address.Trim(), ApprovedDomains)
+            ? "noopener noreferrer"
+            : "nofollow noopener noreferrer";
+        Renderer.Write($"<a class=\"button\" data-hash=\"{HtmlEscape(Download.HashSha256)}\" href=\"{HtmlEscape(Address)}\" target=\"_blank\" rel=\"{RelValue}\">");
         Renderer.Write("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">");
         Renderer.Write("<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>");
         Renderer.Write("<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" />");
@@ -206,7 +209,8 @@ public class DownloadsBoxBlockRenderer : HtmlObjectRenderer<DownloadsBoxBlock>
 /// <summary>
 /// Extension to register the DownloadsBox block parser and renderer.
 /// </summary>
-public class DownloadsBoxExtension : IMarkdownExtension
+/// <param name="ApprovedDomains">The live trusted-domain list passed to the renderer to decide <c>nofollow</c> on the download button.</param>
+public class DownloadsBoxExtension(IReadOnlyList<string> ApprovedDomains) : IMarkdownExtension
 {
     /// <inheritdoc/>
     public void Setup(MarkdownPipelineBuilder Pipeline)
@@ -223,7 +227,7 @@ public class DownloadsBoxExtension : IMarkdownExtension
         if (Renderer is HtmlRenderer HtmlRenderer &&
             !HtmlRenderer.ObjectRenderers.Any(r => r is DownloadsBoxBlockRenderer))
         {
-            HtmlRenderer.ObjectRenderers.Add(new DownloadsBoxBlockRenderer());
+            HtmlRenderer.ObjectRenderers.Add(new DownloadsBoxBlockRenderer(ApprovedDomains));
         }
     }
 
