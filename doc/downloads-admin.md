@@ -34,11 +34,37 @@ at `/wiki:upload`. Both pages need the `ManageDownloads` permission, which only 
   member's notes as the description, status Received. The member becomes "Provided by". The submission's own status is
   not changed automatically; set it to Posted once the article cites the new download.
 
+## `api/downloads`
+
+The same records through the API, for scripts. Every call needs a bearer token (`POST /api/auth/token`) for an account
+holding `ManageDownloads`, which means the Administrator role. Without a token the answer is 401, and with a token for
+another account it is 403. The rules are those of the admin pages (`DownloadAdminService`). Refusals are 400 with an
+English message, and an unknown id is 404. JSON property names are PascalCase.
+
+| Call | Does |
+| --- | --- |
+| `GET api/downloads?Search=&Deleted=&Page=` | Lists one page of 50 records, newest first. `Search` matches the filename or the start of a hash. |
+| `GET api/downloads/{id}` | Gets one record, deleted or not, with `UsedBy`: the current articles whose boxes cite its hash. |
+| `POST api/downloads` | Creates a record (201). The body has `HashSha256`, `Filename`, `MimeType`, `FileSizeBytes` and `DownloadUrl`, plus optional `OriginalFilename`, `Quality`, `NeedsOcr`, `IsComplete`, `Description`, `CopyrightStatusId` and `DownloadUrlStatusId`. The caller becomes "Provided by". |
+| `PUT api/downloads/{id}` | Replaces the record's details with the body, and fields left out are cleared. A different `HashSha256` is refused. |
+| `DELETE api/downloads/{id}` | Deletes the record, as the admin page does. |
+| `POST api/downloads/{id}/restore` | Restores a deleted record. |
+
+**A file whose hash changed** (a different copy of the issue) is a new record:
+
+1. Create a record with the new hash and size.
+2. Change each article in the old record's `UsedBy` to the new hash with `PUT api/article/{slug}`.
+3. Delete the old record.
+
+Each step is a separate call, so a failure partway leaves the old box working: either the article still cites the old
+record, or it already cites the new one.
+
 ## Public box behaviour
 
 `DownloadsBoxExtension.EnrichAsync` matches the hash in lowercase and treats a record as unavailable when it is deleted,
 its status is REJECTED, or its address is not an absolute http(s) URL. If a site still had two active records for a hash,
-the newest is shown instead of failing the page. The link is HTML-encoded. See
+the newest is shown instead of failing the page. The link is HTML-encoded, and it is `nofollow` unless its host is a
+trusted link domain. See
 [MARKDIG_EXTENSIONS.md](../MARKDIG_EXTENSIONS.md#downloadsbox).
 
 ## Schema
