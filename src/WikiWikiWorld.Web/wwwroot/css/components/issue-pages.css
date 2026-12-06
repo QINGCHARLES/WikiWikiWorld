@@ -136,8 +136,9 @@
 
 /* Folding, like a long citation list (pages/article.css). An issue on more than ten mats
    (IssuePagesRenderer.FoldAfterMats) ends in an empty <details>, used only for its open state. While it is closed the
-   mats are clipped to a row and a half, the half row fading out, and its "Show all" button sits over the fade. Opening
-   it removes the clip and hides the disclosure, so the issue stays open. In print every mat shows. */
+   mats are clipped to a row and a half, the half row fading out, and its "Show all" button sits just below the fade,
+   clear of the covers. Opening it removes the clip and hides the disclosure, so the issue stays open. In print every
+   mat shows. */
 .issue-pages:has(> details:not([open])) > .issue-pages-row {
     max-block-size: calc(1.5 * var(--mat-height) + 1rem);
     overflow: clip;
@@ -145,8 +146,7 @@
 }
 
 .issue-pages > details {
-    position: relative;
-    margin-block-start: -2.75rem;
+    margin-block-start: 0.75rem;
     text-align: center;
 }
 
