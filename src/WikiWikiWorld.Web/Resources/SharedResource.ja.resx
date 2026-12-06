@@ -993,6 +993,7 @@
   <data name="The image will upload when you save the article." xml:space="preserve"><value>記事を保存すると画像がアップロードされます。</value></data>
   <data name="The ingestion queue is not configured correctly. Please contact a site administrator." xml:space="preserve"><value>受付キューが正しく設定されていません。サイト管理者に連絡してください。</value></data>
   <data name="The latest changes" xml:space="preserve"><value>最新の変更</value></data>
+  <data name="The Magazine Encyclopedia" xml:space="preserve"><value>雑誌百科事典</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>記事のメインタイトル</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>もう一方はすべての言語からリンクが解除されます。後でもう一度リンクできます。</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>パスワードと確認用パスワードが一致しません。</value></data>

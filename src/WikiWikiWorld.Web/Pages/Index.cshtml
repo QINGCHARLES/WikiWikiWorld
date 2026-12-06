@@ -12,9 +12,13 @@
 	}
 }
 
-<figure>
+<hgroup class="home-masthead">
 	<h1>@Model.SiteName</h1>
-</figure>
+	@if (Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId)
+	{
+		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
+	}
+</hgroup>
 
 <nav class="home-categories" aria-label="@L["Categories"]">
 	<ul class="home-category-list" role="list">

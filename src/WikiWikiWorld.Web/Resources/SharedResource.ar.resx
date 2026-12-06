@@ -1148,6 +1148,7 @@
   <data name="The image will upload when you save the article." xml:space="preserve"><value>ستُرفع الصورة عند حفظ المقالة.</value></data>
   <data name="The ingestion queue is not configured correctly. Please contact a site administrator." xml:space="preserve"><value>قائمة الاستقبال غير مُعدّة بشكل صحيح. يرجى التواصل مع مدير الموقع.</value></data>
   <data name="The latest changes" xml:space="preserve"><value>أحدث التعديلات</value></data>
+  <data name="The Magazine Encyclopedia" xml:space="preserve"><value>موسوعة المجلات</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>العنوان الرئيسي لمقالتك</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>يُلغى ربط الأخرى بكل اللغات. يمكنك ربطها مجددًا لاحقًا.</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>كلمة المرور وتأكيدها غير متطابقين.</value></data>
