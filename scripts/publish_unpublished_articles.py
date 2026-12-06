@@ -6,7 +6,9 @@ A draft that passes is created through scripts/wiki_api.py and its file is delet
 from prompts/husni_magazines.json and its DomainsToPropose are proposed as trusted. Commit the Husni list afterwards.
 
 Before the citation gates, each draft's text is normalized (NormalizeMarkup): MediaWiki markup and infobox keys the
-schema lacks are converted to the site's syntax, because the API saves them anyway and only warns afterwards.
+schema lacks are converted to the site's syntax, because the API saves them anyway and only warns afterwards. Before
+publishing, a title with accented letters gets the slug the slug rules give (FixAccentedSlug), and "Name (1995)" drops
+its year when no other article is called Name (DropFreeYearDisambiguator).
 
 Gates: the JSON has the required fields; the declared prompt versions are the current ones on main; the title has no
 "(magazine)"; the text has at least one citation; no citation points at a blocked host (BlockedHostPattern); the slug
@@ -27,6 +29,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import urllib.parse
 
 RepositoryRoot = Path(__file__).resolve().parent.parent
@@ -245,10 +248,36 @@ def DropFreeYearDisambiguator(Data: dict, Environment: str) -> str:
     return f'dropped "({Match.group(2)})": no other article is called {Match.group(1)}'
 
 
+def SlugFromTitle(Title: str) -> str:
+    """Build a slug by the common rules' slug section: lowercase; spaces, dashes and slashes become single hyphens;
+    "&" is "and", "№" is "no", a decimal point between digits is a hyphen; accents are dropped; other punctuation goes."""
+    Text = unicodedata.normalize("NFKD", Title.replace("&", " and ").replace("№", "no"))
+    Text = "".join(Ch for Ch in Text if not unicodedata.combining(Ch)).lower()
+    Text = re.sub(r"(?<=\d)\.(?=\d)", "-", Text)
+    Text = re.sub(r"[\s/\-‐-―]+", "-", Text)
+    Text = "".join(Ch for Ch in Text if Ch.isalnum() or Ch == "-")
+    return re.sub(r"-{2,}", "-", Text).strip("-")
+
+
+def FixAccentedSlug(Data: dict) -> str:
+    """Replace the slug of a title with non-ASCII letters when it differs from the rule-built one.
+
+    Drafting agents turn an accented letter into a hyphen (Bon Appétit at bon-app-tit, Más at m-s) instead of dropping
+    the accent. Titles in plain ASCII are left alone. Returns a note for the summary, or "" when unchanged.
+    """
+    if Data["Title"].isascii():
+        return ""
+    Slug = SlugFromTitle(Data["Title"])
+    if not Slug or Slug == Data["Slug"]:
+        return ""
+    Old, Data["Slug"] = Data["Slug"], Slug
+    return f"slug {Old} -> {Slug}"
+
+
 def Publish(Draft_: Draft, Environment: str) -> None:
     """Create the article unless its slug is taken, recording the outcome on the draft."""
     Data = Draft_.Data
-    Note = DropFreeYearDisambiguator(Data, Environment)
+    Note = "; ".join(Part for Part in (FixAccentedSlug(Data), DropFreeYearDisambiguator(Data, Environment)) if Part)
     Slug = Data["Slug"]
     Status, _, _ = RunWikiApi(["request", Environment, "GET", f"api/article/{Slug}"])
     if Status == 200:
