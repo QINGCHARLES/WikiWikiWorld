@@ -290,7 +290,10 @@ still in GHCR, so an older rollback is `docker pull` away. Images outside the ap
 repositories are left alone; never run `docker image prune -a` on this host, because it
 would delete `python:3.14-slim`, which `db-update.sh` runs with `--pull=never`. A
 cleanup failure is reported but does not fail the deploy. The previous script is on
-the host as `/home/deploy/update.sh.before-image-cleanup-20261206`.
+the host as `/home/deploy/update.sh.before-image-cleanup-20261206`. The first cleanup was
+run by hand on 2026-12-06, after checking that each of the 120 removed images was in
+GHCR, with the two stopped October containers (`wikiwikiworld-before-*`): free space went
+from 4.1 GB to 23 GB.
 
 Still worth doing, not yet done:
 
