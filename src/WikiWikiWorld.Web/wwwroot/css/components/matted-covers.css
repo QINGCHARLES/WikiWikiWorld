@@ -1,5 +1,6 @@
 /* Matted covers, shared by the home page's grid (.home-cover-grid, pages/home.css) and the {{CoverGrid}} markup
-   extension's grid in articles (.cover-grid, pages/article.css).
+   extension's grid in articles (.cover-grid, pages/article.css). {{IssuePages}} (components/issue-pages.css) uses
+   the same mat colour and shadows.
 
    Each card (.cover-item) is a mat (a fixed-shape block of warm grey) with the picture mounted inside its margin
    (.cover-frame) and a shadow under it, like a print or a magazine laid on board. Covers are shown whole
@@ -8,7 +9,7 @@
    The mat's margins are fractions of a single column's width W, so every card has the same margins.
    The mat is painted as the card's ::before, beneath the picture and the inscription, so that the home page's
    sliding label (pages/home.css) can sit beneath the mat too. Each card is its own stacking context. */
-:is(.home-cover-grid, .cover-grid) {
+:is(.home-cover-grid, .cover-grid, .issue-pages) {
     --mat-ratio: 0.73;
     --mat-pad-block: 0.16;
     --mat-pad-inline: 0.13;

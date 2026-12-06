@@ -58,6 +58,8 @@
   <data name="History.Revisions|one" xml:space="preserve"><value>{0} revision</value></data>
   <data name="History.Revisions|other" xml:space="preserve"><value>{0} revisions</value></data>
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value> list. Only you can see this, until you make the list public.</value></data>
+  <data name="IssuePages.ShowAllPages|one" xml:space="preserve"><value>Show {0} page</value></data>
+  <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>Show all {0} pages</value></data>
   <data name="LanguageLink.JoinedGroup|one" xml:space="preserve"><value>Linked to {1}, joining {0} article into this group.</value></data>
   <data name="LanguageLink.JoinedGroup|other" xml:space="preserve"><value>Linked to {1}, joining {0} articles into this group.</value></data>
   <data name="LanguageLink.MergedAndUnlinked|one" xml:space="preserve"><value>Linked to {1}. The groups were merged and {0} duplicate-language article was unlinked.</value></data>

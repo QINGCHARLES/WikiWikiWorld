@@ -14,7 +14,8 @@ namespace WikiWikiWorld.Web.Services;
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
 /// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>), carousel covers with no alt text
-/// (<see cref="CoverCarouselExtension.FindProblems"/>), Eyebrows that show no label or are not in canonical form, and
+/// (<see cref="CoverCarouselExtension.FindProblems"/>), <c>{{IssuePages}}</c> with no file and unreadable
+/// <c>{{IssueThumbnailsData}}</c> lines (<see cref="IssuePagesExtension.FindProblems"/>), Eyebrows that show no label or are not in canonical form, and
 /// issue infoboxes with no issue Eyebrow (<see cref="EyebrowExtension.FindProblems"/>), and <c>{{CategoryMembers}}</c> markers that show as text or
 /// repeat (<see cref="CategoryMembersExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
 /// (<see cref="FindMediaWikiSyntax"/>), layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
@@ -57,6 +58,7 @@ public static partial class ArticleSaveWarnings
 			.. PullQuoteExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindUnquoted(Document, Text),
 			.. CoverCarouselExtension.FindProblems(Document),
+			.. IssuePagesExtension.FindProblems(Document),
 			.. EyebrowExtension.FindProblems(Document, IssueChecks)
 		];
 

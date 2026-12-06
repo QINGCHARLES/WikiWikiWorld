@@ -124,6 +124,7 @@
   <data name="AVIF encoding failed. Try a smaller crop." xml:space="preserve"><value>فشل الترميز بصيغة AVIF. جرّب قصًّا أصغر.</value></data>
   <data name="AVIF quality" xml:space="preserve"><value>جودة AVIF</value></data>
   <data name="Award" xml:space="preserve"><value>جائزة</value></data>
+  <data name="Back cover" xml:space="preserve"><value>الغلاف الخلفي</value></data>
   <data name="Back to latest ↑" xml:space="preserve"><value>العودة إلى الأحدث ↑</value></data>
   <data name="Back to revision" xml:space="preserve"><value>العودة إلى المراجعة</value></data>
   <data name="Back to the newest" xml:space="preserve"><value>العودة إلى الأحدث</value></data>
@@ -517,6 +518,7 @@
   <data name="Franchise" xml:space="preserve"><value>سلسلة إعلامية</value></data>
   <data name="From submission #{0}" xml:space="preserve"><value>من الإرسال رقم {0}</value></data>
   <data name="from the other group" xml:space="preserve"><value>من المجموعة الأخرى</value></data>
+  <data name="Front cover" xml:space="preserve"><value>الغلاف الأمامي</value></data>
   <data name="Games &amp; Puzzles" xml:space="preserve"><value>الألعاب والألغاز</value></data>
   <data name="General Interest" xml:space="preserve"><value>اهتمامات عامة</value></data>
   <data name="Give the member a reason for rejecting it." xml:space="preserve"><value>اذكر للعضو سبب الرفض.</value></data>
@@ -576,6 +578,12 @@
   <data name="Invalid redirect target directive." xml:space="preserve"><value>توجيه التحويل غير صالح.</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>لا يمكن توثيق عناوين IP. أدخل اسم نطاق الموقع.</value></data>
+  <data name="IssuePages.ShowAllPages|few" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
+  <data name="IssuePages.ShowAllPages|many" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
+  <data name="IssuePages.ShowAllPages|one" xml:space="preserve"><value>عرض الصفحة ({0})</value></data>
+  <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
+  <data name="IssuePages.ShowAllPages|two" xml:space="preserve"><value>عرض الصفحتين ({0})</value></data>
+  <data name="IssuePages.ShowAllPages|zero" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
   <data name="Join the archive" xml:space="preserve"><value>انضم إلى الأرشيف</value></data>
   <data name="Joined {0}" xml:space="preserve"><value>انضم في {0}</value></data>
   <data name="Journal" xml:space="preserve"><value>دورية</value></data>
@@ -803,6 +811,7 @@
   <data name="Page {0} of {1}" xml:space="preserve"><value>الصفحة {0} من {1}</value></data>
   <data name="Pages edited" xml:space="preserve"><value>الصفحات المعدّلة</value></data>
   <data name="Pages that link to &quot;{0}&quot;" xml:space="preserve"><value>الصفحات التي تربط بـ«{0}»</value></data>
+  <data name="Pages {0}–{1}" xml:space="preserve"><value>الصفحتان {0}–{1}</value></data>
   <data name="Paranormal &amp; Esoteric" xml:space="preserve"><value>الظواهر الخارقة والباطنية</value></data>
   <data name="Participants" xml:space="preserve"><value>المشاركون</value></data>
   <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>

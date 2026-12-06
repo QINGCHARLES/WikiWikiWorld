@@ -39,6 +39,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `ShortDescription` | `ShortDescriptionExtension` | Block metadata | SEO and summary description |
 | `Eyebrow` | `EyebrowExtension` | Block metadata | Article-type label above the title |
 | `Source` | `SourceExtension` | Block metadata | File or image provenance |
+| `IssueThumbnailsData` | `IssuePagesExtension` | Block metadata | Page layout of an issue's sprite sheet, in the sheet's File article |
 | `HeaderImage` | `HeaderImageExtension` | Block metadata | Article hero image |
 | `Hatnote` | `HatnoteExtension` | Block | Top-of-article pointer to another article sharing the name |
 | `Stub` | `StubExtension` | Block | Incomplete-article notice |
@@ -54,6 +55,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `Infobox` (legacy `PublicationIssueInfobox`) | `InfoboxExtension` | Container block | Facts box whose fields, order and labels come from the site's infobox schema |
 | `CoverGrid` | `CoverGridExtension` | Container block | Publication issue grid with linked covers and placeholders |
 | `CoverCarousel` | `CoverCarouselExtension` | Container block | Standalone cover carousel |
+| `IssuePages` | `IssuePagesExtension` | Block | An issue's pages on mats: covers alone, inside pages as open spreads |
 | `Timeline` | `TimelineExtension` | Container block | Chronological milestone list |
 | `IssueCredits` | `IssueCreditsExtension` | Container block | Featured and collapsible contributor groups |
 
@@ -592,6 +594,37 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 - Each resolved cover links to its file article (`/file:slug`), with a zoom-in cursor on pointer devices. The link wraps only the image: the arrow and dot buttons are separate controls, and a swipe on a touch screen scrolls the carousel without following the link.
 - An unresolved cover renders `missing-image.png` instead of dropping the item.
 
+### `IssuePages` and `IssueThumbnailsData`
+
+Shows every page of an issue from one sprite sheet: the front cover on a mat of its own, the inside pages two to a mat as open spreads (2–3, 4–5 and so on) with a fold shaded over the spine, and the back cover on a mat of its own.
+
+```markdown
+{{IssuePages file:pages-of-gq-1998-03}}
+```
+
+The sheet comes from the PdfToSprite tool (`E:\Source\LoveRats\LoveRats.PdfToSprite`), which renders every page of a PDF 200 pixels high into one AVIF and writes the line that says where each page is:
+
+```markdown
+{{IssueThumbnailsData Hash=FD000DC4… |#| HeightPixels=200 |#| RowWidths=12690,12690,12690,12690 |#| Positions=141,282,…,12549,0,141,…}}
+```
+
+- **Setup.** Upload the AVIF as a File article and paste the tool's line into that File article's text. The line shows nothing on the file page. The issue article names the File article in `{{IssuePages}}`, with or without `file:`.
+- **The layout line.** `Hash` is the PDF's SHA-256 (the same hash `{{DownloadsBox}}` takes). Every page is `HeightPixels` high; pages sit left to right in rows of the widths `RowWidths` lists, stacked top to bottom. `Positions` gives the left edge of every page after the first, in page order; `0` starts the next row. A page's width runs to the next page in its row, or to the end of the row.
+- **Captions.** Lines after the File article caption mats, one per line: the page or facing pair, then `|#| Caption=…`. A caption replaces the mat's page label ("Front cover", "Pages 2–3"); the pages' `alt` text still names them. A number for either page of a spread captions that spread, so `2`, `3` and `2-3` name the same mat; a pair must be an even page and the next (`2-3`, `4-5`). Captions belong to the issue article, so each language writes its own while the File article and sprite are shared. Captions are plain text on one line, in the same capitals as page labels; one too long for its mat ends in an ellipsis, with its full text as the tooltip. At the largest page size a single-page mat fits about 17 characters and a spread about 33 (`IssuePagesSyntax.MaxCoverCaptionLength` and `MaxCaptionLength`).
+
+```markdown
+{{IssuePages file:pages-of-gq-1998-03
+1 |#| Caption=Liam Neeson
+2-3 |#| Caption=Ralph Lauren Purple Label
+360 |#| Caption=Calvin Klein
+}}
+```
+
+- **Pairing.** Pages pair in PDF order, so the first page is the front cover and the last the back cover. An odd inside page left over before the back cover gets a mat of its own. Spreads always put the lower page on the left, in right-to-left pages too.
+- **Rendering.** `IssuePagesExtension.EnrichAsync` finds the current File article, reads its line and the current image, and refuses a sheet whose size differs from what the line describes, rather than showing every page shifted. Each page is a `div.issue-page` window holding the whole sheet in an `<img>` (lazy-loaded, `alt` "Front cover", "Page N" or "Back cover"), moved so the page fills the window. The original upload is used, not a display-size copy. The renderer writes whole pixel numbers only (`--sheet-w`, `--rows` and `--h` on `div.issue-pages`; `--x`, `--w` and `--row` on each page), and `components/issue-pages.css` does the arithmetic. Mats are `figure.issue-page-mat` with the matted covers' colour and shadow and a caption on the bottom margin; a spread is `div.issue-page-spread`, whose `::after` draws the fold.
+- **Folding.** An issue on more than six mats (`IssuePagesRenderer.FoldAfterMats`) shows one row of mats, clipped to the first line at any width, above a native `<details>` whose `summary.button.show-more` reads "Show all N pages" and holds every mat. Opening it hides the first row, and the summary then reads "Show less".
+- **Failures.** A missing File article, a missing or unreadable line, or a size mismatch shows nothing to readers; the reason is written into the page as an HTML comment, `<!-- IssuePages: … -->`. An unreadable `{{IssueThumbnailsData}}` line, and `{{IssuePages}}` with no file, are save warnings. Caption lines that cannot be read are save warnings and are ignored; a caption whose page is past the end of the issue, whose pair is not one mat (such as `4-5` when page 5 is the back cover), or whose mat an earlier line already captions (such as `2` then `3`) depends on the sprite, so it is left out with a note in the same HTML comment.
+
 ### `Timeline`
 
 Renders chronological milestones as an ordered vertical timeline.
@@ -632,6 +665,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - on an issue article, a `{{DownloadsBox}}`, `{{CoverCarousel}}` or infobox before the lead's first paragraph (only the top lines, such as `{{ShortDescription}}` and `{{Eyebrow}}`, belong above it), and an issue article with no `{{Citation}}` or `{{Source}}` at all;
 - a `{{CoverCarousel}}` property other than `CoverImage`, `AltText` or `Caption` (such as `Cover=`), which the carousel ignores;
 - a `{{CoverCarousel}}` cover with no `AltText`;
+- an `{{IssuePages}}` with no File article; an `{{IssuePages}}` caption line that is ignored (not a page number or facing pair, no `Caption=`, another property, or a page an earlier line already captions); a caption longer than its mat has room for; and an `{{IssueThumbnailsData}}` line that cannot be used (a missing or non-numeric property, more or fewer rows than `RowWidths` lists, or a position not to the right of the page before it);
 - an `{{Eyebrow}}` with a value it does not recognise, which shows no label, listing the valid values; a recognised value written in another form than its canonical name (`MAGAZINE ISSUE` for `MAGAZINEISSUE`); and, on an ordinary article, an `{{Infobox PublicationIssue}}` with no issue Eyebrow (no line number);
 - `{{CategoryMembers}}` problems ([category pages](doc/category-members.md#save-warnings)): the old `{{CategoryArticles}}` name, an option other than `SkipLinked`, the marker inside a sentence (each shows as text), more than one list on a page, the marker on a page that is not a category page, and a category page whose category has members but which lists none of them (no line number);
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;

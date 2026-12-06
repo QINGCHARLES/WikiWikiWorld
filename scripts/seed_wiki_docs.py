@@ -176,6 +176,7 @@ Components specifically tailored for magazine archives:
 * [**Infobox** `{{Infobox Publication}}` / `{{Infobox PublicationIssue}}`](/wiki:infobox) — Sidebar facts box for a publication or one of its issues.
 * [**Cover Carousel** `{{CoverCarousel}}`](/wiki:cover-carousel) — Standalone multi-cover slide carousel.
 * [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery on the publication article. Add each new issue or start a grid when publishing.
+* [**Issue Pages** `{{IssuePages}}`](/wiki:issue-pages) — Every page of an issue on mats, with the inside pages as open spreads, from one uploaded page sheet.
 
 ### Content & Layout Directives
 Stylistic elements for editorial presentation:
@@ -847,6 +848,63 @@ If there is no grid, start one under the publication's issue heading. If it has 
 If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. This keeps the caption and any explicit cover and makes the tile link to the issue. For example, change `Title=Issue 4` to `wired-issue-4 |#| Title=Issue 4`.
 
 After saving the publication article, check that exactly one tile in the correct grid links to the issue and shows the cover or **Cover unavailable**.
+
+---
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
+        "slug": "wiki:issue-pages",
+        "title": "Wiki: Issue Pages Directive",
+        "display_title": "Wiki: Issue Pages Directive",
+        "text": """The `{{IssuePages}}` directive shows every page of an issue, small, on mats: the front cover on its own, the inside pages two at a time as an open magazine (pages 2–3, 4–5 and so on), and the back cover on its own.
+
+## Syntax
+
+```markdown
+{{IssuePages file:pages-of-gq-1998-03}}
+```
+
+Name the File article that holds the issue's page sheet. The `file:` prefix is optional.
+
+## The page sheet
+
+The pages come from one image, a *page sheet*, that holds every page of the issue 200 pixels high. It is made from the issue's PDF with the PdfToSprite tool, which also writes a line describing where each page is in the sheet:
+
+```markdown
+{{IssueThumbnailsData Hash=… |#| HeightPixels=200 |#| RowWidths=… |#| Positions=…}}
+```
+
+1. Upload the sheet (an `.avif` file) as a File article, such as `pages-of-gq-1998-03`.
+2. Paste the tool's line, exactly as written, into that File article's text. It shows nothing on the file page.
+3. Add `{{IssuePages file:pages-of-gq-1998-03}}` to the issue article where the pages should appear.
+
+If you upload a new sheet for the same File article, paste the new line too: the pages are not shown when the image and the line do not match.
+
+## How it looks
+
+Pages are paired in the order of the PDF, so its first page is the front cover and its last page the back cover. Each mat is labeled *Front cover*, *Pages 2–3* and so on, and each page has its own description for screen readers.
+
+## Captions
+
+To describe a mat in place of its page label, add a line for it after the file, with the page or pair of pages and the caption:
+
+```markdown
+{{IssuePages file:pages-of-gq-1998-03
+1 |#| Caption=Liam Neeson
+2-3 |#| Caption=Ralph Lauren Purple Label
+360 |#| Caption=Calvin Klein
+}}
+```
+
+Number pages as the mats do, from the front cover as page 1. Either page of a spread names the whole spread, so `2`, `3` and `2-3` all mean the same mat. Mats without a line keep their page label.
+
+Captions are written in the issue article, not the file, so each language's article has its own. Keep them short: a caption is one line, and at most about 17 characters fit under a single page and 33 under a spread. Longer captions are cut short on the page, and saving warns about them.
+
+An issue with more than six mats shows its first row and a **Show all** button that opens the rest.
+
+## When nothing shows
+
+Readers see nothing when the File article does not exist, has no line, or has a line that does not match its image. Saving warns about a line that cannot be read, about `{{IssuePages}}` with no file, and about caption lines it cannot use. A caption for a page past the end of the issue, or for a mat that already has one, is left out. The reason for anything else is noted in the page source, as `IssuePages:` followed by the problem.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

@@ -119,6 +119,7 @@
   <data name="AVIF encoding failed. Try a smaller crop." xml:space="preserve"><value>AVIF へのエンコードに失敗しました。もっと小さく切り抜いてください。</value></data>
   <data name="AVIF quality" xml:space="preserve"><value>AVIF の画質</value></data>
   <data name="Award" xml:space="preserve"><value>賞</value></data>
+  <data name="Back cover" xml:space="preserve"><value>裏表紙</value></data>
   <data name="Back to latest ↑" xml:space="preserve"><value>最新に戻る ↑</value></data>
   <data name="Back to revision" xml:space="preserve"><value>版に戻る</value></data>
   <data name="Back to the newest" xml:space="preserve"><value>最新に戻る</value></data>
@@ -437,6 +438,7 @@
   <data name="Franchise" xml:space="preserve"><value>フランチャイズ</value></data>
   <data name="From submission #{0}" xml:space="preserve"><value>投稿 #{0} から</value></data>
   <data name="from the other group" xml:space="preserve"><value>もう一方のグループから</value></data>
+  <data name="Front cover" xml:space="preserve"><value>表紙</value></data>
   <data name="Games &amp; Puzzles" xml:space="preserve"><value>ゲーム・パズル</value></data>
   <data name="General Interest" xml:space="preserve"><value>総合</value></data>
   <data name="Give the member a reason for rejecting it." xml:space="preserve"><value>却下する理由をメンバーに伝えてください。</value></data>
@@ -491,6 +493,7 @@
   <data name="Invalid redirect target directive." xml:space="preserve"><value>リダイレクト先の指定が無効です。</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>ユーザー名またはパスワードが正しくありません。</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>IP アドレスは信頼済みにできません。サイトのドメイン名を入力してください。</value></data>
+  <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>全{0}ページを表示</value></data>
   <data name="Join the archive" xml:space="preserve"><value>アーカイブに参加</value></data>
   <data name="Joined {0}" xml:space="preserve"><value>{0}に参加</value></data>
   <data name="Journal" xml:space="preserve"><value>ジャーナル</value></data>
@@ -703,6 +706,7 @@
   <data name="Page {0} of {1}" xml:space="preserve"><value>{0} / {1} ページ</value></data>
   <data name="Pages edited" xml:space="preserve"><value>編集されたページ</value></data>
   <data name="Pages that link to &quot;{0}&quot;" xml:space="preserve"><value>「{0}」へのリンク元</value></data>
+  <data name="Pages {0}–{1}" xml:space="preserve"><value>{0}–{1}ページ</value></data>
   <data name="Paranormal &amp; Esoteric" xml:space="preserve"><value>超常現象・オカルト</value></data>
   <data name="Participants" xml:space="preserve"><value>参加者</value></data>
   <data name="Password" xml:space="preserve"><value>パスワード</value></data>
