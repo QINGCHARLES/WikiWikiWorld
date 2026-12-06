@@ -32,6 +32,11 @@ There is no schema change.
   - `api/downloads` without a token returned 401.
   - `python scripts/check_wiki_docs.py prod` reported all 23 pages **Current**.
 
+## Production fix
+
+At 00:13 UTC on December 6, QINGCHARLES used a GET then PUT of record 3 with `UploadedByUserName: Magzilla`. No other
+field changed, and `gq-style-usa-summer-2017` now shows "Provided by @Magzilla".
+
 ## Rollback
 
 The previous image is pinned on the host and in GHCR. The rollback reuses the production data mount.
