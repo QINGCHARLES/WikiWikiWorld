@@ -242,8 +242,13 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	}
 
 	/// <summary>
-	/// Renders a figure for each entry, with a link only when enrichment found a destination.
+	/// Renders a matted cover card for each entry, the home page's design with its caption written on the mat's bottom
+	/// margin, and a link only when enrichment found a destination.
 	/// </summary>
+	/// <remarks>
+	/// The caption's parts (the publication, then each issue identifier) are joined with a middle dot, and each issue
+	/// identifier is kept on one line by the stylesheet, as on the home page's touch-screen inscription.
+	/// </remarks>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="CoverImages">The ordered tiles with captions and optional media and navigation.</param>
 	/// <param name="SharedPrefix">The publication name to drop from each visible caption, or null to keep it whole.</param>
@@ -260,7 +265,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 			{
 				Renderer.Write("<a href=\"").WriteEscapeUrl(LinkPath).Write("\">");
 			}
-			Renderer.Write("<figure>");
+			Renderer.Write("<figure class=\"cover-item\"><div class=\"cover-frame\">");
 			if (ImageUrl is null)
 			{
 				Renderer.Write("<div class=\"cover-grid-placeholder\">")
@@ -280,7 +285,13 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 					.WriteEscape(Title)
 					.Write("\" />");
 			}
-			Renderer.Write("<figcaption>").WriteEscape(Caption).Write("</figcaption></figure>");
+			string[] Parts = Caption.Split(TitlePartSeparator);
+			Renderer.Write("</div><figcaption class=\"cover-inscription\"><span>").WriteEscape(Parts[0]);
+			foreach (string Part in Parts.AsSpan(1))
+			{
+				Renderer.Write(" · <span>").WriteEscape(Part).Write("</span>");
+			}
+			Renderer.Write("</span></figcaption></figure>");
 			if (LinkPath is not null)
 			{
 				Renderer.Write("</a>");

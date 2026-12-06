@@ -31,6 +31,7 @@ public sealed class SiteStylesheetCatalog
 		"components/stub.css",
 		"components/media.css",
 		"components/file-info.css",
+		"components/matted-covers.css",
 		"pages/home.css",
 		"pages/article.css",
 		"pages/search.css",

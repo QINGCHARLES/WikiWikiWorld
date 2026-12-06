@@ -177,63 +177,7 @@
     margin-inline: calc((100% - var(--cover-grid-inline-size)) / 2);
 }
 
-/* Matted cards: each card is a mat (a fixed-shape block of warm grey) with the picture mounted inside its
-   margin and a shadow under it, like a print or a magazine laid on board. Covers are shown whole
-   (object-fit: contain), whatever their shape; the shadow is a drop-shadow filter, which follows the painted
-   picture rather than the letterboxed box, so a square or landscape cover gets a shadow of its own shape.
-   The mat's margins are fractions of a single column's width W, so every card has the same margins. */
-.home-cover-grid {
-    --mat-ratio: 0.73;
-    --mat-pad-block: 0.16;
-    --mat-pad-inline: 0.13;
-    --mat-color: var(--color-paper-well);
-    /* The shadows: a hairline edge (so a pale cover still parts from the pale mat), then one soft shadow cast down
-       and to the left, as if lit from the upper right. The shadow is a solid darker shade of the mat, not
-       translucent black, so it reads as shade on the board rather than a grey smudge (after Playboy's archive,
-       which uses rgb(127 126 113) -4px 5px 10px under a 136px cover). --shadow-unit is 1% of the frame's width,
-       resolved at the picture, so shadows scale with the mat. */
-    --shadow-unit: 1cqi;
-    --mat-shade: color-mix(in oklab, var(--mat-color) 62%, var(--color-black));
-    --mat-shadow:
-        drop-shadow(0 0 0.6px color-mix(in oklab, var(--mat-shade) 70%, transparent))
-        drop-shadow(calc(-2.9 * var(--shadow-unit)) calc(3.7 * var(--shadow-unit)) calc(7.4 * var(--shadow-unit)) var(--mat-shade));
-    --mat-shadow-lifted:
-        drop-shadow(0 0 0.6px color-mix(in oklab, var(--mat-shade) 70%, transparent))
-        drop-shadow(calc(-3.8 * var(--shadow-unit)) calc(5.5 * var(--shadow-unit)) calc(10 * var(--shadow-unit)) var(--mat-shade));
-}
-
-.cover-item {
-    container-type: inline-size;
-    box-sizing: border-box;
-    position: relative;
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    align-self: start;
-    aspect-ratio: var(--mat-ratio);
-    padding: calc(var(--mat-pad-block) * 100%) calc(var(--mat-pad-inline) * 100%);
-    background: var(--mat-color);
-    text-decoration: none;
-    color: inherit;
-
-    &:focus-visible {
-        outline: 2px solid var(--color-primary);
-        outline-offset: 2px;
-    }
-}
-
-.cover-frame {
-    position: relative;
-    display: block;
-    min-block-size: 0;
-
-    & > img {
-        display: block;
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: contain;
-        filter: var(--mat-shadow);
-    }
-}
+/* The cards themselves are the shared matted covers (components/matted-covers.css). */
 
 /* Cards of an incomplete last row, hidden by home-grid.js while another batch remains; they lead the next batch. */
 .home-cover-grid > .cover-item[data-row-overflow] {
@@ -319,8 +263,8 @@
 /* Matted covers: the title becomes a leaf of mat board (the publication's logo, then the issue number and date)
    that slides out from behind the mat's bottom edge on hover or keyboard focus, or its top edge when home-grid.js
    finds more room above (data-label-edge="top"). The leaf is fully composed at its finished size and only moves:
-   it is painted beneath its own mat (the mat is the card's ::before, the leaf sits under it at z-index 0), so the
-   mat hides whatever has not yet passed its edge. Each card is its own stacking context, raised above its
+   it is painted beneath its own mat (the mat is the card's ::before, components/matted-covers.css, and the leaf
+   sits under it at z-index 0), so the mat hides whatever has not yet passed its edge. Each card is its own stacking context, raised above its
    neighbours while its leaf is out, so the leaf passes over the next row but never over its own mat. The leaf is
    laid against the mat (the card, its containing block; the frame stays unpositioned) and never takes the
    pointer, so it cannot keep this card hovered or swallow a click meant for the card it covers.
@@ -329,31 +273,12 @@
 .cover-item {
     --label-slide: 0.3s;
 
-    z-index: 0;
-    background: none;
     /* Raised while its leaf is out, and until the leaf has slid back, so the leaf passes over the neighbours. */
     transition: z-index 0s linear var(--label-slide);
-
-    &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        background: var(--mat-color);
-    }
 
     &:is(:hover, :focus-visible) {
         z-index: 2;
         transition-delay: 0s;
-    }
-
-    & .cover-frame {
-        position: static;
-
-        & > img {
-            position: relative;
-            z-index: 2;
-        }
     }
 
     & .cover-title {
@@ -417,12 +342,8 @@
     transition-delay: 0s;
 }
 
-/* Hover lifts the picture off its mat (the mat stays put) and brings out its label. */
+/* Hover brings out the label (the picture's lift is in components/matted-covers.css). */
 @media (hover: hover) and (pointer: fine) {
-    .cover-item:hover .cover-frame > img {
-        filter: var(--mat-shadow-lifted);
-    }
-
     .cover-item:hover .cover-title {
         visibility: visible;
         translate: 0 0;
@@ -442,16 +363,6 @@
     translate: 0 100%;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .cover-frame > img {
-        transition: translate 0.2s ease-in-out, filter 0.2s ease-in-out;
-    }
-
-    .cover-item:hover .cover-frame > img {
-        translate: 0 -4px;
-    }
-}
-
 /* Reduced motion: the label appears and disappears in place instead of sliding. */
 @media (prefers-reduced-motion: reduce) {
     .cover-item {
@@ -459,46 +370,11 @@
     }
 }
 
-/* Without hover (touch screens), the name and issue are written small on the mat's bottom margin instead, like
-   an inscription on a mounted print. The margin's height is padBlock * W, and the inscription's 100cqi is the
-   card's inside width, W * (1 - 2 * padInline). Two lines at most, so a long title keeps its issue and date. */
-.cover-inscription {
-    display: none;
-}
-
-@media not ((hover: hover) and (pointer: fine)) {
-    .cover-item .cover-inscription {
-        position: absolute;
-        z-index: 2;
-        inset-inline: 0;
-        inset-block-end: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        block-size: calc(var(--mat-pad-block) * 100cqi / (1 - 2 * var(--mat-pad-inline)));
-        padding-inline: calc(var(--mat-pad-inline) * 100cqi / (1 - 2 * var(--mat-pad-inline)));
-        color: var(--color-paper-ink-soft);
-        font-family: var(--font-family-san-serif);
-        font-size: clamp(0.625rem, 4cqi, 0.8rem);
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        line-height: 1.25;
-        text-align: center;
-        text-wrap: balance;
-        text-transform: uppercase;
-
-        & > span {
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            overflow: hidden;
-
-            & > span {
-                white-space: nowrap;
-            }
-        }
+/* With hover, the sliding label replaces the inscription on the mat's bottom margin, which only touch screens show
+   (components/matted-covers.css). */
+@media (hover: hover) and (pointer: fine) {
+    .home-cover-grid .cover-inscription {
+        display: none;
     }
 }
 

@@ -619,59 +619,46 @@ aside.publication-upload-cta a {
 }
 
 
+/* CoverGrid: the home page's matted covers (components/matted-covers.css) in the article column, each captioned on
+   its mat's bottom margin; there is no sliding label. A tile is a figure.cover-item, wrapped in a link when it has
+   a destination. */
 .cover-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
     gap: 1rem;
-    width: 100%;
-}
-
-.cover-grid > :is(a, figure),
-.cover-grid > a > figure {
-    display: flex;
-    flex-direction: column;
-}
-
-.cover-grid > :is(a, figure) {
-    margin-bottom: 1rem;
-}
-
-.cover-grid > a > figure {
-    height: 100%;
+    margin-block-end: 1rem;
 }
 
 .cover-grid > a {
-    text-decoration: none;
+    display: block;
+    align-self: start;
     color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
 }
 
-.cover-grid :is(img, .cover-grid-placeholder) {
-    width: 100%;
-    aspect-ratio: 0.7/1;
+.cover-grid figure.cover-item {
+    margin: 0;
 }
 
-.cover-grid img {
-    height: auto;
-    object-fit: cover;
-}
-
+/* Raised above the mat, which the card paints as its ::before (components/matted-covers.css), as the cover is. */
 .cover-grid-placeholder {
+    position: relative;
+    z-index: 2;
     box-sizing: border-box;
     display: grid;
     place-content: center;
+    block-size: 100%;
     padding: 0.5rem;
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-foreground);
     text-align: center;
     font-size: 0.875rem;
-}
-
-.cover-grid figcaption {
-    margin-top: 0.5rem;
-    text-align: center;
-    font-size: clamp(0.75rem, 1vw, 0.9rem);
-    overflow-wrap: anywhere;
 }
 
 /* CoverGrid groups (Group= lines) and folding. A grid of more than 100 tiles (CoverGridRenderer.FoldAfterTiles)
