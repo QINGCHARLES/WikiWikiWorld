@@ -306,38 +306,52 @@ public sealed class CitationsRenderer : HtmlObjectRenderer<CitationsBlock>
 			Renderer.Write(".");
 		}
 
+		// Source details (journal or publisher, volume and issue, pages, year) are comma-separated and the
+		// last one present closes the sentence, so a citation without a year doesn't end on a comma.
+		string? LastSourceText = null;
+
 		// Journal/Publication
 		if (Citation.Properties.TryGetValue("journal", out List<string>? Journals) && Journals.Count > 0)
 		{
-			Renderer.Write(" <em>").WriteEscape(Journals[0]).Write("</em>,");
+			Renderer.Write(" <em>").WriteEscape(Journals[0]).Write("</em>");
+			LastSourceText = Journals[0];
 		}
 		else if (Citation.Properties.TryGetValue("publisher", out List<string>? Publishers) && Publishers.Count > 0)
 		{
-			Renderer.Write(" ").WriteEscape(Publishers[0]).Write(",");
+			Renderer.Write(" ").WriteEscape(Publishers[0]);
+			LastSourceText = Publishers[0];
 		}
 
 		// Volume
 		if (Citation.Properties.TryGetValue("volume", out List<string>? Volumes) && Volumes.Count > 0)
 		{
-			Renderer.Write(" vol. ").WriteEscape(Volumes[0]);
+			WriteSourceSeparator(Renderer, LastSourceText);
+			Renderer.Write("vol. ").WriteEscape(Volumes[0]);
+			LastSourceText = Volumes[0];
 			if (Citation.Properties.TryGetValue("issue", out List<string>? Issues) && Issues.Count > 0)
 			{
 				Renderer.Write(", no. ").WriteEscape(Issues[0]);
+				LastSourceText = Issues[0];
 			}
-			Renderer.Write(",");
 		}
 
 		// Pages
 		if (Citation.Properties.TryGetValue("pages", out List<string>? Pages) && Pages.Count > 0)
 		{
-			Renderer.Write(" pp. ").WriteEscape(Pages[0]).Write(",");
+			WriteSourceSeparator(Renderer, LastSourceText);
+			Renderer.Write("pp. ").WriteEscape(Pages[0]);
+			LastSourceText = Pages[0];
 		}
 
 		// Year
 		if (Citation.Properties.TryGetValue("year", out List<string>? Years) && Years.Count > 0)
 		{
-			Renderer.Write(" ").WriteEscape(Years[0]).Write(".");
+			WriteSourceSeparator(Renderer, LastSourceText);
+			Renderer.WriteEscape(Years[0]);
+			LastSourceText = Years[0];
 		}
+
+		if (LastSourceText is not null && !LastSourceText.EndsWith('.')) Renderer.Write(".");
 
 		// DOI
 		if (Citation.Properties.TryGetValue("doi", out List<string>? Dois) && Dois.Count > 0)
@@ -363,6 +377,15 @@ public sealed class CitationsRenderer : HtmlObjectRenderer<CitationsBlock>
 			}
 		}
 	}
+
+	/// <summary>
+	/// Writes the separator before a source detail: a space when it is the first detail after the title,
+	/// otherwise a comma and space after the previous detail.
+	/// </summary>
+	/// <param name="Renderer">The HTML renderer.</param>
+	/// <param name="LastSourceText">The previous source detail's text, or <see langword="null"/> when none has been written.</param>
+	private static void WriteSourceSeparator(HtmlRenderer Renderer, string? LastSourceText) =>
+		Renderer.Write(LastSourceText is null ? " " : ", ");
 
 	/// <summary>
 	/// Opens a link with an encoded destination and the existing approved-domain rel policy.
