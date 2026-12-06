@@ -21,6 +21,9 @@ else
     docker image inspect "$IMAGE" > /dev/null
 fi
 
+# The image the running container was started from, kept by the cleanup below so it can be restarted at once.
+PREVIOUS_IMAGE_ID=$(docker inspect --format '{{.Image}}' wikiwikiworld 2>/dev/null || true)
+
 echo "Stopping old container..."
 docker stop wikiwikiworld || true
 docker rm wikiwikiworld || true
@@ -39,5 +42,40 @@ docker run -d \
   -v /opt/wiki/certs:/app/certs \
   -v /opt/wiki/data:/app/data \
   "$IMAGE"
+
+# Every release adds a 350-520 MB image, and each rollback-before-* tag pins another, so superseded app images are
+# removed after each deploy. Kept: the image now running, the one it replaced, the newest KEEP_ROLLBACKS
+# rollback-before-* images and any image a container still uses. Every removed image is still in GHCR and can be
+# pulled again. Only the app's repositories are touched: other images, such as python:3.14-slim, which db-update.sh
+# runs with --pull=never, stay. A cleanup failure is reported but never fails the deploy.
+KEEP_ROLLBACKS=3
+APP_REPOSITORIES=(ghcr.io/qingcharles/wikiwikiworld qingcharles/wikiwikiworld)
+
+prune_old_app_images() {
+    local -A Keep=()
+    local Id Tag Running Repository
+    Running=$(docker inspect --format '{{.Image}}' wikiwikiworld) || return 1
+    Keep[$Running]=1
+    [[ -n "$PREVIOUS_IMAGE_ID" ]] && Keep[$PREVIOUS_IMAGE_ID]=1
+    while read -r Id; do
+        Keep[$Id]=1
+    done < <(docker ps -aq | xargs -r docker inspect --format '{{.Image}}')
+    # The tags' UTC timestamps sort chronologically.
+    while read -r Tag Id; do
+        Keep[$Id]=1
+    done < <(docker images --no-trunc --format '{{.Tag}} {{.ID}}' "${APP_REPOSITORIES[0]}" | grep '^rollback-before-' | sort -r | head -n "$KEEP_ROLLBACKS")
+
+    for Id in $(for Repository in "${APP_REPOSITORIES[@]}"; do docker images --no-trunc -q "$Repository"; done | sort -u); do
+        [[ -n "${Keep[$Id]:-}" ]] && continue
+        if docker rmi -f "$Id" > /dev/null; then
+            echo "Removed old image ${Id:7:12}"
+        else
+            echo "Could not remove old image ${Id:7:12}" >&2
+        fi
+    done
+}
+
+echo "Removing superseded images..."
+prune_old_app_images || echo "Image cleanup failed; the new container is running." >&2
 
 echo "Done! WikiWikiWorld is live."

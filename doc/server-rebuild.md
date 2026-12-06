@@ -34,7 +34,7 @@ from local disk and Drive, leaving 30 local and 60 cloud `wiki_backup_*` archive
 Previous versions of the server scripts are kept on the box as
 `/home/deploy/{update,backup_wiki}.sh.bak-2026-08-29`.
 
-Both root-only actions are complete — see [§7](#7-actions-still-requiring-root).
+The two root-only actions from that pass are complete; a third, capping the journal, is still to do — see [§7](#7-actions-still-requiring-root).
 
 ---
 
@@ -280,10 +280,21 @@ the container — with the app logging every EF Core SQL statement at `Informati
 **Log limits apply only to a newly created container**, so they take effect at the next
 `update.sh` run, not immediately.
 
+**Superseded images are removed after each deploy** (since 2026-12-06). Every release
+adds a 350–520 MB image and every `rollback-before-*` tag pins another; by
+2026-12-06 there were 128 of them, about 18.6 GB of a 38 GB disk. After the new
+container starts, the script removes the app's other images, keeping the one now
+running, the one it replaced, the newest three `rollback-before-*` images
+(`KEEP_ROLLBACKS`) and any image a container still uses. Every removed image is
+still in GHCR, so an older rollback is `docker pull` away. Images outside the app's
+repositories are left alone; never run `docker image prune -a` on this host, because it
+would delete `python:3.14-slim`, which `db-update.sh` runs with `--pull=never`. A
+cleanup failure is reported but does not fail the deploy. The previous script is on
+the host as `/home/deploy/update.sh.before-image-cleanup-20261206`.
+
 Still worth doing, not yet done:
 
 - **Continue publishing immutable release tags** alongside `latest`. The 2026-11-06 release did this explicitly; the default VS Code publish task still only specifies `latest`. Use a unique release identifier when publishing an uncommitted working tree.
-- **`docker image prune -f`** so superseded images do not accumulate.
 
 ### 4a. Package advisories, cleared 2026-08-29
 
@@ -489,8 +500,9 @@ Two Magazedia-specific traps on a rebuild:
 
 ## 7. Actions still requiring root
 
-`deploy` has no passwordless `sudo`, so these needed a root shell. **Both were completed
-on 2026-08-29**; kept here as the procedure for a rebuild.
+`deploy` has no passwordless `sudo`, so these needed a root shell. **The first two were
+completed on 2026-08-29** and are kept here as the procedure for a rebuild; the third is
+still to do.
 
 **1. ~~Install the atomic renewal hook.~~ Done 2026-08-29.** Installed from
 `/home/deploy/01-update-app.sh` to
@@ -529,6 +541,16 @@ something; their absence is the pass condition.
 > After the move, the `crontab.txt` captured inside each archive is **root's** crontab,
 > not `deploy`'s. A rebuild must reinstall the schedule with `sudo crontab -e`, not
 > `crontab -e` as `deploy` — see [§6](#full-rebuild).
+
+
+**3. Cap the systemd journal. Not done yet (2026-12-06).** `/var/log/journal` had no size
+limit and had reached 2.4 GB. Cap it at 300 MB and trim it to that now:
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nSystemMaxUse=300M\n' | sudo tee /etc/systemd/journald.conf.d/size.conf && sudo systemctl restart systemd-journald && sudo journalctl --vacuum-size=300M
+```
+
+Check it with `du -sh /var/log/journal`, which should be about 300 MB or less.
 
 ---
 
