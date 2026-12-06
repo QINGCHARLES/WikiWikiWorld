@@ -37,6 +37,13 @@ There is no schema change.
 At 00:13 UTC on December 6, QINGCHARLES used a GET then PUT of record 3 with `UploadedByUserName: Magzilla`. No other
 field changed, and `gq-style-usa-summer-2017` now shows "Provided by @Magzilla".
 
+At about 00:35 UTC, with the owner's go-ahead, the owner's local copy was uploaded to NitroFlare over HTTPS, using the
+account's user hash from `.local/tokens/nitroflare-user-hash.txt` (Git-ignored). NitroFlare reported the same 43,901,650
+bytes. A PUT of record 3 changed only its address, from `https://example.com` to
+`https://nitroflare.com/view/9CA4D112FB99503/GQ_Style_%28USA%29_-_Summer_2017.pdf`. The live button links there with
+`rel="nofollow noopener noreferrer"`, and "Provided by" is still @Magzilla. The record's copyright status is still
+UNKNOWN.
+
 ## Rollback
 
 The previous image is pinned on the host and in GHCR. The rollback reuses the production data mount.
