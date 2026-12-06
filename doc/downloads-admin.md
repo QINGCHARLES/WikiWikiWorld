@@ -65,7 +65,8 @@ record, or it already cites the new one.
 `DownloadsBoxExtension.EnrichAsync` matches the hash in lowercase and treats a record as unavailable when it is deleted,
 its status is REJECTED, or its address is not an absolute http(s) URL. If a site still had two active records for a hash,
 the newest is shown instead of failing the page. The link is HTML-encoded, and it is `nofollow` unless its host is a
-trusted link domain. See
+trusted link domain. Clicks on the button are recorded in Umami as the `Download` event, with the file's hash and
+filename (English Magazedia only, where the tracker loads). See
 [MARKDIG_EXTENSIONS.md](../MARKDIG_EXTENSIONS.md#downloadsbox).
 
 ## Schema

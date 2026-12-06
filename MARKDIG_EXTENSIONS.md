@@ -322,7 +322,8 @@ Looks up a download record by SHA-256 hash and renders its filename, human-reada
 - The box shows “Download file not available.” when no active record has the hash, when the record is deleted or its status is REJECTED, or when its address is not an absolute http or https URL.
 - Each site holds at most one active record per hash (`UX_DownloadUrls_SiteId_HashSha256_Active`); if an older database still had two, the newest is shown.
 - A resolved record displays the filename, a base-1024 size from bytes through TB, and "Provided by" its uploader.
-- The download opens in a new tab with `rel="noopener noreferrer"`; the address is HTML-encoded in the link.
+- The download opens in a new tab with `rel="noopener noreferrer"`, plus `nofollow` unless the address's host is a trusted link domain; the address is HTML-encoded in the link.
+- The button carries `data-umami-event="Download"` with the record's hash and filename as `hash` and `file` properties, so the site's Umami tracker counts clicks per file (it loads only on `en.magazedia.com`). It counts clicks, not completed downloads. The tracker sets no cookies and stores nothing in the browser; keep the event's properties to the file, never the visitor.
 - Administrators add and edit records at `/Admin/Downloads` ([doc/downloads-admin.md](doc/downloads-admin.md)), which also lists the articles citing each hash and the hashes articles cite that no record has.
 
 ### `PullQuote`
