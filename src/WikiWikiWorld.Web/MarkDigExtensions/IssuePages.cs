@@ -466,7 +466,8 @@ public sealed class IssueThumbnailsDataRenderer : HtmlObjectRenderer<IssueThumbn
 /// <summary>
 /// Renders an <see cref="IssuePagesBlock"/> as the issue laid out on mats: the front cover alone, the inside pages
 /// as open spreads (2–3, 4–5 and so on) with a fold shaded over the spine, and the back cover alone. A long issue
-/// shows its first row of mats above a "Show all" disclosure that holds every mat.
+/// is folded: the stylesheet shows a row and a half of mats, fading the half row out, under a "Show all" button that
+/// opens the rest for good.
 /// </summary>
 /// <remarks>
 /// Every page is a window onto the one sprite image: the sheet is drawn at a scale where one sheet pixel row is
@@ -476,14 +477,11 @@ public sealed class IssueThumbnailsDataRenderer : HtmlObjectRenderer<IssueThumbn
 /// </remarks>
 public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 {
-	/// <summary>An issue laid out on more mats than this folds to its first row behind a "Show all" toggle.</summary>
-	public const int FoldAfterMats = 6;
-
 	/// <summary>
-	/// How many mats the folded first row is written with. The stylesheet clips the row to one line, so this only
-	/// needs to be more than the widest article column can hold.
+	/// An issue laid out on more mats than this is folded to a row and a half behind a "Show all" button: about two
+	/// rows at the widest layout, so the button always hides something worth opening.
 	/// </summary>
-	private const int PeekMats = 8;
+	public const int FoldAfterMats = 10;
 
 	/// <inheritdoc/>
 	protected override void Write(HtmlRenderer Renderer, IssuePagesBlock Block)
@@ -503,20 +501,14 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 		(Dictionary<int, string> MatCaptions, List<string> Notes) = PlaceCaptions(Block, Mats, Map.Pages.Count);
 		Renderer.Write(string.Create(CultureInfo.InvariantCulture,
 			$"<div class=\"issue-pages\" style=\"--sheet-w:{Map.SheetWidthPixels};--rows:{Map.RowWidthsPixels.Count};--h:{Map.HeightPixels}\">"));
-		if (Mats.Count <= FoldAfterMats)
+		RenderMats(Renderer, Map, SpriteUrl, Mats, MatCaptions);
+		if (Mats.Count > FoldAfterMats)
 		{
-			RenderMats(Renderer, Map, SpriteUrl, Mats, MatCaptions, IsPeek: false);
-		}
-		else
-		{
-			RenderMats(Renderer, Map, SpriteUrl, Mats.GetRange(0, Math.Min(Mats.Count, PeekMats)), MatCaptions, IsPeek: true);
+			// An empty disclosure, used only for its open state: while it is closed the stylesheet clips the mats
+			// above it, and once it is open the stylesheet hides it, so the issue stays open.
 			Renderer.Write("<details><summary class=\"button show-more\"><span>")
 				.WriteEscape(SharedResource.Plural("IssuePages.ShowAllPages", Map.Pages.Count))
-				.Write("</span><span>")
-				.WriteEscape(SharedResource.Text("Show less"))
-				.Write("</span></summary>");
-			RenderMats(Renderer, Map, SpriteUrl, Mats, MatCaptions, IsPeek: false);
-			Renderer.Write("</details>");
+				.Write("</span></summary></details>");
 		}
 		Renderer.Write("</div>");
 		if (Notes.Count > 0)
@@ -591,19 +583,19 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 	}
 
 	/// <summary>
-	/// Writes a row of mats, each a figure holding a single page or an open spread and captioned on its bottom margin.
+	/// Writes every mat in one wrapping row, each a figure holding a single page or an open spread and captioned on
+	/// its bottom margin.
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="Map">The sheet's layout.</param>
 	/// <param name="SpriteUrl">The sheet image's address.</param>
-	/// <param name="Mats">The page indexes on each mat to write, starting from the issue's first mat.</param>
+	/// <param name="Mats">The page indexes on each mat, in order from the front cover.</param>
 	/// <param name="MatCaptions">The authors' captions by mat index, each shown in place of its mat's page label.</param>
-	/// <param name="IsPeek">Whether this is a folded issue's first-row preview, which the stylesheet clips to one row.</param>
 	private static void RenderMats(HtmlRenderer Renderer, IssueSpriteMap Map, string SpriteUrl, List<int[]> Mats,
-		IReadOnlyDictionary<int, string> MatCaptions, bool IsPeek)
+		IReadOnlyDictionary<int, string> MatCaptions)
 	{
 		int LastPage = Map.Pages.Count - 1;
-		Renderer.Write(IsPeek ? "<div class=\"issue-pages-row issue-pages-peek\">" : "<div class=\"issue-pages-row\">");
+		Renderer.Write("<div class=\"issue-pages-row\">");
 		for (int MatIndex = 0; MatIndex < Mats.Count; MatIndex++)
 		{
 			int[] Mat = Mats[MatIndex];

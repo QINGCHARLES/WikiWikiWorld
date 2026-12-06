@@ -15,8 +15,18 @@
     --pad-inline: calc(var(--page-height) * 0.124);
     /* matted-covers.css measures shadows in 1% of a cover's width; a cover is about 0.7 of its height wide. */
     --shadow-unit: calc(var(--page-height) * 0.007);
+    /* One mat's height: a page and its top and bottom margins. */
+    --mat-height: calc(var(--page-height) + 2 * var(--pad-block));
+    /* As wide as the header's contents (nav.header in layout/header.css, whose width, gutter and feather this
+       repeats), not the text column: the block reaches out of the column by the same amount on each side, which
+       stays centred because main is. On a narrow screen it is the column's width. */
+    --wide-feather: clamp(0px, (100vw - var(--content-max-width)) * 0.5, 6rem);
+    --wide-width: calc(min(100vw, var(--content-max-width)) - 2 * (var(--grid-gutter) + var(--wide-feather)));
     container-type: inline-size;
     display: flow-root;
+    clear: both;
+    inline-size: var(--wide-width);
+    margin-inline: calc((100% - var(--wide-width)) / 2);
     margin-block-end: 1.5rem;
 }
 
@@ -26,7 +36,6 @@
     justify-content: center;
     align-items: start;
     gap: 1rem;
-    margin-block-end: 1rem;
 }
 
 .issue-page-mat {
@@ -125,24 +134,33 @@
     }
 }
 
-/* Folding. An issue on more than six mats (IssuePagesRenderer.FoldAfterMats) shows its first row, the
-   .issue-pages-peek row clipped to one mat's height, above a "Show all" disclosure that holds every mat. Opening it
-   hides the peek row, so no page shows twice. */
-.issue-pages-peek {
-    block-size: calc(var(--page-height) + 2 * var(--pad-block));
+/* Folding, like a long citation list (pages/article.css). An issue on more than ten mats
+   (IssuePagesRenderer.FoldAfterMats) ends in an empty <details>, used only for its open state. While it is closed the
+   mats are clipped to a row and a half, the half row fading out, and its "Show all" button sits over the fade. Opening
+   it removes the clip and hides the disclosure, so the issue stays open. In print every mat shows. */
+.issue-pages:has(> details:not([open])) > .issue-pages-row {
+    max-block-size: calc(1.5 * var(--mat-height) + 1rem);
     overflow: clip;
+    mask-image: linear-gradient(to bottom, black calc(var(--mat-height) + 0.5rem), transparent);
 }
 
 .issue-pages > details {
+    position: relative;
+    margin-block-start: -2.75rem;
     text-align: center;
 }
 
-.issue-pages > details > summary {
-    margin-block-end: 1rem;
+.issue-pages > details[open] {
+    display: none;
 }
 
-.issue-pages > details[open] > summary > span:first-child,
-.issue-pages > details:not([open]) > summary > span:last-child,
-.issue-pages:has(> details[open]) > .issue-pages-peek {
-    display: none;
+@media print {
+    .issue-pages:has(> details:not([open])) > .issue-pages-row {
+        max-block-size: none;
+        mask-image: none;
+    }
+
+    .issue-pages > details {
+        display: none;
+    }
 }

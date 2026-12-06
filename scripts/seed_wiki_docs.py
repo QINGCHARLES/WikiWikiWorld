@@ -900,7 +900,7 @@ Number pages as the mats do, from the front cover as page 1. Either page of a sp
 
 Captions are written in the issue article, not the file, so each language's article has its own. Keep them short: a caption is one line, and at most about 17 characters fit under a single page and 33 under a spread. Longer captions are cut short on the page, and saving warns about them.
 
-An issue with more than six mats shows its first row and a **Show all** button that opens the rest.
+An issue with more than ten mats shows a row and a half, the half row faded, and a **Show all** button that opens the rest.
 
 ## When nothing shows
 
