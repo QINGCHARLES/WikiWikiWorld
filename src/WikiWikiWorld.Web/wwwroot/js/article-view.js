@@ -417,6 +417,7 @@
 		}
 
 		const PreviewImg = Panel.querySelector(".file-plate-link img");
+		const PreviewVideo = Plate?.querySelector("video");
 		const PreviewLink = Panel.querySelector(".file-plate-link");
 		const FullLink = Panel.querySelector(".file-details-full-link");
 		const CaptionEl = Panel.querySelector(".file-plate-caption");
@@ -431,7 +432,26 @@
 		function SelectRevisionRow(Row)
 		{
 			const Url = Row.dataset.revUrl;
-			if (!Url || !(PreviewImg instanceof HTMLImageElement))
+			if (!Url)
+			{
+				return;
+			}
+
+			if (PreviewVideo instanceof HTMLVideoElement && Row.dataset.revPoster)
+			{
+				if (PreviewVideo.getAttribute("src") !== Url)
+				{
+					PreviewVideo.pause();
+					PreviewVideo.poster = Row.dataset.revPoster;
+					PreviewVideo.src = Url;
+				}
+				PreviewVideo.setAttribute("aria-label", Row.dataset.revAlt);
+			}
+			else if (PreviewImg instanceof HTMLImageElement)
+			{
+				UpdateImagePreview(Row, Url);
+			}
+			else
 			{
 				return;
 			}
@@ -441,6 +461,35 @@
 				Other.dataset.active = Other === Row ? "true" : "false";
 			}
 
+			if (FullLink instanceof HTMLAnchorElement)
+			{
+				FullLink.href = Url;
+			}
+			if (CaptionEl && Row.dataset.revCaption)
+			{
+				CaptionEl.textContent = Row.dataset.revCaption;
+			}
+			if (DimensionsEl && Row.dataset.revDimensions)
+			{
+				DimensionsEl.textContent = Row.dataset.revDimensions;
+			}
+			if (FormatEl && Row.dataset.revFormat)
+			{
+				FormatEl.textContent = Row.dataset.revFormat;
+			}
+			if (SizeEl && Row.dataset.revSize)
+			{
+				SizeEl.textContent = Row.dataset.revSize;
+			}
+		}
+
+		/**
+		 * Updates the image-specific source, responsive sizes, and original link.
+		 * @param {HTMLElement} Row The selected file history list item.
+		 * @param {string} Url The original image URL.
+		 */
+		function UpdateImagePreview(Row, Url)
+		{
 			PreviewImg.src = Url;
 			if (Row.dataset.revSrcset)
 			{
@@ -475,26 +524,6 @@
 			if (PreviewLink instanceof HTMLAnchorElement)
 			{
 				PreviewLink.href = Url;
-			}
-			if (FullLink instanceof HTMLAnchorElement)
-			{
-				FullLink.href = Url;
-			}
-			if (CaptionEl && Row.dataset.revCaption)
-			{
-				CaptionEl.textContent = Row.dataset.revCaption;
-			}
-			if (DimensionsEl && Row.dataset.revDimensions)
-			{
-				DimensionsEl.textContent = Row.dataset.revDimensions;
-			}
-			if (FormatEl && Row.dataset.revFormat)
-			{
-				FormatEl.textContent = Row.dataset.revFormat;
-			}
-			if (SizeEl && Row.dataset.revSize)
-			{
-				SizeEl.textContent = Row.dataset.revSize;
 			}
 		}
 

@@ -307,74 +307,61 @@ else if (Model.DisplayedRevision is not null)
 
 	@if (Model.DisplayedRevision is not null)
 	{
-		@if (Model.FileVideoUrl is string VideoUrl)
+		@if (Model.FilePreview is { } File)
 		{
-			<figure class="video-embed">
-				<video class="video-embed__player" controls playsinline preload="none" width="640" height="360"
-					   src="@VideoUrl" poster="@(VideoUrl + VideoFileHelper.PosterSuffix)" aria-label="@Model.PlainTextTitle"></video>
-				<figcaption>
-					<a href="@VideoUrl">@L["Open original video"]</a>
-					<span> · @FormatFileSize(Model.FileSizeBytes)</span>
-				</figcaption>
-			</figure>
-			@if (Model.HasPreviousFileRevisions)
-			{
-				<details>
-					<summary>@L["File History"]</summary>
-					<ul>
-						@foreach (FileRevisionHistoryItem Revision in Model.FileRevisionHistory)
-						{
-							<li><a href="@Revision.FileImageUrl">@Revision.Filename</a> · @UiFormat.Date(Revision.DateCreated, "g")</li>
-						}
-					</ul>
-				</details>
-			}
-		}
-
-		@if (!string.IsNullOrWhiteSpace(Model.FileImageUrl))
-		{
-			bool HasFileSize = Model.FileWidthPx > 0 && Model.FileHeightPx > 0;
-			string DimensionsText = HasFileSize
-				? L["{0} × {1} px", Model.FileWidthPx, Model.FileHeightPx].Value
+			bool HasDimensions = File.ImageWidthPixels is > 0 && File.ImageHeightPixels is > 0;
+			string DimensionsText = HasDimensions
+				? L["{0} × {1} px", File.ImageWidthPixels!.Value, File.ImageHeightPixels!.Value].Value
 				: string.Empty;
-			string FormatText = !string.IsNullOrWhiteSpace(Model.FileCodec) && !string.IsNullOrWhiteSpace(Model.FileMimeType)
-				? $"{Model.FileCodec} ({Model.FileMimeType})"
-				: (Model.FileCodec ?? Model.FileMimeType ?? string.Empty);
-			string SizeText = FormatFileSize(Model.FileSizeBytes);
-			string PlateCaption = HasFileSize ? $"{DimensionsText} · {SizeText}" : SizeText;
+			string FormatText = !string.IsNullOrWhiteSpace(File.Codec) && !string.IsNullOrWhiteSpace(File.MimeType)
+				? $"{File.Codec} ({File.MimeType})"
+				: File.Codec ?? File.MimeType ?? string.Empty;
+			string SizeText = FormatFileSize(File.FileSizeBytes);
+			string PlateCaption = HasDimensions ? $"{DimensionsText} · {SizeText}" : SizeText;
 
 			<section id="file-info-panel" aria-label="@L["File details"]">
 				<div class="file-stage">
 					<div class="file-plate-column">
-						<figure class="file-plate" data-matte="mat">
-							<a href="@Model.FileImageUrl" class="file-plate-link" target="_blank" rel="noopener">
-								@* The stored size gives the preview dimensions even when the file has none of its own, such as an SVG
-								   with only a viewBox, which would otherwise collapse to nothing in this flex layout. *@
-								<img src="@Model.FileImageUrl"
-									 srcset="@Model.FileImageSrcSet"
-									 sizes="@(Model.FileImageSrcSet is null ? null : "(max-width: 44rem) 100vw, 40rem")"
-									 alt="@Model.PlainTextTitle"
-									 width="@(HasFileSize ? Model.FileWidthPx : (int?)null)"
-									 height="@(HasFileSize ? Model.FileHeightPx : (int?)null)"
-									 style="@(HasFileSize ? $"--file-width: {Model.FileWidthPx}; --file-height: {Model.FileHeightPx};" : null)"
-									 loading="eager" />
-							</a>
+						<figure class="file-plate" data-matte="@(File.IsVideo ? null : "mat")">
+							@if (File.PosterUrl is string PosterUrl)
+							{
+								<video controls playsinline preload="none" width="640" height="360"
+									   src="@File.FileUrl" poster="@PosterUrl" aria-label="@Model.PlainTextTitle"></video>
+							}
+							else
+							{
+								string? SrcSet = ImageUrlHelper.BuildSrcSet(Model.SiteId, File.CanonicalFileId, File.Id, File.Filename, File.ImageWidthPixels);
+								<a href="@File.FileUrl" class="file-plate-link" target="_blank" rel="noopener">
+									@* The stored size also gives SVGs with only a viewBox visible dimensions in this flex layout. *@
+									<img src="@File.FileUrl"
+										 srcset="@SrcSet"
+										 sizes="@(SrcSet is null ? null : "(max-width: 44rem) 100vw, 40rem")"
+										 alt="@Model.PlainTextTitle"
+										 width="@(HasDimensions ? File.ImageWidthPixels : null)"
+										 height="@(HasDimensions ? File.ImageHeightPixels : null)"
+										 style="@(HasDimensions ? $"--file-width: {File.ImageWidthPixels}; --file-height: {File.ImageHeightPixels};" : null)"
+										 loading="eager" />
+								</a>
+							}
 						</figure>
 						<div class="file-plate-bar">
 							<span class="file-plate-caption">@PlateCaption</span>
-							<div class="file-matte-toggle" role="group" aria-label="@L["Preview backdrop"]" hidden>
-								<button type="button" data-file-matte="mat" aria-pressed="true">@L["Mat"]</button>
-								<button type="button" data-file-matte="light" aria-pressed="false">@L["Light"]</button>
-								<button type="button" data-file-matte="dark" aria-pressed="false">@L["Dark"]</button>
-								<button type="button" data-file-matte="checker" aria-pressed="false">@L["Checker"]</button>
-							</div>
+							@if (!File.IsVideo)
+							{
+								<div class="file-matte-toggle" role="group" aria-label="@L["Preview backdrop"]" hidden>
+									<button type="button" data-file-matte="mat" aria-pressed="true">@L["Mat"]</button>
+									<button type="button" data-file-matte="light" aria-pressed="false">@L["Light"]</button>
+									<button type="button" data-file-matte="dark" aria-pressed="false">@L["Dark"]</button>
+									<button type="button" data-file-matte="checker" aria-pressed="false">@L["Checker"]</button>
+								</div>
+							}
 						</div>
 					</div>
 
 					<div class="file-details-card" role="region" aria-labelledby="file-details-heading">
 						<h2 id="file-details-heading">@L["File details"]</h2>
 						<dl class="file-details-list">
-							@if (HasFileSize)
+							@if (HasDimensions)
 							{
 								<div data-file-spec-row="dimensions">
 									<dt>@L["Dimensions"]</dt>
@@ -419,8 +406,8 @@ else if (Model.DisplayedRevision is not null)
 						</dl>
 
 						<div class="file-details-actions">
-							<a href="@Model.FileImageUrl" target="_blank" rel="noopener" class="button file-details-full-link" data-button-variant="primary">
-								<span>@L["View Full Resolution"]</span>
+							<a href="@File.FileUrl" target="_blank" rel="noopener" class="button file-details-full-link" data-button-variant="primary">
+								<span>@(File.IsVideo ? L["Open original video"] : L["View Full Resolution"])</span>
 							</a>
 							@if (!Model.IsPriorRevision && User.Identity?.IsAuthenticated == true)
 							{
@@ -436,9 +423,9 @@ else if (Model.DisplayedRevision is not null)
 
 		@Html.Raw(Model.ArticleRevisionHtml)
 
-		@if (!string.IsNullOrWhiteSpace(Model.FileImageUrl) && Model.FileRevisionHistory.Count > 0)
+		@if (Model.FilePreview is { } Preview)
 		{
-			bool CanSwitchPreview = Model.FileRevisionHistory.Count > 1;
+			bool CanSwitchPreview = Model.FileRevisionHistory.Count(Rev => Rev.IsVideo == Preview.IsVideo) > 1;
 			<section id="file-history-panel" aria-labelledby="file-history-heading">
 				<header>
 					<h2 id="file-history-heading">@L["File History"]</h2>
@@ -464,12 +451,16 @@ else if (Model.DisplayedRevision is not null)
 						string RevSize = FormatFileSize(Rev.FileSizeBytes);
 						string RevCaption = RevHasSize ? $"{RevDimensions} · {RevSize}" : RevSize;
 						string RevAlt = L["{0} (Revision {1})", Model.PlainTextTitle ?? string.Empty, Rev.Id].Value;
-						string? RevSrcSet = ImageUrlHelper.BuildSrcSet(Model.SiteId, Rev.CanonicalFileId, Rev.Id, Rev.Filename, Rev.ImageWidthPixels);
+						string? RevPoster = Rev.PosterUrl;
+						string? RevSrcSet = Rev.IsVideo ? null
+							: ImageUrlHelper.BuildSrcSet(Model.SiteId, Rev.CanonicalFileId, Rev.Id, Rev.Filename, Rev.ImageWidthPixels);
+						string RevLinkTitle = Rev.IsVideo ? RevAlt : L["View full resolution for revision {0}", Rev.Id].Value;
 
 						<li class="file-history-item @(Rev.IsCurrent ? "is-current" : "")"
-							data-file-rev-item="@(CanSwitchPreview ? "true" : null)"
-							data-active="@(Rev.IsCurrent ? "true" : "false")"
-							data-rev-url="@Rev.FileImageUrl"
+							data-file-rev-item="@(CanSwitchPreview && Rev.IsVideo == Preview.IsVideo ? "true" : null)"
+							data-active="@(Rev.Id == Preview.Id ? "true" : "false")"
+							data-rev-url="@Rev.FileUrl"
+							data-rev-poster="@RevPoster"
 							data-rev-srcset="@RevSrcSet"
 							data-rev-width="@(RevHasSize ? Rev.ImageWidthPixels : null)"
 							data-rev-height="@(RevHasSize ? Rev.ImageHeightPixels : null)"
@@ -478,8 +469,8 @@ else if (Model.DisplayedRevision is not null)
 							data-rev-size="@RevSize"
 							data-rev-caption="@RevCaption"
 							data-rev-alt="@RevAlt">
-							<a href="@Rev.FileImageUrl" class="file-history-thumb" target="_blank" rel="noopener" title="@L["View full resolution for revision {0}", Rev.Id]">
-								<img src="@Rev.FileImageUrl"
+							<a href="@Rev.FileUrl" class="file-history-thumb" target="_blank" rel="noopener" title="@RevLinkTitle">
+								<img src="@(RevPoster ?? Rev.FileUrl)"
 									 srcset="@RevSrcSet"
 									 sizes="@(RevSrcSet is null ? null : "80px")"
 									 alt="@RevAlt"
@@ -505,7 +496,7 @@ else if (Model.DisplayedRevision is not null)
 									<p class="file-history-comment">@Rev.RevisionReason</p>
 								}
 							</div>
-							<a href="@Rev.FileImageUrl" class="file-history-original" target="_blank" rel="noopener" title="@L["View full resolution for revision {0}", Rev.Id]">@L["Original"]</a>
+							<a href="@Rev.FileUrl" class="file-history-original" target="_blank" rel="noopener" title="@RevLinkTitle">@L["Original"]</a>
 						</li>
 					}
 				</ol>

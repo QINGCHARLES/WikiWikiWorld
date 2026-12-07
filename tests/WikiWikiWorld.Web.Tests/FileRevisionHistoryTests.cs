@@ -184,18 +184,20 @@ public sealed class FileRevisionHistoryTests : IDisposable
 				F.DateCreated,
 				F.CreatedByUserId,
 				UserNames.GetValueOrDefault(F.CreatedByUserId),
-				F.RevisionReason))];
+				F.RevisionReason,
+				F.Type))];
 
 			Assert.Equal(2, HistoryItems.Count);
 			Assert.Equal("WebP", HistoryItems[0].Codec);
 			Assert.True(HistoryItems[0].IsCurrent);
 			Assert.Equal("editor1", HistoryItems[0].CreatedByUserName);
-			Assert.Equal("/sitefiles/1/images/" + CanonicalFileId + "/2.webp", HistoryItems[0].FileImageUrl);
+			Assert.Equal("/sitefiles/1/images/" + CanonicalFileId + "/2.webp", HistoryItems[0].FileUrl);
+			Assert.Null(HistoryItems[0].PosterUrl);
 
 			Assert.Equal("JPEG", HistoryItems[1].Codec);
 			Assert.False(HistoryItems[1].IsCurrent);
 			Assert.Equal("editor1", HistoryItems[1].CreatedByUserName);
-			Assert.Equal("/sitefiles/1/images/" + CanonicalFileId + "/1.jpg", HistoryItems[1].FileImageUrl);
+			Assert.Equal("/sitefiles/1/images/" + CanonicalFileId + "/1.jpg", HistoryItems[1].FileUrl);
 		}
 	}
 

@@ -471,7 +471,7 @@ Use `|#|` to separate the display label from the outbound link.
 
 ## Display and Behavior
 
-* **File Info Panel:** Displayed in the file metadata panel beneath the preview on file pages (`/file:<slug>`).
+* **File Info Panel** — The File details card shows the source alongside the preview of an image or video.
 * **Approved Domain Policy:** External URLs linking to approved domains receive standard `rel="noopener"`, while unverified external domains receive `rel="nofollow noopener"`.
 * **Metadata Keys:** Stored in `SourceText` and `SourceUrl` document metadata keys.
 
@@ -566,7 +566,7 @@ The video uses the same caption and credit formatting as an [embedded image](/wi
 * **`CaptionPosition=top`** puts the caption above the video. The default is `bottom`.
 * **`Credit=`** adds a line for attribution or a copyright notice below the video. It also supports inline Markdown.
 
-Select the thumbnail to play the original file inline. With JavaScript disabled, the thumbnail opens the original file directly. **File details** opens the File article, where you can access the original and earlier revisions.
+Select the thumbnail to play the original file inline. With JavaScript disabled, the thumbnail opens the original file directly. **File details** opens the File article, where you can play the video, see its format, size and any recorded source, and browse earlier uploads in **File History**.
 
 To replace the video, edit its File article and upload the new MP4. The embed picks up the new revision and thumbnail automatically. For a video hosted on YouTube, use the [YouTube directive](/wiki:youtube).
 

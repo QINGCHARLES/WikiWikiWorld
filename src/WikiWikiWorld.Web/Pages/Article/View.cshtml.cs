@@ -209,54 +209,13 @@ public sealed class ViewModel(
     /// </summary>
     public IReadOnlyList<Category> Categories { get; set; } = [];
 
-    /// <summary>
-    /// Gets the URL of the file image, if the article is a file with an associated image.
-    /// </summary>
-    public string? FileImageUrl { get; private set; }
-
-    /// <summary>Gets the original MP4 URL for the displayed File article revision.</summary>
-    public string? FileVideoUrl { get; private set; }
-
-    /// <summary>
-    /// Gets the file image's <c>srcset</c> of smaller display sizes plus the original, or <see langword="null"/> when it
-    /// has none. The image still links to <see cref="FileImageUrl"/>, the untouched original.
-    /// </summary>
-    public string? FileImageSrcSet { get; private set; }
-
-    /// <summary>
-    /// Gets the width of the file image in pixels.
-    /// </summary>
-    public int FileWidthPx { get; private set; }
-
-    /// <summary>
-    /// Gets the height of the file image in pixels.
-    /// </summary>
-    public int FileHeightPx { get; private set; }
-
-    /// <summary>
-    /// Gets the MIME type of the file.
-    /// </summary>
-    public string? FileMimeType { get; private set; }
-
-    /// <summary>
-    /// Gets the file size in bytes.
-    /// </summary>
-    public long FileSizeBytes { get; private set; }
-
-    /// <summary>
-    /// Gets the friendly codec or image format name of the displayed file (e.g., JPEG, PNG, WebP).
-    /// </summary>
-    public string? FileCodec { get; private set; }
+    /// <summary>Gets the same revision details used in the history list for the initially displayed file.</summary>
+    public FileRevisionHistoryItem? FilePreview { get; private set; }
 
     /// <summary>
     /// Gets the list of all file revision history items for this file article.
     /// </summary>
     public IReadOnlyList<FileRevisionHistoryItem> FileRevisionHistory { get; private set; } = [];
-
-    /// <summary>
-    /// Gets a value indicating whether this file article has previous (older) revisions.
-    /// </summary>
-    public bool HasPreviousFileRevisions => FileRevisionHistory.Count > 1;
 
     /// <summary>
     /// Gets the display text of the source citation for this file, if provided.
@@ -556,26 +515,6 @@ public sealed class ViewModel(
                 ? AllFileRevisions.FirstOrDefault(F => F.DateCreated <= RevisionToRender.DateCreated) ?? AllFileRevisions.LastOrDefault()
                 : AllFileRevisions.FirstOrDefault(F => F.IsCurrent == true) ?? AllFileRevisions.FirstOrDefault();
 
-            if (TargetFile is not null)
-            {
-                string OriginalUrl = ImageUrlHelper.BuildImageUrl(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename);
-                if (TargetFile.Type == FileType.Video && VideoFileHelper.IsMp4(TargetFile.Filename))
-                {
-                    FileVideoUrl = OriginalUrl;
-                }
-                else
-                {
-                    FileImageUrl = OriginalUrl;
-                    FileImageSrcSet = ImageUrlHelper.BuildSrcSet(SiteId, TargetFile.CanonicalFileId, TargetFile.Id, TargetFile.Filename, TargetFile.ImageWidthPixels);
-                }
-                FileMimeType = TargetFile.MimeType;
-                FileSizeBytes = TargetFile.FileSizeBytes;
-                FileCodec = FormatCodecName(TargetFile.MimeType, TargetFile.Filename);
-
-                FileWidthPx = TargetFile.ImageWidthPixels.GetValueOrDefault();
-                FileHeightPx = TargetFile.ImageHeightPixels.GetValueOrDefault();
-            }
-
             List<Guid> UploaderUserIds = [.. AllFileRevisions.Select(F => F.CreatedByUserId).Distinct()];
             Dictionary<Guid, string> UploaderNames = await Context.Users
                 .AsNoTracking()
@@ -596,7 +535,9 @@ public sealed class ViewModel(
                 F.DateCreated,
                 F.CreatedByUserId,
                 UploaderNames.GetValueOrDefault(F.CreatedByUserId),
-                F.RevisionReason))];
+                F.RevisionReason,
+                F.Type))];
+            FilePreview = FileRevisionHistory.FirstOrDefault(F => F.Id == TargetFile?.Id);
         }
 
         return Page();
@@ -931,10 +872,10 @@ public sealed class ViewModel(
 /// </summary>
 /// <param name="Id">The unique file revision identifier.</param>
 /// <param name="CanonicalFileId">The canonical file identifier.</param>
-/// <param name="Filename">The uploader's original filename. Not shown to readers; its extension builds this revision's image and display-size URLs.</param>
-/// <param name="FileImageUrl">The public image URL for this specific revision.</param>
+/// <param name="Filename">The uploader's original filename, used to select the media preview and image display sizes.</param>
+/// <param name="FileUrl">The public original URL for this specific revision.</param>
 /// <param name="MimeType">The MIME type.</param>
-/// <param name="Codec">The friendly image codec or format name.</param>
+/// <param name="Codec">The friendly media codec or format name.</param>
 /// <param name="FileSizeBytes">The file size in bytes.</param>
 /// <param name="ImageWidthPixels">The image width in pixels, if known.</param>
 /// <param name="ImageHeightPixels">The image height in pixels, if known.</param>
@@ -943,11 +884,12 @@ public sealed class ViewModel(
 /// <param name="CreatedByUserId">The identifier of the user who created this revision.</param>
 /// <param name="CreatedByUserName">The username of the user who created this revision, if known.</param>
 /// <param name="RevisionReason">The optional reason or upload comment.</param>
+/// <param name="Type">The stored media type used to decide how to display the revision.</param>
 public sealed record FileRevisionHistoryItem(
     int Id,
     Guid CanonicalFileId,
     string Filename,
-    string FileImageUrl,
+    string FileUrl,
     string MimeType,
     string Codec,
     long FileSizeBytes,
@@ -957,5 +899,13 @@ public sealed record FileRevisionHistoryItem(
     DateTimeOffset DateCreated,
     Guid CreatedByUserId,
     string? CreatedByUserName,
-    string? RevisionReason);
+    string? RevisionReason,
+    FileType Type)
+{
+	/// <summary>Gets whether the revision is an MP4 displayed with the native video player.</summary>
+	public bool IsVideo => Type == FileType.Video && VideoFileHelper.IsMp4(Filename);
+
+	/// <summary>Gets the generated poster URL for an MP4 revision that can play in the File preview.</summary>
+	public string? PosterUrl => IsVideo ? FileUrl + VideoFileHelper.PosterSuffix : null;
+}
 

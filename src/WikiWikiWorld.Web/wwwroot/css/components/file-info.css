@@ -41,7 +41,7 @@ hgroup.file-heading > h1.display-title {
 	gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-/* ---- Artwork Mat Column ---- */
+/* ---- File Preview Column ---- */
 
 .file-plate-column {
 	flex: 999 1 28rem;
@@ -52,6 +52,9 @@ hgroup.file-heading > h1.display-title {
 	display: grid;
 	place-items: center;
 	margin: 0;
+}
+
+.file-plate[data-matte]:not([data-matte=""]) {
 	padding: clamp(1.5rem, 4.5vw, 3.25rem);
 	min-block-size: clamp(16rem, 44vh, 30rem);
 	background: var(--file-mat-color);
@@ -89,17 +92,27 @@ hgroup.file-heading > h1.display-title {
 	outline-offset: 6px;
 }
 
-.file-plate img {
+.file-plate :is(img, video) {
 	display: block;
 	max-inline-size: 100%;
 	max-block-size: min(64vh, 30rem);
 	block-size: auto;
+}
+
+.file-plate img {
 	filter: var(--file-mat-shadow);
 	transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .file-plate[data-matte="dark"] img {
 	filter: drop-shadow(0 14px 32px rgb(var(--color-black-rgb) / 0.45));
+}
+
+.file-plate > video {
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	background: var(--color-black);
+	object-fit: contain;
 }
 
 /* With its stored width and height the image has a fixed width, so a separate max-height would squash it.
