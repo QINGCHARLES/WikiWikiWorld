@@ -139,7 +139,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 			.Use(new IssueCreditsExtension(ApprovedLinkDomains))
 			.Use(new IssueContentsExtension())
 			.Use(YouTubeExt)
-			.Use(new VideoExtension())
+			.Use(new VideoExtension(ApprovedLinkDomains))
 			.Use(new YouTubeLinkExtension())
 			.Use(DownloadsBoxExt)
 			.Use(PullQuoteExt)

@@ -171,6 +171,36 @@ public sealed class ImageExtensionTests
 		Assert.Equal("Archive credit only.", Assert.Single(ThirdCaption.QuerySelectorAll("span.article-image__credit")).TextContent);
 	}
 
+	/// <summary>Checks that video figures use the media caption markup, link policy, and ordering.</summary>
+	/// <param name="CaptionPosition">The caption position written in the Video directive.</param>
+	/// <param name="Top">Whether the caption is above the poster and the credit stays below.</param>
+	[Theory]
+	[InlineData("top", true)]
+	[InlineData("bottom", false)]
+	public async Task VideoCaptionAndCreditUseTheImageFormattingRules(string CaptionPosition, bool Top)
+	{
+		TrustedLinkDomainList TrustedDomains = new();
+		TrustedDomains.Replace(["trusted.example"]);
+		string Source = "{{Video file:rabbit-logo |#| Credit=© [Archive](https://other.example) [unsafe](javascript:alert%281%29)"
+			+ " |#| Caption=*The rabbit* [source](https://trusted.example) |#| CaptionPosition=" + CaptionPosition + "}}";
+		string Html = await RenderWithSampleFileAsync(Source, TrustedDomains, FileType.Video);
+		using IDocument Document = new HtmlParser().ParseDocument(Html);
+		IElement Figure = Assert.Single(Document.QuerySelectorAll("figure.video-embed"));
+		IElement Caption = Assert.Single(Figure.Children, Element => Element.LocalName == "figcaption");
+		IElement Poster = Assert.Single(Figure.Children, Element => Element.ClassList.Contains("video-embed__play"));
+		IElement Credit = Assert.Single(Figure.QuerySelectorAll(".video-embed__credit"));
+		IElement Details = Assert.Single(Figure.QuerySelectorAll(".video-embed__file"));
+
+		Assert.Same(Caption, Top ? Figure.FirstElementChild : Figure.LastElementChild);
+		Assert.Same(Top ? Poster.NextElementSibling : Caption, Credit.ParentElement);
+		Assert.Same(Details, Credit.NextElementSibling);
+		Assert.Equal("/file:rabbit-logo", Details.GetAttribute("href"));
+		Assert.Equal("The rabbit", Assert.Single(Caption.QuerySelectorAll("em")).TextContent);
+		Assert.Equal("noopener", Caption.QuerySelector("a[href='https://trusted.example']")?.GetAttribute("rel"));
+		Assert.Equal("nofollow noopener", Credit.QuerySelector("a[href='https://other.example']")?.GetAttribute("rel"));
+		Assert.DoesNotContain(Credit.QuerySelectorAll("a"), Link => Link.GetAttribute("href")?.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) == true);
+	}
+
 	/// <summary>
 	/// Ensures raw HTML, unsafe link schemes, and injected event attributes in <c>Caption</c> and <c>Credit</c> are sanitized.
 	/// </summary>
@@ -322,13 +352,15 @@ public sealed class ImageExtensionTests
 	}
 
 	/// <summary>
-	/// Seeds an in-memory SQLite database with one sample file article (<c>rabbit-logo</c>, 180×268 SVG)
+	/// Seeds an in-memory SQLite database with one sample file article (<c>rabbit-logo</c>)
 	/// and renders the supplied Markdown through the production <see cref="ArticleRenderer"/>.
 	/// </summary>
 	/// <param name="MarkdownText">The article Markdown to render.</param>
 	/// <param name="TrustedDomains">Optional trusted-domain list for link-policy tests.</param>
+	/// <param name="SampleType">The type of the file associated with the sample article.</param>
 	/// <returns>The rendered article HTML.</returns>
-	private static async Task<string> RenderWithSampleFileAsync(string MarkdownText, TrustedLinkDomainList? TrustedDomains = null)
+	private static async Task<string> RenderWithSampleFileAsync(string MarkdownText, TrustedLinkDomainList? TrustedDomains = null,
+		FileType SampleType = FileType.Image2D)
 	{
 		await using SqliteConnection Connection = new("Data Source=:memory:");
 		await Connection.OpenAsync();
@@ -354,15 +386,16 @@ public sealed class ImageExtensionTests
 			RevisionReason = "Seed file"
 		});
 
+		bool IsVideo = SampleType == FileType.Video;
 		Context.FileRevisions.Add(new FileRevision
 		{
 			CanonicalFileId = CanonicalFileId,
-			Type = FileType.Image2D,
-			Filename = "rabbit-logo.svg",
-			MimeType = "image/svg+xml",
+			Type = SampleType,
+			Filename = IsVideo ? "rabbit-logo.mp4" : "rabbit-logo.svg",
+			MimeType = IsVideo ? "video/mp4" : "image/svg+xml",
 			FileSizeBytes = 1140,
-			ImageWidthPixels = 180,
-			ImageHeightPixels = 268,
+			ImageWidthPixels = IsVideo ? null : 180,
+			ImageHeightPixels = IsVideo ? null : 268,
 			SourceAndRevisionReasonCulture = "en",
 			RevisionReason = "Seed upload",
 			CreatedByUserId = UserId,

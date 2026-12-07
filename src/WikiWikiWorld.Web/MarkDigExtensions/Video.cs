@@ -9,8 +9,11 @@ using Microsoft.EntityFrameworkCore;
 namespace WikiWikiWorld.Web.MarkdigExtensions;
 
 /// <summary>Embeds the current MP4 revision of a File article through an on-demand HTML video player.</summary>
-public sealed class VideoExtension : IMarkdownExtension
+/// <param name="ApprovedDomains">The site's live list of trusted external link domains for captions and credits.</param>
+public sealed class VideoExtension(IReadOnlyList<string>? ApprovedDomains = null) : IMarkdownExtension
 {
+	private readonly MarkdownPipeline CaptionPipeline = MediaCaptionRenderer.CreatePipeline(ApprovedDomains);
+
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{
@@ -22,7 +25,7 @@ public sealed class VideoExtension : IMarkdownExtension
 	{
 		if (Renderer is HtmlRenderer Html && !Html.ObjectRenderers.Contains<VideoRenderer>())
 		{
-			Html.ObjectRenderers.Add(new VideoRenderer());
+			Html.ObjectRenderers.Add(new VideoRenderer(CaptionPipeline));
 		}
 	}
 
@@ -60,14 +63,22 @@ public sealed class VideoExtension : IMarkdownExtension
 	/// <summary>Holds the authored fallback link and the video resolved for this render.</summary>
 	/// <param name="Parser">The parser that recognized the directive.</param>
 	/// <param name="Slug">The bare File article slug.</param>
-	/// <param name="Caption">The optional plain-text figure caption.</param>
-	private sealed class VideoBlock(BlockParser Parser, string Slug, string? Caption) : LeafBlock(Parser)
+	/// <param name="Caption">The optional figure caption Markdown.</param>
+	/// <param name="Credit">Optional attribution or rights information in Markdown.</param>
+	/// <param name="CaptionPosition">The requested position of the caption relative to the video.</param>
+	private sealed class VideoBlock(BlockParser Parser, string Slug, string? Caption, string? Credit, string? CaptionPosition) : LeafBlock(Parser)
 	{
 		/// <summary>Gets the database slug of the requested File article.</summary>
 		public string Slug { get; } = Slug;
 
-		/// <summary>Gets the optional description shown below the player.</summary>
+		/// <summary>Gets the optional description shown above or below the player.</summary>
 		public string? Caption { get; } = Caption;
+
+		/// <summary>Gets the optional attribution shown below the player.</summary>
+		public string? Credit { get; } = Credit;
+
+		/// <summary>Gets the authored caption position, if supplied.</summary>
+		public string? CaptionPosition { get; } = CaptionPosition;
 
 		/// <summary>Gets or sets the resolved title for the play control's accessible name.</summary>
 		public string? Title { get; set; }
@@ -105,18 +116,21 @@ public sealed class VideoExtension : IMarkdownExtension
 			string Slug = ArticleUrlHelper.NormalizeLookupSlug(Reference).Trim();
 			if (Slug.Length == 0 || ArticleUrlHelper.ContainsUrlBreakingCharacter(Slug)) return BlockState.None;
 
-			string? Caption = null;
-			if (Properties.Length > 1)
+			Dictionary<string, string> Options = new(StringComparer.OrdinalIgnoreCase);
+			foreach (string Property in Properties.AsSpan(1))
 			{
-				string Property = Properties[1].Trim();
 				int EqualsIndex = Property.IndexOf('=');
-				if (Properties.Length > 2 || EqualsIndex < 0
-					|| !Property.AsSpan(0, EqualsIndex).Trim().Equals("Caption", StringComparison.OrdinalIgnoreCase))
+				if (EqualsIndex < 0) return BlockState.None;
+				string Key = Property[..EqualsIndex].Trim();
+				if (!(Key.Equals("Caption", StringComparison.OrdinalIgnoreCase)
+					|| Key.Equals("Credit", StringComparison.OrdinalIgnoreCase)
+					|| Key.Equals("CaptionPosition", StringComparison.OrdinalIgnoreCase))
+					|| !Options.TryAdd(Key, Property[(EqualsIndex + 1)..].Trim()))
 					return BlockState.None;
-				Caption = Property[(EqualsIndex + 1)..].Trim();
 			}
 
-			Processor.NewBlocks.Push(new VideoBlock(this, Slug, Caption)
+			Processor.NewBlocks.Push(new VideoBlock(this, Slug, Options.GetValueOrDefault("Caption"),
+				Options.GetValueOrDefault("Credit"), Options.GetValueOrDefault("CaptionPosition"))
 			{
 				Column = Processor.Column,
 				Span = new SourceSpan(Processor.Start, Processor.Line.End)
@@ -126,7 +140,8 @@ public sealed class VideoExtension : IMarkdownExtension
 	}
 
 	/// <summary>Renders a playable poster with a direct link that works before scripts run.</summary>
-	private sealed class VideoRenderer : HtmlObjectRenderer<VideoBlock>
+	/// <param name="InlinePipeline">The shared restricted Markdown pipeline for captions and credits.</param>
+	private sealed class VideoRenderer(MarkdownPipeline InlinePipeline) : HtmlObjectRenderer<VideoBlock>
 	{
 		/// <inheritdoc/>
 		protected override void Write(HtmlRenderer Renderer, VideoBlock Block)
@@ -140,18 +155,22 @@ public sealed class VideoExtension : IMarkdownExtension
 			}
 
 			string Title = Block.Title ?? Block.Slug;
-			Renderer.Write("<figure class=\"video-embed\"><a class=\"video-embed__play\" href=\"").WriteEscape(VideoUrl)
+			bool CaptionOnTop = !string.IsNullOrWhiteSpace(Block.Caption) &&
+				string.Equals(Block.CaptionPosition, "top", StringComparison.OrdinalIgnoreCase);
+			Renderer.Write("<figure class=\"video-embed\">");
+			if (CaptionOnTop)
+			{
+				MediaCaptionRenderer.WriteAbove(Renderer, Block.Caption!, InlinePipeline, "video-embed");
+			}
+
+			Renderer.Write("<a class=\"video-embed__play\" href=\"").WriteEscape(VideoUrl)
 				.Write("\" aria-label=\"").WriteEscape(SharedResource.Format("Play {0}", Title)).Write("\">")
 				.Write("<img width=\"640\" height=\"360\" loading=\"lazy\" decoding=\"async\" alt=\"\" src=\"")
 				.WriteEscape(VideoUrl + VideoFileHelper.PosterSuffix)
 				.Write("\"><span class=\"video-embed__icon\" aria-hidden=\"true\"></span></a>");
-			Renderer.Write("<figcaption>");
-			if (!string.IsNullOrWhiteSpace(Block.Caption))
-			{
-				Renderer.WriteEscape(Block.Caption).Write(" ");
-			}
-			Renderer.Write("<a href=\"").WriteEscape(FileUrl).Write("\">")
-				.WriteEscape(SharedResource.Text("File details")).WriteLine("</a></figcaption></figure>");
+			MediaCaptionRenderer.WriteBelow(Renderer, CaptionOnTop ? null : Block.Caption, Block.Credit,
+				CaptionOnTop, InlinePipeline, "video-embed", FileUrl);
+			Renderer.WriteLine("</figure>");
 		}
 	}
 }

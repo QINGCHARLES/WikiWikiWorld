@@ -248,10 +248,18 @@ Renders an image from a current file article in the same site and culture. Writt
 Sign in, [create an article](/create:), and choose **File** as the article type. When video uploads are available on the site, the File editor accepts MP4 and shows the size limit. Use one H.264 video track, up to 4,096 pixels per side, with AAC audio if the clip has sound.
 
 ```markdown
-{{Video file:printing-press-demo |#| Caption=The press in operation}}
+{{Video file:printing-press-demo |#| Caption=The press in *operation* |#| Credit=© The Printing Museum}}
 ```
 
-Write the directive on its own line. The File article must be in the same site and culture. `Caption=` is optional plain text. The embed shows a thumbnail from the current revision's first decoded frame. The play control opens the source video inline with native controls, or opens the original video directly when JavaScript is disabled. File details links to the File article and its history. To replace the video and thumbnail in the embed, upload a new MP4 revision to the same File article.
+Write the directive on its own line. The File article must be in the same site and culture. Video figures use the same caption and credit formatting as image figures.
+
+| Property | Behavior |
+|---|---|
+| `Caption=` | Optional description. Supports inline Markdown such as emphasis and links. |
+| `CaptionPosition=` | `bottom` by default. Use `top` to place the caption above the video. |
+| `Credit=` | Optional attribution or copyright notice. Supports inline Markdown and stays below the video. |
+
+The embed shows a thumbnail from the current revision's first decoded frame. The play control opens the source video inline with native controls, or opens the original video directly when JavaScript is disabled. **File details** links to the File article and its history. To replace the video and thumbnail in the embed, upload a new MP4 revision to the same File article.
 
 ### `YouTube`
 

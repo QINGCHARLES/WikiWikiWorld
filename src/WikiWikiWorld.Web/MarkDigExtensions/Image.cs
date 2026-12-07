@@ -596,24 +596,6 @@ internal static class ImageRenderHelper
 
 	/// <summary>The <c>sizes</c> value for inline images and images as wide as the article column.</summary>
 	internal const string InlineSizes = "auto, (max-width: 40rem) 100vw, 40rem";
-
-	/// <summary>Renders short inline Markdown (emphasis and links) safely without wrapping in <c>&lt;p&gt;</c>.</summary>
-	/// <param name="Renderer">The outer HTML renderer.</param>
-	/// <param name="MarkdownText">The authored caption or credit text.</param>
-	/// <param name="InlinePipeline">The restricted inline Markdown pipeline.</param>
-	internal static void WriteInlineMarkdown(HtmlRenderer Renderer, string MarkdownText, MarkdownPipeline InlinePipeline)
-	{
-		string Normalized = MarkdownText.Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal).Trim();
-		MarkdownDocument Document = Markdown.Parse(Normalized, InlinePipeline);
-		if (Document.Count == 1 && Document[0] is ParagraphBlock Paragraph && Paragraph.Inline is not null)
-		{
-			Renderer.WriteChildren(Paragraph.Inline);
-		}
-		else
-		{
-			Renderer.WriteEscape(Normalized);
-		}
-	}
 }
 
 /// <summary>
@@ -631,9 +613,8 @@ public sealed class ImageBlockRenderer(MarkdownPipeline InlinePipeline) : HtmlOb
 		string Layout = ImageDirectiveParser.ResolveLayout(Block.Layout);
 		string? Size = ImageDirectiveParser.ResolveSize(Block.Size, Layout);
 		string Frame = ImageDirectiveParser.ResolveFrame(Block.Frame);
-		bool HasCaption = !string.IsNullOrWhiteSpace(Block.Caption);
-		bool HasCredit = !string.IsNullOrWhiteSpace(Block.Credit);
-		bool CaptionOnTop = HasCaption && ImageDirectiveParser.ResolveCaptionPosition(Block.CaptionPosition) == "top";
+		bool CaptionOnTop = !string.IsNullOrWhiteSpace(Block.Caption) &&
+			ImageDirectiveParser.ResolveCaptionPosition(Block.CaptionPosition) == "top";
 
 		Renderer.Write($"<figure class=\"article-image article-image--{Layout}");
 		if (Size is not null)
@@ -652,10 +633,7 @@ public sealed class ImageBlockRenderer(MarkdownPipeline InlinePipeline) : HtmlOb
 
 		if (CaptionOnTop)
 		{
-			Renderer.Write("<figcaption class=\"article-image__caption article-image__caption--top\">");
-			Renderer.Write("<span class=\"article-image__caption-text\">");
-			ImageRenderHelper.WriteInlineMarkdown(Renderer, Block.Caption!, InlinePipeline);
-			Renderer.Write("</span></figcaption>");
+			MediaCaptionRenderer.WriteAbove(Renderer, Block.Caption!, InlinePipeline, "article-image");
 		}
 
 		Renderer.Write("<div class=\"article-image__media\">");
@@ -669,32 +647,8 @@ public sealed class ImageBlockRenderer(MarkdownPipeline InlinePipeline) : HtmlOb
 		}
 		Renderer.Write("</div>");
 
-		if (CaptionOnTop)
-		{
-			if (HasCredit)
-			{
-				Renderer.Write("<div class=\"article-image__footer\"><span class=\"article-image__credit\">");
-				ImageRenderHelper.WriteInlineMarkdown(Renderer, Block.Credit!, InlinePipeline);
-				Renderer.Write("</span></div>");
-			}
-		}
-		else if (HasCaption || HasCredit)
-		{
-			Renderer.Write("<figcaption class=\"article-image__caption\">");
-			if (HasCaption)
-			{
-				Renderer.Write("<span class=\"article-image__caption-text\">");
-				ImageRenderHelper.WriteInlineMarkdown(Renderer, Block.Caption!, InlinePipeline);
-				Renderer.Write("</span>");
-			}
-			if (HasCredit)
-			{
-				Renderer.Write("<span class=\"article-image__credit\">");
-				ImageRenderHelper.WriteInlineMarkdown(Renderer, Block.Credit!, InlinePipeline);
-				Renderer.Write("</span>");
-			}
-			Renderer.Write("</figcaption>");
-		}
+		MediaCaptionRenderer.WriteBelow(Renderer, CaptionOnTop ? null : Block.Caption, Block.Credit,
+			CaptionOnTop, InlinePipeline, "article-image");
 
 		Renderer.WriteLine("</figure>");
 	}
@@ -735,6 +689,8 @@ public sealed class ImageInlineRenderer : HtmlObjectRenderer<ImageInline>
 /// <param name="ApprovedDomains">External domains covered by the site's approved-link policy for captions and credits.</param>
 public sealed class ImageExtension(IReadOnlyList<string>? ApprovedDomains = null) : IMarkdownExtension
 {
+	private readonly MarkdownPipeline CaptionPipeline = MediaCaptionRenderer.CreatePipeline(ApprovedDomains);
+
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{
@@ -761,13 +717,6 @@ public sealed class ImageExtension(IReadOnlyList<string>? ApprovedDomains = null
 		{
 			if (!HtmlRenderer.ObjectRenderers.Contains<ImageBlockRenderer>())
 			{
-				MarkdownPipeline CaptionPipeline = new MarkdownPipelineBuilder()
-					.UseEmphasisExtras()
-					.Use(new BareWwwTextExtension())
-					.Use(new MarkdownSafetyExtension())
-					.Use(new ApprovedNoFollowLinksExtension(ApprovedDomains ?? []))
-					.DisableHtml()
-					.Build();
 				HtmlRenderer.ObjectRenderers.Insert(0, new ImageBlockRenderer(CaptionPipeline));
 			}
 

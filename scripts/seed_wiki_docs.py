@@ -557,10 +557,16 @@ Saving an article shows a warning for an unknown property, an unsupported value,
 Place the directive on its own line in an article on the same site and in the same language as the File article.
 
 ```markdown
-{{Video file:printing-press-demo |#| Caption=The press in operation}}
+{{Video file:printing-press-demo |#| Caption=The press in *operation* |#| Credit=© The Printing Museum}}
 ```
 
-`Caption=` is optional plain text. Select the thumbnail to play the original file inline. With JavaScript disabled, the thumbnail opens the original file directly. **File details** opens the File article, where you can access the original and earlier revisions.
+The video uses the same caption and credit formatting as an [embedded image](/wiki:images).
+
+* **`Caption=`** adds a description. Use inline Markdown for emphasis or links.
+* **`CaptionPosition=top`** puts the caption above the video. The default is `bottom`.
+* **`Credit=`** adds a line for attribution or a copyright notice below the video. It also supports inline Markdown.
+
+Select the thumbnail to play the original file inline. With JavaScript disabled, the thumbnail opens the original file directly. **File details** opens the File article, where you can access the original and earlier revisions.
 
 To replace the video, edit its File article and upload the new MP4. The embed picks up the new revision and thumbnail automatically. For a video hosted on YouTube, use the [YouTube directive](/wiki:youtube).
 

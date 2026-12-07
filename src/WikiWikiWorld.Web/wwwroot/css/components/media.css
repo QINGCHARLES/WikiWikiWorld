@@ -361,7 +361,7 @@ a.youtube-link::before {
 	padding: var(--space-s);
 }
 
-.article-image__caption {
+:is(.article-image__caption, .video-embed__caption) {
 	margin-block-start: var(--space-2xs);
 	font-family: var(--font-family-san-serif);
 	font-size: 0.875rem;
@@ -369,21 +369,21 @@ a.youtube-link::before {
 	text-align: start;
 }
 
-.article-image__caption--top {
+:is(.article-image__caption--top, .video-embed__caption--top) {
 	margin-block: 0 var(--space-2xs);
 }
 
-.article-image__caption-text {
+:is(.article-image__caption-text, .video-embed__caption-text) {
 	display: block;
 	font-weight: 600;
 	color: var(--color-foreground);
 }
 
-.article-image__caption--top .article-image__caption-text {
+:is(.article-image__caption--top .article-image__caption-text, .video-embed__caption--top .video-embed__caption-text) {
 	font-weight: 400;
 }
 
-.article-image__caption--top .article-image__caption-text strong {
+:is(.article-image__caption--top .article-image__caption-text, .video-embed__caption--top .video-embed__caption-text) strong {
 	font-weight: 700;
 }
 
@@ -405,13 +405,13 @@ a.youtube-link::before {
 	color: var(--color-white);
 }
 
-.article-image__footer {
+:is(.article-image__footer, .video-embed__footer) {
 	margin-block-start: var(--space-2xs);
 	font-family: var(--font-family-san-serif);
 	text-align: start;
 }
 
-.article-image__credit {
+:is(.article-image__credit, .video-embed__credit, .video-embed__file) {
 	display: block;
 	font-size: 0.8rem;
 	font-weight: 400;
@@ -419,17 +419,20 @@ a.youtube-link::before {
 	color: var(--color-muted-soft);
 }
 
-.article-image__caption-text + .article-image__credit {
+:is(.article-image__caption-text + .article-image__credit,
+	.video-embed__caption-text + .video-embed__credit,
+	.video-embed__caption-text + .video-embed__file,
+	.video-embed__credit + .video-embed__file) {
 	margin-block-start: 0.25rem;
 }
 
-:is(.article-image__caption, .article-image__footer) a {
+:is(.article-image__caption, .article-image__footer, .video-embed__caption, .video-embed__footer) a {
 	text-decoration: underline;
 	text-underline-offset: 0.15rem;
 	transition: text-underline-offset 0.15s ease, color 0.15s ease;
 }
 
-:is(.article-image__caption, .article-image__footer) a:hover {
+:is(.article-image__caption, .article-image__footer, .video-embed__caption, .video-embed__footer) a:hover {
 	text-underline-offset: 0.08rem;
 	color: var(--color-hyperlinks);
 }
