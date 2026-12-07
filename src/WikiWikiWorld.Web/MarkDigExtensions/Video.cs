@@ -80,7 +80,7 @@ public sealed class VideoExtension(IReadOnlyList<string>? ApprovedDomains = null
 		/// <summary>Gets the authored caption position, if supplied.</summary>
 		public string? CaptionPosition { get; } = CaptionPosition;
 
-		/// <summary>Gets or sets the resolved title for the play control's accessible name.</summary>
+		/// <summary>Gets or sets the resolved File article title for the header and the play control's accessible name.</summary>
 		public string? Title { get; set; }
 
 		/// <summary>Gets or sets the revision URL to load after activation.</summary>
@@ -139,7 +139,7 @@ public sealed class VideoExtension(IReadOnlyList<string>? ApprovedDomains = null
 		}
 	}
 
-	/// <summary>Renders a playable poster with a direct link that works before scripts run.</summary>
+	/// <summary>Renders the File article header and a playable poster with direct links that work before scripts run.</summary>
 	/// <param name="InlinePipeline">The shared restricted Markdown pipeline for captions and credits.</param>
 	private sealed class VideoRenderer(MarkdownPipeline InlinePipeline) : HtmlObjectRenderer<VideoBlock>
 	{
@@ -163,13 +163,20 @@ public sealed class VideoExtension(IReadOnlyList<string>? ApprovedDomains = null
 				MediaCaptionRenderer.WriteAbove(Renderer, Block.Caption!, InlinePipeline, "video-embed");
 			}
 
+			Renderer.Write("<div class=\"video-embed__frame\"><div class=\"video-embed__header\">")
+				.Write("<span class=\"video-embed__title\" dir=\"auto\">").WriteEscape(Title).Write("</span>")
+				.Write("<a class=\"video-embed__file-link\" href=\"").WriteEscape(FileUrl).Write("\">")
+				.WriteEscape(SharedResource.Text("File info"))
+				.Write("<svg aria-hidden=\"true\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\">"
+					+ "<path d=\"M6 3h7v7M13 3L5 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\""
+					+ " stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a></div>");
 			Renderer.Write("<a class=\"video-embed__play\" href=\"").WriteEscape(VideoUrl)
 				.Write("\" aria-label=\"").WriteEscape(SharedResource.Format("Play {0}", Title)).Write("\">")
 				.Write("<img width=\"640\" height=\"360\" loading=\"lazy\" decoding=\"async\" alt=\"\" src=\"")
 				.WriteEscape(VideoUrl + VideoFileHelper.PosterSuffix)
-				.Write("\"><span class=\"video-embed__icon\" aria-hidden=\"true\"></span></a>");
+				.Write("\"><span class=\"video-embed__icon\" aria-hidden=\"true\"></span></a></div>");
 			MediaCaptionRenderer.WriteBelow(Renderer, CaptionOnTop ? null : Block.Caption, Block.Credit,
-				CaptionOnTop, InlinePipeline, "video-embed", FileUrl);
+				CaptionOnTop, InlinePipeline, "video-embed");
 			Renderer.WriteLine("</figure>");
 		}
 	}

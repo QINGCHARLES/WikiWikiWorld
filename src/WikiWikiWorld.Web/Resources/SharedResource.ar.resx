@@ -446,6 +446,7 @@
   <data name="file article" xml:space="preserve"><value>مقالة ملف</value></data>
   <data name="File details" xml:space="preserve"><value>تفاصيل الملف</value></data>
   <data name="File History" xml:space="preserve"><value>سجل الملف</value></data>
+  <data name="File info" xml:space="preserve"><value>معلومات الملف</value></data>
   <data name="File migration" xml:space="preserve"><value>ترحيل الملفات</value></data>
   <data name="File uploaded and article saved." xml:space="preserve"><value>رُفع الملف وحُفظ المقال.</value></data>
   <data name="FileHistory.VersionsRecorded|few" xml:space="preserve"><value>{0} نسخ مسجّلة لهذا الملف.</value></data>

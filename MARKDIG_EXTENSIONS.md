@@ -259,7 +259,7 @@ Write the directive on its own line. The File article must be in the same site a
 | `CaptionPosition=` | `bottom` by default. Use `top` to place the caption above the video. |
 | `Credit=` | Optional attribution or copyright notice. Supports inline Markdown and stays below the video. |
 
-The embed shows a thumbnail from the current revision's first decoded frame. The play control opens the source video inline with native controls, or opens the original video directly when JavaScript is disabled. **File details** opens the File article, where the video player appears with the shared details card and revision history. The card shows the format, size and any recorded source. **File History** lets readers preview earlier uploads. To replace the video and thumbnail in the embed, upload a new MP4 revision to the same File article.
+The embed shows a thumbnail from the current revision's first decoded frame. The play control opens the source video inline with native controls, or opens the original video directly when JavaScript is disabled. The player header shows the File article title and a **File info** link. It slides away during inline playback and returns when paused, when playback ends, or when the link receives keyboard focus. The File article shows the video, its format, size and any recorded source. **File History** lets readers preview earlier uploads. To replace the video and thumbnail in the embed, upload a new MP4 revision to the same File article.
 
 ### `YouTube`
 

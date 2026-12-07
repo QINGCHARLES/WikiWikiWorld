@@ -54,13 +54,15 @@
 
 	/**
 	 * Loads the original video in the poster's place and starts playback within the user gesture.
-	 * A media error restores the original link so it can be opened directly.
+	 * The header follows playback state. A media error restores the original link for direct access.
 	 */
 	function HandleVideoActivation(Event, VideoLink)
 	{
 		const Player = document.createElement("video");
 		if (!Player.canPlayType("video/mp4")) return;
 
+		const Frame = VideoLink.closest(".video-embed__frame");
+		const ShowHeader = () => Frame?.removeAttribute("data-playing");
 		Event.preventDefault();
 		Player.className = "video-embed__player";
 		Player.width = 640;
@@ -70,8 +72,12 @@
 		Player.tabIndex = 0;
 		Player.setAttribute("aria-label", VideoLink.getAttribute("aria-label"));
 		Player.poster = VideoLink.querySelector("img").src;
+		Player.addEventListener("play", () => Frame?.setAttribute("data-playing", "true"));
+		Player.addEventListener("pause", ShowHeader);
+		Player.addEventListener("ended", ShowHeader);
 		Player.addEventListener("error", () =>
 		{
+			ShowHeader();
 			VideoLink.dataset.inlineUnavailable = "true";
 			Player.replaceWith(VideoLink);
 			VideoLink.focus();

@@ -171,7 +171,7 @@ public sealed class ImageExtensionTests
 		Assert.Equal("Archive credit only.", Assert.Single(ThirdCaption.QuerySelectorAll("span.article-image__credit")).TextContent);
 	}
 
-	/// <summary>Checks that video figures use the media caption markup, link policy, and ordering.</summary>
+	/// <summary>Checks that video figures keep the File info link in the header and share the image caption link policy.</summary>
 	/// <param name="CaptionPosition">The caption position written in the Video directive.</param>
 	/// <param name="Top">Whether the caption is above the poster and the credit stays below.</param>
 	[Theory]
@@ -187,18 +187,41 @@ public sealed class ImageExtensionTests
 		using IDocument Document = new HtmlParser().ParseDocument(Html);
 		IElement Figure = Assert.Single(Document.QuerySelectorAll("figure.video-embed"));
 		IElement Caption = Assert.Single(Figure.Children, Element => Element.LocalName == "figcaption");
-		IElement Poster = Assert.Single(Figure.Children, Element => Element.ClassList.Contains("video-embed__play"));
+		IElement Frame = Assert.Single(Figure.Children, Element => Element.ClassList.Contains("video-embed__frame"));
+		IElement Header = Assert.Single(Frame.Children, Element => Element.ClassList.Contains("video-embed__header"));
+		IElement Poster = Assert.Single(Frame.Children, Element => Element.ClassList.Contains("video-embed__play"));
 		IElement Credit = Assert.Single(Figure.QuerySelectorAll(".video-embed__credit"));
-		IElement Details = Assert.Single(Figure.QuerySelectorAll(".video-embed__file"));
+		IElement FileInfo = Assert.Single(Header.QuerySelectorAll("a.video-embed__file-link"));
 
 		Assert.Same(Caption, Top ? Figure.FirstElementChild : Figure.LastElementChild);
-		Assert.Same(Top ? Poster.NextElementSibling : Caption, Credit.ParentElement);
-		Assert.Same(Details, Credit.NextElementSibling);
-		Assert.Equal("/file:rabbit-logo", Details.GetAttribute("href"));
+		Assert.Same(Top ? Frame.NextElementSibling : Caption, Credit.ParentElement);
+		Assert.Same(Header, Poster.PreviousElementSibling);
+		Assert.Null(Credit.NextElementSibling);
+		Assert.Equal("Rabbit Logo", Assert.Single(Header.QuerySelectorAll(".video-embed__title")).TextContent);
+		Assert.Equal("File info", FileInfo.TextContent);
+		Assert.Equal("/file:rabbit-logo", FileInfo.GetAttribute("href"));
+		Assert.EndsWith(".mp4", Poster.GetAttribute("href"), StringComparison.Ordinal);
 		Assert.Equal("The rabbit", Assert.Single(Caption.QuerySelectorAll("em")).TextContent);
 		Assert.Equal("noopener", Caption.QuerySelector("a[href='https://trusted.example']")?.GetAttribute("rel"));
 		Assert.Equal("nofollow noopener", Credit.QuerySelector("a[href='https://other.example']")?.GetAttribute("rel"));
 		Assert.DoesNotContain(Credit.QuerySelectorAll("a"), Link => Link.GetAttribute("href")?.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) == true);
+	}
+
+	/// <summary>Verifies that the header is present with or without a caption and does not create an empty caption.</summary>
+	/// <param name="Options">The optional caption property as authored in the Video directive.</param>
+	/// <param name="CaptionCount">The number of figure captions expected from those options.</param>
+	[Theory]
+	[InlineData("", 0)]
+	[InlineData(" |#| Caption=Caption only.", 1)]
+	public async Task VideoHeaderDoesNotDependOnCaptionOrCredit(string Options, int CaptionCount)
+	{
+		string Html = await RenderWithSampleFileAsync("{{Video file:rabbit-logo" + Options + "}}", SampleType: FileType.Video);
+		using IDocument Document = new HtmlParser().ParseDocument(Html);
+		IElement Figure = Assert.Single(Document.QuerySelectorAll("figure.video-embed"));
+		Assert.Equal(2, Figure.QuerySelectorAll("a").Length);
+		Assert.NotNull(Figure.QuerySelector(".video-embed__header > a[href='/file:rabbit-logo']"));
+		Assert.Equal(CaptionCount, Figure.QuerySelectorAll("figcaption").Length);
+		Assert.Empty(Figure.QuerySelectorAll(".video-embed__footer"));
 	}
 
 	/// <summary>

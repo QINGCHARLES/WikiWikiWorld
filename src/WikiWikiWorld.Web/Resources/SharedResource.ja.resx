@@ -406,6 +406,7 @@
   <data name="file article" xml:space="preserve"><value>ファイル記事</value></data>
   <data name="File details" xml:space="preserve"><value>ファイルの詳細</value></data>
   <data name="File History" xml:space="preserve"><value>ファイルの履歴</value></data>
+  <data name="File info" xml:space="preserve"><value>ファイル情報</value></data>
   <data name="File migration" xml:space="preserve"><value>ファイル移行</value></data>
   <data name="File uploaded and article saved." xml:space="preserve"><value>ファイルをアップロードし、記事を保存しました。</value></data>
   <data name="FileHistory.VersionsRecorded|other" xml:space="preserve"><value>このファイルには{0}件の版が記録されています。</value></data>

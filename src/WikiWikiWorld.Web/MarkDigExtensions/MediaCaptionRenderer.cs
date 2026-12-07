@@ -30,22 +30,21 @@ internal static class MediaCaptionRenderer
 		Renderer.Write("</figcaption>");
 	}
 
-	/// <summary>Writes remaining caption and attribution text below the media, followed by a separate details link when supplied.</summary>
+	/// <summary>Writes remaining editorial text below the media, using a footer if a caption already appears above.</summary>
 	/// <param name="Renderer">The outer HTML renderer.</param>
 	/// <param name="Caption">Caption Markdown, or null if there is no caption or it was already written above.</param>
 	/// <param name="Credit">Optional credit or rights statement in Markdown.</param>
 	/// <param name="CaptionAbove">Whether the figure already has a caption above its media.</param>
 	/// <param name="InlinePipeline">The restricted inline Markdown pipeline.</param>
 	/// <param name="CssClass">The media component's CSS class prefix.</param>
-	/// <param name="FileArticlePath">Optional site-relative File article URL.</param>
 	internal static void WriteBelow(HtmlRenderer Renderer, string? Caption, string? Credit, bool CaptionAbove,
-		MarkdownPipeline InlinePipeline, string CssClass, string? FileArticlePath = null)
+		MarkdownPipeline InlinePipeline, string CssClass)
 	{
 		bool HasCaption = !string.IsNullOrWhiteSpace(Caption);
 		bool HasCredit = !string.IsNullOrWhiteSpace(Credit);
-		if (!HasCaption && !HasCredit && FileArticlePath is null) return;
+		if (!HasCaption && !HasCredit) return;
 
-		bool IsFigureCaption = !CaptionAbove && (HasCaption || HasCredit);
+		bool IsFigureCaption = !CaptionAbove;
 		Renderer.Write(IsFigureCaption
 			? $"<figcaption class=\"{CssClass}__caption\">"
 			: $"<div class=\"{CssClass}__footer\">");
@@ -56,11 +55,6 @@ internal static class MediaCaptionRenderer
 		if (HasCredit)
 		{
 			WriteText(Renderer, Credit!, InlinePipeline, CssClass + "__credit");
-		}
-		if (FileArticlePath is not null)
-		{
-			Renderer.Write($"<a class=\"{CssClass}__file\" href=\"").WriteEscape(FileArticlePath).Write("\">")
-				.WriteEscape(SharedResource.Text("File details")).Write("</a>");
 		}
 		Renderer.Write(IsFigureCaption ? "</figcaption>" : "</div>");
 	}
