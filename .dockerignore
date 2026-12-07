@@ -1,0 +1,13 @@
+**
+!Directory.Build.props
+!src/
+!src/WikiWikiWorld.Data/
+!src/WikiWikiWorld.Data/**
+!src/WikiWikiWorld.Web/
+!src/WikiWikiWorld.Web/**
+!deploy/
+!deploy/Dockerfile
+**/bin/
+**/obj/
+**/data/
+**/appsettings.Development.json

@@ -11,8 +11,33 @@ public sealed class FileUploadStorageService(
 	WikiWikiWorldDbContext Context,
 	IOptions<FileStorageOptions> FileStorageOptions)
 {
+	private const string StagedPosterSuffix = ".poster";
+
+	/// <summary>Gets the configured video size limit for the editor and upload endpoints.</summary>
+	public int MaxVideoUploadSizeBytes => FileStorageOptions.Value.MaxVideoUploadSizeBytes;
+
+	/// <summary>Checks file type and size before allocating staging space.</summary>
+	/// <param name="UploadedFile">The file submitted through the editor or API.</param>
+	/// <param name="ValidationError">A message for an unsupported file.</param>
+	/// <returns>Whether this file can proceed to staging and media validation.</returns>
+	public bool CanStageUpload(IFormFile UploadedFile, out string ValidationError)
+	{
+		if (!VideoFileHelper.IsMp4(UploadedFile.FileName))
+		{
+			return ImageValidationHelper.IsValidImageFile(UploadedFile, out ValidationError);
+		}
+
+		ValidationError = string.Empty;
+		if (UploadedFile.Length <= 0)
+			ValidationError = "Choose a non-empty MP4 video.";
+		else if (UploadedFile.Length > MaxVideoUploadSizeBytes)
+			ValidationError = SharedResource.Format("Choose an MP4 video up to {0:N0} bytes.", MaxVideoUploadSizeBytes);
+
+		return ValidationError.Length == 0;
+	}
+
 	/// <summary>Writes recoverable bytes before a database transaction; removes a partial copy if staging fails.</summary>
-	/// <param name="UploadedFile">The image selected by the uploader.</param>
+	/// <param name="UploadedFile">The image or video selected by the uploader.</param>
 	/// <param name="SiteId">The site whose staging directory holds these bytes.</param>
 	/// <param name="CanonicalFileId">The identity shared by this file's revisions.</param>
 	/// <param name="CancellationToken">Cancels the copy before any revision is committed.</param>
@@ -33,6 +58,13 @@ public sealed class FileUploadStorageService(
 			{
 				await UploadedFile.CopyToAsync(Output, CancellationToken);
 			}
+			if (VideoFileHelper.IsMp4(OriginalFileName))
+			{
+				await VideoUploadProcessor.CreatePosterAsync(TemporaryFilePath,
+					TemporaryFilePath + StagedPosterSuffix, CancellationToken);
+				return new(StagingUploadId, CanonicalFileId, OriginalFileName, VideoFileHelper.ContentType,
+					UploadedFile.Length, TemporaryFilePath, 0, 0) { Type = FileType.Video };
+			}
 			// Dimensions are read after closing the exclusive writer; the staged extension itself is .tmp.
 			(int WidthPixels, int HeightPixels) = ImageDimensionReader.ReadDimensions(TemporaryFilePath, FileExtension);
 			return new(StagingUploadId, CanonicalFileId, OriginalFileName, UploadedFile.ContentType,
@@ -41,7 +73,7 @@ public sealed class FileUploadStorageService(
 		catch
 		{
 			// Staging has not returned, so no caller can have committed this newly generated identifier.
-			File.Delete(TemporaryFilePath);
+			DeleteStagedFile(TemporaryFilePath);
 			throw;
 		}
 	}
@@ -55,7 +87,7 @@ public sealed class FileUploadStorageService(
 	public void FinalizeStagedUpload(StagedFileUpload Upload, int SiteId, int RevisionId)
 	{
 		ArgumentNullException.ThrowIfNull(Upload);
-		MoveStagedFile(Upload.TemporaryFilePath, GetFinalFilePath(SiteId, Upload.CanonicalFileId, RevisionId, Upload.OriginalFileName));
+		MoveStagedUpload(Upload.TemporaryFilePath, GetFinalFilePath(SiteId, Upload.CanonicalFileId, RevisionId, Upload.OriginalFileName), Upload.Type);
 	}
 
 	/// <summary>Removes an abandoned upload only after checking that no committed revision, including a deleted one, claims it.</summary>
@@ -70,7 +102,7 @@ public sealed class FileUploadStorageService(
 			.AnyAsync(r => r.StagingUploadId == Upload.StagingUploadId, CancellationToken);
 		if (!IsCommitted)
 		{
-			File.Delete(Upload.TemporaryFilePath);
+			DeleteStagedFile(Upload.TemporaryFilePath);
 		}
 	}
 
@@ -166,7 +198,7 @@ public sealed class FileUploadStorageService(
 		if (Revision is null)
 		{
 			if (TemporaryFile.LastWriteTimeUtc > CutoffUtc) return (false, false);
-			TemporaryFile.Delete();
+			DeleteStagedFile(TemporaryFile.FullName);
 			return (false, true);
 		}
 		if (Revision.CanonicalFileId != CanonicalFileId || !Path.GetExtension(Revision.Filename).Equals(Extension, StringComparison.Ordinal))
@@ -187,8 +219,34 @@ public sealed class FileUploadStorageService(
 			Issues.Add(new(TemporaryFile.FullName, "Committed upload has no article association on this site; retained for reconciliation."));
 			return (false, false);
 		}
-		bool Finalized = MoveStagedFile(TemporaryFile.FullName, GetFinalFilePath(SiteId, CanonicalFileId, Revision.Id, Revision.Filename));
+		bool Finalized = MoveStagedUpload(TemporaryFile.FullName, GetFinalFilePath(SiteId, CanonicalFileId, Revision.Id, Revision.Filename), Revision.Type);
 		return (Finalized, false);
+	}
+
+	/// <summary>Publishes the video poster before its original so the original's staging claim remains recoverable after either move.</summary>
+	/// <param name="TemporaryFilePath">The original's staging path.</param>
+	/// <param name="FinalFilePath">The original's revision path.</param>
+	/// <param name="Type">The persisted upload type.</param>
+	/// <returns>Whether this call completed the original move.</returns>
+	private static bool MoveStagedUpload(string TemporaryFilePath, string FinalFilePath, FileType Type)
+	{
+		if (Type == FileType.Video)
+		{
+			if (File.Exists(TemporaryFilePath) && File.Exists(FinalFilePath))
+			{
+				throw new IOException("The original video already exists at the revision path.");
+			}
+			MoveStagedFile(TemporaryFilePath + StagedPosterSuffix, FinalFilePath + VideoFileHelper.PosterSuffix);
+		}
+		return MoveStagedFile(TemporaryFilePath, FinalFilePath);
+	}
+
+	/// <summary>Removes an unclaimed original and any generated poster.</summary>
+	/// <param name="TemporaryFilePath">The original's staging path.</param>
+	private static void DeleteStagedFile(string TemporaryFilePath)
+	{
+		File.Delete(TemporaryFilePath + StagedPosterSuffix);
+		File.Delete(TemporaryFilePath);
 	}
 
 	/// <summary>Moves once without replacement; a completed earlier move is accepted only when staging is absent.</summary>
@@ -245,7 +303,11 @@ public sealed class FileUploadStorageService(
 /// <param name="ImageWidthPixels">The detected width, or zero when unavailable.</param>
 /// <param name="ImageHeightPixels">The detected height, or zero when unavailable.</param>
 public sealed record class StagedFileUpload(Guid StagingUploadId, Guid CanonicalFileId, string OriginalFileName,
-	string ContentType, long FileSizeBytes, string TemporaryFilePath, int ImageWidthPixels, int ImageHeightPixels);
+	string ContentType, long FileSizeBytes, string TemporaryFilePath, int ImageWidthPixels, int ImageHeightPixels)
+{
+	/// <summary>Gets the validated media type to persist with the revision.</summary>
+	public FileType Type { get; init; } = FileType.Image2D;
+}
 
 /// <summary>Describes staging retained for operator reconciliation rather than guessed or discarded.</summary>
 /// <param name="TemporaryFilePath">The retained file's full path.</param>

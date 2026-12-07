@@ -42,8 +42,47 @@
 		if (ActivationLink instanceof HTMLAnchorElement)
 		{
 			HandleYouTubeActivation(Event, ActivationLink);
+			return;
+		}
+
+		const VideoLink = Event.target.closest("a.video-embed__play");
+		if (VideoLink instanceof HTMLAnchorElement && VideoLink.dataset.inlineUnavailable !== "true")
+		{
+			HandleVideoActivation(Event, VideoLink);
 		}
 	});
+
+	/**
+	 * Loads the original video in the poster's place and starts playback within the user gesture.
+	 * A media error restores the original link so it can be opened directly.
+	 */
+	function HandleVideoActivation(Event, VideoLink)
+	{
+		const Player = document.createElement("video");
+		if (!Player.canPlayType("video/mp4")) return;
+
+		Event.preventDefault();
+		Player.className = "video-embed__player";
+		Player.width = 640;
+		Player.height = 360;
+		Player.controls = true;
+		Player.playsInline = true;
+		Player.tabIndex = 0;
+		Player.setAttribute("aria-label", VideoLink.getAttribute("aria-label"));
+		Player.poster = VideoLink.querySelector("img").src;
+		Player.addEventListener("error", () =>
+		{
+			VideoLink.dataset.inlineUnavailable = "true";
+			Player.replaceWith(VideoLink);
+			VideoLink.focus();
+		}, { once: true });
+		Player.src = VideoLink.href;
+		VideoLink.replaceWith(Player);
+		Player.focus();
+		Player.play().catch(() => {
+			// Native controls let the reader retry if the browser blocks scripted playback.
+		});
+	}
 
 	/**
 	 * Clips each article citation list taller than CollapseCitationsFactor × the collapsed height and

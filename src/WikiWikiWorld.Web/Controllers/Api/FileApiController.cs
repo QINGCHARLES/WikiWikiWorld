@@ -28,10 +28,10 @@ public sealed class FileApiController(
 	FileUploadStorageService FileUploadStorageService) : ControllerBase
 {
 	/// <summary>
-	/// Uploads an image file as a new revision for the file article identified by the given slug.
+	/// Uploads an image or MP4 as a new revision for the file article identified by the given slug.
 	/// </summary>
 	/// <param name="UrlSlug">The URL slug of the article.</param>
-	/// <param name="File">The image file to upload.</param>
+	/// <param name="File">The replacement file, matching any current revision's media type.</param>
 	/// <param name="Source">The optional source of the file.</param>
 	/// <param name="RevisionReason">The optional reason for the revision.</param>
 	/// <param name="Culture">The culture of the source/revision reason (required if either is provided).</param>
@@ -70,7 +70,7 @@ public sealed class FileApiController(
 			return BadRequest("Culture is required when providing a Source or RevisionReason.");
 		}
 
-		if (!ImageValidationHelper.IsValidImageFile(File, out string ValidationError))
+		if (!FileUploadStorageService.CanStageUpload(File, out string ValidationError))
 		{
 			return BadRequest(ValidationError);
 		}
@@ -118,6 +118,10 @@ public sealed class FileApiController(
 
 				if (CurrentFile is not null)
 				{
+					if ((CurrentFile.Type == FileType.Video) != (StagedUpload.Type == FileType.Video))
+					{
+						throw new VideoUploadException("Replace the file with the same media type. Create a new File article for a different type.");
+					}
 					CurrentFile.IsCurrent = false;
 					Context.FileRevisions.Update(CurrentFile);
 				}
@@ -126,7 +130,7 @@ public sealed class FileApiController(
 				{
 					CanonicalFileId = CanonicalFileId,
 					StagingUploadId = StagedUpload.StagingUploadId,
-					Type = FileType.Image2D,
+					Type = StagedUpload.Type,
 					Filename = StagedUpload.OriginalFileName,
 					MimeType = StagedUpload.ContentType,
 					FileSizeBytes = StagedUpload.FileSizeBytes,
@@ -170,6 +174,11 @@ public sealed class FileApiController(
 
 			return Ok(Response);
 		}
+		catch (VideoUploadException Failure)
+		{
+			await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
+			return BadRequest(Failure.Message);
+		}
 		catch (Exception)
 		{
 			await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
@@ -183,9 +192,7 @@ public sealed class FileApiController(
 	/// <remarks>
 	/// Only the most recent (current) revision is returned; retrieving older
 	/// revisions is not supported yet. The <see cref="FileMetadataResponse.Url"/>
-	/// is populated only for image file types (<see cref="FileType.Image2D"/>);
-	/// it is <c>null</c> for video and audio files, which currently have no
-	/// servable URL.
+	/// is populated for image and MP4 revisions.
 	/// </remarks>
 	/// <param name="UrlSlug">The URL slug of the file article.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
@@ -200,7 +207,7 @@ public sealed class FileApiController(
 			return BadRequest("URL slug is required.");
 		}
 
-		ArticleRevisionsBySlugSpec Spec = new(UrlSlug, IsCurrent: true);
+		ArticleRevisionsBySlugSpec Spec = new(ArticleUrlHelper.NormalizeLookupSlug(UrlSlug), IsCurrent: true);
 		ArticleRevision? CurrentArticle = await Context.ArticleRevisions.WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 
 		if (CurrentArticle is null || CurrentArticle.Type != ArticleType.File || CurrentArticle.CanonicalFileId is null)
@@ -218,8 +225,8 @@ public sealed class FileApiController(
 			return NotFound("File not found.");
 		}
 
-		// Only image files have a servable URL today; videos/audio resolve to null.
 		string? Url = FileRevision.Type == FileType.Image2D
+			|| (FileRevision.Type == FileType.Video && VideoFileHelper.IsMp4(FileRevision.Filename))
 			? ImageUrlHelper.BuildImageUrl(CurrentArticle.SiteId, FileRevision.CanonicalFileId, FileRevision.Id, FileRevision.Filename)
 			: null;
 
@@ -262,9 +269,7 @@ public sealed record FileUploadResponse(Guid CanonicalFileId, string Filename, s
 /// <param name="ImageHeightPixels">The height of the image in pixels, if applicable.</param>
 /// <param name="DateCreated">The creation date.</param>
 /// <param name="Url">
-/// The site-relative URL to the file. Populated only for image file types
-/// (<see cref="FileType.Image2D"/>); <c>null</c> for video and audio, which
-/// currently have no servable URL.
+/// The site-relative URL for image and MP4 revisions. Other file types return <c>null</c>.
 /// </param>
 public sealed record FileMetadataResponse(
 	string Filename,

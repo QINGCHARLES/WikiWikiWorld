@@ -362,11 +362,13 @@ function EnhanceUpload(Root) {
 		const Name = File.name.toLowerCase();
 		const Type = File.type.toLowerCase() === "image/jpg" ? "image/jpeg" : File.type.toLowerCase();
 		const Extension = Name.slice(Name.lastIndexOf("."));
+		const IsVideo = Extension === ".mp4";
+		const Limit = Number(IsVideo ? Copy.maxVideoSize : Copy.maxSize);
 		let Error;
 		if (Files.length !== 1) Error = Copy.singleFile;
 		else if (!File.size) Error = Copy.emptyFile;
-		else if (File.size > Number(Copy.maxSize)) Error = Copy.tooLarge;
-		else if (!Accept.includes(Extension) || (Type && !Accept.includes(Type))) Error = Copy.invalidFile;
+		else if (!Accept.includes(Extension) || (!IsVideo && Type && !Accept.includes(Type))) Error = Copy.invalidFile;
+		else if (File.size > Limit) Error = IsVideo ? Copy.videoTooLarge : Copy.tooLarge;
 		if (Error) {
 			SetState("error", Error);
 			Browse.setAttribute("aria-invalid", "true");
@@ -381,6 +383,10 @@ function EnhanceUpload(Root) {
 		Details.textContent = Summary();
 		SetState("ready", Copy.ready);
 		Remove.focus({ preventScroll: true });
+		if (IsVideo) {
+			NoPreview.hidden = false;
+			return;
+		}
 		Preview.show(File, Origin).then(Result => {
 			if (Selected !== File) return;
 			Dimensions = Result;

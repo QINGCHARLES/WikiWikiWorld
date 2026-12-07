@@ -49,6 +49,37 @@ public sealed class FileUploadRecoveryTests : IDisposable
 		}
 	}
 
+	/// <summary>Recovers the exact MP4 when its revision already has the JPEG from an interrupted finalization.</summary>
+	[Fact]
+	public async Task RecoveryFinishesVideoAfterPosterMove()
+	{
+		Guid CanonicalFileId = Guid.NewGuid();
+		Guid StagingUploadId = Guid.NewGuid();
+		string StagingDirectory = Path.Combine(StorageRoot, "1", "images", "_staging", "v2");
+		Directory.CreateDirectory(StagingDirectory);
+		string StagedPath = Path.Combine(StagingDirectory, $"{CanonicalFileId:D}.{StagingUploadId:N}.mp4.tmp");
+		byte[] SourceBytes = [1, 2, 3];
+		byte[] PosterBytes = [4, 5, 6];
+		await File.WriteAllBytesAsync(StagedPath, SourceBytes);
+		StagedFileUpload Upload = new(StagingUploadId, CanonicalFileId, "clip.mp4", "video/mp4", SourceBytes.Length,
+			StagedPath, 0, 0) { Type = FileType.Video };
+		FileRevision Revision = await CommitAsync(Upload, IsCurrent: true);
+
+		using WikiWikiWorldDbContext Context = CreateContext();
+		FileUploadStorageService Storage = CreateStorage(Context);
+		string Destination = Storage.GetFinalFilePath(SiteId, CanonicalFileId, Revision.Id, Upload.OriginalFileName);
+		Directory.CreateDirectory(Path.GetDirectoryName(Destination)!);
+		string PosterDestination = Destination + ".poster.jpg";
+		await File.WriteAllBytesAsync(PosterDestination, PosterBytes);
+
+		FileUploadStartupMaintenanceResult Recovery = await Storage.FinalizeCommittedUploadsAndDeleteStaleTempFilesAsync(default);
+		Assert.Equal(1, Recovery.FinalizedCount);
+		Assert.Empty(Recovery.Issues);
+		Assert.False(File.Exists(StagedPath));
+		Assert.Equal(SourceBytes, await File.ReadAllBytesAsync(Destination));
+		Assert.Equal(PosterBytes, await File.ReadAllBytesAsync(PosterDestination));
+	}
+
 	/// <summary>Recovery must retain separate byte contents when a pending upload has already been superseded.</summary>
 	[Fact]
 	public async Task RecoveryFinalizesHistoricalAndCurrentUploads()
@@ -427,7 +458,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 	private FileRevision CreateRevision(StagedFileUpload Upload, bool IsCurrent) => new()
 	{
 		CanonicalFileId = Upload.CanonicalFileId, StagingUploadId = Upload.StagingUploadId, IsCurrent = IsCurrent, Filename = Upload.OriginalFileName,
-		MimeType = Upload.ContentType, FileSizeBytes = Upload.FileSizeBytes, Type = FileType.Image2D,
+		MimeType = Upload.ContentType, FileSizeBytes = Upload.FileSizeBytes, Type = Upload.Type,
 		RevisionReason = "Test upload", SourceAndRevisionReasonCulture = "en", CreatedByUserId = UserId, DateCreated = DateTimeOffset.UtcNow
 	};
 

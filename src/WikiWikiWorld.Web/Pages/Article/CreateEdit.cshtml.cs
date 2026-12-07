@@ -36,9 +36,8 @@ public sealed class CreateEditModel(
     InfoboxSchemaCatalog InfoboxSchemas)
     : BasePageModel(SiteResolverService)
 {
-    private static readonly HashSet<string> AllowedImageExtensions = ImageValidationHelper.AllowedImageExtensions;
-
-    private static readonly HashSet<string> AllowedMimeTypes = ImageValidationHelper.AllowedMimeTypes;
+    /// <summary>Gets the server's video upload limit for the file picker.</summary>
+    public int MaxVideoUploadSizeBytes => FileUploadStorageService.MaxVideoUploadSizeBytes;
 
     /// <summary>
     /// Gets or sets the requested or submitted slug, including a prefilled slug for a new user page.
@@ -391,7 +390,7 @@ public sealed class CreateEditModel(
 
         if (UploadedFile is not null && UploadedFile.Length > 0)
         {
-            if (!IsValidImageFile(UploadedFile, out string ValidationError))
+            if (!FileUploadStorageService.CanStageUpload(UploadedFile, out string ValidationError))
             {
                 ErrorMessage = ValidationError;
                 return Page();
@@ -402,7 +401,7 @@ public sealed class CreateEditModel(
                 StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(UploadedFile, SiteId, Guid.NewGuid(), CancellationToken);
                 CanonicalFileId = StagedUpload.CanonicalFileId;
             }
-            catch (Exception Ex)
+            catch (Exception Ex) when (Ex is not OperationCanceledException)
             {
                 await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
                 ErrorMessage = SharedResource.Format("Error uploading file: {0}", Ex.Message);
@@ -436,7 +435,7 @@ public sealed class CreateEditModel(
                     {
                         CanonicalFileId = CanonicalFileId.Value,
                         StagingUploadId = StagedUpload.StagingUploadId,
-                        Type = FileType.Image2D,
+                        Type = StagedUpload.Type,
                         Filename = StagedUpload.OriginalFileName,
                         MimeType = StagedUpload.ContentType,
                         FileSizeBytes = StagedUpload.FileSizeBytes,
@@ -568,7 +567,7 @@ public sealed class CreateEditModel(
             return Page();
         }
 
-        if (!IsValidImageFile(UploadedFile, out string ValidationError))
+        if (!FileUploadStorageService.CanStageUpload(UploadedFile, out string ValidationError))
         {
             ErrorMessage = ValidationError;
             await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
@@ -603,7 +602,7 @@ public sealed class CreateEditModel(
         {
             StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(UploadedFile, SiteId, TargetCanonicalFileId, CancellationToken);
         }
-        catch (Exception Ex)
+        catch (Exception Ex) when (Ex is not OperationCanceledException)
         {
             await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
             ErrorMessage = SharedResource.Format("Error uploading file: {0}", Ex.Message);
@@ -653,6 +652,10 @@ public sealed class CreateEditModel(
 
                 if (CurrentFile is not null)
                 {
+                    if ((CurrentFile.Type == FileType.Video) != (StagedUpload.Type == FileType.Video))
+                    {
+                        throw new VideoUploadException("Replace the file with the same media type. Create a new File article for a different type.");
+                    }
                     CurrentFile.IsCurrent = false;
                     Context.FileRevisions.Update(CurrentFile);
                 }
@@ -661,7 +664,7 @@ public sealed class CreateEditModel(
                 {
                     CanonicalFileId = TargetCanonicalFileId,
                     StagingUploadId = StagedUpload.StagingUploadId,
-                    Type = FileType.Image2D,
+                    Type = StagedUpload.Type,
                     Filename = StagedUpload.OriginalFileName,
                     MimeType = StagedUpload.ContentType,
                     FileSizeBytes = StagedUpload.FileSizeBytes,
@@ -792,14 +795,5 @@ public sealed class CreateEditModel(
         string? UserIdString = UserManager.GetUserId(User);
         return Guid.TryParse(UserIdString, out Guid ParsedId) ? ParsedId : null;
     }
-
-    /// <summary>
-    /// Validates that an uploaded file is a valid image.
-    /// </summary>
-    /// <param name="UploadedFile">The file to validate.</param>
-    /// <param name="ValidationError">The error message if validation fails.</param>
-    /// <returns>True if the file is a valid image; otherwise, false.</returns>
-    private static bool IsValidImageFile(IFormFile UploadedFile, out string ValidationError)
-        => ImageValidationHelper.IsValidImageFile(UploadedFile, out ValidationError);
 }
 

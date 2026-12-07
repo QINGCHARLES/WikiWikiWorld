@@ -147,6 +147,7 @@ public sealed class ArticleRenderer(
 		InfoboxExtension.Enrich(Document, InfoboxSchemas, SiteId, Culture);
 		await CategoryMembersExtension.EnrichAsync(Document, Context, Revision, SiteId, Culture, CategoryPage, CancellationToken);
 		await ImageExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
+		await VideoExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await HeaderImageExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await CoverGridExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await CoverCarouselExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);

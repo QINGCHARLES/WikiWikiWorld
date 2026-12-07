@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
@@ -144,6 +146,22 @@ Builder.Services.AddOptions<FileStorageOptions>()
 	.ValidateDataAnnotations()
 	.Validate(Options => !string.IsNullOrWhiteSpace(Options.SiteFilesPath), "Site files path is required.")
 	.ValidateOnStart();
+
+Builder.Services.AddOptions<FormOptions>()
+	.PostConfigure<IOptions<FileStorageOptions>>((Options, Storage) =>
+	{
+		Options.MultipartBodyLengthLimit = Math.Max(Options.MultipartBodyLengthLimit, Storage.Value.MaxVideoUploadSizeBytes);
+	});
+Builder.Services.AddOptions<KestrelServerOptions>()
+	.PostConfigure<IOptions<FileStorageOptions>>((Options, Storage) =>
+	{
+		// Keep room for the article text and multipart boundaries in addition to the video itself.
+		const long MultipartOverheadBytes = 1024 * 1024;
+		if (Options.Limits.MaxRequestBodySize is long CurrentLimitBytes)
+		{
+			Options.Limits.MaxRequestBodySize = Math.Max(CurrentLimitBytes, Storage.Value.MaxVideoUploadSizeBytes + MultipartOverheadBytes);
+		}
+	});
 
 string? ConnectionString = Builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -396,6 +414,7 @@ Builder.Services.AddControllers()
 Builder.Services.AddOpenApi(Options => Options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1);
 
 FileExtensionContentTypeProvider ContentTypeProvider = new();
+ContentTypeProvider.Mappings[".mp4"] = VideoFileHelper.ContentType;
 ContentTypeProvider.Mappings[".heic"] = "image/heic";
 ContentTypeProvider.Mappings[".avif"] = "image/avif";
 

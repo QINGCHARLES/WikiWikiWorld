@@ -307,6 +307,30 @@ else if (Model.DisplayedRevision is not null)
 
 	@if (Model.DisplayedRevision is not null)
 	{
+		@if (Model.FileVideoUrl is string VideoUrl)
+		{
+			<figure class="video-embed">
+				<video class="video-embed__player" controls playsinline preload="none" width="640" height="360"
+					   src="@VideoUrl" poster="@(VideoUrl + VideoFileHelper.PosterSuffix)" aria-label="@Model.PlainTextTitle"></video>
+				<figcaption>
+					<a href="@VideoUrl">@L["Open original video"]</a>
+					<span> · @FormatFileSize(Model.FileSizeBytes)</span>
+				</figcaption>
+			</figure>
+			@if (Model.HasPreviousFileRevisions)
+			{
+				<details>
+					<summary>@L["File History"]</summary>
+					<ul>
+						@foreach (FileRevisionHistoryItem Revision in Model.FileRevisionHistory)
+						{
+							<li><a href="@Revision.FileImageUrl">@Revision.Filename</a> · @UiFormat.Date(Revision.DateCreated, "g")</li>
+						}
+					</ul>
+				</details>
+			}
+		}
+
 		@if (!string.IsNullOrWhiteSpace(Model.FileImageUrl))
 		{
 			bool HasFileSize = Model.FileWidthPx > 0 && Model.FileHeightPx > 0;

@@ -20,18 +20,16 @@
         {
             "label": "🚀 Build & Push to GHCR",
             "type": "process",
-            "command": "dotnet",
+            "command": "docker",
             "args": [
-                "publish",
-                "/t:PublishContainer",
-                "-p:ContainerRegistry=ghcr.io",
-                "-p:ContainerRepository=qingcharles/wikiwikiworld",
-                "-p:ContainerImageTag=latest",
-                "-p:ContainerFamily=resolute-chiseled-extra",
-                "-p:ContainerRegistryUsername=qingcharles", 
-                "-p:ContainerRegistryPassword=",
-                "-c", "Release"
+                "buildx", "build",
+                "--platform", "linux/amd64",
+                "--file", "deploy/Dockerfile",
+                "--tag", "ghcr.io/qingcharles/wikiwikiworld:latest",
+                "--push",
+                "."
             ],
+            "options": { "cwd": "${workspaceFolder}" },
             "problemMatcher": "$msCompile",
             "group": {
                 "kind": "build",

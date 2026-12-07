@@ -17,4 +17,8 @@ public sealed class FileStorageOptions
 	/// </summary>
 	[Range(1, int.MaxValue)]
 	public int StaleTempFileAgeMinutes { get; set; } = 60;
+
+	/// <summary>Gets or sets the maximum size of an uploaded video, in bytes.</summary>
+	[Range(1, int.MaxValue)]
+	public int MaxVideoUploadSizeBytes { get; set; }
 }

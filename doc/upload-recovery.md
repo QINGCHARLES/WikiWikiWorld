@@ -12,6 +12,8 @@ sitefiles/{SiteId}/images/_staging/v2/{CanonicalFileId:D}.{StagingUploadId:N}{ex
 
 Every writer saves the same `StagingUploadId` on its new `FileRevision`, inside the transaction creating that revision. A partial unique index prevents two revisions from claiming the same non-null identifier, including deleted revisions. The identifier is internal metadata excluded from JSON and retained after finalization. Existing rows have a null identifier.
 
+For MP4 uploads, the server probes the staged file and generates a JPEG of its first decoded frame before that transaction. The staged JPEG appends `.poster` to the temporary filename. Finalization moves it first to `{RevisionId}.mp4.poster.jpg` beside the original. If a move is interrupted, the original staging path retains the claim until both files are published. Cleanup of unclaimed staging removes the companion poster as well.
+
 Only after commit are bytes moved into the established served layout:
 
 ```text

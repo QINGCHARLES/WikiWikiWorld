@@ -433,3 +433,51 @@ a.youtube-link::before {
 	text-underline-offset: 0.08rem;
 	color: var(--color-hyperlinks);
 }
+
+.video-embed__play,
+.video-embed__player {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 16 / 9;
+	background: #171717;
+	border-radius: .5rem;
+}
+
+.video-embed__play {
+	position: relative;
+}
+
+.video-embed__play > img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}
+
+.video-embed__icon {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	translate: -50% -50%;
+	display: grid;
+	place-items: center;
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 80%);
+}
+
+.video-embed__icon::after {
+	content: "";
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	background: white;
+	clip-path: polygon(24% 0, 100% 50%, 24% 100%);
+}
+
+.video-embed__play:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}

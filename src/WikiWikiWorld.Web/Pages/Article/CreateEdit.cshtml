@@ -137,13 +137,20 @@
 
 				<div class="form-group form-group-full" id="file-upload-section">
 					<label asp-for="UploadedFile" class="form-label" id="UploadedFileLabel">
-						<span class="label-text">@(Model.HasExistingFile ? L["Replace Image"] : L["Image"])</span>
+						<span class="label-text">@(Model.HasExistingFile ? L["Replace file"] : L["Image or video"])</span>
 					</label>
 					@if (!string.IsNullOrWhiteSpace(Model.ExistingFileImageUrl))
 					{
 						<div class="current-file-preview">
 							<a href="@Model.ExistingFileImageUrl" target="_blank" rel="noopener">
-								<img src="@Model.ExistingFileImageUrl" alt="@Model.Title" class="current-file-thumb" />
+								@if (Model.ExistingFileRevision?.Type == FileType.Video)
+								{
+									<img src="@(Model.ExistingFileImageUrl + VideoFileHelper.PosterSuffix)" alt="@Model.Title" class="current-file-thumb" />
+								}
+								else
+								{
+									<img src="@Model.ExistingFileImageUrl" alt="@Model.Title" class="current-file-thumb" />
+								}
 							</a>
 							<div class="current-file-info">
 								<p class="current-file-name"><strong>@L["Current File:"]</strong> @Model.ExistingFileRevision?.Filename</p>
@@ -178,7 +185,8 @@
 						rows="20"
 						placeholder="@L["Write your article content here using Markdown..."]"
 						required></textarea>
-					<span class="form-help">@HL["Use Markdown formatting for rich text. Embed a video with {0}.", new Microsoft.AspNetCore.Html.HtmlString("<code>{{YouTube VIDEO_URL |#| Title=Video title}}</code>")]</span>
+					<span class="form-help">@HL["Embed an uploaded video with {0}.", new Microsoft.AspNetCore.Html.HtmlString("<code>{{Video file:slug}}</code>")]</span>
+					<span class="form-help">@HL["Embed a YouTube video with {0}.", new Microsoft.AspNetCore.Html.HtmlString("<code>{{YouTube VIDEO_URL |#| Title=Video title}}</code>")]</span>
 					<span class="form-help">@HL["{0} (opens in a new tab).", new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<a href=\"/wiki:header-helper\" target=\"_blank\" rel=\"noopener\">").Append(L["Prepare a header image"].Value).AppendHtml("</a>")]</span>
 				</div>
 

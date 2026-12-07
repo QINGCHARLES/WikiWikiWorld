@@ -179,8 +179,8 @@ public class ArticleApiController(
     /// <param name="Type">The type of the article.</param>
     /// <param name="Text">The article text.</param>
     /// <param name="RevisionReason">The revision reason.</param>
-    /// <param name="Source">The optional image source.</param>
-    /// <param name="File">The optional image file.</param>
+    /// <param name="Source">The optional source of the uploaded file.</param>
+    /// <param name="File">An optional image or MP4 to attach to a File article.</param>
     /// <param name="CancellationToken">The cancellation token.</param>
     /// <returns>The result of the operation.</returns>
     [HttpPost("{UrlSlug}")]
@@ -258,7 +258,7 @@ public class ArticleApiController(
 
         if (Type == ArticleType.File && File is not null)
         {
-            if (!ImageValidationHelper.IsValidImageFile(File, out string ValidationError))
+            if (!FileUploadStorageService.CanStageUpload(File, out string ValidationError))
             {
                 return BadRequest(ValidationError);
             }
@@ -266,7 +266,14 @@ public class ArticleApiController(
             // Stage the upload under a recoverable temporary path. It is finalized only
             // after the database transaction commits (see below), so a crash never leaves
             // an orphaned final file with no committed revision.
-            StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(File, SiteId, Guid.NewGuid(), CancellationToken);
+            try
+            {
+                StagedUpload = await FileUploadStorageService.StageUploadedFileAsync(File, SiteId, Guid.NewGuid(), CancellationToken);
+            }
+            catch (VideoUploadException Failure)
+            {
+                return BadRequest(Failure.Message);
+            }
             CanonicalFileId = StagedUpload.CanonicalFileId;
         }
 
@@ -295,7 +302,7 @@ public class ArticleApiController(
                     {
                         CanonicalFileId = CanonicalFileId.Value,
                         StagingUploadId = StagedUpload.StagingUploadId,
-                        Type = FileType.Image2D,
+                        Type = StagedUpload.Type,
                         Filename = StagedUpload.OriginalFileName,
                         MimeType = StagedUpload.ContentType,
                         FileSizeBytes = StagedUpload.FileSizeBytes,
