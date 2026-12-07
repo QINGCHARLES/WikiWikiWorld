@@ -34,7 +34,13 @@ from local disk and Drive, leaving 30 local and 60 cloud `wiki_backup_*` archive
 Previous versions of the server scripts are kept on the box as
 `/home/deploy/{update,backup_wiki}.sh.bak-2026-08-29`.
 
-The two root-only actions from that pass are complete; a third, capping the journal, is still to do — see [§7](#7-actions-still-requiring-root).
+The two root-only actions from that pass are complete, and so is a third, capping the journal (2026-12-06) — see [§7](#7-actions-still-requiring-root).
+
+**2026-12-07** — backups shrunk to fit the disk. Uploaded covers grew each nightly archive
+from about 100 MB to about 1 GB in a week, and 28 local copies would have filled the disk.
+`backup_wiki.sh` is now versioned as [`deploy/backup_wiki.sh`](../deploy/backup_wiki.sh);
+see [§5](#retention-and-upload-failures-2026-12-07). The previous script is kept on the box as
+`/home/deploy/backup_wiki.sh.before-retention-7d-20261207`.
 
 ---
 
@@ -396,6 +402,43 @@ Previously the file copy was a whitelist of `sitefiles/1/profilepics` and
 first upload would have landed outside the backup silently. The script now copies the
 whole `sitefiles` tree.
 
+### Retention and upload failures (2026-12-07)
+
+The source is [`deploy/backup_wiki.sh`](../deploy/backup_wiki.sh); install it as
+`/home/deploy/backup_wiki.sh`, owned `deploy:deploy`, mode `750`.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Local retention | 7 days (was 28) | Each archive holds the whole `sitefiles` tree, about 1 GB by December 2026. 28 copies would not fit on the 38 GB disk, which also holds the live database. |
+| Drive retention | 60 days | Unchanged |
+| Drive upload pieces | `--drive-chunk-size 64M` (rclone default 8M) | About 12 requests per 1 GB archive instead of about 120 |
+
+**Shared Google quota.** `rclone.conf` has no `client_id`, so rclone uses its built-in
+Google client, whose per-minute request quota is shared with every other rclone user.
+When it runs out, Drive answers `Error 403: Quota exceeded … 'Requests per minute' …
+project_number:202264815644` (`rateLimitExceeded`). This hit on 2026-11-28 (a cleanup
+delete; retried fine), 2026-12-06 (all three attempts failed, so that archive never
+reached Drive) and 2026-12-07 (the second attempt succeeded). Giving rclone its own Google
+OAuth client is the lasting fix and is still to do.
+
+**When the upload fails** the script logs
+`UPLOAD FAILED <time>: <archive> is only on this server.`, still rotates the local
+archives so the disk cannot fill, skips the Drive cleanup so a run of failures never ages
+out the last good copies there, and exits with status 1. Check for failures with:
+
+```bash
+grep -E 'UPLOAD FAILED|WITH ERRORS' /home/deploy/wiki_backup.log
+```
+
+Applied 2026-12-07: the 21 local archives older than 7 days (2026-11-09 to 2026-11-29,
+2.1 GB) were checked present on Drive at the same byte size and then deleted, leaving 8
+local archives (4.1 GB) and 20 GB free.
+
+**Still growing.** The archive grows with `sitefiles` (9,068 of 9,393 files arrived from
+2026-11-29 to 2026-12-07). The planned next step is to take `sitefiles` out of the nightly
+archive and copy it incrementally to its own Drive folder with `rclone copy`, after rclone
+has its own client ID, because the first run uploads every file.
+
 ### Why the job runs as root
 
 `key.pem` is mode `600` owned by UID 1654 and `/etc/letsencrypt/archive` is root-only,
@@ -546,8 +589,9 @@ something; their absence is the pass condition.
 > `crontab -e` as `deploy` — see [§6](#full-rebuild).
 
 
-**3. Cap the systemd journal. Not done yet (2026-12-06).** `/var/log/journal` had no size
-limit and had reached 2.4 GB. Cap it at 300 MB and trim it to that now:
+**3. ~~Cap the systemd journal.~~ Done 2026-12-06.** `/var/log/journal` had no size
+limit and had reached 2.4 GB. It was capped at 300 MB and trimmed with the command below;
+afterwards it measured 307 MB. A rebuilt host needs the same command:
 
 ```bash
 sudo mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\nSystemMaxUse=300M\n' | sudo tee /etc/systemd/journald.conf.d/size.conf && sudo systemctl restart systemd-journald && sudo journalctl --vacuum-size=300M
