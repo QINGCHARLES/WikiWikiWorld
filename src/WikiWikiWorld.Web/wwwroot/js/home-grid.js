@@ -9,6 +9,7 @@
 // it loads. After the last batch everything shows, and without JavaScript the grid simply ends with a short row.
 const Results = document.getElementById("home-results");
 const Pills = document.querySelector(".home-category-list");
+const DownloadsToggle = document.querySelector(".home-downloads-toggle");
 
 /**
  * Keeps one grid's last row full. Shows every card, then, while another batch exists, hides the cards of the last row
@@ -57,13 +58,39 @@ function WatchResults() {
 	StopWatching = Grid ? WatchGrid(Grid) : null;
 }
 
-/** Marks the pill for the address as current; the "All" pill (href "/") when no category is selected. */
-function MarkCurrentPill(Url) {
+/** Reports whether an address has the "With downloads" filter turned on (?downloads=1 or true). */
+function IsDownloadsOnly(Url) {
+	const Value = Url.searchParams.get("downloads");
+	return Value === "1" || Value?.toLowerCase() === "true";
+}
+
+/** Builds the canonical root-relative filter address for a category slug and downloads toggle state. */
+function BuildFilterUrl(Category, DownloadsOnly) {
+	const Params = new URLSearchParams();
+	if (Category) Params.set("category", Category);
+	if (DownloadsOnly) Params.set("downloads", "1");
+	const Query = Params.toString();
+	return Query ? `/?${Query}` : "/";
+}
+
+/**
+ * Syncs the category pills and "With downloads" toggle with the active address, keeping both links'
+ * targets combinable so each filter preserves the other when clicked (and without JavaScript).
+ */
+function SyncFilterControls(Url) {
 	const Category = Url.searchParams.get("category");
+	const DownloadsOnly = IsDownloadsOnly(Url);
+
 	for (const Pill of Pills.querySelectorAll("a")) {
 		const PillCategory = new URL(Pill.href).searchParams.get("category");
 		if (PillCategory === Category) Pill.setAttribute("aria-current", "page");
 		else Pill.removeAttribute("aria-current");
+		Pill.setAttribute("href", BuildFilterUrl(PillCategory, DownloadsOnly));
+	}
+
+	if (DownloadsToggle) {
+		DownloadsToggle.setAttribute("aria-checked", DownloadsOnly ? "true" : "false");
+		DownloadsToggle.setAttribute("href", BuildFilterUrl(Category, !DownloadsOnly));
 	}
 }
 
@@ -101,7 +128,7 @@ async function ShowResults(Url) {
 		const NewResults = Page.getElementById("home-results");
 		if (!NewResults) throw new Error("No #home-results in the response");
 		Results.replaceChildren(...NewResults.childNodes);
-		MarkCurrentPill(Url);
+		SyncFilterControls(Url);
 		WatchResults();
 	} catch (Error) {
 		if (Error.name === "AbortError") return;
@@ -149,14 +176,32 @@ if (Results && Pills) {
 	WatchResults();
 	RevealCurrentPill();
 
+	/** Navigates the home filter in place when a pill or the downloads switch is activated. */
+	function ApplyFilterLink(Link) {
+		const Url = new URL(Link.href);
+		if (Url.href === location.href) return;
+		history.pushState({ HomeFilter: true }, "", Url);
+		ShowResults(Url);
+	}
+
 	Pills.addEventListener("click", Event => {
 		const Pill = Event.target.closest("a");
 		if (!Pill || Event.button !== 0 || Event.ctrlKey || Event.metaKey || Event.shiftKey || Event.altKey) return;
 		Event.preventDefault();
-		const Url = new URL(Pill.href);
-		if (Url.href === location.href) return;
-		history.pushState({ HomeFilter: true }, "", Url);
-		ShowResults(Url);
+		ApplyFilterLink(Pill);
+	});
+
+	DownloadsToggle?.addEventListener("click", Event => {
+		if (Event.button !== 0 || Event.ctrlKey || Event.metaKey || Event.shiftKey || Event.altKey) return;
+		Event.preventDefault();
+		ApplyFilterLink(DownloadsToggle);
+	});
+
+	// WAI-ARIA switches toggle on Space as well as Enter; links natively handle only Enter.
+	DownloadsToggle?.addEventListener("keydown", Event => {
+		if (Event.key !== " ") return;
+		Event.preventDefault();
+		ApplyFilterLink(DownloadsToggle);
 	});
 
 	window.addEventListener("popstate", () => ShowResults(new URL(location.href)));

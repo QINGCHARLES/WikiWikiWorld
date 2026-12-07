@@ -720,6 +720,7 @@
   <data name="No articles are currently listed in this category." xml:space="preserve"><value>لا توجد مقالات مدرجة في هذا التصنيف حاليًا.</value></data>
   <data name="No articles found for “{0}”." xml:space="preserve"><value>لا توجد مقالات لـ«{0}».</value></data>
   <data name="No articles with cover images found." xml:space="preserve"><value>لا توجد مقالات بصور أغلفة.</value></data>
+  <data name="No articles with downloads found yet." xml:space="preserve"><value>لم يُعثر على مقالات قابلة للتنزيل بعد.</value></data>
   <data name="No badges yet. The first arrives with the first edit." xml:space="preserve"><value>لا شارات بعد. تأتي الأولى مع أول تعديل.</value></data>
   <data name="No current article cites this download yet." xml:space="preserve"><value>لا توجد مقالة حالية تستشهد بهذا التنزيل بعد.</value></data>
   <data name="No discussion subjects yet. Be the first to start one." xml:space="preserve"><value>لا توجد مواضيع نقاش بعد. كن أول من يبدأ واحدًا.</value></data>
@@ -769,6 +770,7 @@
   <data name="NoteVisibility.PublicSuffix" xml:space="preserve"><value>. هذه قائمة عامة، ويمكن لأي شخص قراءة هذه الملاحظة.</value></data>
   <data name="Nothing in this stream. Yet." xml:space="preserve"><value>لا شيء في هذا السجل. حتى الآن.</value></data>
   <data name="Nothing in {0} has a cover or header image yet." xml:space="preserve"><value>لا يوجد في {0} بعد ما له غلاف أو صورة رأسية.</value></data>
+  <data name="Nothing in {0} has a download yet." xml:space="preserve"><value>لا يوجد في {0} شيء قابل للتنزيل بعد.</value></data>
   <data name="Nothing saved here in this language yet. Use the bookmark button on any article to add it to this list." xml:space="preserve"><value>لم يُحفظ شيء هنا بهذه اللغة بعد. استخدم زر الحفظ في أي مقالة لإضافتها إلى هذه القائمة.</value></data>
   <data name="Nothing to preview yet." xml:space="preserve"><value>لا شيء للمعاينة بعد.</value></data>
   <data name="Nothing yet. Edits and talk posts will appear here." xml:space="preserve"><value>لا شيء بعد. ستظهر التعديلات ومشاركات النقاش هنا.</value></data>
@@ -1332,6 +1334,7 @@
   <data name="Wiki Help" xml:space="preserve"><value>مساعدة الويكي</value></data>
   <data name="Wiki markup" xml:space="preserve"><value>ترميز الويكي</value></data>
   <data name="Wiki markup copied." xml:space="preserve"><value>نُسخ ترميز الويكي.</value></data>
+  <data name="With downloads" xml:space="preserve"><value>مع تنزيلات</value></data>
   <data name="Withdraw" xml:space="preserve"><value>سحب</value></data>
   <data name="Withdraw trust" xml:space="preserve"><value>سحب التوثيق</value></data>
   <data name="Withdrawn" xml:space="preserve"><value>مسحوب</value></data>

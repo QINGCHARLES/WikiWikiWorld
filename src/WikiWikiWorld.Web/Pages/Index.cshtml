@@ -23,10 +23,10 @@
 <nav class="home-categories" aria-label="@L["Categories"]">
 	<ul class="home-category-list" role="list">
 		@* Pills filter the grid below: a plain link (/?category=…) without JavaScript, swapped in place by home-grid.js. *@
-		<li><a href="/" aria-current="@(Model.SelectedCategory is null ? "page" : null)">@L["All"]</a></li>
+		<li><a href="@IndexModel.FilterUrl(null, Model.DownloadsOnly)" aria-current="@(Model.SelectedCategory is null ? "page" : null)">@L["All"]</a></li>
 		@foreach (HomeCategory Category in IndexModel.Categories)
 		{
-			<li><a href="@IndexModel.FilterUrl(Category.Slug)" aria-current="@(Category.Slug == Model.SelectedCategory ? "page" : null)">@L[Category.Title]</a></li>
+			<li><a href="@IndexModel.FilterUrl(Category.Slug, Model.DownloadsOnly)" aria-current="@(Category.Slug == Model.SelectedCategory ? "page" : null)">@L[Category.Title]</a></li>
 		}
 	</ul>
 	<details class="home-categories-toggle">
@@ -36,6 +36,15 @@
 			<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
 		</summary>
 	</details>
+	<div class="home-downloads-filter">
+		<a class="home-downloads-toggle"
+			href="@IndexModel.FilterUrl(Model.SelectedCategory, !Model.DownloadsOnly)"
+			role="switch"
+			aria-checked="@(Model.DownloadsOnly ? "true" : "false")">
+			<span class="home-downloads-track" aria-hidden="true"></span>
+			<span>@L["With downloads"]</span>
+		</a>
+	</div>
 </nav>
 
 <article>
@@ -49,7 +58,18 @@
 		else if (Model.SelectedCategory is string Selected)
 		{
 			string Label = IndexModel.Categories.FirstOrDefault(c => c.Slug == Selected) is { } Pill ? L[Pill.Title] : Selected;
-			<p>@HL["Nothing in {0} has a cover or header image yet.", UiFormat.Strong(Label)]</p>
+			if (Model.DownloadsOnly)
+			{
+				<p>@HL["Nothing in {0} has a download yet.", UiFormat.Strong(Label)]</p>
+			}
+			else
+			{
+				<p>@HL["Nothing in {0} has a cover or header image yet.", UiFormat.Strong(Label)]</p>
+			}
+		}
+		else if (Model.DownloadsOnly)
+		{
+			<p>@L["No articles with downloads found yet."]</p>
 		}
 		else
 		{

@@ -26,8 +26,10 @@ public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 	/// <param name="Take">The maximum number of candidate articles to retrieve.</param>
 	/// <param name="CategorySlug">When set, only articles whose current revision belongs to this category (slug without
 	/// the <c>category:</c> prefix); <see langword="null"/> for every article.</param>
+	/// <param name="DownloadsOnly">When <see langword="true"/>, restricts candidates to articles containing a
+	/// <c>{{DownloadsBox …}}</c> directive so the caller can verify active download records.</param>
 	public LatestArticlesWithCoverSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take,
-		string? CategorySlug = null)
+		string? CategorySlug = null, bool DownloadsOnly = false)
 	{
 		Query.AsNoTracking()
 			.Where(x => x.SiteId == SiteId
@@ -36,6 +38,11 @@ public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 				&& x.DateDeleted == null
 				&& x.Type == ArticleType.Article
 				&& x.Text.Contains("{{CoverCarousel"));
+
+		if (DownloadsOnly)
+		{
+			Query.Where(x => x.Text.Contains("{{DownloadsBox "));
+		}
 
 		if (CategorySlug is not null)
 		{

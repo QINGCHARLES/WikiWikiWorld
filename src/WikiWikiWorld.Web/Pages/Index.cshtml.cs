@@ -18,11 +18,12 @@ public sealed class IndexModel(
 	SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
-	/// Parses the existing publication directives for grid labels without rendering or enriching the articles.
+	/// Parses the existing publication and download directives for grid labels and filtering without rendering or enriching the articles.
 	/// </summary>
 	private static readonly MarkdownPipeline PublicationPipeline = new MarkdownPipelineBuilder()
 		.Use(new EyebrowExtension())
 		.Use(new InfoboxExtension())
+		.Use(new DownloadsBoxExtension([]))
 		.DisableHtml()
 		.Build();
 
@@ -96,7 +97,7 @@ public sealed class IndexModel(
 	public const int BatchSize = 100;
 
 	/// <summary>
-	/// Gets the query string ("before=…&amp;beforeid=…", led by "category=…&amp;" when filtered) that loads the next batch, or <see langword="null"/>
+	/// Gets the query string ("before=…&amp;beforeid=…", led by "category=…&amp;" and/or "downloads=1&amp;" when filtered) that loads the next batch, or <see langword="null"/>
 	/// when no older candidates remain.
 	/// </summary>
 	/// <remarks>
@@ -118,12 +119,38 @@ public sealed class IndexModel(
 	public string? SelectedCategory { get; private set; }
 
 	/// <summary>
-	/// Builds the home page address that shows the grid filtered to a category, or every article.
+	/// Gets a value indicating whether the home grid is filtered to articles with at least one active downloadable file
+	/// (from query <c>downloads=1</c>).
 	/// </summary>
-	/// <param name="CategorySlug">The category slug, or <see langword="null"/> for the unfiltered home page.</param>
-	/// <returns>A root-relative URL such as <c>/?category=fashion-beauty</c>, or <c>/</c>.</returns>
-	public static string FilterUrl(string? CategorySlug) =>
-		CategorySlug is null ? "/" : $"/?category={Uri.EscapeDataString(CategorySlug)}";
+	public bool DownloadsOnly { get; private set; }
+
+	/// <summary>
+	/// Builds the home page address for the given category and download filter state.
+	/// </summary>
+	/// <param name="CategorySlug">The category slug, or <see langword="null"/> for all categories.</param>
+	/// <param name="DownloadsOnly">Whether to restrict the grid to articles with active downloads.</param>
+	/// <returns>A root-relative URL such as <c>/?category=fashion-beauty&amp;downloads=1</c>, <c>/?downloads=1</c>, or <c>/</c>.</returns>
+	public static string FilterUrl(string? CategorySlug, bool DownloadsOnly = false)
+	{
+		if (CategorySlug is null)
+		{
+			return DownloadsOnly ? "/?downloads=1" : "/";
+		}
+
+		string EncodedCategory = Uri.EscapeDataString(CategorySlug);
+		return DownloadsOnly
+			? $"/?category={EncodedCategory}&downloads=1"
+			: $"/?category={EncodedCategory}";
+	}
+
+	/// <summary>
+	/// Reports whether a query-string flag enables the downloads filter (<c>1</c> or <c>true</c>, case-insensitive).
+	/// </summary>
+	/// <param name="Value">The raw query parameter value.</param>
+	/// <returns><see langword="true"/> when the value turns the filter on; otherwise <see langword="false"/>.</returns>
+	private static bool IsTruthyQueryFlag(string? Value) =>
+		string.Equals(Value?.Trim(), "1", StringComparison.Ordinal)
+		|| string.Equals(Value?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// Gets the structured data describing Magazedia and this language edition, for the newest batch of Magazedia's home
@@ -140,9 +167,10 @@ public sealed class IndexModel(
 	/// <param name="BeforeId">The revision ID of the last card already shown (query <c>beforeid</c>).</param>
 	/// <param name="Offset">A legacy offset from older no-script links; negative values are treated as 0.</param>
 	/// <param name="Category">The category slug to filter the grid to (query <c>category</c>), or <see langword="null"/>.</param>
+	/// <param name="Downloads">When <c>1</c> or <c>true</c> (query <c>downloads</c>), shows only articles with an active download.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The full page, or the <c>_HomeCoverItems</c> fragment for Datastar requests.</returns>
-	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, string? Category, CancellationToken CancellationToken)
+	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, string? Category, string? Downloads = null, CancellationToken CancellationToken = default)
 	{
 		Offset = Math.Max(0, Offset);
 		if (Before is not null && BeforeId <= 0)
@@ -150,6 +178,7 @@ public sealed class IndexModel(
 			Before = null;
 		}
 		SelectedCategory = string.IsNullOrWhiteSpace(Category) ? null : Category.Trim();
+		DownloadsOnly = IsTruthyQueryFlag(Downloads);
 		await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
 
 		Response.Headers.Vary = "Datastar-Request";
@@ -162,7 +191,7 @@ public sealed class IndexModel(
 
 		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
 		// A filtered grid repeats what the category's own page lists.
-		if (Before is not null || Offset > 0 || SelectedCategory is not null)
+		if (Before is not null || Offset > 0 || SelectedCategory is not null || DownloadsOnly)
 		{
 			AllowSearchEngineIndexingOfPage = false;
 		}
@@ -194,7 +223,7 @@ public sealed class IndexModel(
 	private async Task LoadBatchAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		// One extra candidate reveals whether another batch exists without a separate count query.
-		LatestArticlesWithCoverSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory);
+		LatestArticlesWithCoverSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory, DownloadsOnly);
 		var Articles = await Context.ArticleRevisions
 			.WithSpecification(LatestSpec)
 			.Select(x => new { x.Id, x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
@@ -207,6 +236,10 @@ public sealed class IndexModel(
 			string Timestamp = Last.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 			NextPageQuery = string.Create(CultureInfo.InvariantCulture,
 				$"before={Uri.EscapeDataString(Timestamp)}&beforeid={Last.Id}");
+			if (DownloadsOnly)
+			{
+				NextPageQuery = $"downloads=1&{NextPageQuery}";
+			}
 			if (SelectedCategory is not null)
 			{
 				NextPageQuery = $"category={Uri.EscapeDataString(SelectedCategory)}&{NextPageQuery}";
@@ -219,8 +252,9 @@ public sealed class IndexModel(
 		}
 
 		List<(string Title, string? DisplayTitle, string UrlSlug, DateTimeOffset DateCreated,
-			HomeCoverKind Kind, string? CoverSlug)> Candidates = [with(capacity: Articles.Count)];
+			HomeCoverKind Kind, string? CoverSlug, List<string> DownloadHashes)> Candidates = [with(capacity: Articles.Count)];
 		HashSet<string> ImageSlugs = [with(StringComparer.OrdinalIgnoreCase)];
+		HashSet<string> AllDownloadHashes = [with(StringComparer.Ordinal)];
 
 		foreach (var Article in Articles)
 		{
@@ -233,8 +267,33 @@ public sealed class IndexModel(
 				ImageSlugs.Add(NormalizedCoverSlug);
 			}
 
-			HomeCoverKind Kind = GetCoverKind(Article.Text, SiteId == 1 && !string.IsNullOrEmpty(NormalizedCoverSlug));
-			Candidates.Add((Article.Title, Article.DisplayTitle, Article.UrlSlug, Article.DateCreated, Kind, NormalizedCoverSlug));
+			(HomeCoverKind Kind, List<string> DownloadHashes) = ParseCoverMetadata(
+				Article.Text,
+				SiteId == 1 && !string.IsNullOrEmpty(NormalizedCoverSlug),
+				DownloadsOnly);
+			if (DownloadsOnly)
+			{
+				if (DownloadHashes.Count == 0)
+				{
+					continue;
+				}
+				foreach (string Hash in DownloadHashes)
+				{
+					AllDownloadHashes.Add(Hash);
+				}
+			}
+
+			Candidates.Add((Article.Title, Article.DisplayTitle, Article.UrlSlug, Article.DateCreated, Kind, NormalizedCoverSlug, DownloadHashes));
+		}
+
+		if (DownloadsOnly)
+		{
+			HashSet<string> ValidDownloadHashes = await LoadValidDownloadHashesAsync(AllDownloadHashes, CancellationToken);
+			Candidates.RemoveAll(c => !c.DownloadHashes.Any(ValidDownloadHashes.Contains));
+			if (Candidates.Count == 0)
+			{
+				return;
+			}
 		}
 
 		if (ImageSlugs.Count == 0)
@@ -291,33 +350,69 @@ public sealed class IndexModel(
 	}
 
 	/// <summary>
-	/// Classifies a grid entry using its eyebrow, then its publication infobox. A cover reference can
-	/// identify a legacy Magazedia issue that has neither.
+	/// Classifies a grid entry using its eyebrow and publication infobox, and optionally extracts its referenced
+	/// <c>{{DownloadsBox}}</c> file hashes in the same Markdown pass.
 	/// </summary>
 	/// <param name="Text">The article Markdown.</param>
 	/// <param name="HasLegacyIssueCover">Whether the Magazedia article references a cover.</param>
-	/// <returns>The grid entry's publication kind, or <see cref="HomeCoverKind.Article"/> for other subjects.</returns>
-	private static HomeCoverKind GetCoverKind(string Text, bool HasLegacyIssueCover)
+	/// <param name="ExtractDownloadHashes">Whether to collect lowercased download hashes from <c>{{DownloadsBox}}</c> directives.</param>
+	/// <returns>The entry's publication kind and any extracted download hashes.</returns>
+	private static (HomeCoverKind Kind, List<string> DownloadHashes) ParseCoverMetadata(
+		string Text,
+		bool HasLegacyIssueCover,
+		bool ExtractDownloadHashes)
 	{
 		MarkdownDocument Document = Markdown.Parse(Text, PublicationPipeline);
+		List<string> DownloadHashes = ExtractDownloadHashes
+			? [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.Hash.ToLowerInvariant()).Distinct(StringComparer.Ordinal)]
+			: [];
+
 		EyebrowBlock? Eyebrow = Document.Descendants<EyebrowBlock>().FirstOrDefault(x => !x.IsMalformed);
 		if (Eyebrow is not null)
 		{
-			return Eyebrow.Type switch
+			HomeCoverKind Kind = Eyebrow.Type switch
 			{
 				EyebrowType.Magazine or EyebrowType.Zine or EyebrowType.Journal or EyebrowType.Newsletter => HomeCoverKind.Publication,
 				EyebrowType Type when EyebrowExtension.IsPublicationIssue(Type) => HomeCoverKind.Issue,
 				_ => HomeCoverKind.Article
 			};
+			return (Kind, DownloadHashes);
 		}
 
 		foreach (InfoboxBlock Box in Document.OfType<InfoboxBlock>().Where(x => x.ClosingPosition >= 0))
 		{
-			if (string.Equals(Box.TypeName, InfoboxBlockParser.LegacyTypeName, StringComparison.OrdinalIgnoreCase)) return HomeCoverKind.Issue;
-			if (string.Equals(Box.TypeName, "Publication", StringComparison.OrdinalIgnoreCase)) return HomeCoverKind.Publication;
+			if (string.Equals(Box.TypeName, InfoboxBlockParser.LegacyTypeName, StringComparison.OrdinalIgnoreCase)) return (HomeCoverKind.Issue, DownloadHashes);
+			if (string.Equals(Box.TypeName, "Publication", StringComparison.OrdinalIgnoreCase)) return (HomeCoverKind.Publication, DownloadHashes);
 		}
 
-		return HasLegacyIssueCover ? HomeCoverKind.Issue : HomeCoverKind.Article;
+		return (HasLegacyIssueCover ? HomeCoverKind.Issue : HomeCoverKind.Article, DownloadHashes);
+	}
+
+	/// <summary>
+	/// Returns the subset of <paramref name="Hashes"/> that currently resolve to an active, non-rejected
+	/// <see cref="DownloadUrl"/> with an absolute HTTP or HTTPS address on the current site.
+	/// </summary>
+	/// <param name="Hashes">Lowercased SHA-256 hashes referenced by candidate articles.</param>
+	/// <param name="CancellationToken">A cancellation token.</param>
+	/// <returns>A set of hashes that have an available download.</returns>
+	private async Task<HashSet<string>> LoadValidDownloadHashesAsync(HashSet<string> Hashes, CancellationToken CancellationToken)
+	{
+		if (Hashes.Count == 0)
+		{
+			return [];
+		}
+
+		List<string> HashList = [.. Hashes];
+		var Records = await Context.DownloadUrls
+			.AsNoTracking()
+			.Where(d => d.SiteId == SiteId && HashList.Contains(d.HashSha256)
+				&& !Context.DownloadUrlStatuses.Any(s => s.Id == d.DownloadUrlStatusId && s.Status == DownloadsBoxExtension.RejectedStatus))
+			.Select(d => new { d.HashSha256, d.DownloadUrls })
+			.ToListAsync(CancellationToken);
+
+		return [with(StringComparer.Ordinal), .. Records
+			.Where(d => DownloadsBoxExtension.IsWebAddress(d.DownloadUrls))
+			.Select(d => d.HashSha256)];
 	}
 
 	/// <summary>

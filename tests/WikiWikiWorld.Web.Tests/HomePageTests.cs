@@ -151,7 +151,7 @@ public sealed class HomePageTests : IDisposable
 		await Context.SaveChangesAsync();
 
 		IndexModel Page = CreateHomePage("en.magazedia.test");
-		await Page.OnGetAsync(null, 0, 0, null, CancellationToken.None);
+		await Page.OnGetAsync(null, 0, 0, null, null, CancellationToken.None);
 
 		Assert.Collection(
 			Page.ArticlesWithCovers,
@@ -184,6 +184,172 @@ public sealed class HomePageTests : IDisposable
 				Assert.Equal(HomeCoverKind.Issue, Item.Kind);
 				Assert.Equal("Wired Issue 1", Item.TitleHtml);
 			});
+	}
+
+	/// <summary>
+	/// Verifies that the "With downloads" filter returns only articles whose <c>{{DownloadsBox}}</c> hash resolves
+	/// to an active, non-rejected download with an absolute HTTP(S) URL, combines cleanly with category filtering,
+	/// marks filtered views non-indexable, and generates lowercase query-string URLs.
+	/// </summary>
+	/// <returns>A task that completes when the SQLite queries and assertions finish.</returns>
+	[Fact]
+	public async Task HomePageDownloadsFilterSelectsOnlyActiveValidDownloadsAndCombinesWithCategory()
+	{
+		DateTimeOffset BaseTime = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+		string CoverUrl = SeedImageFile("cover-dl-test", "dl-cover.jpg");
+
+		DownloadUrlStatus ApprovedStatus = new() { Status = "VERIFIED" };
+		DownloadUrlStatus RejectedStatus = new() { Status = "REJECTED" };
+		Context.DownloadUrlStatuses.AddRange(ApprovedStatus, RejectedStatus);
+		await Context.SaveChangesAsync();
+
+		string ValidHashA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+		string ValidHashB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+		string RejectedHash = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+		string DeletedHash = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+		string NonHttpHash = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+		Context.DownloadUrls.AddRange(
+			new DownloadUrl
+			{
+				SiteId = 1,
+				HashSha256 = ValidHashA,
+				Filename = "valid-a.pdf",
+				OriginalFilename = "valid-a.pdf",
+				MimeType = "application/pdf",
+				FileSizeBytes = 2048,
+				DownloadUrls = "https://example.test/valid-a.pdf",
+				DownloadUrlStatusId = ApprovedStatus.Id,
+				UploadedByUserId = EditorId,
+				DateCreated = BaseTime
+			},
+			new DownloadUrl
+			{
+				SiteId = 1,
+				HashSha256 = ValidHashB,
+				Filename = "valid-b.pdf",
+				OriginalFilename = "valid-b.pdf",
+				MimeType = "application/pdf",
+				FileSizeBytes = 4096,
+				DownloadUrls = "https://example.test/valid-b.pdf",
+				DownloadUrlStatusId = ApprovedStatus.Id,
+				UploadedByUserId = EditorId,
+				DateCreated = BaseTime
+			},
+			new DownloadUrl
+			{
+				SiteId = 1,
+				HashSha256 = RejectedHash,
+				Filename = "rejected.pdf",
+				OriginalFilename = "rejected.pdf",
+				MimeType = "application/pdf",
+				FileSizeBytes = 1024,
+				DownloadUrls = "https://example.test/rejected.pdf",
+				DownloadUrlStatusId = RejectedStatus.Id,
+				UploadedByUserId = EditorId,
+				DateCreated = BaseTime
+			},
+			new DownloadUrl
+			{
+				SiteId = 1,
+				HashSha256 = DeletedHash,
+				Filename = "deleted.pdf",
+				OriginalFilename = "deleted.pdf",
+				MimeType = "application/pdf",
+				FileSizeBytes = 1024,
+				DownloadUrls = "https://example.test/deleted.pdf",
+				DownloadUrlStatusId = ApprovedStatus.Id,
+				UploadedByUserId = EditorId,
+				DateCreated = BaseTime,
+				DateDeleted = BaseTime
+			},
+			new DownloadUrl
+			{
+				SiteId = 1,
+				HashSha256 = NonHttpHash,
+				Filename = "bad-url.pdf",
+				OriginalFilename = "bad-url.pdf",
+				MimeType = "application/pdf",
+				FileSizeBytes = 1024,
+				DownloadUrls = "ftp://example.test/bad-url.pdf",
+				DownloadUrlStatusId = ApprovedStatus.Id,
+				UploadedByUserId = EditorId,
+				DateCreated = BaseTime
+			});
+
+		// Should be excluded when DownloadsOnly is true:
+		AddArticle(1, "en", "no-download", "No Download", "{{CoverCarousel CoverImage=file:cover-dl-test}}", BaseTime.AddMinutes(1));
+		AddArticle(1, "en", "placeholder-hash", "Placeholder Hash", "{{CoverCarousel CoverImage=file:cover-dl-test}}\n{{DownloadsBox Hash=fakeplaceholder}}", BaseTime.AddMinutes(2));
+		AddArticle(1, "en", "rejected-download", "Rejected Download", $"{{{{CoverCarousel CoverImage=file:cover-dl-test}}}}\n{{{{DownloadsBox {RejectedHash}}}}}", BaseTime.AddMinutes(3));
+		AddArticle(1, "en", "deleted-download", "Deleted Download", $"{{{{CoverCarousel CoverImage=file:cover-dl-test}}}}\n{{{{DownloadsBox {DeletedHash}}}}}", BaseTime.AddMinutes(4));
+		AddArticle(1, "en", "non-http-download", "Non Http Download", $"{{{{CoverCarousel CoverImage=file:cover-dl-test}}}}\n{{{{DownloadsBox {NonHttpHash}}}}}", BaseTime.AddMinutes(5));
+
+		// Should be included (mixed case hash in article text also resolves):
+		ArticleRevision TechIssue = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(),
+			SiteId = 1,
+			Culture = "en",
+			Title = "Byte Issue 1",
+			UrlSlug = "byte-issue-1",
+			Type = ArticleType.Article,
+			Text = $"{{{{CoverCarousel CoverImage=file:cover-dl-test}}}}\n{{{{DownloadsBox {ValidHashA.ToUpperInvariant()}}}}}",
+			IsCurrent = true,
+			RevisionReason = "Seeded",
+			CreatedByUserId = EditorId,
+			DateCreated = BaseTime.AddMinutes(6),
+			CategoryMemberships = [new ArticleCategoryMembership { CategorySlug = "computing" }]
+		};
+		ArticleRevision FoodIssue = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(),
+			SiteId = 1,
+			Culture = "en",
+			Title = "Fine Cooking 1",
+			UrlSlug = "fine-cooking-1",
+			Type = ArticleType.Article,
+			Text = $"{{{{CoverCarousel CoverImage=file:cover-dl-test}}}}\n{{{{DownloadsBox {ValidHashB}}}}}",
+			IsCurrent = true,
+			RevisionReason = "Seeded",
+			CreatedByUserId = EditorId,
+			DateCreated = BaseTime.AddMinutes(7),
+			CategoryMemberships = [new ArticleCategoryMembership { CategorySlug = "food-drink" }]
+		};
+		Context.ArticleRevisions.AddRange(TechIssue, FoodIssue);
+		await Context.SaveChangesAsync();
+
+		// 1. Downloads-only across all categories:
+		IndexModel AllDownloadsPage = CreateHomePage("en.magazedia.test");
+		await AllDownloadsPage.OnGetAsync(null, 0, 0, null, "1", CancellationToken.None);
+
+		Assert.True(AllDownloadsPage.DownloadsOnly);
+		Assert.False(AllDownloadsPage.AllowSearchEngineIndexingOfPage);
+		Assert.Collection(
+			AllDownloadsPage.ArticlesWithCovers,
+			Item =>
+			{
+				Assert.Equal("fine-cooking-1", Item.UrlSlug);
+				Assert.Equal(CoverUrl, Item.ImageUrl);
+			},
+			Item =>
+			{
+				Assert.Equal("byte-issue-1", Item.UrlSlug);
+				Assert.Equal(CoverUrl, Item.ImageUrl);
+			});
+
+		// 2. Downloads-only combined with category filter:
+		IndexModel ComputingDownloadsPage = CreateHomePage("en.magazedia.test");
+		await ComputingDownloadsPage.OnGetAsync(null, 0, 0, "computing", "true", CancellationToken.None);
+
+		Assert.True(ComputingDownloadsPage.DownloadsOnly);
+		Assert.Equal("computing", ComputingDownloadsPage.SelectedCategory);
+		Assert.Single(ComputingDownloadsPage.ArticlesWithCovers, Item => Item.UrlSlug == "byte-issue-1");
+
+		// 3. Canonical lowercase FilterUrl generation:
+		Assert.Equal("/", IndexModel.FilterUrl(null, false));
+		Assert.Equal("/?downloads=1", IndexModel.FilterUrl(null, true));
+		Assert.Equal("/?category=computing", IndexModel.FilterUrl("computing", false));
+		Assert.Equal("/?category=computing&downloads=1", IndexModel.FilterUrl("computing", true));
 	}
 
 	/// <summary>
