@@ -195,7 +195,9 @@ CREATE TABLE DownloadUrls (
     UploadedByUserId TEXT NOT NULL,
     DateCreated TEXT NOT NULL,
     DateModified TEXT NULL,
-    DateDeleted TEXT NULL
+    DateDeleted TEXT NULL,
+    DateLinkChecked TEXT NULL,
+    DateLinkOnline TEXT NULL CONSTRAINT CK_DownloadUrls_LinkCheck CHECK (DateLinkOnline IS NULL OR (DateLinkChecked IS NOT NULL AND DateLinkOnline <= DateLinkChecked))
 );
 
 CREATE INDEX IX_DownloadUrls_SiteId_HashSha256 ON DownloadUrls (SiteId, HashSha256);

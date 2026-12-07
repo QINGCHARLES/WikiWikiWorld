@@ -367,7 +367,8 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 
 	/// <summary>
 	/// Changes a record's details. The hash never changes, because articles cite it; <c>FilenameChanged</c> and
-	/// <c>NeedsRedeployment</c> are left as they are.
+	/// <c>NeedsRedeployment</c> are left as they are. A new address clears <c>DateLinkChecked</c> and
+	/// <c>DateLinkOnline</c>, which described the old one.
 	/// </summary>
 	/// <param name="Id">The record identifier.</param>
 	/// <param name="Input">The entered values; its hash is ignored.</param>
@@ -388,7 +389,10 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 			.Where(d => d.Id == Id)
 			.ExecuteUpdateAsync(Set =>
 			{
-				Set.SetProperty(d => d.Filename, Filename)
+				// SET expressions read the row's old values, so these compare the stored address before it is replaced.
+				Set.SetProperty(d => d.DateLinkChecked, d => d.DownloadUrls == Address ? d.DateLinkChecked : null)
+					.SetProperty(d => d.DateLinkOnline, d => d.DownloadUrls == Address ? d.DateLinkOnline : null)
+					.SetProperty(d => d.Filename, Filename)
 					.SetProperty(d => d.OriginalFilename, OriginalFilename)
 					.SetProperty(d => d.MimeType, MimeType)
 					.SetProperty(d => d.FileSizeBytes, Input.FileSizeBytes)
@@ -406,6 +410,31 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		return Changed == 1
 			? new DownloadChanged(Id, Filename)
 			: new DownloadRefused(SharedResource.Text("That download no longer exists."));
+	}
+
+	/// <summary>
+	/// Records the result of checking a record's address with its host, now: <c>DateLinkChecked</c> moves every time, and
+	/// <c>DateLinkOnline</c> moves only when the file was found online. A check is not an edit, so <c>DateModified</c> is
+	/// left alone. Deleted records can be checked too.
+	/// </summary>
+	/// <param name="Id">The record identifier.</param>
+	/// <param name="Online">Whether the host reported the file online.</param>
+	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <returns>The checked record, or why it was refused.</returns>
+	public async Task<DownloadOutcome> RecordLinkCheckAsync(long Id, bool Online, CancellationToken CancellationToken)
+	{
+		DownloadUrl? Record = await Context.DownloadUrls.AsNoTracking().IgnoreQueryFilters([WikiWikiWorldDbContext.SoftDeleteFilter])
+			.FirstOrDefaultAsync(d => d.Id == Id, CancellationToken);
+		if (Record is null) return new DownloadRefused(SharedResource.Text("That download no longer exists."));
+		DateTimeOffset Now = DateTimeOffset.UtcNow;
+		await Context.DownloadUrls.IgnoreQueryFilters([WikiWikiWorldDbContext.SoftDeleteFilter]).Where(d => d.Id == Id)
+			.ExecuteUpdateAsync(Set =>
+			{
+				Set.SetProperty(d => d.DateLinkChecked, Now);
+				if (Online)
+					Set.SetProperty(d => d.DateLinkOnline, Now);
+			}, CancellationToken);
+		return new DownloadChanged(Id, Record.Filename);
 	}
 
 	/// <summary>Deletes a record: its box shows "not available" from the next page rendered. It can be restored.</summary>

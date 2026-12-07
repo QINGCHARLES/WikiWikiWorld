@@ -104,4 +104,17 @@ public sealed record DownloadUrl
     /// Gets the date and time when this download URL was deleted, if applicable.
     /// </summary>
     public DateTimeOffset? DateDeleted { get; init; }
+
+    /// <summary>
+    /// Gets when a link check last asked the host about <see cref="DownloadUrls"/>, whatever it found; <see langword="null"/>
+    /// when the address has never been checked. Cleared when the address changes.
+    /// </summary>
+    public DateTimeOffset? DateLinkChecked { get; init; }
+
+    /// <summary>
+    /// Gets when a link check last found <see cref="DownloadUrls"/> online; <see langword="null"/> when no check has.
+    /// Equal to <see cref="DateLinkChecked"/> when the last check passed, earlier when the file has gone offline since.
+    /// Never later than <see cref="DateLinkChecked"/> (<c>CK_DownloadUrls_LinkCheck</c>). Cleared when the address changes.
+    /// </summary>
+    public DateTimeOffset? DateLinkOnline { get; init; }
 }

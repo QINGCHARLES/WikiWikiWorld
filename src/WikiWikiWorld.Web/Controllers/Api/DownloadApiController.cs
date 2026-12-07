@@ -170,6 +170,32 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 	}
 
 	/// <summary>
+	/// Records that a link checker just asked the host about the record's address. The server stamps the time, so
+	/// <c>DateLinkChecked</c> moves on every check and <c>DateLinkOnline</c> only when the file was online.
+	/// </summary>
+	/// <param name="Id">The record identifier.</param>
+	/// <param name="Input">What the host reported.</param>
+	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <returns>200 with the record; 404 when there is no such record.</returns>
+	[HttpPost("{Id:long}/link-check")]
+	[Consumes("application/json")]
+	[ProducesResponseType<DownloadApiRecord>(StatusCodes.Status200OK)]
+	[ProducesResponseType(StatusCodes.Status400BadRequest)]
+	[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+	[ProducesResponseType(StatusCodes.Status403Forbidden)]
+	[ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+	public async Task<IActionResult> RecordLinkCheckAsync(long Id, DownloadLinkCheckInput Input, CancellationToken CancellationToken)
+	{
+		UseEnglishMessages();
+		return await Downloads.RecordLinkCheckAsync(Id, Input.Online, CancellationToken) switch
+		{
+			DownloadChanged Changed => Ok(await ReadAsync(Changed.Id, CancellationToken)),
+			DownloadRefused => NotFound("That download does not exist."),
+			null => throw new InvalidOperationException("RecordLinkCheckAsync returned no outcome.")
+		};
+	}
+
+	/// <summary>
 	/// Finds the account a request names as uploader. A leading <c>@</c> is ignored, and deleted accounts do not count.
 	/// </summary>
 	/// <param name="UserName">The username sent, if any.</param>
@@ -217,6 +243,8 @@ public sealed class DownloadApiController(SiteResolverService SiteResolverServic
 			DateCreated = Record.DateCreated,
 			DateModified = Record.DateModified,
 			DateDeleted = Record.DateDeleted,
+			DateLinkChecked = Record.DateLinkChecked,
+			DateLinkOnline = Record.DateLinkOnline,
 			UsedBy = [.. UsedBy.Select(Usage => new DownloadApiUsage(Usage.Culture, Usage.UrlSlug, Usage.Title))]
 		};
 	}
@@ -230,6 +258,13 @@ public sealed record DownloadApiInput : DownloadInput
 	/// out; on update, the uploader is left unchanged.
 	/// </summary>
 	public string? UploadedByUserName { get; init; }
+}
+
+/// <summary>The body of <c>POST api/downloads/{id}/link-check</c>: what the file's host reported.</summary>
+public sealed record DownloadLinkCheckInput
+{
+	/// <summary>Gets whether the host reported the file online and downloadable.</summary>
+	public required bool Online { get; init; }
 }
 
 /// <summary>A download record as the API returns it.</summary>
@@ -285,6 +320,15 @@ public sealed record DownloadApiRecord
 
 	/// <summary>Gets when the record was deleted, if it is.</summary>
 	public DateTimeOffset? DateDeleted { get; init; }
+
+	/// <summary>Gets when a link check last asked the host about the address, whatever it found; <see langword="null"/> when never.</summary>
+	public DateTimeOffset? DateLinkChecked { get; init; }
+
+	/// <summary>
+	/// Gets when a link check last found the file online; <see langword="null"/> when none has. Earlier than
+	/// <see cref="DateLinkChecked"/> means the file has been offline since.
+	/// </summary>
+	public DateTimeOffset? DateLinkOnline { get; init; }
 
 	/// <summary>Gets the current articles, in any language, whose boxes cite this hash.</summary>
 	public required IReadOnlyList<DownloadApiUsage> UsedBy { get; init; }

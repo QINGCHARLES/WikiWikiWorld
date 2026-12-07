@@ -15,6 +15,12 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	public const string SoftDeleteFilter = nameof(SoftDeleteFilter);
 
 	/// <summary>
+	/// The body of <c>CK_DownloadUrls_LinkCheck</c>, as in <c>Create.sql</c>: a download's link is never seen online without
+	/// a check, nor later than its last check.
+	/// </summary>
+	public const string LinkCheckConstraintSql = "DateLinkOnline IS NULL OR (DateLinkChecked IS NOT NULL AND DateLinkOnline <= DateLinkChecked)";
+
+	/// <summary>
 	/// Filter name for multi-tenant site filtering.
 	/// </summary>
 	public const string SiteFilter = nameof(SiteFilter);
@@ -258,6 +264,9 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasIndex(e => new { e.SiteId, e.HashSha256 }, "UX_DownloadUrls_SiteId_HashSha256_Active")
 				.IsUnique()
 				.HasFilter("DateDeleted IS NULL");
+			// A link is only ever seen online by a check, so it cannot be seen online later than it was last checked.
+			// Both are UTC text in one format, so the text comparison orders them correctly.
+			b.ToTable(t => t.HasCheckConstraint("CK_DownloadUrls_LinkCheck", LinkCheckConstraintSql));
 		});
 
 		// The lookup tables are singular in the schema (Create.sql), unlike their DbSet names.

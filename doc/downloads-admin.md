@@ -49,6 +49,23 @@ English message, and an unknown id is 404. JSON property names are PascalCase.
 | `PUT api/downloads/{id}` | Replaces the record's details with the body, and fields left out are cleared, except `UploadedByUserName`: send it to change "Provided by", or leave it out to keep the uploader. A different `HashSha256` is refused. |
 | `DELETE api/downloads/{id}` | Deletes the record, as the admin page does. |
 | `POST api/downloads/{id}/restore` | Restores a deleted record. |
+| `POST api/downloads/{id}/link-check` | Records a link check, with the body `{"Online": true}` or `{"Online": false}`. The server stamps the time. |
+
+**Link checks.** Each record has two dates, both returned by the calls above. Neither is ever sent in a create or
+update body.
+
+| `DateLinkChecked` | `DateLinkOnline` | Meaning |
+| --- | --- | --- |
+| null | null | Never checked. |
+| set | null | Checked, but never found online. |
+| set | same as checked | Online at the last check. |
+| set | earlier than checked | Offline now; last seen online at `DateLinkOnline`. |
+
+A check moves `DateLinkChecked` every time and `DateLinkOnline` only when the file is online, and leaves `DateModified`
+alone. A `PUT` that changes the address clears both, since they described the old address. `CK_DownloadUrls_LinkCheck`
+keeps `DateLinkOnline` from being set without `DateLinkChecked` or later than it. NitroFlare's public `getFileInfo`
+(file IDs only, at most 100 per call) reports whether a file is online; it removes files with no views or downloads for
+90 days.
 
 **A file whose hash changed** (a different copy of the issue) is a new record:
 
@@ -85,6 +102,22 @@ the backstop for concurrent saves. Apply with the [maintenance runner](database-
 The precheck refuses when the index already exists or two active records share a site and hash; investigate duplicates
 rather than bypassing it. The change is additive: older builds are unaffected, and rollback needs no schema change.
 `Create.sql` and the EF model include the index.
+
+### Link-check dates
+
+`DateLinkChecked` and `DateLinkOnline` are nullable UTC text columns, with `CK_DownloadUrls_LinkCheck` on the second.
+Apply the change with the [maintenance runner](database-maintenance.md) **before** deploying a build that reads them,
+because that build selects both columns:
+
+```bash
+/home/deploy/db-maintenance/db-update.sh production /opt/wiki/data/app.db \
+  /home/deploy/db-maintenance/<folder>/AddDownloadUrlsLinkCheck.sql \
+  /home/deploy/db-maintenance/<folder>/VerifyDownloadUrlsLinkCheck.sql \
+  /home/deploy/db-maintenance/<folder>/CheckDownloadUrlsLinkCheckBefore.sql
+```
+
+The precheck refuses when either column already exists. The change is additive, so the running build and a rollback
+are unaffected; `Create.sql` and the EF model include both columns and the constraint.
 
 The model also maps `CopyrightStatus` and `DownloadUrlStatus` to their singular table names. Before this release EF
 would have queried `CopyrightStatuses` and `DownloadUrlStatuses`, which do not exist; nothing read them until now.
