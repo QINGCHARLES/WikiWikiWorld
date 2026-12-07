@@ -317,7 +317,6 @@ else if (Model.DisplayedRevision is not null)
 				? $"{File.Codec} ({File.MimeType})"
 				: File.Codec ?? File.MimeType ?? string.Empty;
 			string SizeText = FormatFileSize(File.FileSizeBytes);
-			string PlateCaption = HasDimensions ? $"{DimensionsText} · {SizeText}" : SizeText;
 
 			<section id="file-info-panel" aria-label="@L["File details"]">
 				<div class="file-stage">
@@ -344,18 +343,19 @@ else if (Model.DisplayedRevision is not null)
 								</a>
 							}
 						</figure>
-						<div class="file-plate-bar">
-							<span class="file-plate-caption">@PlateCaption</span>
-							@if (!File.IsVideo)
-							{
+						@if (!File.IsVideo)
+						{
+							string PlateCaption = HasDimensions ? $"{DimensionsText} · {SizeText}" : SizeText;
+							<div class="file-plate-bar">
+								<span class="file-plate-caption">@PlateCaption</span>
 								<div class="file-matte-toggle" role="group" aria-label="@L["Preview backdrop"]" hidden>
 									<button type="button" data-file-matte="mat" aria-pressed="true">@L["Mat"]</button>
 									<button type="button" data-file-matte="light" aria-pressed="false">@L["Light"]</button>
 									<button type="button" data-file-matte="dark" aria-pressed="false">@L["Dark"]</button>
 									<button type="button" data-file-matte="checker" aria-pressed="false">@L["Checker"]</button>
 								</div>
-							}
-						</div>
+							</div>
+						}
 					</div>
 
 					<div class="file-details-card" role="region" aria-labelledby="file-details-heading">
