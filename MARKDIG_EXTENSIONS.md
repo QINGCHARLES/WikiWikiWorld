@@ -11,7 +11,7 @@ WikiWikiWorld has two Markdown pipelines:
 | Full article | Article revisions and article-derived metadata | CommonMark, all custom WikiWikiWorld extensions, and Markdig's advanced extensions except media links |
 | User content | Short discussions, private messages and notes | CommonMark, automatic links, extra emphasis, extended lists, pipe tables, and hard line breaks |
 
-Raw HTML is disabled in both pipelines. An author-written `<script>`, `<iframe>`, or other HTML element is displayed as text rather than executed. The full article pipeline also removes Markdig's built-in media-link extension; use `{{YouTube ...}}` for videos.
+Raw HTML is disabled in both pipelines. An author-written `<script>`, `<iframe>`, or other HTML element is displayed as text rather than executed. The full article pipeline removes Markdig's built-in media-link extension. Use `{{Video file:slug}}` for an uploaded clip or `{{YouTube ...}}` for a YouTube video.
 
 Both pipelines apply `MarkdownSafetyExtension` to parsed destinations, including nested custom footnotes and infobox facts. Ordinary links allow relative/internal URLs, HTTP, HTTPS, FTP, `mailto:` and `tel:`. Images allow relative/internal URLs and HTTP/HTTPS. Unsupported schemes (including `javascript:`, `data:` and `file:`) and control characters clear the destination while preserving visible text or image alt text. Citation URLs have their own narrower HTTP/HTTPS-only policy below.
 
@@ -242,6 +242,16 @@ Renders an image from a current file article in the same site and culture. Writt
 - Emits `width` and `height` attributes when known on the file revision, along with `loading="lazy" decoding="async"`.
 - An unresolved article, missing canonical file, or missing file revision renders the site's `missing-image.png` fallback.
 - Unknown property names, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Size` combined with `full`/`breakout`/`max`, and `CaptionPosition=top` without `Caption` produce save warnings (see [Save warnings](#save-warnings)).
+
+### `Video`
+
+Sign in, [create an article](/create:), and choose **File** as the article type. When video uploads are available on the site, the File editor accepts MP4 and shows the size limit. Use one H.264 video track, up to 4,096 pixels per side, with AAC audio if the clip has sound.
+
+```markdown
+{{Video file:printing-press-demo |#| Caption=The press in operation}}
+```
+
+Write the directive on its own line. The File article must be in the same site and culture. `Caption=` is optional plain text. The embed shows a thumbnail from the current revision's first decoded frame. The play control opens the source video inline with native controls, or opens the original video directly when JavaScript is disabled. File details links to the File article and its history. To replace the video and thumbnail in the embed, upload a new MP4 revision to the same File article.
 
 ### `YouTube`
 

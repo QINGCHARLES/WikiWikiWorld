@@ -125,7 +125,8 @@ Always check the result against the printed page before saving.
 ## Wiki Tools
 
 * [Header Image Helper](/wiki:header-helper) — Prepares a hero image for an article header.
-* [Upload Tool](/wiki:upload) — Contribute images or point editors to a publication scan. Sign-in required.
+* [Create a File article](/create:) — Choose **File** as the article type to upload media. Sign-in required.
+* [Submit a Publication](/wiki:upload) — Send editors a download link for a publication scan. Sign-in required.
 * [Trusted Domains](/wiki:trusted-domains) — View trusted link domains or propose a new one. Sign-in required.
 * [API Reference](/wiki:api-docs/) — Explore the endpoints for working with the wiki programmatically.
 
@@ -166,6 +167,7 @@ Directives placed near the top of an article to define page metadata and heading
 Directives that embed interactive or rich media into article content:
 
 * [**Embedded Images** `{{Image}}`](/wiki:images) — Embeds file articles with placement, width, size, and frame options, plus alt text, captions, and credits.
+* [**Uploaded Video** `{{Video}}`](/wiki:video) — MP4 upload requirements and inline playback from a File article.
 * [**YouTube Video Player** `{{YouTube}}`](/wiki:youtube) — Privacy-preserving click-to-load responsive video player.
 * [**YouTube Link** `{{YouTubeLink}}`](/wiki:youtube#linking-to-youtube-in-text) — Names a YouTube video, channel or handle in running text.
 * [**Downloads Box** `{{DownloadsBox}}`](/wiki:downloads) — Digital issue download card with file size and SHA-256 hash lookup.
@@ -395,7 +397,7 @@ Other values are ignored and the default applies.
 * **Prefix Handling:** The `file:` prefix is optional and is stripped during database lookup.
 * **Site and Culture Matching:** The file article must exist in the same site and culture as the current article.
 * **First Resolved Image Wins:** The first valid, resolved header image becomes the page hero. If the referenced file cannot be found, no hero image is rendered.
-* **Uploads:** To upload a new image to use as a header, visit the [Media Uploader](/wiki:upload).
+* **Uploads** — [Create an article](/create:) and choose **File** as the article type to upload a new header image.
 
 ## Choosing a header image
 
@@ -484,6 +486,8 @@ Use `|#|` to separate the display label from the outbound link.
 
 The file article must be on the same site and in the same language as the article that uses it.
 
+To upload an image, [create an article](/create:) and choose **File** as the article type. For MP4 files, see the [uploaded video guide](/wiki:video).
+
 ## Syntax
 
 ```markdown
@@ -534,10 +538,40 @@ Saving an article shows a warning for an unknown property, an unsupported value,
 *Return to the [Formatting Guide](/wiki:formatting).*"""
     },
     {
+        "slug": "wiki:video",
+        "title": "Wiki: Video Directive",
+        "display_title": "Wiki: Video Directive",
+        "text": """The `{{Video}}` directive embeds an MP4 from a File article.
+
+> [!NOTE]
+> When video uploads are available on your site, the File editor lists MP4 among the accepted formats and shows the video size limit.
+
+## Upload a video
+
+1. Sign in, [create an article](/create:), and choose **File** as the article type.
+2. Choose an MP4 with one H.264 video track and AAC audio if the clip has sound. Each side can be up to 4,096 pixels. The File editor shows the site's size limit.
+3. Save the File article and copy its `file:slug` from the page address. The server generates a thumbnail from the first decoded frame.
+
+## Embed the video
+
+Place the directive on its own line in an article on the same site and in the same language as the File article.
+
+```markdown
+{{Video file:printing-press-demo |#| Caption=The press in operation}}
+```
+
+`Caption=` is optional plain text. Select the thumbnail to play the original file inline. With JavaScript disabled, the thumbnail opens the original file directly. **File details** opens the File article, where you can access the original and earlier revisions.
+
+To replace the video, edit its File article and upload the new MP4. The embed picks up the new revision and thumbnail automatically. For a video hosted on YouTube, use the [YouTube directive](/wiki:youtube).
+
+---
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
         "slug": "wiki:youtube",
         "title": "Wiki: YouTube Directive",
         "display_title": "Wiki: YouTube Directive",
-        "text": """The `{{YouTube}}` directive embeds a responsive, privacy-preserving video player.
+        "text": """The `{{YouTube}}` directive embeds a responsive, privacy-preserving player for a YouTube video. For a local MP4, see the [uploaded video guide](/wiki:video).
 
 ## Syntax
 
