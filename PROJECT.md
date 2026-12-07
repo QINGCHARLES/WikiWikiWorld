@@ -115,7 +115,7 @@
 
 ## Search
 
-- `Services/ArticleSearchService.cs` serves the `/Search` page and the header typeahead (`/Search?handler=suggestions&q=`, partial `Pages/Shared/_SearchSuggestions.cshtml`, keyboard behaviour in `js/search-dropdown.js`, styles in `css/layout/header.css`). Title matches rank exact, prefix, word start, then substring; within a rank articles precede categories, files and info pages, then shorter titles. Body matches follow (typeahead: 3+ characters, only when the query appears in visible prose). User pages are excluded. `/api/search` is unchanged and unranked.
+- `Services/ArticleSearchService.cs` serves the `/Search` page and the header typeahead (`/Search?handler=suggestions&q=`, partial `Pages/Shared/_SearchSuggestions.cshtml`, keyboard behaviour in `js/search-dropdown.js`, styles in `css/layout/header.css`). Title matches rank exact, prefix, numbered issue, word start, then substring; within a rank articles precede redirects, categories, files and info pages, then shorter titles. A publication and complete issue number (such as `Cinefex 127` or `Cinefex #127`) match the stored `Publication - № N`, `Publication - Issue N` or `Publication - Issue #N` title segment. Body matches follow (typeahead: 3+ characters, only when the query appears in visible prose). User pages are excluded. `/api/search` is unchanged and unranked.
 - Matching is SQLite `LIKE` with escaped `%`, `_` and `\`; case-insensitivity covers ASCII letters only. No search index exists; at the current size a scan is fast. FTS5 is the upgrade path if search becomes slow.
 - Without JavaScript the header form submits to `/Search?q=`. The typeahead fetches through Datastar (180 ms debounce, superseded requests cancelled, no retries).
 

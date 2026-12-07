@@ -1,0 +1,143 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Data;
+using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Services;
+using Xunit;
+
+namespace WikiWikiWorld.Web.Tests;
+
+/// <summary>
+/// Verifies shared title matching and the separate snippet rules against the SQLite provider.
+/// </summary>
+public sealed class ArticleSearchTests : IDisposable
+{
+	private readonly SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
+	private readonly WikiWikiWorldDbContext Context;
+	private readonly Guid EditorId = Guid.NewGuid();
+
+	/// <summary>
+	/// Creates an isolated database with an editor who owns the seeded article revisions.
+	/// </summary>
+	public ArticleSearchTests()
+	{
+		Connection.Open();
+		Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
+		Context.Database.EnsureCreated();
+		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
+		Context.SaveChanges();
+	}
+
+	/// <inheritdoc/>
+	public void Dispose()
+	{
+		Context.Dispose();
+		Connection.Dispose();
+	}
+
+	/// <summary>
+	/// Verifies issue shorthand identifies the same title in both search surfaces, with a whole-number match and
+	/// a single result even when the article body contains the query.
+	/// </summary>
+	/// <param name="Query">A reader's spelling of the publication and issue number.</param>
+	/// <returns>A task that completes when both result sets have been checked.</returns>
+	[Theory]
+	[InlineData("cinefex 127")]
+	[InlineData("Cinefex #127")]
+	[InlineData("Cinefex No. 127")]
+	[InlineData("Cinefex № 127")]
+	[InlineData("Cinefex - № 127")]
+	public async Task NumberedIssueMatchesOnceInBothSearchSurfaces(string Query)
+	{
+		AddArticle("cinefex-127", "Cinefex - № 127 - October 2011", "Body text. {{Citation title=Cinefex № 127}}");
+		AddArticle("cinefex-1270", "Cinefex - № 1270 - October 2012");
+		AddArticle("cinefex-127-128", "Cinefex - № 127-128");
+		AddArticle("other-publication-127", "Other Publication - № 127");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+
+		ArticleSearchResult Suggestion = Assert.Single(await Search.SuggestAsync(Query, default));
+		Assert.Equal("/cinefex-127", Suggestion.Path);
+		Assert.True(Suggestion.IsTitleMatch);
+		Assert.Equal(Suggestion, Assert.Single(await Search.SearchAsync(Query, default)));
+	}
+
+	/// <summary>
+	/// Checks designated number formats, title boundaries, and literal SQL wildcard handling in publication names.
+	/// </summary>
+	/// <param name="Query">The publication and printed issue number.</param>
+	/// <param name="Slug">The slug of the sole expected issue.</param>
+	/// <returns>A task that completes when both result sets have been checked.</returns>
+	[Theory]
+	[InlineData("Apartamento 01", "apartamento")]
+	[InlineData("Outlander 02", "outlander")]
+	[InlineData("Inked 2", "inked")]
+	[InlineData("Cinefex 16.5", "cinefex-decimal")]
+	[InlineData("Cinefex 12-13", "cinefex-double")]
+	[InlineData("100%_Magazine 8", "literal")]
+	public async Task MatchesDocumentedIssueDesignations(string Query, string Slug)
+	{
+		AddArticle("apartamento", "Apartamento - Issue #01 - Spring/Summer 2008");
+		AddArticle("outlander", "Outlander - Issue 02 - March 2015");
+		AddArticle("inked", "Inked - Issue 2 - 2023");
+		AddArticle("cinefex-decimal", "Cinefex - № 16.5");
+		AddArticle("cinefex-double", "Cinefex - № 12-13");
+		AddArticle("literal", "100%_Magazine - № 8");
+		AddArticle("wildcard", "100 Percent Magazine - № 8");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+
+		Assert.Equal(Slug, Assert.Single(await Search.SuggestAsync(Query, default)).UrlSlug);
+		Assert.Equal(Slug, Assert.Single(await Search.SearchAsync(Query, default)).UrlSlug);
+	}
+
+	/// <summary>
+	/// Checks the issue's priority over incidental mentions and verifies that only full search returns a
+	/// citation-only body match.
+	/// </summary>
+	/// <returns>A task that completes when both result orders have been checked.</returns>
+	[Fact]
+	public async Task RanksIssuesAmongTitleMatchesAndKeepsBodySnippetRules()
+	{
+		AddArticle("issue", "Cinefex - № 127", "{{Citation title=Cinefex № 127}}");
+		AddArticle("exact", "Cinefex № 127");
+		AddArticle("prefix", "Cinefex № 127 supplement");
+		AddArticle("mention", "Skinny Steve VFX breakdown (Cinefex № 127)", Type: ArticleType.File);
+		AddArticle("prose", "Film effects", "Published in Cinefex № 127.");
+		AddArticle("citation", "Bibliography", "{{Citation title=Cinefex № 127}}");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+
+		IReadOnlyList<ArticleSearchResult> Suggestions = await Search.SuggestAsync("Cinefex № 127", default);
+		IReadOnlyList<ArticleSearchResult> FullResults = await Search.SearchAsync("Cinefex № 127", default);
+		Assert.Equal(["exact", "prefix", "issue", "mention", "prose"], Suggestions.Select(Result => Result.UrlSlug));
+		Assert.Equal(["exact", "prefix", "issue", "mention", "citation", "prose"], FullResults.Select(Result => Result.UrlSlug));
+		Assert.Equal("Published in Cinefex № 127.", Suggestions[^1].Snippet);
+		Assert.Null(FullResults[^2].Snippet);
+	}
+
+	/// <summary>
+	/// Stages a current English article revision with the requested title and optional body.
+	/// </summary>
+	/// <param name="Slug">The revision's route slug.</param>
+	/// <param name="Title">The stored search title.</param>
+	/// <param name="Text">The wiki source, including any citation markup.</param>
+	/// <param name="Type">The article type used by search ranking.</param>
+	private void AddArticle(string Slug, string Title, string Text = "", ArticleType Type = ArticleType.Article)
+	{
+		Context.ArticleRevisions.Add(new ArticleRevision
+		{
+			CanonicalArticleId = Guid.NewGuid(),
+			SiteId = 1,
+			Culture = "en",
+			Title = Title,
+			UrlSlug = Slug,
+			Type = Type,
+			Text = Text,
+			IsCurrent = true,
+			RevisionReason = "Seeded",
+			CreatedByUserId = EditorId,
+			DateCreated = DateTimeOffset.UtcNow
+		});
+	}
+}
