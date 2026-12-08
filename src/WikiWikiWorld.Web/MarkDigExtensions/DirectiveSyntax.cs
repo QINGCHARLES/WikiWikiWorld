@@ -1,8 +1,24 @@
+using System.Text.RegularExpressions;
+
 namespace WikiWikiWorld.Web.MarkdigExtensions;
 
 /// <summary>Reads directive boundaries without treating nested properties or inline code as outer syntax.</summary>
-internal static class DirectiveSyntax
+internal static partial class DirectiveSyntax
 {
+	/// <summary>
+	/// Lists the separator-shaped tokens in a list directive's payload other than the item separator <c>|~|</c> and the
+	/// property separator <c>|#|</c>, such as an invented <c>|@|</c>. The parsers treat such a token as ordinary text, so
+	/// the items on either side of it merge into one.
+	/// </summary>
+	/// <param name="Raw">The text collected between the directive's opening marker and its closing braces.</param>
+	/// <returns>Each distinct stray token in source order; empty when there are none.</returns>
+	internal static IReadOnlyList<string> FindStraySeparators(string Raw) =>
+		[.. StraySeparatorRegex().Matches(Raw).Select(m => m.Value).Distinct(StringComparer.Ordinal)];
+
+	/// <summary>Matches a single punctuation character between two pipes, other than <c>#</c> and <c>~</c>.</summary>
+	[GeneratedRegex(@"\|[^\w\s|#~{}]\|")]
+	private static partial Regex StraySeparatorRegex();
+
 	/// <summary>Finds the matching end after a directive's opening marker has been consumed.</summary>
 	/// <param name="Text">The source containing the directive payload.</param>
 	/// <param name="Start">The first character after its opening marker.</param>

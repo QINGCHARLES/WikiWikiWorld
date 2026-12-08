@@ -6,6 +6,7 @@ using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace WikiWikiWorld.Web.MarkdigExtensions;
 
@@ -265,8 +266,47 @@ public class TimelineBlockRenderer : HtmlObjectRenderer<TimelineBlock>
 /// <summary>
 /// A Markdig extension that adds support for vertical timeline blocks via <c>{{Timeline ...}}</c>.
 /// </summary>
-public class TimelineExtension : IMarkdownExtension
+public partial class TimelineExtension : IMarkdownExtension
 {
+	/// <summary>Matches an event title key (<c>Title=</c>, <c>Heading=</c>, <c>Header=</c> or <c>Name=</c>) at the start of
+	/// a line or after a <c>|#|</c>.</summary>
+	[GeneratedRegex(@"(?:^|\|#\|)[ \t]*(?:Title|Heading|Header|Name)[ \t]*=", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+	private static partial Regex TitleKeyRegex();
+
+	/// <summary>
+	/// Lists save warnings for the document's timelines: a separator other than <c>|~|</c> and <c>|#|</c> (such as
+	/// <c>|@|</c>), or an event holding more than one title. Either merges events into one, which renders as a single event
+	/// carrying the last title, date and description, so the others disappear from the page.
+	/// </summary>
+	/// <param name="Document">The parsed article.</param>
+	/// <returns>One message per stray separator and per merged event, with the timeline's line number; empty when there
+	/// are none.</returns>
+	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+		List<string> Warnings = [];
+		foreach (TimelineBlock Block in Document.Descendants<TimelineBlock>())
+		{
+			string Raw = Block.RawContent.ToString();
+			foreach (string Separator in DirectiveSyntax.FindStraySeparators(Raw))
+			{
+				Warnings.Add($"Line {Block.Line + 1}: {{{{Timeline}}}} uses {Separator}, which is not a separator, so the events "
+					+ "around it merge into one. Put a line holding only |~| between events, and |#| between one event's properties.");
+			}
+
+			foreach (string Item in Raw.Split("|~|", StringSplitOptions.RemoveEmptyEntries))
+			{
+				int TitleCount = TitleKeyRegex().Count(Item);
+				if (TitleCount > 1)
+				{
+					Warnings.Add($"Line {Block.Line + 1}: {TitleCount} events in {{{{Timeline}}}} have no |~| between them, so only "
+						+ "the last one shows. A line break does not separate events: put a line holding only |~| between them.");
+				}
+			}
+		}
+		return Warnings;
+	}
+
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{

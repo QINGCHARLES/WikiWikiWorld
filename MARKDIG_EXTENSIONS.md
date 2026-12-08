@@ -603,7 +603,7 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 | `AltText` | No | Plain alt text; falls back to article title, then “Cover” |
 | `Caption` | No | Plain-text caption rendered below the cover image (HTML-escaped) |
 
-- `|~|` starts the next cover item; `|#|` separates properties within that item.
+- `|~|` starts the next cover item; `|#|` separates properties within that item. A line break separates nothing: two covers on separate lines with no `|~|` between them are one item, which shows the first cover with the last caption and no arrows (a save warning).
 - Property names are case-insensitive; unknown properties are ignored.
 - An item without a non-empty `CoverImage` is skipped.
 - If a property repeats within one item, the last recognized value wins.
@@ -662,7 +662,7 @@ Title=Acquisition |#| Date=October 1998 |#| Description=The title was acquired b
 | `Date` | No | `Time`, `Period`, `Year` | Plain-text date or timeframe |
 | `Description` | No | `Body`, `Content`, `Text`, `Desc` | Markdown narrative |
 
-- `|~|` starts the next milestone; `|#|` separates properties within that milestone.
+- `|~|` starts the next milestone; `|#|` separates properties within that milestone. A line break separates nothing: milestones on separate lines with no `|~|` between them are one, which shows only the last (a save warning).
 - Property names and aliases are case-insensitive; unknown properties are ignored.
 - A milestone without a non-empty title is skipped.
 - If an equivalent property repeats, the last non-empty value wins.
@@ -684,6 +684,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - on an issue article, a `{{DownloadsBox}}`, `{{CoverCarousel}}` or infobox before the lead's first paragraph (only the top lines, such as `{{ShortDescription}}` and `{{Eyebrow}}`, belong above it), and an issue article with no `{{Citation}}` or `{{Source}}` at all;
 - a `{{CoverCarousel}}` property other than `CoverImage`, `AltText` or `Caption` (such as `Cover=`), which the carousel ignores;
 - a `{{CoverCarousel}}` cover with no `AltText`;
+- a `{{CoverCarousel}}` or `{{Timeline}}` item holding more than one cover (`CoverImage=`) or event title (`Title=` or an alias), because no `|~|` separates them, and a separator-like token other than `|~|` and `|#|` (such as `|@|`) in either block, which the parsers read as text;
 - an `{{IssuePages}}` with no File article; an `{{IssuePages}}` caption line that is ignored (not a page number or facing pair, no `Caption=`, another property, or a page an earlier line already captions); a caption longer than its mat has room for; and an `{{IssueThumbnailsData}}` line that cannot be used (a missing or non-numeric property, more or fewer rows than `RowWidths` lists, or a position not to the right of the page before it);
 - an `{{Eyebrow}}` with a value it does not recognise, which shows no label, listing the valid values; a recognised value written in another form than its canonical name (`MAGAZINE ISSUE` for `MAGAZINEISSUE`); and, on an ordinary article, an `{{Infobox PublicationIssue}}` with no issue Eyebrow (no line number);
 - `{{CategoryMembers}}` problems ([category pages](doc/category-members.md#save-warnings)): the old `{{CategoryArticles}}` name, an option other than `SkipLinked`, the marker inside a sentence (each shows as text), more than one list on a page, the marker on a page that is not a category page, and a category page whose category has members but which lists none of them (no line number);

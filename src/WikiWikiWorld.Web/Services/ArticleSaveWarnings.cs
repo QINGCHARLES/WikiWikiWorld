@@ -58,6 +58,7 @@ public static partial class ArticleSaveWarnings
 			.. PullQuoteExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindUnquoted(Document, Text),
 			.. CoverCarouselExtension.FindProblems(Document),
+			.. TimelineExtension.FindProblems(Document),
 			.. IssuePagesExtension.FindProblems(Document),
 			.. EyebrowExtension.FindProblems(Document, IssueChecks)
 		];

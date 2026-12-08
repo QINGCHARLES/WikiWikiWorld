@@ -9,6 +9,7 @@ using WikiWikiWorld.Data;
 using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace WikiWikiWorld.Web.MarkdigExtensions;
 
@@ -260,7 +261,7 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 /// Uses <c>CoverImage=slug</c> entries separated by <c>|~|</c>
 /// to keep cover images separate from publication facts.
 /// </summary>
-public sealed class CoverCarouselExtension : IMarkdownExtension
+public sealed partial class CoverCarouselExtension : IMarkdownExtension
 {
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
@@ -332,14 +333,21 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 	/// <summary>The property names <see cref="ParseEntries"/> reads; any other is ignored when the carousel renders.</summary>
 	private static readonly string[] KnownProperties = ["CoverImage", "AltText", "Caption"];
 
+	/// <summary>Matches a <c>CoverImage=</c> key at the start of a line or after a <c>|#|</c>.</summary>
+	[GeneratedRegex(@"(?:^|\|#\|)[ \t]*CoverImage[ \t]*=", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+	private static partial Regex CoverImageKeyRegex();
+
 	/// <summary>
-	/// Lists save warnings for the document's cover carousels: a property name the carousel does not read (such as
+	/// Lists save warnings for the document's cover carousels: a separator other than <c>|~|</c> and <c>|#|</c> (such as
+	/// <c>|@|</c>), or an item holding more than one <c>CoverImage=</c>, either of which merges covers into one item that
+	/// shows one image with another cover's caption and no arrows; a property name the carousel does not read (such as
 	/// <c>Cover=</c> for <c>CoverImage=</c>), which is silently ignored and can leave the carousel without its cover; and a
 	/// cover with no <c>AltText</c>, which leaves screen readers and search engines only the file's title in place of a
 	/// description of what the cover shows.
 	/// </summary>
 	/// <param name="Document">The parsed article.</param>
-	/// <returns>One message per unrecognised property and per cover without alt text, with the carousel's line number; empty when there are none.</returns>
+	/// <returns>One message per stray separator, merged item, unrecognised property and cover without alt text, with the
+	/// carousel's line number; empty when there are none.</returns>
 	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
 	{
 		ArgumentNullException.ThrowIfNull(Document);
@@ -347,8 +355,22 @@ public sealed class CoverCarouselExtension : IMarkdownExtension
 		foreach (CoverCarouselBlock Block in Document.Descendants<CoverCarouselBlock>())
 		{
 			string Raw = Block.RawContent.ToString();
+			foreach (string Separator in DirectiveSyntax.FindStraySeparators(Raw))
+			{
+				Warnings.Add($"Line {Block.Line + 1}: {{{{CoverCarousel}}}} uses {Separator}, which is not a separator, so the covers "
+					+ "around it merge into one. Put a line holding only |~| between covers, and |#| between one cover's properties.");
+			}
+
 			foreach (string Item in Raw.Split("|~|", StringSplitOptions.RemoveEmptyEntries))
 			{
+				int CoverImageCount = CoverImageKeyRegex().Count(Item);
+				if (CoverImageCount > 1)
+				{
+					Warnings.Add($"Line {Block.Line + 1}: {CoverImageCount} covers in {{{{CoverCarousel}}}} have no |~| between them, so they "
+						+ "show as one image with another cover's caption and no arrows. A line break does not separate covers: put a "
+						+ "line holding only |~| before each CoverImage= after the first.");
+				}
+
 				foreach (string Property in DirectiveSyntax.SplitProperties(Item))
 				{
 					int EqPos = Property.IndexOf('=');
