@@ -72,6 +72,9 @@ public sealed record class RenderedArticle
 	/// <summary>Gets reusable descriptive text for the header artwork, if the file has it.</summary>
 	public string? HeaderImageFileDescription { get; init; }
 
+	/// <summary>Whether an enriched download box offers a link for this issue.</summary>
+	public bool HasIssueDownload { get; init; }
+
 	/// <summary>Gets the facts describing a single publication or issue for public metadata.</summary>
 	public PublicationFacts? Publication { get; init; }
 
@@ -183,6 +186,7 @@ public sealed class ArticleRenderer(
 			HeaderImageAltText = Document.GetData(HeaderImageExtension.AltTextDocumentKey) as string,
 			HeaderImageFileDescription = Document.GetData(HeaderImageExtension.FileDescriptionDocumentKey) as string,
 			Publication = Publication,
+			HasIssueDownload = Publication?.IsIssue == true && Document.Descendants<DownloadsBoxBlock>().Any(b => b.CachedDownload is not null),
 			ShareLead = IsCurrentArticle ? Publication?.Lead ?? PublicationFacts.ExtractLead(Document) : null,
 			ShareCover = IsCurrentArticle ? Publication?.Cover ?? PublicationFacts.ExtractCover(Document) : null,
 			TitleSuffix = Document.OfType<TitleSuffixBlock>().FirstOrDefault()?.Value,

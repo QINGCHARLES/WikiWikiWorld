@@ -1261,4 +1261,8 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>「{0}」は{1}ですが、このページは{2}です。同じ種類のページどうししかリンクできません。</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
+  <data name="Download available · {0}" xml:space="preserve"><value>ダウンロード可能 · {0}</value></data>
+  <data name="Download this issue." xml:space="preserve"><value>この号をダウンロードできます。</value></data>
+  <data name="Download this issue. {0}" xml:space="preserve"><value>この号をダウンロードできます。{0}</value></data>
+  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - 雑誌百科事典</value></data>
 </root>

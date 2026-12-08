@@ -1451,4 +1451,8 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
+  <data name="Download available · {0}" xml:space="preserve"><value>متاح للتنزيل · {0}</value></data>
+  <data name="Download this issue." xml:space="preserve"><value>نزّل هذا العدد.</value></data>
+  <data name="Download this issue. {0}" xml:space="preserve"><value>نزّل هذا العدد. {0}</value></data>
+  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - موسوعة المجلات</value></data>
 </root>

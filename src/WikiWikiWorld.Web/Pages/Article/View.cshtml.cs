@@ -470,7 +470,19 @@ public sealed class ViewModel(
 				Head = await PublicationHeadBuilder.BuildAsync(RevisionToRender, RenderedArticle, Publication, Site, Request, CancellationToken);
 				MetaDescription = Head.Description ?? string.Empty;
 				CitationFacts = Publication;
-				SetShareCard(new SharePreview(Head.CanonicalUrl, Head.Title, Head.Description ?? SharePreview.SiteDescription(Site),
+				string ShareTitle = Head.Title;
+				string ShareDescription = Head.Description ?? SharePreview.SiteDescription(Site);
+				if (RenderedArticle.HasIssueDownload)
+				{
+					BrowserTitle = SharedResource.Format("Download available · {0}", BrowserTitle);
+					ShareTitle = BrowserTitle;
+					MetaDescription = string.IsNullOrWhiteSpace(ShareDescription)
+						? SharedResource.Text("Download this issue.")
+						: SharedResource.Format("Download this issue. {0}", ShareDescription);
+					ShareDescription = MetaDescription;
+					ViewData["DocumentTitle"] = SharedResource.Format("{0} • Magazedia - the magazine encyclopedia", BrowserTitle);
+				}
+				SetShareCard(new SharePreview(Head.CanonicalUrl, ShareTitle, ShareDescription,
 					Head.SiteName, Head.Image, "article"));
 			}
 			else
