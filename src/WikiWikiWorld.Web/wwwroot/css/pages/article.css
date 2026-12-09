@@ -666,8 +666,9 @@ aside.publication-upload-cta a {
    shows each group's preview, the .cover-grid-peek grid, above a "Show all" disclosure that holds the whole group.
    The preview is a row and a half, like a long citation list or an issue's mats: the second row is clipped and fades
    out, so the reader can see there are more covers before pressing the button. Opening the disclosure hides the
-   preview, so no cover shows twice. The group is its own container and formatting context, so a float beside it
-   narrows the container and the grid together. */
+   preview, so no cover shows twice, and hides the button: the group stays open, as an issue's pages do, with no
+   "Show less". The group is its own container and formatting context, so a float beside it narrows the container
+   and the grid together. */
 .cover-grid-group {
     container-type: inline-size;
     display: flow-root;
@@ -687,8 +688,7 @@ aside.publication-upload-cta a {
     margin-block-end: 1rem;
 }
 
-.cover-grid-group > details[open] > summary > span:first-child,
-.cover-grid-group > details:not([open]) > summary > span:last-child,
+.cover-grid-group > details[open] > summary,
 .cover-grid-group:has(> details[open]) > .cover-grid-peek {
     display: none;
 }

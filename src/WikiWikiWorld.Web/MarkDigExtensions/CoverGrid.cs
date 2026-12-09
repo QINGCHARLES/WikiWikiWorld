@@ -172,7 +172,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	/// always-visible peek grid, whose extra tiles the stylesheet hides beyond two rows at the current width and whose
 	/// second row it clips and fades, and once in the disclosure. The second row's tiles also let the stylesheet hide
 	/// the toggle when the whole group already fits in one row. Opening the disclosure hides the peek grid, so no tile
-	/// is shown twice.
+	/// is shown twice, and hides the button too: the group stays open, as an issue's pages do, with no "Show less".
 	/// </remarks>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="Label">The authored group label, or null for an unlabeled group.</param>
@@ -197,8 +197,6 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 			RenderTiles(Renderer, Tiles.GetRange(0, Math.Min(Tiles.Count, MaxPeekColumns * PeekRows)), SharedPrefix, IsPeek: true);
 			Renderer.Write("<details><summary class=\"button show-more\"><span>")
 				.WriteEscape(SharedResource.Plural("CoverGrid.ShowAllIssues", Tiles.Count))
-				.Write("</span><span>")
-				.WriteEscape(SharedResource.Text("Show less"))
 				.Write("</span></summary>");
 			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
 			Renderer.Write("</details>");
