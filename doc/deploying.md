@@ -7,8 +7,8 @@ described in [server-rebuild.md](server-rebuild.md), and schema changes in
 **The image is built on the production host, not on the development PC.** The development PC has no Docker. The
 committed source is piped to the host as a tar archive, and the host's BuildKit builds it with `deploy/Dockerfile` and
 pushes it to GHCR. The host already holds GHCR push credentials (`~/.docker`) and a warm build cache. A build takes about
-2–3 minutes on its two cores. The VS Code tasks "Build & Push to GHCR" and "FULL RELEASE" in `.vscode/tasks.json`
-assume local Docker and are not used.
+2–3 minutes on its two cores. The old VS Code release tasks, which built with local Docker, were removed on
+2026-12-09.
 
 Commands are Git Bash. `magazedia` is the SSH alias for `deploy@magazedia.wiki`.
 

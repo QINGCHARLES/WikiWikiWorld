@@ -6,7 +6,7 @@ This document records only what is specific to this app.
 
 - **Host:** Hetzner, Ubuntu, Docker. 3.7 GiB RAM, 38 GB disk (44% used).
 - **Reached as:** `ssh magazedia` (alias for `deploy@magazedia.wiki`)
-- **Source of truth for deploys:** `.vscode/tasks.json` in this repo
+- **Source of truth for deploys:** [Deploying a release](deploying.md)
 - **Last verified against the live server:** 2026-08-29
 - **Last restore test:** _never — see [§9](#9-open-items)_
 
@@ -256,15 +256,9 @@ a routing/filter string (`ef_filter___currentCulture`), never as a formatting cu
 
 **Latest application release, 2026-11-06 at 20:02 UTC:** `release-20261106T195612Z-8f6705dfc19f` (prepared working tree, including uncommitted changes), published to GHCR alongside `latest` and deployed by digest with the existing update script. [Exact image, checks, schema backup, and retained rollback image](upload-recovery.md#production-application-release-2026-11-06). The additive upload schema was applied separately before this release.
 
-From VS Code, **⚡ FULL RELEASE** chains publish-to-GHCR and the SSH deploy. Manually:
-
-```bash
-dotnet publish src/WikiWikiWorld.Web/WikiWikiWorld.Web.csproj /t:PublishContainer -p:ContainerRegistry=ghcr.io -p:ContainerRepository=qingcharles/wikiwikiworld -p:ContainerFamily=resolute-chiseled-extra -c Release
-```
-
-```bash
-ssh magazedia '/home/deploy/update.sh'
-```
+Releases are built on this host from `git archive` of the commit and pushed to GHCR, then started with
+`update.sh`; the whole procedure is in [Deploying a release](deploying.md). The VS Code release tasks were removed on
+2026-12-09.
 
 Package advisories that had been blocking the build were cleared on 2026-08-29 — see
 [§4a](#4a-package-advisories-cleared-2026-08-29). `dotnet build WikiWikiWorld.slnx`
@@ -301,9 +295,8 @@ run by hand on 2026-12-06, after checking that each of the 120 removed images wa
 GHCR, with the two stopped October containers (`wikiwikiworld-before-*`): free space went
 from 4.1 GB to 23 GB.
 
-Still worth doing, not yet done:
-
-- **Continue publishing immutable release tags** alongside `latest`. The 2026-11-06 release did this explicitly; the default VS Code publish task still only specifies `latest`. Use a unique release identifier when publishing an uncommitted working tree.
+Every release publishes an immutable `release-<UTC time>-<commit>` tag alongside `latest` and pins the image it
+replaces as `rollback-before-<release>` ([Deploying a release](deploying.md)).
 
 ### 4a. Package advisories, cleared 2026-08-29
 
@@ -342,16 +335,8 @@ dotnet list package --vulnerable --include-transitive
 
 ### App-specific notes
 
-- **`.vscode/tasks.json` was never actually tracked.** `.gitignore` excluded `.vscode/`
-  and then tried to re-include `tasks.json`, but git cannot re-include a file whose
-  parent directory is excluded — it never descends into the directory to see the
-  negation. So the file holding the entire build-and-deploy pipeline existed in exactly
-  one place: this workstation. Fixed on 2026-08-29 by excluding the contents rather than
-  the directory (`.vscode/*`), which leaves `launch.json` and `settings.json` ignored as
-  intended. **`tasks.json` is now visible to git but still uncommitted** — `git add` it.
-- **Registry credentials.** `tasks.json` carries an empty
-  `-p:ContainerRegistryPassword=`. Now that the file really can be committed, leave it
-  empty and use `docker login ghcr.io` on the workstation, so a PAT never lands in a
+- **`.vscode/tasks.json` holds only the local build tasks.** Its release tasks were removed on 2026-12-09; the
+  pipeline is [Deploying a release](deploying.md). GHCR push credentials live in the host's `~/.docker`, never in a
   tracked file.
 - **Schema is not migrated automatically.** Nothing calls `Migrate()` or
   `EnsureCreated()`. Schema comes from `src/WikiWikiWorld.Data/SqliteScripts/*.sql`,
@@ -659,8 +644,6 @@ Ordered by how much damage each does if left alone.
 3. **`update.sh` lacks `set -euo pipefail`**, so a failed pull becomes an outage.
 4. **`update.sh` and `backup_wiki.sh` live only on the server.** They are now inside each
    backup archive, but the authoritative copies belong in this repo under `deploy/`.
-5. **`.vscode/tasks.json` is still uncommitted** — now un-ignored, so `git add` it and
-   the deploy pipeline stops being single-copy.
 
 **Resolved in this pass:** ACME webroot correct; database backed up with SQLite's online
 backup; renewal hook verified, then replaced with an atomic version and installed; backup covers all

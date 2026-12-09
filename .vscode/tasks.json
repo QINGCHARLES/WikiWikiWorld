@@ -18,45 +18,6 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "🚀 Build & Push to GHCR",
-            "type": "process",
-            "command": "docker",
-            "args": [
-                "buildx", "build",
-                "--platform", "linux/amd64",
-                "--file", "deploy/Dockerfile",
-                "--tag", "ghcr.io/qingcharles/wikiwikiworld:latest",
-                "--push",
-                "."
-            ],
-            "options": { "cwd": "${workspaceFolder}" },
-            "problemMatcher": "$msCompile",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "presentation": {
-                "reveal": "always",
-                "panel": "new"
-            }
-        },
-        {
-            "label": "🔄 Deploy to Hetzner",
-            "type": "shell",
-            "command": "ssh deploy@magazedia.wiki '/home/deploy/update.sh'",
-            "problemMatcher": []
-        },
-        {
-            "label": "⚡ FULL RELEASE",
-            "dependsOn": ["🚀 Build & Push to GHCR", "🔄 Deploy to Hetzner"],
-            "dependsOrder": "sequence",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "problemMatcher": []
-        },
-        {
             "label": "🛑 Kill Stray Wiki Process",
             "type": "shell",
             "command": "Get-Process -Name 'WikiWikiWorld.Web' -ErrorAction SilentlyContinue | Stop-Process -Force; Write-Host 'Done - any stray WikiWikiWorld.Web processes have been terminated.' -ForegroundColor Green",
