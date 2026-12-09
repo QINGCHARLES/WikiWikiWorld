@@ -1,0 +1,5 @@
+/* Magazedia header - the striped M logo is already drawn at an angle, so it is shown upright. */
+
+.logo-svg {
+    transform: none;
+}

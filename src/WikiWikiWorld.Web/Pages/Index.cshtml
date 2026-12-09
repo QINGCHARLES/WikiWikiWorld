@@ -13,10 +13,14 @@
 }
 
 <hgroup class="home-masthead">
-	<h1>@Model.SiteName</h1>
 	@if (Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId)
 	{
+		<h1><img src="~/images/magazedia-wordmark.svg" asp-append-version="true" width="701" height="132" alt="@Model.SiteName" /></h1>
 		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
+	}
+	else
+	{
+		<h1>@Model.SiteName</h1>
 	}
 </hgroup>
 
