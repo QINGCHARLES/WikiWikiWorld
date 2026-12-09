@@ -113,14 +113,20 @@ public sealed class CoverGridBlockParser : BlockParser
 /// </summary>
 public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 {
-	/// <summary>A grid with more tiles than this folds each group to its first row behind a "Show all" toggle.</summary>
-	public const int FoldAfterTiles = 100;
+	/// <summary>A grid with more tiles than this folds each group to a row and a half behind a "Show all" toggle.</summary>
+	public const int FoldAfterTiles = 40;
 
 	/// <summary>
-	/// The most columns a folded group's first row is drawn for. The stylesheet's container queries in
+	/// The most columns a folded group's preview is drawn for. The stylesheet's container queries in
 	/// <c>article.css</c> cover the same number of columns, so the two must change together.
 	/// </summary>
 	private const int MaxPeekColumns = 8;
+
+	/// <summary>
+	/// The rows of tiles a folded group's preview holds: the visible first row and the second row whose top the
+	/// stylesheet shows fading out, so the reader can see there are more covers. Keep in step with <c>article.css</c>.
+	/// </summary>
+	private const int PeekRows = 2;
 
 	/// <summary>The spaced hyphen that separates the publication name from the designation in an issue title.</summary>
 	private const string TitlePartSeparator = " - ";
@@ -158,14 +164,15 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	}
 
 	/// <summary>
-	/// Renders one group: its label, then either all of its tiles or, when folded, its first row and a native
-	/// disclosure that holds the whole group.
+	/// Renders one group: its label, then either all of its tiles or, when folded, its preview (a first row and the
+	/// faded top of a second) and a native disclosure that holds the whole group.
 	/// </summary>
 	/// <remarks>
-	/// A folded group writes its first <see cref="MaxPeekColumns"/> + 1 tiles twice: once in the always-visible peek
-	/// grid, whose extra tiles the stylesheet hides beyond the first row at the current width, and once in the
-	/// disclosure. The extra tile lets the stylesheet hide the toggle when the whole group already fits in one row.
-	/// Opening the disclosure hides the peek grid, so no tile is shown twice.
+	/// A folded group writes its first <see cref="MaxPeekColumns"/> * <see cref="PeekRows"/> tiles twice: once in the
+	/// always-visible peek grid, whose extra tiles the stylesheet hides beyond two rows at the current width and whose
+	/// second row it clips and fades, and once in the disclosure. The second row's tiles also let the stylesheet hide
+	/// the toggle when the whole group already fits in one row. Opening the disclosure hides the peek grid, so no tile
+	/// is shown twice.
 	/// </remarks>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="Label">The authored group label, or null for an unlabeled group.</param>
@@ -187,7 +194,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 		}
 		else
 		{
-			RenderTiles(Renderer, Tiles.GetRange(0, Math.Min(Tiles.Count, MaxPeekColumns + 1)), SharedPrefix, IsPeek: true);
+			RenderTiles(Renderer, Tiles.GetRange(0, Math.Min(Tiles.Count, MaxPeekColumns * PeekRows)), SharedPrefix, IsPeek: true);
 			Renderer.Write("<details><summary class=\"button show-more\"><span>")
 				.WriteEscape(SharedResource.Plural("CoverGrid.ShowAllIssues", Tiles.Count))
 				.Write("</span><span>")
@@ -252,7 +259,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="CoverImages">The ordered tiles with captions and optional media and navigation.</param>
 	/// <param name="SharedPrefix">The publication name to drop from each visible caption, or null to keep it whole.</param>
-	/// <param name="IsPeek">Whether this is a folded group's first-row preview, marked with the <c>cover-grid-peek</c> class for the stylesheet.</param>
+	/// <param name="IsPeek">Whether this is a folded group's preview, marked with the <c>cover-grid-peek</c> class for the stylesheet.</param>
 	private static void RenderTiles(HtmlRenderer Renderer, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> CoverImages,
 		string? SharedPrefix, bool IsPeek)
 	{
