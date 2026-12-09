@@ -583,8 +583,7 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 	}
 
 	/// <summary>
-	/// Writes every mat in one wrapping row, each a figure holding a single page or an open spread and captioned on
-	/// its bottom margin.
+	/// Writes the captioned mats in a wrapping row and adds decorative sprite windows over the facing pages.
 	/// </summary>
 	/// <param name="Renderer">The HTML renderer.</param>
 	/// <param name="Map">The sheet's layout.</param>
@@ -607,6 +606,15 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 					$"<div class=\"issue-page-spread\" style=\"--left-w:{Map.Pages[Left].WidthPixels};--right-w:{Map.Pages[Right].WidthPixels}\">"));
 				RenderPage(Renderer, Map.Pages[Left], SpriteUrl, PageLabel(Left, LastPage));
 				RenderPage(Renderer, Map.Pages[Right], SpriteUrl, PageLabel(Right, LastPage));
+				Renderer.Write("""
+					<div class="issue-spread-effects" aria-hidden="true">
+						<span class="issue-spread-shadow-top"></span>
+						<span class="issue-spread-edge-left"></span>
+						<span class="issue-spread-edge-right"></span>
+						<span class="issue-spread-shadow-bottom"></span>
+						<span class="issue-spread-folio"></span>
+					</div>
+					""");
 				Label = SharedResource.Format("Pages {0}–{1}", Left + 1, Right + 1);
 			}
 			else
