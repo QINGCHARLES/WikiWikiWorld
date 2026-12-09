@@ -205,6 +205,7 @@ Builder.Services.AddScoped<IArticleRenderer, ArticleRenderer>();
 Builder.Services.AddScoped<PublicationHeadBuilder>();
 Builder.Services.AddSingleton<PublicationShareImageCache>();
 Builder.Services.AddSingleton<ImageDisplaySizeCache>();
+Builder.Services.AddSingleton<SiteLogoUrlProvider>();
 Builder.Services.AddScoped<FileUploadStorageService>();
 Builder.Services.AddScoped<FileMigrationService>();
 Builder.Services.AddScoped<ArticleDomainRedirectService>();

@@ -7,6 +7,7 @@
 @inject WikiWikiWorld.Web.Services.SiteStylesheetCatalog Stylesheets
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @inject WikiWikiWorld.Web.Services.TrustedLinkDomainService TrustedDomains
+@inject WikiWikiWorld.Web.Services.SiteLogoUrlProvider SiteLogos
 @{
 	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
 	string? PreferredThemeValue = (ViewData["PreferredTheme"] as string)?.ToLowerInvariant();
@@ -66,7 +67,7 @@
 	<header>
 		<nav class="header">
 			<a class="logo" href="/">
-				<img class="logo-svg" src="/sitefiles/@(Model.SiteId > 0 ? Model.SiteId : 1)/logo.svg" alt="@(!string.IsNullOrWhiteSpace(Model.SiteName) ? Model.SiteName : "Magazedia")" />
+				<img class="logo-svg" src="@SiteLogos.GetUrl(Model.SiteId)" alt="@(!string.IsNullOrWhiteSpace(Model.SiteName) ? Model.SiteName : "Magazedia")" />
 			</a>
 			<form class="search-form" action="/Search" method="get" role="search" data-count-text="@System.Text.Json.JsonSerializer.Serialize(SharedResource.PluralForms("Search.SuggestionsAvailable"))">
 				<button class="search-submit" type="submit" aria-label="@L["Search articles"]">
