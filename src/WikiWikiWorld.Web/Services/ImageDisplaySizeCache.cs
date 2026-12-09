@@ -31,8 +31,18 @@ public enum ImageDisplaySizeResult
 /// <param name="Lifetime">Stops queued and running encodes when the application shuts down.</param>
 public sealed class ImageDisplaySizeCache(ILogger<ImageDisplaySizeCache> Logger, IHostApplicationLifetime Lifetime)
 {
-	/// <summary>How many encodes may run at the same time. AVIF encoding is CPU-heavy, so this stays small.</summary>
-	private const int MaxConcurrentEncodes = 2;
+	/// <summary>
+	/// How many encodes may run at the same time. The AVIF encoder (libheif with libaom) starts its own worker threads,
+	/// which ImageMagick's thread limit does not reach, so a single encode can keep both of the production host's two cores
+	/// busy. Encoding one at a time stops a burst of new covers from starving page, image and API requests.
+	/// </summary>
+	private const int MaxConcurrentEncodes = 1;
+
+	/// <summary>
+	/// The libaom speed passed as ImageMagick's <c>heic:speed</c> define; higher is faster. Measured on cover scans at
+	/// 1280 px, 7 takes about half the CPU time of the default for copies 1–5% larger.
+	/// </summary>
+	private const string AvifSpeed = "7";
 
 	/// <summary>
 	/// The largest JPEG, in pixels, that will be converted. JPEGs are decoded already scaled down by a power of two
@@ -165,6 +175,7 @@ public sealed class ImageDisplaySizeCache(ILogger<ImageDisplaySizeCache> Logger,
 		Image.Resize(WidthPixels, 0);
 		Image.Strip();
 		Image.Quality = AvifQuality;
+		Image.Settings.SetDefine("heic:speed", AvifSpeed);
 
 		string TemporaryPath = Path.Combine(Path.GetDirectoryName(DestinationPath)!, $".display-{Guid.NewGuid():N}.tmp");
 		try
