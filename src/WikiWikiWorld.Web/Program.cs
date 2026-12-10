@@ -183,13 +183,27 @@ SqlitePragmaInterceptor PragmaInterceptor = new(
 SqliteDurabilityInterceptor DurabilityInterceptor = new();
 
 Builder.Services.AddSingleton<CategoryMembershipSaveInterceptor>();
+
+// IndexNow tells search engines about changed pages; it stays off until a key is configured (production only).
+Builder.Services.AddOptions<IndexNowOptions>()
+	.Bind(Builder.Configuration.GetSection(IndexNowOptions.SectionName))
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+Builder.Services.AddHttpClient(IndexNowSubmitter.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(30))
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false })
+	.RemoveAllLoggers();
+Builder.Services.AddSingleton<IndexNowSubmitter>();
+Builder.Services.AddHostedService(Services => Services.GetRequiredService<IndexNowSubmitter>());
+Builder.Services.AddSingleton<IndexNowSaveInterceptor>();
+
 Builder.Services.AddDbContext<WikiWikiWorldDbContext>((Services, Options) =>
     Options.UseSqlite(ConnectionString, SqliteOptions =>
     {
         SqliteOptions.ExecutionStrategy(Dependencies =>
             new SqliteRetryExecutionStrategy(Dependencies, MaxRetryCount: 3));
     })
-    .AddInterceptors(PragmaInterceptor, DurabilityInterceptor, Services.GetRequiredService<CategoryMembershipSaveInterceptor>()));
+    .AddInterceptors(PragmaInterceptor, DurabilityInterceptor, Services.GetRequiredService<CategoryMembershipSaveInterceptor>(),
+        Services.GetRequiredService<IndexNowSaveInterceptor>()));
 
 // ✅ Register Repositories
 
@@ -502,6 +516,13 @@ App.MapGet("/sitemaps/{section}-{pageNumber:int}.xml", async (string Section, in
     return Results.Content(Sitemap, "application/xml; charset=utf-8");
 }).ExcludeFromDescription();
 
+
+// The IndexNow key file, which search engines fetch from each host to check that submissions come from this site.
+string? IndexNowKey = App.Services.GetRequiredService<IOptions<IndexNowOptions>>().Value.Key;
+if (!string.IsNullOrWhiteSpace(IndexNowKey))
+{
+	App.MapGet($"/{IndexNowKey}.txt", () => Results.Text(IndexNowKey, "text/plain", Encoding.UTF8)).ExcludeFromDescription();
+}
 
 App.MapGet("/robots.txt", (SiteResolverService SiteResolver, HttpContext Context) =>
 {
