@@ -64,7 +64,7 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		(string Id, string Title, PublicationFacts Facts)? Parent = await ResolveParentAsync(Revision, Facts, Canonical, CancellationToken);
 		PublicationShareImage Image = await SelectImageAsync(Canonical, Rendered, Facts.Cover, Facts.IsIssue, Title, Site, CancellationToken);
 		string JsonLd = BuildJsonLd(Revision, Facts, Canonical, Title, Description, Site.SiteName, Parent?.Id,
-			Site.SiteId == MagazediaIdentity.SiteId);
+			Site.SiteId == MagazediaIdentity.SiteId, Parent?.Title);
 		PublicationHead Head = new(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, JsonLd);
 		return Head with { Citation = CitationMetadata.Create(Head, Revision, Facts, Parent?.Facts, Parent?.Title) };
 	}
@@ -194,9 +194,13 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// Whether the page is on Magazedia, whose publisher then points at the organization the home page describes in full
 	/// (<see cref="MagazediaIdentity.OrganizationId"/>); other sites name their publisher only.
 	/// </param>
+	/// <param name="ParentTitle">
+	/// The parent periodical's plain title. With <paramref name="Parent"/>, an issue page also gets a
+	/// <c>BreadcrumbList</c> of periodical then issue, which search engines can show in place of the bare URL.
+	/// </param>
 	/// <returns>HTML-safe JSON-LD for a script data block.</returns>
 	internal static string BuildJsonLd(ArticleRevision Revision, PublicationFacts Facts, Uri Canonical, string Title,
-		string? Description, string SiteName, string? Parent, bool IsMagazedia = false)
+		string? Description, string SiteName, string? Parent, bool IsMagazedia = false, string? ParentTitle = null)
 	{
 		string PageId = Canonical.AbsoluteUri;
 		string SubjectId = PageId + (Facts.IsIssue ? "#issue" : "#periodical");
@@ -256,11 +260,31 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		if (Facts.Single("Editor")?.Value is { } Editor && Editor.IndexOfAny(['(', ';', ',', '/']) < 0)
 			Subject["editor"] = new Dictionary<string, string> { ["@type"] = "Person", ["name"] = Editor };
 
+		List<Dictionary<string, object>> Graph = [Page, Subject];
+		if (Facts.IsIssue && Parent is not null && !string.IsNullOrWhiteSpace(ParentTitle))
+		{
+			string BreadcrumbId = PageId + "#breadcrumb";
+			Page["breadcrumb"] = new Dictionary<string, string> { ["@id"] = BreadcrumbId };
+			Graph.Add(BuildBreadcrumbs(BreadcrumbId, [(ParentTitle, new Uri(Parent).GetLeftPart(UriPartial.Query)), (Title, PageId)]));
+		}
 		return JsonSerializer.Serialize(new Dictionary<string, object>
 		{
-			["@context"] = "https://schema.org", ["@graph"] = new[] { Page, Subject }
+			["@context"] = "https://schema.org", ["@graph"] = Graph
 		});
 	}
+
+	/// <summary>Builds a Schema.org breadcrumb trail, numbering its steps from 1 in the order given.</summary>
+	/// <param name="Id">The trail's node ID, which the page's <c>breadcrumb</c> property points at.</param>
+	/// <param name="Steps">The trail from the outermost page to the current one, each with its plain name and absolute URL.</param>
+	/// <returns>A <c>BreadcrumbList</c> node for the JSON-LD graph.</returns>
+	private static Dictionary<string, object> BuildBreadcrumbs(string Id, IReadOnlyList<(string Name, string Url)> Steps) => new()
+	{
+		["@type"] = "BreadcrumbList", ["@id"] = Id,
+		["itemListElement"] = Steps.Select((Step, Index) => new Dictionary<string, object>
+		{
+			["@type"] = "ListItem", ["position"] = Index + 1, ["name"] = Step.Name, ["item"] = Step.Url
+		}).ToArray()
+	};
 
 	/// <summary>Collects the stored serial identifiers at the same validation level for citations and structured data.</summary>
 	/// <param name="Facts">The facts from the publication or issue.</param>
