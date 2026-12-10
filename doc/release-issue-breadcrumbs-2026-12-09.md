@@ -29,7 +29,8 @@ The release uses the existing database schema.
     IndexNow key file returned 200. `api/downloads` returned 401 without a token.
   - `playboy-usa-vol-1-issue-1` serves the trail Playboy (USA) <https://en.magazedia.com/playboy-usa> › Playboy (USA) -
     Vol. 1 Issue 1 <https://en.magazedia.com/playboy-usa-vol-1-issue-1>; `playboy-usa` has none.
-  - Google's Rich Results Test was not run against the release.
+  - Google's Rich Results Test on `playboy-usa-vol-1-issue-1` (crawled 9:28 p.m. CST) detected one valid Breadcrumbs
+    item with both steps. It lists the trail as "Unnamed item" because a `BreadcrumbList` has no name of its own.
 
 ## Rollback
 
