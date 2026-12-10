@@ -154,6 +154,7 @@
     :is(.issue-spread-shadow-top, .issue-spread-shadow-bottom) {
         --tile-x: 2;
         --tile-width: 932;
+        opacity: 0.8;
         left: calc(-1 * var(--edge-width));
         right: calc(-1 * var(--edge-width));
 
