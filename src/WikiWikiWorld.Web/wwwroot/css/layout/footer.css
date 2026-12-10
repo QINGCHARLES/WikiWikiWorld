@@ -95,3 +95,18 @@ body > footer svg, .nav-item svg {
     padding: 0;
     padding-inline-start: 1.25rem;
 }
+
+/* Links to the site's other language editions (Pages/Shared/_Footer.cshtml), on one wrapping line above the licence.
+   ul.footer-editions outranks the link-list rule above, whose indent and stacking it undoes. */
+.footer-columns li.footer-column ul.footer-editions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin-block-end: 1rem;
+    padding-inline-start: 0;
+}
+
+/* No bullets on the one-line row: article.css gives nested list items square markers, which would sit between the names. */
+.footer-editions > li {
+    list-style: none;
+}

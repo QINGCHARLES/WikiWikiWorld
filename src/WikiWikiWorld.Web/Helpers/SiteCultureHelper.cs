@@ -1,3 +1,4 @@
+using Microsoft.Net.Http.Headers;
 using WikiWikiWorld.Web.Configuration;
 
 namespace WikiWikiWorld.Web.Helpers;
@@ -78,6 +79,46 @@ public static class SiteCultureHelper
 
 		string Host = IsRootDefaultCulture ? RootDomain : CultureHost;
 		return Port.HasValue ? $"{Scheme}://{Host}:{Port.Value}" : $"{Scheme}://{Host}";
+	}
+
+	/// <summary>
+	/// Picks the site culture that best matches a browser's <c>Accept-Language</c> preferences, using the
+	/// RFC 4647 "lookup" scheme.
+	/// </summary>
+	/// <param name="LanguageRanges">The parsed <c>Accept-Language</c> header, in header order.</param>
+	/// <param name="Cultures">The cultures the site serves, from <see cref="GetCultures"/>.</param>
+	/// <returns>
+	/// The matching culture code as configured, or <see langword="null"/> when no range matches. Ranges are tried
+	/// from the highest quality down (ties keep header order); each is matched exactly, then with subtags removed
+	/// from the end (<c>en-GB</c> finds <c>en</c>). Ranges with <c>q=0</c>, the <c>*</c> wildcard and development
+	/// cultures whose code starts with <c>xx-</c> never match.
+	/// </returns>
+	public static string? MatchAcceptLanguage(IEnumerable<StringWithQualityHeaderValue> LanguageRanges, IReadOnlyList<string> Cultures)
+	{
+		ArgumentNullException.ThrowIfNull(LanguageRanges);
+		ArgumentNullException.ThrowIfNull(Cultures);
+
+		List<string> Candidates = [.. Cultures.Where(Culture => !Culture.StartsWith("xx-", StringComparison.OrdinalIgnoreCase))];
+		IEnumerable<string> Ranges = LanguageRanges
+			.Where(Range => Range.Quality is not <= 0 && Range.Value.HasValue && Range.Value.Value != "*")
+			.OrderByDescending(Range => Range.Quality ?? 1)
+			.Select(Range => Range.Value.Value!);
+
+		foreach (string Range in Ranges)
+		{
+			string Tag = Range;
+			while (Tag.Length > 0)
+			{
+				string? Match = Candidates.FirstOrDefault(Culture => Culture.Equals(Tag, StringComparison.OrdinalIgnoreCase));
+				if (Match is not null)
+					return Match;
+
+				int LastHyphen = Tag.LastIndexOf('-');
+				Tag = LastHyphen < 0 ? string.Empty : Tag[..LastHyphen];
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>

@@ -159,6 +159,12 @@ public sealed class IndexModel(
 	public string? HomeJsonLd { get; private set; }
 
 	/// <summary>
+	/// Gets the <c>hreflang</c> alternates linking the unfiltered home page to every culture's home page and to the
+	/// culture selector as <c>x-default</c>; empty on filtered or paged grids and single-language sites.
+	/// </summary>
+	public IReadOnlyList<LanguageAlternate> HomeAlternates { get; private set; } = [];
+
+	/// <summary>
 	/// Handles the GET request for the home page or, for a Datastar "Show more" request, the next batch of
 	/// grid cards. The fragment carries Datastar headers that replace the old "Show more" button with the new
 	/// cards and, while older candidates remain, a new button.
@@ -200,6 +206,7 @@ public sealed class IndexModel(
 			SharePreview Preview = SharePreview.ForHome(Site, Request);
 			MetaDescription = Preview.Description;
 			SetShareCard(Preview);
+			HomeAlternates = LanguageEditions.BuildHomeAlternates(Site, Request);
 			if (SiteId == MagazediaIdentity.SiteId)
 			{
 				HomeJsonLd = MagazediaIdentity.BuildHomeJsonLd(Preview.CanonicalUrl, Culture, Site.SiteName, Preview.Description);

@@ -10,6 +10,10 @@
 	{
 		<script type="application/ld+json">@Html.Raw(HomeJsonLd)</script>
 	}
+	@foreach (LanguageAlternate Alternate in Model.HomeAlternates)
+	{
+		<link rel="alternate" hreflang="@Alternate.HrefLang" href="@Alternate.Url" />
+	}
 }
 
 <hgroup class="home-masthead">

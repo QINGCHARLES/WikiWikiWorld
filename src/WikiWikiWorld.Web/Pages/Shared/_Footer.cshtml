@@ -9,6 +9,10 @@
 	bool IsMagazedia = Model is null || Model.SiteId is 0 or MagazediaIdentity.SiteId;
 	SiteInfo? CurrentSite = Model is null ? null : Sites.GetSite(Model.SiteId);
 	string FooterSiteName = IsMagazedia || CurrentSite is null ? "Magazedia" : CurrentSite.SiteName;
+	// The site's other language editions, each linking to its home page; empty on single-language sites.
+	IReadOnlyList<LanguageEdition> OtherEditions = CurrentSite is null
+		? []
+		: LanguageEditions.BuildOtherEditions(CurrentSite, Context.Request, Model?.Culture ?? string.Empty);
 }
 <footer>
 	<nav>
@@ -105,6 +109,15 @@
 					@: <a href="https://xx-test.@Helpers.GetDomainAndPortFromHostname(Hostname.ToString())/">xx</a> / <a href="/DbHelper">DbHelper</a>
 				}
  *@
+				@if (OtherEditions.Count > 0)
+				{
+					<ul class="footer-editions" aria-label="@L["Languages"]">
+						@foreach (LanguageEdition Edition in OtherEditions)
+						{
+							<li><a href="@Edition.Url" hreflang="@Edition.CultureCode" lang="@Edition.CultureCode" dir="auto">@Edition.DisplayName</a></li>
+						}
+					</ul>
+				}
 				@HL["Content is available under {0} unless otherwise noted.", new Microsoft.AspNetCore.Html.HtmlString("<a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>")]<br />
 				&copy; @(IsMagazedia ? "2021-" : "")@DateTime.UtcNow.Year @FooterSiteName
 			</li>

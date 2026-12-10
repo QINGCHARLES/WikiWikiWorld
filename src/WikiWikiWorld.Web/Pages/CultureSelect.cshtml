@@ -14,6 +14,10 @@
         <meta name="description" content="@ShareCard.Description" />
         <partial name="_SharePreview" model="ShareCard" />
     }
+    @foreach (LanguageAlternate Alternate in Model.LanguageAlternates)
+    {
+        <link rel="alternate" hreflang="@Alternate.HrefLang" href="@Alternate.Url" />
+    }
     <link rel="stylesheet" href="/css/core/colors.css" />
     <link rel="stylesheet" href="/css/core/variables.css" />
     <style>
