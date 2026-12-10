@@ -42,9 +42,10 @@ The release uses the existing database schema.
   - The first real edit after the release, to `cinefex`, was sent in the next batch: the log shows
     `IndexNow accepted 1 URLs for en.magazedia.com (202)`. 202 means received with the key check still pending; it
     does not show that the key has validated. Bing Webmaster Tools' IndexNow page reports validation.
-- **Known gap:** `https://makers.wiki` fails TLS (`SEC_E_WRONG_PRINCIPAL`): the certificate does not cover that name.
-  This predates the release. Until it is fixed, search engines cannot fetch the Makers key file, so Makers
-  submissions will not validate.
+- **Makers:** at release, `https://makers.wiki` failed TLS (`SEC_E_WRONG_PRINCIPAL`) because the certificate did not
+  cover that name, a gap that predated the release. The certificate was reissued with makers.wiki and
+  www.makers.wiki at about 9:30 p.m. CST the same evening ([Certificates](server-rebuild.md#2-certificates)); since
+  then makers.wiki serves its home page and the key file over HTTPS, and www.makers.wiki redirects to it.
 
 ## Rollback
 

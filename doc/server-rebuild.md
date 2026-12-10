@@ -111,7 +111,7 @@ challenges are not 308-redirected.
 > `/app/wwwroot/.well-known/acme-challenge`, a path the app never reads. That mount has
 > been removed and the webroot corrected. Do not reintroduce it.
 
-**Live certificate** (`CN=magazedia.com`, valid 2026-08-06 → 2026-11-04), 18 SANs:
+**Live certificate** (`CN=magazedia.com`, lineage `en.magazedia.wiki`, valid 2026-12-10 → 2027-03-10), 23 SANs:
 
 ```
 magazedia.com          www.magazedia.com      en.magazedia.com
@@ -121,6 +121,7 @@ ja.magazedia.wiki      ar.magazedia.wiki      xx-test.magazedia.wiki
 fanfare.wiki           www.fanfare.wiki       en.fanfare.wiki
 crtr.world             www.crtr.world         en.crtr.world
 cinepedia.wiki         www.cinepedia.wiki     en.cinepedia.wiki
+makers.wiki            www.makers.wiki
 ```
 
 Every hostname in `SiteConfiguration.Sites` is covered, plus the `.wiki` redirect
@@ -130,7 +131,17 @@ certificate warning rather than a redirect.
 
 > **Adding a site or culture domain is a two-part change.** Editing
 > `SiteConfiguration.Sites` is not enough — reissue with the extra `-d` and restart, or
-> the new hostname fails at the handshake.
+> the new hostname fails at the handshake. makers.wiki went live without this step and
+> failed TLS until 2026-12-10. To add names, pass every existing name plus the new ones,
+> with `magazedia.com` first so it stays the CN, and rehearse with `--dry-run`:
+>
+> ```
+> sudo certbot certonly --webroot -w /opt/wiki/data --cert-name en.magazedia.wiki --expand \
+>   -d magazedia.com -d www.magazedia.com … -d <new name>
+> ```
+>
+> Because the lineage already exists, certbot treats this as a renewal and runs the
+> deploy hook below itself, which installs the certificate and restarts the container.
 
 Renewal is scheduled by `certbot.timer` (active).
 
