@@ -283,7 +283,7 @@ nav.header .header-b a.button[href="/Account/Register"] {
     }
 
     &:not(:focus-within) {
-        background: color-mix(in srgb, var(--glass-tint-color) calc(var(--glass-tint-alpha) * 100%), transparent);
+        background: alpha(from var(--glass-tint-color) / calc(alpha * var(--glass-tint-alpha)));
         /* The lens stays last so the colour steps fold into one pass and the bend stays crisp. */
         backdrop-filter:
             blur(var(--glass-blur))
