@@ -508,7 +508,7 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 			// above it, and once it is open the stylesheet hides it, so the issue stays open.
 			Renderer.Write("<details><summary class=\"button show-more\"><span>")
 				.WriteEscape(SharedResource.Plural("IssuePages.ShowAllPages", Map.Pages.Count))
-				.Write("</span></summary></details>");
+				.Write("</span><svg aria-hidden=\"true\"><use href=\"/icons.svg#ChevronDown\"></use></svg></summary></details>");
 		}
 		Renderer.Write("</div>");
 		if (Notes.Count > 0)

@@ -197,7 +197,7 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 			RenderTiles(Renderer, Tiles.GetRange(0, Math.Min(Tiles.Count, MaxPeekColumns * PeekRows)), SharedPrefix, IsPeek: true);
 			Renderer.Write("<details><summary class=\"button show-more\"><span>")
 				.WriteEscape(SharedResource.Plural("CoverGrid.ShowAllIssues", Tiles.Count))
-				.Write("</span></summary>");
+				.Write("</span><svg aria-hidden=\"true\"><use href=\"/icons.svg#ChevronDown\"></use></svg></summary>");
 			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
 			Renderer.Write("</details>");
 		}
