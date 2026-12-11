@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 28, 11 December 2026 (editor-selected issue neighbors and their verification in sections 1, 8, 9 and 10). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 29, 11 December 2026 (save warnings for unresolved cover references in section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -439,7 +439,7 @@ When you write from a copy of the issue (page images, a PDF, or a supplied cover
 
    The path is `api/article/cover-of-[issue slug]`, never `api/article/file:cover-of-…`, and the `Title` is exactly "Cover of [issue title]". On 2 December 2026 an agent uploaded 87 covers to `file:`-prefixed paths and titled them "Front cover of …", and every one was unreachable until it was repaired by hand.
 
-   Then `GET api/file/cover-of-[issue slug]` and check the stored image's dimensions. If it returns 404, the upload went somewhere else: stop, and report the slug you used in the Notes for the editor.
+   Then `GET api/file/cover-of-[issue slug]` and check the stored image's dimensions. If it returns 404, the upload went somewhere else: stop, and report the slug you used in the Notes for the editor. A save warning about a cover with no current image names the exact slug to check. Fix the reference or upload the cover, then verify it on the rendered issue.
 4. **Show them** in one CoverCarousel, front cover first, above the infobox in the order given in section 6. Give each item `AltText` describing what the cover shows, with names romanized. Leave out `Caption` unless the Captions rules above call for one; a single front cover never has one.
 
 If the copy has no front cover, or it cannot be extracted cleanly, omit the CoverCarousel and propose the file in the Notes for the editor.

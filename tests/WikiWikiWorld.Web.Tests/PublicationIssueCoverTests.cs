@@ -1,6 +1,10 @@
 using Markdig;
 using Markdig.Renderers;
 using Markdig.Syntax;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Data;
+using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using Xunit;
 
@@ -117,5 +121,66 @@ public sealed class PublicationIssueCoverTests
 	public void ListingsExtractPrimaryCoverFromCoverCarouselOnly(string Source, string? Expected)
 	{
 		Assert.Equal(Expected, ArticleCoverReference.Extract(Source));
+	}
+
+	/// <summary>Warns once per missing reference and accepts only current images on File articles in the article's edition.</summary>
+	[Fact]
+	public async Task WarnsAboutUnresolvedCoverReferences()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
+		await Connection.OpenAsync();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		Guid EditorId = Guid.NewGuid();
+		DateTimeOffset Now = DateTimeOffset.UtcNow;
+		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
+		FileRevision Front = new()
+		{
+			CanonicalFileId = Guid.NewGuid(), IsCurrent = true, Type = FileType.Image2D, Filename = "front.jpg", MimeType = "image/jpeg",
+			RevisionReason = "Test image", SourceAndRevisionReasonCulture = "en", CreatedByUserId = EditorId, DateCreated = Now
+		};
+		FileRevision Historical = Front with { CanonicalFileId = Guid.NewGuid(), IsCurrent = false };
+		FileRevision Deleted = Front with { CanonicalFileId = Guid.NewGuid(), DateDeleted = Now };
+		FileRevision Video = Front with { CanonicalFileId = Guid.NewGuid(), Type = FileType.Video, Filename = "video.mp4", MimeType = "video/mp4" };
+		Context.FileRevisions.AddRange(Front, Historical, Deleted, Video);
+		ArticleRevision Cover = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Cover", UrlSlug = "cover-the-issue",
+			Type = ArticleType.File, Text = "Front cover.", IsCurrent = true, CanonicalFileId = Front.CanonicalFileId,
+			CreatedByUserId = EditorId, DateCreated = Now, RevisionReason = "Test cover"
+		};
+		Context.ArticleRevisions.AddRange(Cover,
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-site", SiteId = 2 },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-language", Culture = "ja" },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "deleted-article", DateDeleted = Now },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "ordinary-article", Type = ArticleType.Article },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "old-image", CanonicalFileId = Historical.CanonicalFileId },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "deleted-image", CanonicalFileId = Deleted.CanonicalFileId },
+			Cover with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "video", CanonicalFileId = Video.CanonicalFileId });
+		await Context.SaveChangesAsync();
+
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverCarouselExtension()).Build();
+		string[] MissingSlugs = ["cover-of-the-issue", "other-site", "other-language", "deleted-article", "ordinary-article", "old-image", "deleted-image", "video"];
+		string Items = string.Join(" |~| ", MissingSlugs.Append("cover-of-the-issue").Append("cover-the-issue")
+			.Select(Slug => $"CoverImage=file:{Slug} |#| AltText=Cover"));
+		string Source = $"Issue text.\n\n{{{{CoverCarousel {Items}}}}}";
+
+		IReadOnlyList<string> Warnings = await CoverCarouselExtension.FindUnresolvedReferencesAsync(
+			Source, Context, Pipeline, 1, "en", CancellationToken.None);
+		Assert.Equal(MissingSlugs.Select(Slug =>
+			$"Line 3: the cover file:{Slug} in {{{{CoverCarousel}}}} has no current image in this site and language. Check the File article's slug or upload its cover."), Warnings);
+	}
+
+	/// <summary>Skips database work when the article has no actual carousel reference.</summary>
+	[Theory]
+	[InlineData("Just prose.")]
+	[InlineData("```markdown\n{{CoverCarousel CoverImage=file:example}}\n```")]
+	[InlineData("{{CoverCarousel AltText=No file reference}}")]
+	public async Task ArticlesWithoutCoverReferencesNeedNoLookup(string Source)
+	{
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite("Data Source=:memory:").Options);
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverCarouselExtension()).Build();
+		Assert.Empty(await CoverCarouselExtension.FindUnresolvedReferencesAsync(Source, Context, Pipeline, 1, "en", CancellationToken.None));
 	}
 }

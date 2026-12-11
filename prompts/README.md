@@ -7,7 +7,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 31 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 36 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 28 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [magazedia-issue.md](magazedia-issue.md) | 29 | An article about one issue, including links to verified neighboring issues and the publication grid update |
 | [write-issue.md](write-issue.md) | 7 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 6 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 4 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **11 December 2026 — issue 29.** A save warning names each unresolved CoverCarousel slug. Check the exact File article address and verify that the cover renders after saving.
 
 - **11 December 2026 — common 31, magazine 36, brand 3, issue 28, write-issue 7, batch-handoff 6, add-cover-grids 4.** Issue authors can link to confirmed immediate neighbors with `IssueNavigation` before Citations, including across a verified publication rename. The workflow checks each card after saving. Publication drafts and grid-only edits keep their existing scope.
 

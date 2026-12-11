@@ -84,9 +84,8 @@ internal static class CoverArticleLookup
 		Dictionary<string, Cover> Lookup = new(StringComparer.OrdinalIgnoreCase);
 		if (Slugs.Count == 0) return Lookup;
 
-		var CoverArticles = await Context.ArticleRevisions.AsNoTracking()
-			.Where(Revision => Revision.SiteId == SiteId && Revision.Culture == Culture && Revision.Type == ArticleType.File &&
-				Slugs.Contains(Revision.UrlSlug) && Revision.IsCurrent && Revision.DateDeleted == null && Revision.CanonicalFileId.HasValue)
+		var CoverArticles = await CurrentFileArticles(Context, SiteId, Culture)
+			.Where(Revision => Slugs.Contains(Revision.UrlSlug))
 			.Select(Revision => new { Revision.UrlSlug, Revision.Title, FileId = Revision.CanonicalFileId!.Value })
 			.ToListAsync(CancellationToken);
 		if (CoverArticles.Count == 0) return Lookup;
@@ -110,4 +109,14 @@ internal static class CoverArticleLookup
 		}
 		return Lookup;
 	}
+
+	/// <summary>Scopes cover references to current, undeleted File articles with a file identity.</summary>
+	/// <param name="Context">The database context for reading article revisions.</param>
+	/// <param name="SiteId">The source article's site.</param>
+	/// <param name="Culture">The source article's language edition.</param>
+	/// <returns>A read-only query of the eligible File articles in that edition.</returns>
+	internal static IQueryable<ArticleRevision> CurrentFileArticles(WikiWikiWorldDbContext Context, int SiteId, string Culture) =>
+		Context.ArticleRevisions.AsNoTracking().Where(Revision =>
+			Revision.SiteId == SiteId && Revision.Culture == Culture && Revision.Type == ArticleType.File &&
+			Revision.IsCurrent && Revision.DateDeleted == null && Revision.CanonicalFileId.HasValue);
 }

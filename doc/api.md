@@ -103,6 +103,8 @@ Base Path: `/api/article`
 
 After creating a Magazedia issue article, edit the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid) using the update operation below. See the [issue publishing workflow](../prompts/magazedia-issue.md#update-the-publications-covergrid) for starting a grid, reusing an existing tile and checking the rendered link.
 
+If a `CoverCarousel` reference has no current image, `Warnings` names the File slug and the carousel's line. Check the exact slug with `GET /api/file/{UrlSlug}` in the same site and language. The same check runs after an update.
+
 For an issue with a confirmed neighbor, put one [IssueNavigation](../MARKDIG_EXTENSIONS.md#issuenavigation) line immediately before `{{Citations}}`. Send the bare current issue slug in `Previous=`, `Next=`, or both. The same warnings apply on create and update, for example `Line 16: {{IssueNavigation}} Next=missing-issue does not resolve to an active article in this site and language.` A missing cover alone allows a title-only link.
 
 ### Update Article Revision

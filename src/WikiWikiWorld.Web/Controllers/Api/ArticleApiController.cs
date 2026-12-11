@@ -474,7 +474,7 @@ public class ArticleApiController(
     /// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>, <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> and
     /// <see cref="ArticleSaveWarnings.Find"/>), so API authors such as agents learn about an issue title that breaks the
     /// house convention, Markdown emphasis in the display title, a misspelt infobox key, an email address, a raw
-    /// YouTube address, a category page that does not list its members, or an unusable issue navigation link.
+    /// YouTube address, a missing carousel cover, a category page that does not list its members, or an unusable issue navigation link.
     /// Runs after the save succeeds and never blocks it.
     /// </summary>
     /// <param name="Title">The title that was saved.</param>
@@ -498,6 +498,8 @@ public class ArticleApiController(
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication) : [],
             .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
+            .. await CoverCarouselExtension.FindUnresolvedReferencesAsync(Text, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken),
             .. await CategoryMembersExtension.FindPlacementProblemsAsync(Text, Type, UrlSlug, Context,
                 MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken),
             .. await IssueNavigationExtension.FindProblemsAsync(Text, Type, UrlSlug, Context,

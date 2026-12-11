@@ -832,6 +832,8 @@ CoverImage=file:wired-issue-1-variant |#| AltText=Variant cover |#| Caption=Subs
 
 Each cover links to its file article, so clicking or tapping a cover opens its file page. On a touch screen, a swipe moves between covers without opening the link, and the arrows and dots are separate buttons. A cover whose file is missing is shown as a placeholder without a link.
 
+If a cover has no current image in this site and language, the save warning names its File slug. Check the slug against the File article's address and fix the reference or upload the cover.
+
 The publication's [CoverGrid](/wiki:cover-grid) uses the first `CoverImage=` from the issue's carousel unless the grid entry supplies its own cover. Add the issue to that grid after publishing it.
 
 [IssueNavigation](/wiki:issue-navigation) also uses the primary cover for each neighboring issue.

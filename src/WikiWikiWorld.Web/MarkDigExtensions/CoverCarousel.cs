@@ -62,7 +62,8 @@ public sealed class CoverCarouselBlock(BlockParser Parser) : LeafBlock(Parser)
 /// </summary>
 public sealed class CoverCarouselBlockParser : BlockParser
 {
-	private const string MarkerStart = "{{CoverCarousel";
+	/// <summary>The opening directive name, also used to skip reference checks on articles without carousels.</summary>
+	internal const string MarkerStart = "{{CoverCarousel";
 	private const string MarkerEnd = "}}";
 
 	/// <summary>
@@ -392,6 +393,37 @@ public sealed partial class CoverCarouselExtension : IMarkdownExtension
 			}
 		}
 		return Warnings;
+	}
+
+	/// <summary>Checks whether each authored cover can resolve to a current image in the saved article's edition.</summary>
+	/// <param name="Text">The saved Markdown.</param>
+	/// <param name="Context">The database context for article and image revisions.</param>
+	/// <param name="Pipeline">The article pipeline, which keeps code examples out of the check.</param>
+	/// <param name="SiteId">The source article's site.</param>
+	/// <param name="Culture">The source article's language edition.</param>
+	/// <param name="CancellationToken">Cancels the image lookup if the caller stops waiting.</param>
+	/// <returns>One warning per unresolved slug in each carousel, or an empty list when every cover has an image.</returns>
+	internal static async Task<IReadOnlyList<string>> FindUnresolvedReferencesAsync(string? Text, WikiWikiWorldDbContext Context,
+		MarkdownPipeline Pipeline, int SiteId, string Culture, CancellationToken CancellationToken)
+	{
+		if (Text is null || !Text.Contains(CoverCarouselBlockParser.MarkerStart, StringComparison.Ordinal)) return [];
+
+		MarkdownDocument Document = Markdown.Parse(Text, Pipeline);
+		(int Line, string Slug)[] References = [.. Document.Descendants<CoverCarouselBlock>()
+			.SelectMany(Block => ParseEntries(Block.RawContent.ToString()).Select(Entry => (Block.Line, Entry.Slug)))
+			.Distinct()];
+		if (References.Length == 0) return [];
+
+		HashSet<string> Slugs = [with(StringComparer.OrdinalIgnoreCase), .. References.Select(Reference => Reference.Slug)];
+		List<string> Resolved = await CoverArticleLookup.CurrentFileArticles(Context, SiteId, Culture)
+			.Where(Article => Slugs.Contains(Article.UrlSlug) && Context.FileRevisions.Any(File =>
+				File.CanonicalFileId == Article.CanonicalFileId && File.IsCurrent == true &&
+				File.DateDeleted == null && File.Type == FileType.Image2D))
+			.Select(Article => Article.UrlSlug)
+			.ToListAsync(CancellationToken);
+		HashSet<string> ResolvedSlugs = [with(StringComparer.OrdinalIgnoreCase), .. Resolved];
+		return [.. References.Where(Reference => !ResolvedSlugs.Contains(Reference.Slug))
+			.Select(Reference => $"Line {Reference.Line + 1}: the cover file:{Reference.Slug} in {{{{CoverCarousel}}}} has no current image in this site and language. Check the File article's slug or upload its cover.")];
 	}
 
 	/// <summary>
