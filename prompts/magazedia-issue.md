@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 29, 11 December 2026 (save warnings for unresolved cover references in section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 30, 11 December 2026 (get a PDF's cover with `scripts/extract_cover.py`, in section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -429,17 +429,25 @@ Each cover links to its File article, which carries the image's source. Do not a
 
 When you write from a copy of the issue (page images, a PDF, or a supplied cover file) and it includes the front cover, the article shows that cover. Upload it before publishing the article, so the CoverCarousel points to a file that exists:
 
-1. **Choose the images.** The front cover, then each alternate or flip-book front cover the copy contains, in the order it presents them. A back cover is not one of them. Use the best copy: a separately supplied cover file, otherwise the page image itself. From a PDF, extract the page's embedded image when the page is a single image (`pdfimages -j -f 1 -l 1 issue.pdf cover`), otherwise render it (`pdftoppm -jpeg -r 200 -f 1 -l 1 issue.pdf cover`). Do not crop, retouch, or resize the cover; rotate it only when the scan is sideways.
+1. **Choose the images.** The front cover, then each alternate or flip-book front cover the copy contains, in the order it presents them. A back cover is not one of them. Use the best copy: a separately supplied cover file, otherwise the page image itself. Do not crop, retouch, or resize a supplied image; rotate it only when the scan is sideways. From a PDF, always use the script, once per cover; for a cover that is not on PDF page 1, add `--page N` and name the output `cover-2.jpg` and so on:
+
+   ```text
+   python scripts/extract_cover.py "issue.pdf" ".local/issue-work/<run-id>/cover.jpg"
+   ```
+
+   Never pull a cover out with `pdfimages` yourself. A PDF cover is often a stack of layers, and a single embedded image can look like a whole cover while lacking the masthead, logo, date, or cover lines. The script renders the complete page, and keeps the original image only when it has checked that nothing is missing from it. Its rendering is the page as published, not a resize.
+
+   **Look at each image before uploading it.** Open the file in the image viewer and confirm that it shows the masthead and every cover line you described from the page. A blank panel, or a title you know only from the filename, means a layer is missing: do not upload it.
 2. **Check for an existing file.** `GET api/article/cover-of-[issue slug]`, and the `-alternate-no-1` slugs and so on. When the File article exists and shows this cover, use it and upload nothing. When the slug holds a different image, upload nothing under it and report the clash in the Notes for the editor.
 3. **Upload** each image as a File article titled under section 2 ("Cover of [issue title]", then "(Alternate №1)" and so on). Its text is one sentence identifying the image from the same evidence as the article, without links, because the issue article does not exist yet: `The front cover of *Playboy* (Macedonia) № 1, dated October 2010, featuring Karolina Gočeva.` Send it with the image file, a `Source` saying what the image is (`Scan of the printed issue`, `Page from the issue's PDF`; never a local path or filename), and `--prompts skip`, because a file upload is not article writing:
 
    ```text
-   python scripts/wiki_api.py request prod POST api/article/cover-of-[issue slug] --form Title="Cover of [issue title]" --form Type=File --form-file Text=cover.md --form Source="Scan of the printed issue" --form RevisionReason="Upload front cover" --file File=cover.jpg --prompts skip
+   python scripts/wiki_api.py request prod POST api/article/cover-of-[issue slug] --form Title="Cover of [issue title]" --form Type=File --form-file Text=cover.md --form Source="Scan of the printed issue" --form RevisionReason="Upload front cover" --file File=.local/issue-work/<run-id>/cover.jpg --prompts skip
    ```
 
    The path is `api/article/cover-of-[issue slug]`, never `api/article/file:cover-of-…`, and the `Title` is exactly "Cover of [issue title]". On 2 December 2026 an agent uploaded 87 covers to `file:`-prefixed paths and titled them "Front cover of …", and every one was unreachable until it was repaired by hand.
 
-   Then `GET api/file/cover-of-[issue slug]` and check the stored image's dimensions. If it returns 404, the upload went somewhere else: stop, and report the slug you used in the Notes for the editor. A save warning about a cover with no current image names the exact slug to check. Fix the reference or upload the cover, then verify it on the rendered issue.
+   Then `GET api/file/cover-of-[issue slug]` and check the stored image's dimensions. Open that stored image too, and confirm that it is the complete cover. If it returns 404, the upload went somewhere else: stop, and report the slug you used in the Notes for the editor. A save warning about a cover with no current image names the exact slug to check. Fix the reference or upload the cover, then verify it on the rendered issue.
 4. **Show them** in one CoverCarousel, front cover first, above the infobox in the order given in section 6. Give each item `AltText` describing what the cover shows, with names romanized. Leave out `Caption` unless the Captions rules above call for one; a single front cover never has one.
 
 If the copy has no front cover, or it cannot be extracted cleanly, omit the CoverCarousel and propose the file in the Notes for the editor.
