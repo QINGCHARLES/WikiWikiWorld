@@ -180,7 +180,7 @@ public sealed class RedirectTests : IDisposable
 	public async Task RenamedArticleHistoryRetainsOriginalRevisionWhenFormerSlugIsReused()
 	{
 		await SeedArticleAsync("old-title", "Old Title", ArticleType.Article, "Original text.");
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		await Revisions.UpdateArticleAsync(new(
 			OriginalUrlSlug: "old-title",
 			NewUrlSlug: "new-title",
@@ -322,7 +322,7 @@ public sealed class RedirectTests : IDisposable
 		RedirectResult Created = Assert.IsType<RedirectResult>(await ValidCreate.OnPostAsync(default));
 		Assert.Equal("/1984", Created.Url);
 
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		ArticleRevisionWorkflowException UpdateEx = await Assert.ThrowsAsync<ArticleRevisionWorkflowException>(() =>
 			Revisions.UpdateArticleAsync(
 				new ArticleRevisionUpdateCommand(
@@ -397,7 +397,7 @@ public sealed class RedirectTests : IDisposable
 	{
 		DefaultHttpContext Http = CreateHttpContext();
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
 		ArticleRenderer Renderer = new(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog);
 		ViewModel Viewer = new(Context, Resolver, Users, Renderer, Revisions, new(Context),
@@ -436,7 +436,7 @@ public sealed class RedirectTests : IDisposable
 			Context,
 			Users,
 			Resolver,
-			new(Context, NullLogger<ArticleRevisionService>.Instance),
+			new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
 			new(Context, Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot })),
 			new MarkdownPipelineFactory(new TrustedLinkDomainList()),
 			TestInfoboxSchemas.Catalog)

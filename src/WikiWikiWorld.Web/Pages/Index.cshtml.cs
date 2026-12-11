@@ -7,16 +7,26 @@ using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Data.Extensions;
 using WikiWikiWorld.Web.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 /// <summary>
 /// Page model for the home page, displaying a grid of recent articles with covers.
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
+/// <param name="MemoryCache">Shares first-page grids for the edition's category buttons and downloads toggle.</param>
+/// <param name="GridVersions">Identifies the edition's current snapshots after article deletions.</param>
 public sealed class IndexModel(
 	WikiWikiWorldDbContext Context,
-	SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
+	SiteResolverService SiteResolverService,
+	IMemoryCache MemoryCache,
+	HomeGridVersions GridVersions) : BasePageModel(SiteResolverService)
 {
+	/// <summary>Pairs the finished public cards with the continuation cursor from the same database read.</summary>
+	/// <param name="Cards">A snapshot of the resolved cards in display order.</param>
+	/// <param name="NextPageQuery">The cursor following the last candidate, including candidates without artwork.</param>
+	private sealed record GridSnapshot(ArticleWithCover[] Cards, string? NextPageQuery);
+
 	/// <summary>
 	/// Parses the existing publication and download directives for grid labels and filtering without rendering or enriching the articles.
 	/// </summary>
@@ -185,7 +195,22 @@ public sealed class IndexModel(
 		}
 		SelectedCategory = string.IsNullOrWhiteSpace(Category) ? null : Category.Trim();
 		DownloadsOnly = IsTruthyQueryFlag(Downloads);
-		await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
+		bool IsFirstBatch = Before is null && Offset == 0;
+		bool Cacheable = IsFirstBatch && (SelectedCategory is null || Categories.Any(c => c.Slug == SelectedCategory));
+		var CacheKey = (typeof(GridSnapshot), SiteId, Culture, GridVersions.GetVersion(SiteId, Culture), SelectedCategory, DownloadsOnly);
+		if (Cacheable && MemoryCache.TryGetValue(CacheKey, out GridSnapshot? Snapshot) && Snapshot is not null)
+		{
+			ArticlesWithCovers = [.. Snapshot.Cards];
+			NextPageQuery = Snapshot.NextPageQuery;
+		}
+		else
+		{
+			await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
+			if (Cacheable)
+			{
+				MemoryCache.Set(CacheKey, new GridSnapshot([.. ArticlesWithCovers], NextPageQuery), TimeSpan.FromMinutes(1));
+			}
+		}
 
 		Response.Headers.Vary = "Datastar-Request";
 		if (Request.Headers["Datastar-Request"] == "true")
@@ -197,7 +222,7 @@ public sealed class IndexModel(
 
 		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
 		// A filtered grid repeats what the category's own page lists.
-		if (Before is not null || Offset > 0 || SelectedCategory is not null || DownloadsOnly)
+		if (!IsFirstBatch || SelectedCategory is not null || DownloadsOnly)
 		{
 			AllowSearchEngineIndexingOfPage = false;
 		}

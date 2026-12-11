@@ -113,6 +113,7 @@ Builder.Services.AddSingleton(Services =>
 
 // Add memory cache service
 Builder.Services.AddMemoryCache();
+Builder.Services.AddSingleton<HomeGridVersions>();
 
 // Configured Static File Path
 string DataPath = string.IsNullOrWhiteSpace(StartupOptions.DataPath)

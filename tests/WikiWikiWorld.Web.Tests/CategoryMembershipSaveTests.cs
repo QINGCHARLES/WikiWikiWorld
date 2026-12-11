@@ -83,7 +83,7 @@ public sealed class CategoryMembershipSaveTests : IDisposable
 		ArticleRevision Original = CreateRevision("{{Category Old}}");
 		Context.Add(Original);
 		await Context.SaveChangesAsync();
-		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		ArticleRevision Updated = await Service.UpdateArticleAsync(new ArticleRevisionUpdateCommand(
 			OriginalUrlSlug: Original.UrlSlug, NewUrlSlug: Original.UrlSlug,
 			Title: Original.Title, DisplayTitle: null, CanonicalFileId: null,
@@ -112,7 +112,7 @@ public sealed class CategoryMembershipSaveTests : IDisposable
 			PreviousId = Previous.Id;
 		}
 		using WikiWikiWorldDbContext Context = CreateContext();
-		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		ArticleRevision Restored = await Service.RevertToPreviousRevisionAsync("example", Guid.NewGuid(), CancellationToken.None);
 		Assert.Equal(PreviousId, Restored.Id);
 		Assert.Equal("old-slug", Assert.Single(Context.ArticleCategoryMemberships).CategorySlug);

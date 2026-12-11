@@ -340,7 +340,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 		{
 			Sites = [new() { SiteId = SiteId, Domains = ["example.test"], DefaultCulture = "en" }]
 		}), new HttpContextAccessor { HttpContext = Http });
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		byte[] Expected = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><title>new bytes</title></svg>");
 		using MemoryStream Input = new(Expected);
 		FormFile Upload = new(Input, 0, Expected.Length, "File", "picture.svg") { Headers = new HeaderDictionary(), ContentType = "image/svg+xml" };

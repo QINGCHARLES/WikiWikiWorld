@@ -211,7 +211,7 @@ public sealed class UserArticleEditorTests : IDisposable
 	{
 		DefaultHttpContext Http = CreateHttpContext();
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance);
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
 		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
 		ViewModel Viewer = new(Context, Resolver, Users,
 			new ArticleRenderer(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog), Revisions, new(Context),
@@ -261,7 +261,7 @@ public sealed class UserArticleEditorTests : IDisposable
 	{
 		DefaultHttpContext Http = CreateHttpContext();
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		CreateEditModel Page = new(Context, Users, Resolver, new(Context, NullLogger<ArticleRevisionService>.Instance),
+		CreateEditModel Page = new(Context, Users, Resolver, new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
 			new(Context, Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot })),
 			new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog) { UrlSlug = Slug };
 		InitializePage(Page, Http);

@@ -243,7 +243,7 @@ public sealed class FileRevisionHistoryTests : IDisposable
 
 		await using (WikiWikiWorldDbContext Context = new(DbOptions))
 		{
-			WikiWikiWorld.Web.Services.ArticleRevisionService Service = new(Context, Microsoft.Extensions.Logging.Abstractions.NullLogger<WikiWikiWorld.Web.Services.ArticleRevisionService>.Instance);
+			WikiWikiWorld.Web.Services.ArticleRevisionService Service = new(Context, Microsoft.Extensions.Logging.Abstractions.NullLogger<WikiWikiWorld.Web.Services.ArticleRevisionService>.Instance, new());
 			var AuthorsCurrent = await Service.GetRecentAuthorsAsync(CanonicalArticleId, null, CancellationToken.None);
 			Assert.Single(AuthorsCurrent);
 			Assert.Equal("editor1", AuthorsCurrent[0].UserName);

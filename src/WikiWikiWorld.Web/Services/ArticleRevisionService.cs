@@ -14,7 +14,8 @@ namespace WikiWikiWorld.Web.Services;
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="Logger">The logger.</param>
-public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger)
+/// <param name="GridVersions">Invalidates the edition's cached home grids after a deletion commits.</param>
+public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger, HomeGridVersions GridVersions)
 {
 	/// <summary>
 	/// Reads the publication an issue article belongs to: its title and display title supply the name and edition
@@ -508,7 +509,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// <param name="MayDeleteArticles">Whether the account holds the <c>DeleteArticles</c> permission (Senior Editor or Administrator), which every page other than the account's own user page requires.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
 	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be deleted, including <see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/> for another account's user page or for any other page without <paramref name="MayDeleteArticles"/>.</exception>
-	/// <returns>A task completing when all revision tombstones have been committed.</returns>
+	/// <returns>A task completing when all revision tombstones have been committed and the edition's home grids invalidated.</returns>
 	public async Task DeleteArticleAsync(string UrlSlug, Guid ActingUserId, bool MayDeleteArticles, CancellationToken CancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(UrlSlug);
@@ -553,6 +554,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await Context.SaveChangesAsync(CT);
 
 			await Transaction.CommitAsync(CT);
+			GridVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
 		}, CancellationToken);
 	}
 }

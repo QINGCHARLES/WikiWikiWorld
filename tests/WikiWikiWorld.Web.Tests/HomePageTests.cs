@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
@@ -19,6 +22,9 @@ public sealed class HomePageTests : IDisposable
 {
 	private readonly SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
 	private readonly WikiWikiWorldDbContext Context;
+	private readonly MemoryCache GridCache = new(new MemoryCacheOptions());
+	private readonly HomeGridVersions GridVersions = new();
+	private int ExecutedCommands;
 	private readonly Guid EditorId = Guid.NewGuid();
 	private readonly IOptions<SiteConfiguration> Configuration = Options.Create(new SiteConfiguration
 	{
@@ -35,7 +41,8 @@ public sealed class HomePageTests : IDisposable
 	public HomePageTests()
 	{
 		Connection.Open();
-		Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
+		Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection)
+			.LogTo(_ => ExecutedCommands++, [RelationalEventId.CommandExecuted]).Options);
 		Context.Database.EnsureCreated();
 		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
 		Context.SaveChanges();
@@ -44,8 +51,69 @@ public sealed class HomePageTests : IDisposable
 	/// <inheritdoc/>
 	public void Dispose()
 	{
+		GridCache.Dispose();
 		Context.Dispose();
 		Connection.Dispose();
+	}
+
+	/// <summary>Checks that a warm grid retains its cursor and cards together and stays within its site and culture.</summary>
+	/// <returns>A task that completes after requests against the shared cache finish.</returns>
+	[Fact]
+	public async Task WarmGridPreservesItsCursorAndIsScopedToOneEdition()
+	{
+		SeedImageFile("cover", "cover.jpg");
+		DateTimeOffset Created = DateTimeOffset.UtcNow;
+		const string Cover = "{{CoverCarousel CoverImage=file:cover}}";
+		for (int i = 0; i <= IndexModel.BatchSize; i++)
+		{
+			AddArticle(1, "en", $"issue-{i}", $"Issue {i}", Cover, Created.AddMinutes(i));
+		}
+		await Context.SaveChangesAsync();
+
+		IndexModel First = CreateHomePage("en.magazedia.test");
+		await First.OnGetAsync(null, 0, 0, null);
+		Assert.NotNull(First.NextPageQuery);
+		AddArticle(1, "en", "newest-issue", "Newest issue", Cover, Created.AddDays(1));
+		await Context.SaveChangesAsync();
+
+		IndexModel Repeat = CreateHomePage("en.magazedia.test");
+		await Repeat.OnGetAsync(null, 0, 0, null);
+		Assert.Equal(First.ArticlesWithCovers.ToArray(), Repeat.ArticlesWithCovers.ToArray());
+		Assert.Equal(First.NextPageQuery, Repeat.NextPageQuery);
+
+		foreach (string Host in new[] { "fr.magazedia.test", "other.test" })
+		{
+			IndexModel OtherEdition = CreateHomePage(Host);
+			await OtherEdition.OnGetAsync(null, 0, 0, null);
+			Assert.Empty(OtherEdition.ArticlesWithCovers);
+			Assert.Null(OtherEdition.NextPageQuery);
+		}
+	}
+
+	/// <summary>Checks which filter and paging requests can answer a repeat visit without querying SQLite.</summary>
+	/// <param name="Category">The requested category slug.</param>
+	/// <param name="Downloads">The requested download toggle.</param>
+	/// <param name="UseCursor">Whether the request continues after a card.</param>
+	/// <param name="Offset">The legacy paging offset.</param>
+	/// <param name="ExpectCached">Whether the second visit should reuse the grid.</param>
+	/// <returns>A task completing after both visits.</returns>
+	[Theory]
+	[InlineData("computing", null, false, 0, true)]
+	[InlineData(null, "1", false, 0, true)]
+	[InlineData("computing", "1", false, 0, true)]
+	[InlineData("custom-category", null, false, 0, false)]
+	[InlineData("custom-category", "1", false, 0, false)]
+	[InlineData("computing", "1", true, 0, false)]
+	[InlineData("computing", null, false, 100, false)]
+	public async Task RepeatRequestsCacheOnlyButtonFiltersOnTheFirstPage(string? Category, string? Downloads, bool UseCursor, int Offset, bool ExpectCached)
+	{
+		DateTimeOffset? Before = UseCursor ? DateTimeOffset.UtcNow : null;
+		int BeforeFirst = ExecutedCommands;
+		await CreateHomePage("en.magazedia.test").OnGetAsync(Before, 1, Offset, Category, Downloads);
+		int AfterFirst = ExecutedCommands;
+		Assert.True(AfterFirst > BeforeFirst);
+		await CreateHomePage("en.magazedia.test").OnGetAsync(Before, 1, Offset, Category, Downloads);
+		Assert.Equal(ExpectCached, AfterFirst == ExecutedCommands);
 	}
 
 	/// <summary>
@@ -350,6 +418,16 @@ public sealed class HomePageTests : IDisposable
 		Assert.Equal("/?downloads=1", IndexModel.FilterUrl(null, true));
 		Assert.Equal("/?category=computing", IndexModel.FilterUrl("computing", false));
 		Assert.Equal("/?category=computing&downloads=1", IndexModel.FilterUrl("computing", true));
+
+		// Both warm grids must lose the deleted issue on the first request after commit.
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, GridVersions);
+		await Revisions.DeleteArticleAsync(TechIssue.UrlSlug, EditorId, MayDeleteArticles: true, CancellationToken.None);
+		IndexModel AfterDelete = CreateHomePage("en.magazedia.test");
+		await AfterDelete.OnGetAsync(null, 0, 0, null, "1");
+		Assert.Equal(FoodIssue.UrlSlug, Assert.Single(AfterDelete.ArticlesWithCovers).UrlSlug);
+		IndexModel CategoryAfterDelete = CreateHomePage("en.magazedia.test");
+		await CategoryAfterDelete.OnGetAsync(null, 0, 0, "computing", "1");
+		Assert.Empty(CategoryAfterDelete.ArticlesWithCovers);
 	}
 
 	/// <summary>
@@ -451,7 +529,7 @@ public sealed class HomePageTests : IDisposable
 		Http.Request.Scheme = "https";
 		Http.Request.Host = new HostString(Host);
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		IndexModel Page = new(Context, Resolver)
+		IndexModel Page = new(Context, Resolver, GridCache, GridVersions)
 		{
 			PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() }
 		};
