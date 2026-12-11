@@ -134,6 +134,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 			.Use(InfoboxExt)
 			.Use(CoverGridExt)
 			.Use(CoverCarouselExt)
+			.Use(new IssueNavigationExtension())
 			.Use(new IssuePagesExtension())
 			.Use(TimelineExt)
 			.Use(new IssueCreditsExtension(ApprovedLinkDomains))

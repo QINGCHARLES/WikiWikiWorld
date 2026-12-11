@@ -5,10 +5,6 @@ using Markdig.Parsers;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
-using Microsoft.EntityFrameworkCore;
-using WikiWikiWorld.Data;
-using WikiWikiWorld.Data.Models;
-using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.MarkdigExtensions;
@@ -363,59 +359,19 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 			if (Entry.CoverSlug is not null) CoverSlugs.Add(Entry.CoverSlug);
 		}
 
-		var Articles = await Context.ArticleRevisions.AsNoTracking()
-			.Where(x => x.SiteId == SiteId && x.Culture == Culture && ArticleSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null)
-			.Select(x => new { x.UrlSlug, x.Title, x.Text, x.Type })
-			.ToListAsync(CancellationToken);
-		var ArticleLookup = Articles.ToDictionary(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase);
-
-		// A slug no current article holds may belong to an article renamed since the grid was written: follow it to
-		// that article's current revision, as the article page's redirect does, so the tile keeps its cover and link.
-		HashSet<string> FormerSlugs = [with(StringComparer.OrdinalIgnoreCase), .. ArticleSlugs.Where(Slug => !ArticleLookup.ContainsKey(Slug))];
-		if (FormerSlugs.Count > 0)
-		{
-			var FormerRevisions = await Context.ArticleRevisions.AsNoTracking()
-				.Where(x => x.SiteId == SiteId && x.Culture == Culture && FormerSlugs.Contains(x.UrlSlug) && !x.IsCurrent && x.DateDeleted == null)
-				.Select(x => new { x.UrlSlug, x.CanonicalArticleId, x.DateCreated })
-				.ToListAsync(CancellationToken);
-			Dictionary<string, Guid> FormerArticleIds = FormerRevisions
-				.GroupBy(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase)
-				.ToDictionary(Group => Group.Key, Group => Group.MaxBy(x => x.DateCreated)!.CanonicalArticleId, StringComparer.OrdinalIgnoreCase);
-			HashSet<Guid> RenamedIds = [.. FormerArticleIds.Values];
-			var RenamedArticles = await Context.ArticleRevisions.AsNoTracking()
-				.Where(x => x.SiteId == SiteId && x.Culture == Culture && RenamedIds.Contains(x.CanonicalArticleId) && x.IsCurrent && x.DateDeleted == null)
-				.Select(x => new { x.CanonicalArticleId, Article = new { x.UrlSlug, x.Title, x.Text, x.Type } })
-				.ToListAsync(CancellationToken);
-			var RenamedLookup = RenamedArticles.ToDictionary(x => x.CanonicalArticleId, x => x.Article);
-			foreach ((string FormerSlug, Guid ArticleId) in FormerArticleIds)
-			{
-				if (!RenamedLookup.TryGetValue(ArticleId, out var Renamed)) continue;
-				ArticleLookup[FormerSlug] = Renamed;
-				if (!Articles.Any(x => x.UrlSlug.Equals(Renamed.UrlSlug, StringComparison.OrdinalIgnoreCase))) Articles.Add(Renamed);
-			}
-		}
-
+		Dictionary<string, CoverArticleLookup.Article> ArticleLookup =
+			await CoverArticleLookup.FindArticlesAsync(Context, SiteId, Culture, ArticleSlugs, CancellationToken);
 		Dictionary<string, string> ArticleCoverSlugs = new(StringComparer.OrdinalIgnoreCase);
-		foreach (var Article in Articles)
+		foreach (CoverArticleLookup.Article Article in ArticleLookup.Values.DistinctBy(Article => Article.Slug, StringComparer.OrdinalIgnoreCase))
 		{
 			string CoverSlug = SlugHelper.GenerateSlug(ArticleCoverReference.Extract(Article.Text) ?? "");
 			if (CoverSlug.Length == 0) continue;
-			ArticleCoverSlugs.Add(Article.UrlSlug, CoverSlug);
+			ArticleCoverSlugs.Add(Article.Slug, CoverSlug);
 			CoverSlugs.Add(CoverSlug);
 		}
 
-		var CoverArticles = await Context.ArticleRevisions.AsNoTracking()
-			.Where(x => x.SiteId == SiteId && x.Culture == Culture && x.Type == ArticleType.File &&
-				CoverSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null && x.CanonicalFileId.HasValue)
-			.Select(x => new { x.UrlSlug, x.Title, CanonicalFileId = x.CanonicalFileId!.Value })
-			.ToListAsync(CancellationToken);
-		var CoverLookup = CoverArticles.ToDictionary(x => x.UrlSlug, StringComparer.OrdinalIgnoreCase);
-		HashSet<Guid> FileIds = [.. CoverArticles.Select(x => x.CanonicalFileId)];
-		var Files = await Context.FileRevisions.AsNoTracking()
-			.Where(x => FileIds.Contains(x.CanonicalFileId) && x.IsCurrent == true)
-			.Select(x => new { x.CanonicalFileId, x.Id, x.Filename, x.ImageWidthPixels })
-			.ToListAsync(CancellationToken);
-		var FileLookup = Files.ToDictionary(x => x.CanonicalFileId);
+		Dictionary<string, CoverArticleLookup.Cover> CoverLookup =
+			await CoverArticleLookup.FindCoversAsync(Context, SiteId, Culture, CoverSlugs, CancellationToken);
 
 		foreach ((CoverGridBlock Block, List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups) in Grids)
 		{
@@ -424,19 +380,17 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 			Block.Groups.AddRange(Groups);
 			foreach (CoverGridEntry Entry in Entries)
 			{
-				var Article = Entry.ArticleSlug is null ? null : ArticleLookup.GetValueOrDefault(Entry.ArticleSlug);
+				CoverArticleLookup.Article? Article = Entry.ArticleSlug is null ? null : ArticleLookup.GetValueOrDefault(Entry.ArticleSlug);
 				string? CoverSlug = Entry.CoverSlug ??
-					(Article is null ? null : ArticleCoverSlugs.GetValueOrDefault(Article.UrlSlug));
-				var Cover = CoverSlug is null ? null : CoverLookup.GetValueOrDefault(CoverSlug);
-				string? LinkPath = Article is null ? null : ArticleUrlHelper.BuildArticlePath(Article.UrlSlug, Article.Type);
+					(Article is null ? null : ArticleCoverSlugs.GetValueOrDefault(Article.Slug));
+				CoverArticleLookup.Cover? Cover = CoverSlug is null ? null : CoverLookup.GetValueOrDefault(CoverSlug);
+				string? LinkPath = Article is null ? null : ArticleUrlHelper.BuildArticlePath(Article.Slug, Article.Type);
 
-				if (Cover is not null && FileLookup.TryGetValue(Cover.CanonicalFileId, out var File))
+				if (Cover is { Image: { } Image })
 				{
-					string FileUrl = ImageUrlHelper.BuildImageUrl(SiteId, File.CanonicalFileId, File.Id, File.Filename);
-					string? SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, File.CanonicalFileId, File.Id, File.Filename, File.ImageWidthPixels);
 					string Caption = Entry.Title ?? Article?.Title ?? Cover.Title;
-					LinkPath ??= ArticleUrlHelper.BuildArticlePath(Cover.UrlSlug, ArticleType.File);
-					Block.CachedCoverImages.Add((FileUrl, SrcSet, Caption, LinkPath));
+					LinkPath ??= ArticleUrlHelper.BuildArticlePath(Cover.Slug, ArticleType.File);
+					Block.CachedCoverImages.Add((Image.Url, Image.SrcSet, Caption, LinkPath));
 				}
 				else
 				{

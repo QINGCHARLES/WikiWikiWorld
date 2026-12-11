@@ -1265,4 +1265,7 @@
   <data name="Download this issue." xml:space="preserve"><value>この号をダウンロードできます。</value></data>
   <data name="Download this issue. {0}" xml:space="preserve"><value>この号をダウンロードできます。{0}</value></data>
   <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - 雑誌百科事典</value></data>
+  <data name="Continue in this series" xml:space="preserve"><value>このシリーズの前後の号</value></data>
+  <data name="Previous issue" xml:space="preserve"><value>前の号</value></data>
+  <data name="Next issue" xml:space="preserve"><value>次の号</value></data>
 </root>

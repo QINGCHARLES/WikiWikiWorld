@@ -103,6 +103,8 @@ Base Path: `/api/article`
 
 After creating a Magazedia issue article, edit the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid) using the update operation below. See the [issue publishing workflow](../prompts/magazedia-issue.md#update-the-publications-covergrid) for starting a grid, reusing an existing tile and checking the rendered link.
 
+For an issue with a confirmed neighbor, put one [IssueNavigation](../MARKDIG_EXTENSIONS.md#issuenavigation) line immediately before `{{Citations}}`. Send the bare current issue slug in `Previous=`, `Next=`, or both. The same warnings apply on create and update, for example `Line 16: {{IssueNavigation}} Next=missing-issue does not resolve to an active article in this site and language.` A missing cover alone allows a title-only link.
+
 ### Update Article Revision
 - **Endpoint**: `PUT /api/article/{UrlSlug}`
 - **Description**: Updates an existing article by creating a new revision and setting it as the current one.
@@ -121,7 +123,7 @@ After creating a Magazedia issue article, edit the publication's [CoverGrid](../
   }
   ```
 - **Display title**: `DisplayTitle` follows the same rules as on create; see [Display titles](#display-titles).
-- **Renaming**: Set `NewUrlSlug` to move the article to a new address. The new revision keeps the same `CanonicalArticleId`, so history, discussions and bookmarks follow it; earlier revisions keep the old slug. Omit it or leave it empty to keep the current slug. A `file:` prefix is ignored, as for lookups. Afterwards the old address answers with a temporary `302` redirect to the new one, unless another current article takes the old slug, which then wins. (It is not a `301`, because browsers cache those and slugs can be reused.) Links to the old slug in other articles' text, including `file:` references and `{{CoverGrid}}` lists, are not rewritten; `file:` and CoverGrid lookups do not follow the redirect.
+- **Renaming**: Set `NewUrlSlug` to move the article to a new address. The new revision keeps the same `CanonicalArticleId`, so history, discussions and bookmarks follow it; earlier revisions keep the old slug. Omit it or leave it empty to keep the current slug. A `file:` prefix is ignored, as for lookups. The old address answers with a temporary `302` redirect to the new one until another current article takes the old slug. The authored text is preserved. `CoverGrid` and `IssueNavigation` resolve unclaimed former article slugs to the current revision. File references require the current file article slug.
 - **Responses**:
   - `200 OK`: `{"Message": "Article revision updated successfully.", "Warnings": []}`, with `Warnings` as for create.
   - `400 Bad Request`: Missing slug or invalid parameters, `Title`, `Text` or `RevisionReason` empty or only whitespace, or `NewUrlSlug` is a reserved system path or contains `?`, `#` or `%`.

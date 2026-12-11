@@ -178,6 +178,7 @@ Components specifically tailored for magazine archives:
 * [**Infobox** `{{Infobox Publication}}` / `{{Infobox PublicationIssue}}`](/wiki:infobox) — Sidebar facts box for a publication or one of its issues.
 * [**Cover Carousel** `{{CoverCarousel}}`](/wiki:cover-carousel) — Standalone multi-cover slide carousel.
 * [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery on the publication article. Add each new issue or start a grid when publishing.
+* [**Issue Navigation** `{{IssueNavigation}}`](/wiki:issue-navigation) — Links from an issue to its previous and next issues, with their full titles and covers.
 * [**Issue Pages** `{{IssuePages}}`](/wiki:issue-pages) — Every page of an issue on mats, with the inside pages as open spreads, from one uploaded page sheet.
 
 ### Content & Layout Directives
@@ -833,6 +834,8 @@ Each cover links to its file article, so clicking or tapping a cover opens its f
 
 The publication's [CoverGrid](/wiki:cover-grid) uses the first `CoverImage=` from the issue's carousel unless the grid entry supplies its own cover. Add the issue to that grid after publishing it.
 
+[IssueNavigation](/wiki:issue-navigation) also uses the primary cover for each neighboring issue.
+
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
     },
@@ -888,6 +891,41 @@ If there is no grid, start one under the publication's issue heading. If it has 
 If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. This keeps the caption and any explicit cover and makes the tile link to the issue. For example, change `Title=Issue 4` to `wired-issue-4 |#| Title=Issue 4`.
 
 After saving the publication article, check that exactly one tile in the correct grid links to the issue and shows the cover or **Cover unavailable**.
+
+Use [IssueNavigation](/wiki:issue-navigation) on the individual issues to connect confirmed neighbors. The grid can help you find candidates, and a confirmed sequence can continue across a publication name change.
+
+---
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
+        "slug": "wiki:issue-navigation",
+        "title": "Wiki: Issue Navigation Directive",
+        "display_title": "Wiki: Issue Navigation Directive",
+        "text": """Use `{{IssueNavigation}}` on an issue article to help readers move to the preceding or following issue. Each card shows the issue's full title and its primary [cover](/wiki:cover-carousel).
+
+## Syntax
+
+```markdown
+{{IssueNavigation Previous=cinefex-no-21-april-1985 |#| Next=cinefex-no-23-august-1985}}
+
+{{Citations}}
+```
+
+Use the bare slugs of the issue articles, without a leading slash. Put the directive on a line by itself immediately before `{{Citations}}`. If a stub has no bibliography, place it at the end of the body before the end matter. The directive adds a **Continue in this series** heading.
+
+## Choose the neighbors
+
+Follow the order in which the issues appeared in that edition. Confirm the intended issue articles or stubs in the same site and language. The sequence can continue across a magazine name change, and the cards show the full title as it appears on each issue's article. When the run ends, an immediate neighbor has no article, or the sequence is uncertain, omit that side. For example:
+
+```markdown
+{{IssueNavigation Next=cinefex-no-23-august-1985}}
+```
+
+An issue with no available cover still gets a text link. A former article slug follows the renamed article until another article claims that slug. Use current slugs when adding a link.
+
+## Check after saving
+
+Follow each card to confirm it opens the intended issue. Save warnings identify syntax problems, placement, and links the cards cannot use. Fix those warnings on the issue you edited. Changes to the other issue or to the publication's [CoverGrid](/wiki:cover-grid) are separate edits.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

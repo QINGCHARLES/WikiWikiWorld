@@ -54,6 +54,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `CategoryMembers` | `CategoryMembersExtension` | Block | On a category page, the list of the category's members |
 | `Infobox` (legacy `PublicationIssueInfobox`) | `InfoboxExtension` | Container block | Facts box whose fields, order and labels come from the site's infobox schema |
 | `CoverGrid` | `CoverGridExtension` | Container block | Publication issue grid with linked covers and placeholders |
+| `IssueNavigation` | `IssueNavigationExtension` | Block | Editor-selected previous and next issues with full titles and primary covers |
 | `CoverCarousel` | `CoverCarouselExtension` | Container block | Standalone cover carousel |
 | `IssuePages` | `IssuePagesExtension` | Block | An issue's pages on mats: covers alone, inside pages as open spreads |
 | `Timeline` | `TimelineExtension` | Container block | Chronological milestone list |
@@ -612,6 +613,22 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 - Each resolved cover links to its file article (`/file:slug`), with a zoom-in cursor on pointer devices. The link wraps only the image: the arrow and dot buttons are separate controls, and a swipe on a touch screen scrolls the carousel without following the link.
 - An unresolved cover renders `missing-image.png` instead of dropping the item.
 
+### `IssueNavigation`
+
+Put one standalone line immediately before `{{Citations}}` on an issue article. For an older stub without a bibliography, place it at the end of the body before any end matter. The block supplies its own heading, “Continue in this series.”
+
+```markdown
+{{IssueNavigation Previous=cinefex-no-21-april-1985 |#| Next=cinefex-no-23-august-1985}}
+```
+
+- Use the bare article slug from the same site and language for each confirmed neighboring issue. Omit either property when its neighbor is unknown or has no article. An issue stub counts, including one with only an issue infobox. A publication article, file article, redirect page, or the issue itself cannot be a target.
+- Follow the actual sequence. A verified continuation can cross a masthead rename, including across separate publication articles. A nearby date, issue number, or CoverGrid tile alone does not establish a neighbor.
+- Each card uses the target's current full article title and primary `CoverCarousel` image. An issue with no available cover has a title-only link. Readers go to the issue article. An unclaimed former slug follows the renamed article to its current address. If another article claims the former slug, that current article takes precedence.
+- A valid side still renders when the other side cannot be used. If both sides resolve to the same issue, only the previous card renders. A block with no usable side emits nothing. If several blocks are written, only the first one supplies links.
+- Save warnings report syntax, placement, duplicate blocks or properties, and unusable targets. They appear in the editor after a save and in the API's `Warnings` array. A save leaves the neighboring articles' links and the publication's CoverGrid intact.
+
+See the [issue authoring prompt](prompts/magazedia-issue.md#issue-navigation) and [wiki help](https://en.magazedia.com/wiki:issue-navigation).
+
 ### `IssuePages` and `IssueThumbnailsData`
 
 Shows every page of an issue from one sprite sheet: the front cover on a mat of its own, the inside pages two to a mat as open spreads (2–3, 4–5 and so on) with a fold shaded over the spine, and the back cover on a mat of its own.
@@ -686,6 +703,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - a `{{CoverCarousel}}` cover with no `AltText`;
 - a `{{CoverCarousel}}` or `{{Timeline}}` item holding more than one cover (`CoverImage=`) or event title (`Title=` or an alias), because no `|~|` separates them, and a separator-like token other than `|~|` and `|#|` (such as `|@|`) in either block, which the parsers read as text;
 - an `{{IssuePages}}` with no File article; an `{{IssuePages}}` caption line that is ignored (not a page number or facing pair, no `Caption=`, another property, or a page an earlier line already captions); a caption longer than its mat has room for; and an `{{IssueThumbnailsData}}` line that cannot be used (a missing or non-numeric property, more or fewer rows than `RowWidths` lists, or a position not to the right of the page before it);
+- an `{{IssueNavigation}}` with malformed syntax, a repeated block or property, unsuitable placement or page type, or an unresolved, non-issue, self, or duplicate target;
 - an `{{Eyebrow}}` with a value it does not recognise, which shows no label, listing the valid values; a recognised value written in another form than its canonical name (`MAGAZINE ISSUE` for `MAGAZINEISSUE`); and, on an ordinary article, an `{{Infobox PublicationIssue}}` with no issue Eyebrow (no line number);
 - `{{CategoryMembers}}` problems ([category pages](doc/category-members.md#save-warnings)): the old `{{CategoryArticles}}` name, an option other than `SkipLinked`, the marker inside a sentence (each shows as text), more than one list on a page, the marker on a page that is not a category page, and a category page whose category has members but which lists none of them (no line number);
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;

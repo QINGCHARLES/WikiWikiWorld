@@ -154,6 +154,7 @@ public sealed class ArticleRenderer(
 		await HeaderImageExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await CoverGridExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await CoverCarouselExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
+		await IssueNavigationExtension.EnrichAsync(Document, Pipeline, Context, Revision, SiteId, Culture, CancellationToken);
 		await IssuePagesExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);
 		await DownloadsBoxExtension.EnrichAsync(Document, Context, SiteId, CancellationToken);
 		await RedirectExtension.EnrichAsync(Document, Context, SiteId, Culture, CancellationToken);

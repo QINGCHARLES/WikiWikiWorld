@@ -1455,4 +1455,7 @@
   <data name="Download this issue." xml:space="preserve"><value>نزّل هذا العدد.</value></data>
   <data name="Download this issue. {0}" xml:space="preserve"><value>نزّل هذا العدد. {0}</value></data>
   <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - موسوعة المجلات</value></data>
+  <data name="Continue in this series" xml:space="preserve"><value>تابع هذه السلسلة</value></data>
+  <data name="Previous issue" xml:space="preserve"><value>العدد السابق</value></data>
+  <data name="Next issue" xml:space="preserve"><value>العدد التالي</value></data>
 </root>

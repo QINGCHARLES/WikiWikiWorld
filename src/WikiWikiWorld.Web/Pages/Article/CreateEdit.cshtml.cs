@@ -316,7 +316,7 @@ public sealed class CreateEditModel(
     /// Redirects to the article just saved. When <see cref="ArticleSaveWarnings.FindInIssueTitle"/>,
     /// <see cref="ArticleSaveWarnings.FindInDisplayTitle"/> or <see cref="ArticleSaveWarnings.Find"/> reports problems
     /// (an issue title off the house convention, Markdown emphasis in the display title, infobox errors, email
-    /// addresses, raw YouTube addresses, a category page that does not list its members), they are left in
+    /// addresses, raw YouTube addresses, a category page that does not list its members, or invalid issue navigation), they are left in
     /// <see cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel.TempData"/> so the article page shows them, once, to
     /// the editor who saved. Problems never block the save.
     /// </summary>
@@ -334,6 +334,8 @@ public sealed class CreateEditModel(
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication) : [],
             .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
             .. await CategoryMembersExtension.FindPlacementProblemsAsync(ArticleText, SelectedType, UrlSlug, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken),
+            .. await IssueNavigationExtension.FindProblemsAsync(ArticleText, SelectedType, UrlSlug, Context,
                 MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken)
         ];
         if (Problems.Count > 0)

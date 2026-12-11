@@ -1,6 +1,6 @@
 # Antigravity procedure: add issue CoverGrids to publication articles
 
-Version 3, 4 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 4, 11 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 This run edits only the `## Issues` section of publication articles. It never edits issue articles, never creates a publication article, and never rewrites any other part of a publication article, even one that breaks a rule.
 
@@ -48,6 +48,8 @@ After the user approves the pilot, work through the remaining publications in wo
 5. **Write entries** as magazine prompt section 4, "Entries", describes: one bare slug per line. Never shorten a caption yourself.
 6. **Place the section.** Put `## Issues` after the body text and any other content sections, and before `## External links`, `{{Citations}}` and the rest of the end matter (common rules, section 10). If the article already has `## Issue covers`, rename it to `## Issues` in place. If it already has `## Issues`, update the grids inside it.
 7. **Long grids.** A grid of more than 100 tiles gets `Group=` lines (magazine prompt section 4, "Long grids"). Grids of 100 tiles or fewer get none.
+
+This pass edits publication grids only. Individual issue navigation is a separate editorial edit under issue prompt section 8, "Issue navigation."
 
 ## 5. Check, save and verify
 

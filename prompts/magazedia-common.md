@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 30, 4 December 2026 (every revision rechecks the existing ShortDescription and TitleSuffix; section 7, "Revising an article"). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 31, 11 December 2026 (issue navigation across a rename and before citations). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -23,7 +23,7 @@ Prohibited article prose includes “Publicly accessible independent evidence is
 The requested name is a starting point, not an instruction: check whether the publication was renamed, and say so in the Notes for the editor when the title differs from the request.
 
 - **Renamed publications.** Title the article by the publication's current name or, for a closed title, its final name. Cover earlier names in History, and name the former title in the lead. For example, a request for *Vacation Magic* produces an article titled *Disney Files Magazine* that explains the 2007 renaming.
-- **Significant and minor name changes.** One article can cover several names, but its issues keep a former name when the change was significant. To decide, compare the two names after removing a leading "The" or "A", a possessive 's, punctuation, capitalization and the word "Magazine". If what remains is the same, the change is minor and is treated as one name: dropping the possessive from *Ellery Queen's Mystery Magazine* changes nothing. If it differs, the change is significant: *Intelligent Life* became *1843*. A new logo or tagline is never a name change. The issue prompt (section 2) and the magazine prompt (section 4, "CoverGrid") apply this test to issue titles and issue grids.
+- **Significant and minor name changes.** One article can cover several names, but its issues keep a former name when the change was significant. To decide, compare the two names after removing a leading "The" or "A", a possessive 's, punctuation, capitalization and the word "Magazine". If what remains is the same, the change is minor and is treated as one name: dropping the possessive from *Ellery Queen's Mystery Magazine* changes nothing. If it differs, the change is significant: *Intelligent Life* became *1843*. A new logo or tagline is never a name change. The issue prompt (section 2) and the magazine prompt (section 4, "CoverGrid") apply this test to issue titles and issue grids. For a verified sequence that continues across a rename, see the issue prompt (section 8, "Issue navigation").
 - **No disambiguators.** Never add "(magazine)" or a similar parenthetical to a title. Magazedia is an encyclopedia of publications, so the plain name is the default. Use the word "Magazine" only when it is part of the publication's own name, never in parentheses. A parenthetical is acceptable only to separate two Magazedia subjects that share a name, such as a magazine and a newsletter, or national editions such as *GQ (UK)*.
 - **Editions and their brand.** A national edition takes the brand name with its country: *GQ (USA)*, *GQ (UK)*. The article about the brand as a whole, covering its origin, owner and editions, takes the bare name: *GQ* at `/gq`. Never title it "(franchise)", "(brand)" or "(international)".
 - **Publisher prefixes.** A possessive publisher prefix that appeared across a publisher's whole range, such as *Petersen's* on Petersen Publishing titles, is part of the full title but not usually the article title. Title the article by the name readers and the trade used, give the full masthead title in the opening sentence, and keep the prefix only when the publication was generally known by it.
@@ -334,7 +334,7 @@ The exception for inspected scans is in section 3.
 
 ## 10. End matter and categories
 
-Place exactly one marker after the body and any External links section:
+Place exactly one marker after the body and any External links section. On an individual issue with a verified IssueNavigation block, put that block immediately before it (issue prompt, section 8):
 
 ```text
 {{Citations}}

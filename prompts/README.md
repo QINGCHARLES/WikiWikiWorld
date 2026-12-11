@@ -4,13 +4,13 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 30 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
-| [magazedia-magazine.md](magazedia-magazine.md) | 35 | An article about a whole publication and its issue grid |
-| [magazedia-brand.md](magazedia-brand.md) | 2 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 27 | An article about one issue, including the publication grid update after publishing |
-| [write-issue.md](write-issue.md) | 6 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 5 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
-| [add-cover-grids.md](add-cover-grids.md) | 3 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
+| [magazedia-common.md](magazedia-common.md) | 31 | Every article. Article-only output, titles, sources, prose, romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-magazine.md](magazedia-magazine.md) | 36 | An article about a whole publication and its issue grid |
+| [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
+| [magazedia-issue.md](magazedia-issue.md) | 28 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [write-issue.md](write-issue.md) | 7 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 6 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [add-cover-grids.md](add-cover-grids.md) | 4 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
 
@@ -18,7 +18,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 2. **Fill in the inputs.** `[MAGAZINE_NAME]` is the publication's name as requested. The issue prompt's section 1 lists its other inputs (issue designation, page images, known slugs). An agent working without a person supplies what it can establish and records the rest in the Notes for the editor.
 3. **Research, write, and verify** as the prompts direct. Inspected scans, including issues in the local archive at `M:\Magazedia\Magazines (Sorted)\`, may be cited without a URL (common rules, section 3).
 4. **Publish** through [`scripts/wiki_api.py`](../scripts/wiki_api.py) as `MaggieTheBot` on production, or `DevvyTheBot` on development (common rules, section 11), passing `--prompts` with the versions read in step 1. The tool refuses the save if a prompt has changed on `main` since then; reread it, recheck the draft and save again. Fix every save warning the API returns, then load the page and check it renders.
-5. **For each newly published issue, update its publication's CoverGrid.** Follow the issue prompt's section 9, “Update the publication's CoverGrid,” and the magazine prompt's section 4, “CoverGrid.” Check that the tile appears and links to the issue before reporting the work as complete.
+5. **For each newly published issue, update its publication's CoverGrid.** Follow the issue prompt's section 9, “Update the publication's CoverGrid,” and the magazine prompt's section 4, “CoverGrid.” Check that the tile appears and links to the issue before reporting the work as complete. On the issue itself, verify any neighboring links under issue prompt sections 8 and 9.
 6. **Report** the Notes for the editor in the reply (common rules, section 12): what was published, title and status decisions, the grid result for a new issue, conflicts, omissions, and articles worth adding.
 
 One agent writes one publication's article. To write several, give each publication its own agent.
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **11 December 2026 — common 31, magazine 36, brand 3, issue 28, write-issue 7, batch-handoff 6, add-cover-grids 4.** Issue authors can link to confirmed immediate neighbors with `IssueNavigation` before Citations, including across a verified publication rename. The workflow checks each card after saving. Publication drafts and grid-only edits keep their existing scope.
 
 - **8 December 2026 — issue 27.** MaggieTheBot wrote 40 multi-cover CoverCarousels with each cover on its own line and no `|~|` between them, or with an invented `|@|` separator, so each carousel parsed as one item: one image, another cover's caption, no arrows (27 of the 49 *Sneaker Freaker* issues, six *ZEITmagazin* issues and seven others). The multi-cover example now puts `|~|` on its own line, and section 8 says a line break does not separate covers and names `|~|` and `|#|` as the only separators. The API now warns about an item with more than one `CoverImage`, a Timeline event with more than one `Date`, and any other `|x|` separator in either block.
 - **5 December 2026 — batch-handoff 5.** Gemini titled five magazines *Name (1995)* to avoid namesakes Magazedia has no article for, against common section 2. The handoff now says titles take no year unless the wiki already holds the plain slug, and `scripts/publish_unpublished_articles.py` drops the year when that slug is free (`DropFreeYearDisambiguator`). *Fit (1995)*, published before the check, moved to `/fit`.

@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 6, 3 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 7, 11 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -46,7 +46,7 @@ Before reading the issue, open the front cover and one interior page with photog
    - **200, and the user asked to update or rewrite this article:** you will update it in step 8. Read its current text now, and keep any `{{HeaderImage …}}` line exactly where it is (common rules, section 7).
    - **200, and this is a retry of your own interrupted publish:** confirm the issue is the one you published and resume at step 8.8.
    - **200, and the user did not ask for an update:** stop and ask before doing more work.
-5. Check the other articles the draft may link to: neighbouring issues, contributors, the publisher, categories, and existing cover `file:` articles. Link only to slugs that exist; never write an unverified `Image` or `DownloadsBox` reference.
+5. Check the other articles the draft may link to: neighbouring issues, contributors, the publisher, categories, and existing cover `file:` articles. Link only to slugs that exist; never write an unverified `Image` or `DownloadsBox` reference. For `IssueNavigation`, confirm immediate neighbors and their current issue slugs in this site and language under issue prompt section 8, "Issue navigation." Record any unresolved direction for the Notes for the editor.
 
 ## 5. View every page
 
@@ -91,7 +91,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
    `python scripts/wiki_api.py request <prod|dev> PUT api/article/<slug> --json ".local/issue-work/<run-id>/update.json" --prompts common=<N>,issue=<M>`
    Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
 7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
-8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the order of the DownloadsBox (when present), CoverCarousel and infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, citations and categories, with no raw directive text.
+8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the order of the DownloadsBox (when present), CoverCarousel and infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, IssueNavigation immediately before Citations when present, and citations and categories, with no raw directive text. Follow each navigation card to verify its full title and issue destination.
 9. **Publication grid for every newly published issue:** follow issue prompt section 9, “Update the publication's CoverGrid,” and magazine prompt section 4, “CoverGrid.” Fetch the publication again in the issue's environment. Update or start the correct grid with the issue's current slug. Use the publication update form of the API command with `--prompts common=<N>,magazine=<M>`, then check the saved publication page. If a retry starts here, reuse the published issue slug and the latest publication revision.
 10. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
 

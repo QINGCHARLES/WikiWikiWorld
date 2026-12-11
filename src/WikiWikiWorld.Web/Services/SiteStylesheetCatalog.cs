@@ -32,6 +32,7 @@ public sealed class SiteStylesheetCatalog
 		"components/media.css",
 		"components/file-info.css",
 		"components/matted-covers.css",
+		"components/issue-navigation.css",
 		"components/issue-pages.css",
 		"pages/home.css",
 		"pages/article.css",

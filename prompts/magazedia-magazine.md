@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 35, 3 December 2026 (CoverGrid: `## Issues` heading, a grid per significant name, insertion order, and groups for grids of more than 100 issues; section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 36, 11 December 2026 (publication CoverGrid and individual issue navigation; section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -201,6 +201,8 @@ List verified issue articles in the publication's [CoverGrid](../MARKDIG_EXTENSI
 - **Existing tiles.** If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. Preserve the curated caption and any explicit cover reference. Match the issue by edition and verified date, number or cover file before reusing the entry. If the issue is already linked in the right grid, leave its entry in place.
 - For a verified issue that still has no article, use `Title=... |#| CoverImage=file:...` when an uploaded cover exists, or `Title=...` to show a missing-cover tile.
 - **Long grids.** A grid of more than 100 tiles folds: each group shows its first row of covers above a "Show all" button. When a grid passes 100 tiles, divide it into periods with `Group=` lines, each alone on its line with a plain-text label: decades for a monthly (`Group=1970s`), single years for a weekly (`Group=1987`), or volumes for a publication that numbers by volume (`Group=Volume 12`). Every tile after a `Group=` line belongs to that group until the next one. Put a new issue in its period's group, and add a `Group=` line when it opens a new period. Grids of 100 tiles or fewer need no groups.
+
+Use `IssueNavigation` on individual issues only (issue prompt, section 8). Its editor-selected links can cross a verified rename even when the publication displays separate grids for the two names. Grid placement alone cannot verify a neighboring issue.
 
 ### Infobox Publication — optional publication facts
 

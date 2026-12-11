@@ -1,6 +1,6 @@
 # Magazedia brand article add-on
 
-Version 2, 27 November 2026 (version 1 with the lead example bolding the brand name). Read `magazedia-common.md`, then `magazedia-magazine.md`, then this file; it applies only to an article about a brand with several national or language editions, titled by the bare name (common rules, section 2). Where this file and the magazine prompt differ, this file wins for a brand article. This is prompt metadata, not article text.
+Version 3, 11 December 2026 (edition links stay on the brand page, issue navigation belongs on issues). Read `magazedia-common.md`, then `magazedia-magazine.md`, then this file; it applies only to an article about a brand with several national or language editions, titled by the bare name (common rules, section 2). Where this file and the magazine prompt differ, this file wins for a brand article. This is prompt metadata, not article text.
 
 You are writing the article about **[BRAND_NAME]** as a whole: what the brand is, where it began, who owns it, and which editions it has had. Each edition's own history, editorial profile and issues belong in that edition's article, such as *GQ (USA)*.
 
@@ -28,6 +28,8 @@ You are writing the article about **[BRAND_NAME]** as a whole: what the brand is
 4. Optional sections from the magazine prompt where the evidence supports them at brand level: Ownership and management, Reception and impact, Digital presence.
 
 A brand article is often short. Do not pad it with edition detail to reach a length.
+
+Navigation between individual issues belongs on those issue articles. Keep this brand article's edition links in its editions table.
 
 ## 3. After publishing
 
