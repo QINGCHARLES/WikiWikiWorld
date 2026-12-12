@@ -1,11 +1,10 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.ConversationModel
 @inject IMarkdownPipelineFactory Markdown
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	ViewData["Title"] = L["Private conversation"];
 	string ConversationPath = $"/message/{Model.ConversationId:D}";
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	DateTimeOffset Now = DateTimeOffset.UtcNow;
 
 	static string Initial(string Name) => Name.Length > 0 ? Name[..1] : "?";

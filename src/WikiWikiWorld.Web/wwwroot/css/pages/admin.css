@@ -3,20 +3,6 @@ html {
 	scrollbar-gutter: stable;
 }
 
-@font-face {
-	font-family: Archivo;
-	src: url("/fonts/ArchivoVariable-Latin.woff2") format("woff2");
-	font-weight: 100 900;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: "Lyon Display";
-	src: url("/fonts/LyonDisplayWeb-Black.woff2") format("woff2");
-	font-weight: 900;
-	font-display: swap;
-}
-
 .admin-layout {
 	color-scheme: light dark;
 	--admin-background: light-dark(#f5f6f1, #151b18);

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
@@ -630,14 +631,7 @@ App.Use(async (Context, Next) =>
 
 App.UseAuthorization();
 
-App.UseStaticFiles(new StaticFileOptions
-{
-    ContentTypeProvider = ContentTypeProvider,
-    OnPrepareResponse = FileContext =>
-    {
-        FileContext.Context.Response.Headers.Append(HeaderNames.CacheControl, "public, max-age=2592000");
-    }
-});
+App.MapStaticAssets();
 
 if (!Directory.Exists(SiteFilesPath))
 {
@@ -656,19 +650,21 @@ App.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = UploadedFileResponseHeaders.Apply
 });
 
+// Static asset endpoints already negotiate precompressed files. Keep them out of HTML response buffering.
+App.UseWhen(Context => Context.GetEndpoint()?.Metadata.GetMetadata<StaticAssetDescriptor>() is null, Pages =>
+{
+	Pages.UseWhen(Context => HttpMethods.IsGet(Context.Request.Method)
+		&& Context.Request.IsHttps && Context.User.Identity?.IsAuthenticated != true
+		&& !Context.Request.QueryString.HasValue
+		&& !Context.Request.Headers.ContainsKey(HeaderNames.Cookie)
+		&& !Context.Request.Headers.ContainsKey(HeaderNames.Authorization)
+		&& !Context.Request.Headers.ContainsKey("Datastar-Request"),
+		Branch => Branch.UseResponseCompression());
 
+	Pages.UseMiddleware<HtmlPrettifyMiddleware>();
+});
 
-App.UseWhen(Context => HttpMethods.IsGet(Context.Request.Method)
-	&& Context.Request.IsHttps && Context.User.Identity?.IsAuthenticated != true
-	&& !Context.Request.QueryString.HasValue
-	&& !Context.Request.Headers.ContainsKey(HeaderNames.Cookie)
-	&& !Context.Request.Headers.ContainsKey(HeaderNames.Authorization)
-	&& !Context.Request.Headers.ContainsKey("Datastar-Request"),
-	Branch => Branch.UseResponseCompression());
-
-App.UseMiddleware<HtmlPrettifyMiddleware>();
-
-App.MapRazorPages();
+App.MapRazorPages().WithStaticAssets();
 
 // Lowest-precedence catch-all: routes unmatched paths into the article page space
 // (view, /edit, /history, /talk, /revision, /links, /languages, 404:). Replaces the old XML catch-all

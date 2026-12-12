@@ -1,6 +1,5 @@
 @page "/wiki:header-helper"
 @model WikiWikiWorld.Web.Pages.Wiki.HeaderHelperModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	ViewData["Title"] = L["Header helper"];
 	// Translations for header-helper.js (and messages its worker reports), keyed by the English text. English pages send
@@ -42,7 +41,7 @@
 <h1>@L["Header helper"]</h1>
 <p>@L["Frame a picture for {0}. Check how it looks on different screens, then download your header.", Model.SiteName]</p>
 <noscript><p>@L["This editor needs JavaScript to process pictures on your device. Enable JavaScript to use it."]</p></noscript>
-<div id="HeaderHelper" class="header-helper" data-ignore="true" data-site-name="@Model.SiteName" data-ui-text="@ScriptText" data-worker-url="@FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, "/js/header-helper-worker.js")">
+<div id="HeaderHelper" class="header-helper" data-ignore="true" data-site-name="@Model.SiteName" data-ui-text="@ScriptText" data-worker-url="@Url.Asset("js/header-helper-worker.js")">
 	<div class="helper-status">
 		<p id="HelperStatus" role="status">@L["Loading editor…"]</p>
 		<button id="CancelOperation" type="button" data-button-variant="ghost" hidden>@L["Cancel"]</button>
@@ -145,5 +144,5 @@
 	</fieldset>
 </div>
 @section Scripts {
-	<script type="module" src="~/js/header-helper.js" asp-append-version="true"></script>
+	<script type="module" src="~/js/header-helper.js"></script>
 }

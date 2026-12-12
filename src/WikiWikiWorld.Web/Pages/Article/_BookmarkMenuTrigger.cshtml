@@ -1,7 +1,6 @@
 @model WikiWikiWorld.Web.Pages.Article.BookmarkControlModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	string Label = Model.OtherListCount == 0
 		? L["Bookmark lists"]
 		: SharedResource.Plural("Bookmark.ListsSavedInOther", Model.OtherListCount);

@@ -7,7 +7,22 @@
 }
 
 @section PageHead {
-	<link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+	<style>
+@@font-face {
+	font-family: Archivo;
+	src: url('@Url.Asset("fonts/ArchivoVariable-Latin.woff2")') format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@@font-face {
+	font-family: "Lyon Display";
+	src: url('@Url.Asset("fonts/LyonDisplayWeb-Black.woff2")') format("woff2");
+	font-weight: 900;
+	font-display: swap;
+}
+	</style>
+	<link rel="stylesheet" href="~/css/pages/admin.css" />
 	@await RenderSectionAsync("PageHead", required: false)
 }
 

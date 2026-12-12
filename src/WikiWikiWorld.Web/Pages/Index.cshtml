@@ -1,9 +1,8 @@
 @page
 @model IndexModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	ViewData["Title"] = L["Home page"];
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 }
 @section PageHead {
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
@@ -19,7 +18,7 @@
 <hgroup class="home-masthead">
 	@if (Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId)
 	{
-		<h1><img src="~/images/magazedia-wordmark.svg" asp-append-version="true" width="701" height="132" alt="@Model.SiteName" /></h1>
+		<h1><img src="~/images/magazedia-wordmark.svg" width="701" height="132" alt="@Model.SiteName" /></h1>
 		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
 	}
 	else
@@ -126,5 +125,5 @@
 </article>
 
 @section Scripts {
-	<script src="~/js/home-grid.js" asp-append-version="true"></script>
+	<script src="~/js/home-grid.js"></script>
 }

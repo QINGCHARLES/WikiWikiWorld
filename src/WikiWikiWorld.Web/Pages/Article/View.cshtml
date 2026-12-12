@@ -1,9 +1,8 @@
 @page
 @model ViewModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @{
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.PlainTextTitle) ? Model.BrowserTitle : L["Article Not Found"];
 }
 @section PageHead {
@@ -293,15 +292,15 @@ else if (Model.DisplayedRevision is not null)
 	}
 
 	@section Scripts {
-		<script src="~/js/article-view.js" asp-append-version="true"></script>
+		<script src="~/js/article-view.js"></script>
 		@if (Model.BookmarkControl.IsSignedIn)
 		{
-			<script type="module" src="~/js/bookmark-notes.js" asp-append-version="true"></script>
+			<script type="module" src="~/js/bookmark-notes.js"></script>
 		}
 		@if (!string.IsNullOrWhiteSpace(Model.HeaderImage))
 		{
-			<script type="module" src="~/js/header-paper-texture.js" asp-append-version="true"></script>
-			<script type="module" src="~/js/search-glass.js" asp-append-version="true"></script>
+			<script type="module" src="~/js/header-paper-texture.js"></script>
+			<script type="module" src="~/js/search-glass.js"></script>
 		}
 	}
 

@@ -1,5 +1,4 @@
 ﻿@model BasePageModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @using Microsoft.AspNetCore.Identity
 @using WikiWikiWorld.Data.Models
 @inject SignInManager<User> SignInManager
@@ -9,7 +8,7 @@
 @inject WikiWikiWorld.Web.Services.TrustedLinkDomainService TrustedDomains
 @inject WikiWikiWorld.Web.Services.SiteLogoUrlProvider SiteLogos
 @{
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	string? PreferredThemeValue = (ViewData["PreferredTheme"] as string)?.ToLowerInvariant();
 	string? DataTheme = PreferredThemeValue switch
 	{
@@ -27,10 +26,11 @@
 <html lang="@DocumentLanguage" dir="@DocumentDirection" data-theme="@DataTheme">
 <head>
 
-<link rel="preload" href="/fonts/LyonTextWeb-RegularNoTwo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/LyonDisplayWeb-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="~/fonts/LyonTextWeb-RegularNoTwo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="~/fonts/LyonDisplayWeb-Black.woff2" as="font" type="font/woff2" crossorigin>
 
     <meta charset="utf-8" />
+	<partial name="_AssetStyles" />
 	@* Keep both directives (re: https://news.ycombinator.com/item?id=36112889): width=device-width sets the layout viewport width to the device width across all engines and orientations, while initial-scale=1 locks the initial visual zoom to 1:1 so minor horizontal overflow in wiki content induces scrolling rather than zooming out the entire page. *@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
@@ -38,7 +38,7 @@
 	<link rel="stylesheet" href="https://use.typekit.net/kwb1ind.css">
 	@foreach (string StylesheetPath in Stylesheets.GetPaths(Model.SiteId))
 	{
-		<link rel="stylesheet" href="@StylesheetPath" asp-append-version="true" />
+		<link rel="stylesheet" href="@Url.Asset(StylesheetPath)" />
 	}
 	@if (!string.IsNullOrWhiteSpace(Model.MetaDescription))
 	{
@@ -60,7 +60,7 @@
 	@if (!IsAdminWorkspace && string.Equals(Context.Request.Host.Host, "en.magazedia.com", StringComparison.OrdinalIgnoreCase))
 	{
 		<script defer src="https://stats.magazedia.com/core.js" data-website-id="80f32dd9-f045-45c1-b758-ae0faee7efb6"></script>
-		<script defer src="~/js/download-page-event.js" asp-append-version="true"></script>
+		<script defer src="~/js/download-page-event.js"></script>
 	}
 
 </head>
@@ -186,10 +186,10 @@
 	</main>
 	<partial name="@(Model?.SiteId == 4 ? "~/Pages/Shared/Sites/Cinepedia/_Footer.cshtml" : "~/Pages/Shared/_Footer.cshtml")" />
 
-	<script type="module" src="~/js/vendor/datastar-1.0.4.js" asp-append-version="true"></script>
-	<script src="~/js/dropdown-menu.js" asp-append-version="true"></script>
-	<script src="~/js/search-dropdown.js" asp-append-version="true"></script>
-	<script src="~/js/carousel.js" asp-append-version="true"></script>
+	<script type="module" src="~/js/vendor/datastar-1.0.4.js"></script>
+	<script src="~/js/dropdown-menu.js"></script>
+	<script src="~/js/search-dropdown.js"></script>
+	<script src="~/js/carousel.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,7 +1,6 @@
 @model WikiWikiWorld.Web.Pages.Article.BookmarkControlModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 }
 @* Checkable rows, one per list. Each URL carries the state the user is asking for (the opposite of the state shown: a filled bookmark when the list holds the article).
    The default row uses the default-list handler, which creates the list on first use; other rows name their list in

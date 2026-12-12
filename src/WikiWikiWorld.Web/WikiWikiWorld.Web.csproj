@@ -5,8 +5,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 	<ScopedCssEnabled>false</ScopedCssEnabled>
+    <StaticWebAssetEndpointDefaultMediaCacheControlHeader>no-cache</StaticWebAssetEndpointDefaultMediaCacheControlHeader>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <StaticWebAssetContentTypeMapping Include="image/avif" Pattern="*.avif" Priority="10" Cache="no-cache" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- 1.3.0 -> 1.7.2 (2026-08-29): GHSA-pgww-w46g-26qg, mXSS via annotation-xml HTML

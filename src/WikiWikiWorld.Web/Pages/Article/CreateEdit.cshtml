@@ -8,13 +8,13 @@
 }
 
 @section PageHead {
-	<link rel="stylesheet" href="~/css/components/dither-upload.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/components/dither-upload.css" />
 }
 
 @section Scripts {
 	@if (User.Identity?.IsAuthenticated == true)
 	{
-		<script type="module" src="~/js/dither-upload.js" asp-append-version="true"></script>
+		<script type="module" src="~/js/dither-upload.js"></script>
 	}
 }
 

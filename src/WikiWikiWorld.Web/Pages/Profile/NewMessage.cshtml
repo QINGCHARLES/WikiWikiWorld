@@ -1,9 +1,8 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.NewMessageModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	ViewData["Title"] = Model.HasPresetRecipient ? L["Message to {0}", Model.RecipientDisplayName ?? string.Empty] : L["New conversation"];
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	string CancelUrl = Model.HasPresetRecipient ? $"/@{Model.Recipient}/profile" : $"/@{User.Identity?.Name}/messages";
 }
 
@@ -61,5 +60,5 @@
 </div>
 
 @section Scripts {
-	<script src="~/js/recipient-autocomplete.js" asp-append-version="true" defer></script>
+	<script src="~/js/recipient-autocomplete.js" defer></script>
 }

@@ -140,7 +140,7 @@
         &::before {
             content: "";
             position: absolute;
-            background-image: url("../../images/issue-spread-effects.avif");
+            background-image: var(--issue-spread-effects);
             background-repeat: no-repeat;
             background-size:
                 calc(100% * var(--atlas-width) / var(--tile-width))

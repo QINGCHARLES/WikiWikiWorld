@@ -1,7 +1,6 @@
 @model WikiWikiWorld.Web.Pages.Article.BookmarkControlModel
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 }
 @* "New list…" row: the toggle reveals a name field; Create (or Enter) posts the enclosing form, so the antiforgery token and
    the typed name travel together. A successful create re-renders this element closed and empty; a validation message

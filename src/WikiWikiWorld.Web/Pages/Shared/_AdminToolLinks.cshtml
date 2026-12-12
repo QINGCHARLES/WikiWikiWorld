@@ -3,14 +3,13 @@
 @using WikiWikiWorld.Web.Pages.Admin
 @inject PermissionService Permissions
 @inject TrustedLinkDomainService TrustedDomains
-@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
 	bool ShowDetails = Model;
 	bool CanUseAdminTools = await Permissions.HasPermissionAsync(User, Permission.UseAdminTools, Context.RequestAborted);
 	bool CanReviewDomains = await Permissions.HasPermissionAsync(User, Permission.ReviewTrustedLinkDomains, Context.RequestAborted);
 	bool CanManageDownloads = await Permissions.HasPermissionAsync(User, Permission.ManageDownloads, Context.RequestAborted);
 	string? CurrentPage = ViewContext.RouteData.Values["page"] as string;
-	string IconSpriteUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/icons.svg"));
+	string IconSpriteUrl = Url.Asset("icons.svg");
 	List<(string Page, string Icon, string Label, string Description)> Tools = [];
 	if (CanUseAdminTools)
 	{
