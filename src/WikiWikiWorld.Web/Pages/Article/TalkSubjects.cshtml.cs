@@ -75,6 +75,21 @@ public sealed class TalkSubjectsModel(
 		return Page();
 	}
 
+	/// <summary>Previews a signed-in contributor’s topic or reply without saving a post.</summary>
+	/// <param name="Message">Unpublished message in the discussion Markdown dialect.</param>
+	/// <param name="Markdown">The renderer used for posted messages.</param>
+	/// <returns>Sanitized HTML in JSON, or an error for anonymous, empty or oversized requests.</returns>
+	public IActionResult OnPostPreview([FromForm] string? Message, [FromServices] IMarkdownPipelineFactory Markdown)
+	{
+		if (User.Identity?.IsAuthenticated != true)
+			return Unauthorized();
+
+		if (string.IsNullOrWhiteSpace(Message) || Message.Length > 10_000)
+			return BadRequest();
+
+		return new JsonResult(Markdown.RenderUserContentMarkdown(Message.Trim()));
+	}
+
 	/// <summary>
 	/// Handles the POST request for creating a new discussion subject (with an initial root post).
 	/// </summary>

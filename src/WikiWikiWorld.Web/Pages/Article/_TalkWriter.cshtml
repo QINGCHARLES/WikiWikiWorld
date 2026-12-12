@@ -1,0 +1,32 @@
+@using Microsoft.AspNetCore.Identity
+@using WikiWikiWorld.Data.Models
+@inject UserManager<User> Accounts
+@model (int SiteId, string? ArticleTitle, string ClosePath)
+@{
+	User? Writer = await Accounts.GetUserAsync(User);
+	string Icons = Url.Asset("icons.svg");
+}
+<div class="composer-top">
+	<a href="@Model.ClosePath" class="composer-close" title="@L["Close"]" aria-label="@L["Close"]">
+		<svg aria-hidden="true"><use href="@Icons#Add" /></svg>
+	</a>
+	@if (Model.ArticleTitle is not null)
+	{
+		<strong>@L["New topic"]</strong>
+		<button type="submit" class="send">@L["Post"]</button>
+	}
+</div>
+<div class="composer-author">
+	<partial name="_TalkAvatar" model="(Writer, Model.SiteId)" />
+	<div>
+		<strong><bdi>@Writer?.UserName</bdi></strong>
+		<span title="@L["This discussion and its replies are public."]">
+			<svg aria-hidden="true"><use href="@Icons#Globe" /></svg>@L["Public"]
+			@if (Model.ArticleTitle is not null)
+			{
+				<bdi>· @Model.ArticleTitle</bdi>
+			}
+		</span>
+	</div>
+</div>
+<div asp-validation-summary="All" role="alert"></div>

@@ -134,6 +134,7 @@
   <data name="Be respectful of archivists and original contributors." xml:space="preserve"><value>احترم القائمين على الأرشفة والمساهمين الأصليين.</value></data>
   <data name="Being checked" xml:space="preserve"><value>قيد الفحص</value></data>
   <data name="Best streak" xml:space="preserve"><value>أطول سلسلة</value></data>
+  <data name="Bold" xml:space="preserve"><value>عريض</value></data>
   <data name="Bookmark" xml:space="preserve"><value>حفظ</value></data>
   <data name="Bookmark lists" xml:space="preserve"><value>قوائم الإشارات المرجعية</value></data>
   <data name="Bookmark pages" xml:space="preserve"><value>صفحات الإشارات المرجعية</value></data>
@@ -173,6 +174,7 @@
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>تصفّح {0} في {1} ({2}).</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>تتصفح تعديلات سابقة</value></data>
   <data name="built together." xml:space="preserve"><value>نبنيه معًا.</value></data>
+  <data name="Bulleted list" xml:space="preserve"><value>قائمة نقطية</value></data>
   <data name="Business &amp; Finance" xml:space="preserve"><value>الأعمال والمال</value></data>
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>بإرسال هذا الرابط، أقرّ بأنني أملك الحقوق القانونية أو استثناءً صالحًا من حقوق النشر لمشاركة المحتوى. وأدرك أن المحتوى المخالف لحقوق النشر سيُزال فورًا.</value></data>
   <data name="by {0}" xml:space="preserve"><value>بواسطة {0}</value></data>
@@ -230,6 +232,7 @@
   <data name="Clear list" xml:space="preserve"><value>إفراغ القائمة</value></data>
   <data name="Clear list…" xml:space="preserve"><value>إفراغ القائمة…</value></data>
   <data name="Clear this list?" xml:space="preserve"><value>إفراغ هذه القائمة؟</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
   <data name="Codec / Format" xml:space="preserve"><value>الترميز / الصيغة</value></data>
   <data name="Collecting &amp; Antiques" xml:space="preserve"><value>الاقتناء والتحف</value></data>
   <data name="Columnist" xml:space="preserve"><value>كاتب عمود</value></data>
@@ -276,6 +279,7 @@
   <data name="Could not save. Reload to check your lists before trying again." xml:space="preserve"><value>تعذّر الحفظ. أعد تحميل الصفحة للتحقق من قوائمك قبل المحاولة مجددًا.</value></data>
   <data name="Couldn't check for changes. Last checked {0}. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>تعذّر البحث عن تعديلات. آخر فحص {0}. ستُعاد المحاولة بعد 30 ثانية، ويمكنك أيضًا تحديث الصفحة.</value></data>
   <data name="Couldn't check for changes. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>تعذّر البحث عن تعديلات. ستُعاد المحاولة بعد 30 ثانية، ويمكنك أيضًا تحديث الصفحة.</value></data>
+  <data name="Couldn’t load the preview. Try again." xml:space="preserve"><value>تعذّر تحميل المعاينة. حاول مرة أخرى.</value></data>
   <data name="Cover" xml:space="preserve"><value>الغلاف</value></data>
   <data name="Cover unavailable" xml:space="preserve"><value>صورة الغلاف غير متاحة</value></data>
   <data name="CoverGrid.ShowAllIssues|few" xml:space="preserve"><value>عرض كل الأعداد ({0})</value></data>
@@ -598,6 +602,7 @@
   <data name="Incorrect password." xml:space="preserve"><value>كلمة المرور غير صحيحة.</value></data>
   <data name="Info" xml:space="preserve"><value>معلومات</value></data>
   <data name="Info Pages" xml:space="preserve"><value>صفحات المعلومات</value></data>
+  <data name="Insert link" xml:space="preserve"><value>إدراج رابط</value></data>
   <data name="Introduce this list" xml:space="preserve"><value>قدّم هذه القائمة</value></data>
   <data name="Introduce yourself: your collection, the eras and titles you know best, and what you are working on. It uses the same wiki syntax as every article; add {0} for a masthead epigraph and {1} for a one-line bio." xml:space="preserve"><value>عرّف بنفسك: مجموعتك، والحقب والعناوين التي تعرفها جيدًا، وما تعمل عليه. تستخدم الصفحة صياغة الويكي نفسها المستخدمة في كل مقالة؛ أضف {0} لعبارة الترويسة و{1} لنبذة من سطر واحد.</value></data>
   <data name="Introduction" xml:space="preserve"><value>المقدمة</value></data>
@@ -614,6 +619,7 @@
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
   <data name="IssuePages.ShowAllPages|two" xml:space="preserve"><value>عرض الصفحتين ({0})</value></data>
   <data name="IssuePages.ShowAllPages|zero" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
+  <data name="Italic" xml:space="preserve"><value>مائل</value></data>
   <data name="Join the archive" xml:space="preserve"><value>انضم إلى الأرشيف</value></data>
   <data name="Joined {0}" xml:space="preserve"><value>انضم في {0}</value></data>
   <data name="Journal" xml:space="preserve"><value>دورية</value></data>
@@ -699,6 +705,7 @@
   <data name="Making your header on your device… Large pictures can take a while." xml:space="preserve"><value>جارٍ إعداد ترويستك على جهازك… قد تستغرق الصور الكبيرة بعض الوقت.</value></data>
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>إدارة الحسابات وعمليات المواقع في شبكة الويكي.</value></data>
   <data name="Map legacy or alternate domains to specific articles. Requests to these domains receive an {0} to the target article on that culture. Because mappings link to the canonical article identifier, {1}." xml:space="preserve"><value>اربط النطاقات القديمة أو البديلة بمقالات محددة. تتلقى الطلبات إلى هذه النطاقات {0} إلى المقالة الهدف بتلك اللغة. ولأن الروابط تشير إلى المعرّف الأساسي للمقالة، {1}.</value></data>
+  <data name="Markdown formatting" xml:space="preserve"><value>تنسيق Markdown</value></data>
   <data name="Markdown supported" xml:space="preserve"><value>يدعم Markdown</value></data>
   <data name="Markdown supported · Blank line for new paragraph" xml:space="preserve"><value>يدعم Markdown · سطر فارغ لفقرة جديدة</value></data>
   <data name="Markdown: {0}, {1}, {2}, a blank line for a new paragraph." xml:space="preserve"><value>Markdown: {0}، {1}، {2}، وسطر فارغ لفقرة جديدة.</value></data>
@@ -878,6 +885,7 @@
   <data name="Please enter a valid http or https download URL." xml:space="preserve"><value>يرجى إدخال رابط تنزيل صالح يبدأ بـ http أو https.</value></data>
   <data name="Polymath" xml:space="preserve"><value>موسوعي</value></data>
   <data name="Portrait crop: check desktop framing." xml:space="preserve"><value>قصّ عمودي: تحقّق من التأطير على الحاسوب المكتبي.</value></data>
+  <data name="Post" xml:space="preserve"><value>نشر</value></data>
   <data name="Post reply" xml:space="preserve"><value>نشر الرد</value></data>
   <data name="Post subject" xml:space="preserve"><value>نشر الموضوع</value></data>
   <data name="Post topic" xml:space="preserve"><value>نشر الموضوع</value></data>
@@ -929,6 +937,7 @@
   <data name="Publisher" xml:space="preserve"><value>ناشر</value></data>
   <data name="Quality" xml:space="preserve"><value>الجودة</value></data>
   <data name="Quality must be from 1 to 5." xml:space="preserve"><value>يجب أن تكون الجودة من 1 إلى 5.</value></data>
+  <data name="Quote" xml:space="preserve"><value>اقتباس</value></data>
   <data name="Read more" xml:space="preserve"><value>اقرأ المزيد</value></data>
   <data name="Reader" xml:space="preserve"><value>قارئ</value></data>
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
@@ -1339,6 +1348,7 @@
   <data name="Top" xml:space="preserve"><value>الأعلى</value></data>
   <data name="Top bar" xml:space="preserve"><value>الشريط العلوي</value></data>
   <data name="Topic and index category pages" xml:space="preserve"><value>صفحات تصنيفات المواضيع والفهارس</value></data>
+  <data name="Topic title" xml:space="preserve"><value>عنوان الموضوع</value></data>
   <data name="Topics" xml:space="preserve"><value>المواضيع</value></data>
   <data name="Trade &amp; Professional" xml:space="preserve"><value>التجارة والمهن المتخصصة</value></data>
   <data name="Transport &amp; Vehicles" xml:space="preserve"><value>النقل والمركبات</value></data>
@@ -1408,6 +1418,7 @@
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>ما الغرض من هذه القائمة؟ يرى القراء هذا فوق المداخل.</value></data>
   <data name="What links here" xml:space="preserve"><value>ما يربط هنا</value></data>
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>ما الذي تودّ تغييره في مقالة {0}؟</value></data>
+  <data name="What would you like to discuss?" xml:space="preserve"><value>ما الذي تودّ مناقشته؟</value></data>
   <data name="Where to download from" xml:space="preserve"><value>مصدر التنزيل</value></data>
   <data name="Who can see it?" xml:space="preserve"><value>من يمكنه رؤيتها؟</value></data>
   <data name="Why is this in “{0}”?" xml:space="preserve"><value>لماذا هذه في «{0}»؟</value></data>
@@ -1423,6 +1434,7 @@
   <data name="Women's Interest" xml:space="preserve"><value>اهتمامات المرأة</value></data>
   <data name="Write" xml:space="preserve"><value>كتابة</value></data>
   <data name="Write a note first." xml:space="preserve"><value>اكتب ملاحظة أولًا.</value></data>
+  <data name="Write a reply…" xml:space="preserve"><value>اكتب ردًا…</value></data>
   <data name="Write this page" xml:space="preserve"><value>اكتب هذه الصفحة</value></data>
   <data name="Write your article content here using Markdown..." xml:space="preserve"><value>اكتب محتوى مقالتك هنا باستخدام Markdown...</value></data>
   <data name="Write your profile" xml:space="preserve"><value>اكتب ملفك الشخصي</value></data>

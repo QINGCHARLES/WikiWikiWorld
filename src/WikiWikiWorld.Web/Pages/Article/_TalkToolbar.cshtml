@@ -1,0 +1,29 @@
+@model bool
+@{
+	bool NewTopic = Model;
+	string Icons = Url.Asset("icons.svg");
+}
+<div class="composer-preview" tabindex="0" hidden>
+	<div class="talk-body" data-ignore="true"></div>
+</div>
+<div class="composer-error" role="alert" data-error-text="@L["Couldn’t load the preview. Try again."]"></div>
+<div class="composer-bar">
+	<div role="group" aria-label="@L["Markdown formatting"]" hidden>
+		<button type="button" data-tool="bold" title="@L["Bold"]" aria-label="@L["Bold"]"><b>B</b></button>
+		<button type="button" data-tool="italic" title="@L["Italic"]" aria-label="@L["Italic"]"><i>I</i></button>
+		<button type="button" data-tool="link" title="@L["Insert link"]" aria-label="@L["Insert link"]"><svg aria-hidden="true"><use href="@Icons#Links" /></svg></button>
+		<button type="button" data-tool="quote" title="@L["Quote"]" aria-label="@L["Quote"]"><svg aria-hidden="true"><use href="@Icons#Quote" /></svg></button>
+		<button type="button" data-tool="list" title="@L["Bulleted list"]" aria-label="@L["Bulleted list"]"><svg aria-hidden="true"><use href="@Icons#List" /></svg></button>
+	</div>
+	<button type="button" class="preview-toggle" aria-label="@L["Preview"]" title="@L["Preview"]" data-edit-text="@L["Edit"]" hidden>
+		<svg aria-hidden="true"><use href="@Icons#Preview" /></svg><span>@L["Preview"]</span>
+	</button>
+	<noscript>@L["Markdown supported"]</noscript>
+	<button type="submit" class="send">
+		<span>@(NewTopic ? L["Post topic"] : L["Post reply"])</span>
+		@if (!NewTopic)
+		{
+			<svg aria-hidden="true"><use href="@Icons#Send" /></svg>
+		}
+	</button>
+</div>

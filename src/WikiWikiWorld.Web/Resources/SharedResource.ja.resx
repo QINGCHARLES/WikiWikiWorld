@@ -129,6 +129,7 @@
   <data name="Be respectful of archivists and original contributors." xml:space="preserve"><value>アーキビストと最初の投稿者に敬意を払いましょう。</value></data>
   <data name="Being checked" xml:space="preserve"><value>確認中</value></data>
   <data name="Best streak" xml:space="preserve"><value>最長連続記録</value></data>
+  <data name="Bold" xml:space="preserve"><value>太字</value></data>
   <data name="Bookmark" xml:space="preserve"><value>ブックマーク</value></data>
   <data name="Bookmark lists" xml:space="preserve"><value>ブックマークリスト</value></data>
   <data name="Bookmark pages" xml:space="preserve"><value>ブックマークのページ送り</value></data>
@@ -148,6 +149,7 @@
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>{1}（{2}）の{0}を閲覧できます。</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>以前の変更を表示中</value></data>
   <data name="built together." xml:space="preserve"><value>つくるアーカイブ。</value></data>
+  <data name="Bulleted list" xml:space="preserve"><value>箇条書き</value></data>
   <data name="Business &amp; Finance" xml:space="preserve"><value>ビジネス・金融</value></data>
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>このURLを送信することで、私はこのコンテンツを共有する法的な権利または有効な著作権の例外があることを証明します。著作権を侵害するコンテンツは直ちに削除されることを理解しています。</value></data>
   <data name="by {0}" xml:space="preserve"><value>{0} による</value></data>
@@ -195,6 +197,7 @@
   <data name="Clear list" xml:space="preserve"><value>リストを空にする</value></data>
   <data name="Clear list…" xml:space="preserve"><value>リストを空にする…</value></data>
   <data name="Clear this list?" xml:space="preserve"><value>このリストを空にしますか？</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
   <data name="Codec / Format" xml:space="preserve"><value>コーデック／形式</value></data>
   <data name="Collecting &amp; Antiques" xml:space="preserve"><value>コレクション・骨董</value></data>
   <data name="Columnist" xml:space="preserve"><value>コラムニスト</value></data>
@@ -241,6 +244,7 @@
   <data name="Could not save. Reload to check your lists before trying again." xml:space="preserve"><value>保存できませんでした。もう一度試す前に、ページを再読み込みしてリストを確認してください。</value></data>
   <data name="Couldn't check for changes. Last checked {0}. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。最終確認は{0}です。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
   <data name="Couldn't check for changes. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
+  <data name="Couldn’t load the preview. Try again." xml:space="preserve"><value>プレビューを読み込めませんでした。もう一度お試しください。</value></data>
   <data name="Cover" xml:space="preserve"><value>表紙</value></data>
   <data name="Cover unavailable" xml:space="preserve"><value>表紙画像がありません</value></data>
   <data name="CoverGrid.ShowAllIssues|other" xml:space="preserve"><value>全{0}号を表示</value></data>
@@ -503,6 +507,7 @@
   <data name="Incorrect password." xml:space="preserve"><value>パスワードが正しくありません。</value></data>
   <data name="Info" xml:space="preserve"><value>情報</value></data>
   <data name="Info Pages" xml:space="preserve"><value>情報ページ</value></data>
+  <data name="Insert link" xml:space="preserve"><value>リンクを挿入</value></data>
   <data name="Introduce this list" xml:space="preserve"><value>このリストを紹介</value></data>
   <data name="Introduce yourself: your collection, the eras and titles you know best, and what you are working on. It uses the same wiki syntax as every article; add {0} for a masthead epigraph and {1} for a one-line bio." xml:space="preserve"><value>自己紹介を書きましょう。コレクション、詳しい時代やタイトル、取り組んでいることなど。どの記事とも同じウィキ記法が使えます。{0} で見出しのエピグラフ、{1} で1行の紹介文を設定できます。</value></data>
   <data name="Introduction" xml:space="preserve"><value>紹介文</value></data>
@@ -514,6 +519,7 @@
   <data name="Invalid username or password." xml:space="preserve"><value>ユーザー名またはパスワードが正しくありません。</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>IP アドレスは信頼済みにできません。サイトのドメイン名を入力してください。</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>全{0}ページを表示</value></data>
+  <data name="Italic" xml:space="preserve"><value>斜体</value></data>
   <data name="Join the archive" xml:space="preserve"><value>アーカイブに参加</value></data>
   <data name="Joined {0}" xml:space="preserve"><value>{0}に参加</value></data>
   <data name="Journal" xml:space="preserve"><value>ジャーナル</value></data>
@@ -584,6 +590,7 @@
   <data name="Making your header on your device… Large pictures can take a while." xml:space="preserve"><value>端末上でヘッダーを作成しています… 大きな画像は時間がかかることがあります。</value></data>
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>ウィキネットワーク全体のアカウントとサイト運用を管理します。</value></data>
   <data name="Map legacy or alternate domains to specific articles. Requests to these domains receive an {0} to the target article on that culture. Because mappings link to the canonical article identifier, {1}." xml:space="preserve"><value>旧ドメインや別ドメインを特定の記事に割り当てます。これらのドメインへのリクエストは、その言語の転送先記事への{0}を受け取ります。割り当ては記事の正規IDにひもづくため、{1}。</value></data>
+  <data name="Markdown formatting" xml:space="preserve"><value>Markdown 書式</value></data>
   <data name="Markdown supported" xml:space="preserve"><value>Markdown 対応</value></data>
   <data name="Markdown supported · Blank line for new paragraph" xml:space="preserve"><value>Markdown 対応 · 空行で段落を分けます</value></data>
   <data name="Markdown: {0}, {1}, {2}, a blank line for a new paragraph." xml:space="preserve"><value>Markdown：{0}、{1}、{2}、空行で段落を分けます。</value></data>
@@ -763,6 +770,7 @@
   <data name="Please enter a valid http or https download URL." xml:space="preserve"><value>有効な http または https のダウンロードURLを入力してください。</value></data>
   <data name="Polymath" xml:space="preserve"><value>博識家</value></data>
   <data name="Portrait crop: check desktop framing." xml:space="preserve"><value>縦長の切り抜きです。デスクトップでの見え方を確認してください。</value></data>
+  <data name="Post" xml:space="preserve"><value>投稿</value></data>
   <data name="Post reply" xml:space="preserve"><value>返信を投稿</value></data>
   <data name="Post subject" xml:space="preserve"><value>話題を投稿</value></data>
   <data name="Post topic" xml:space="preserve"><value>話題を投稿</value></data>
@@ -799,6 +807,7 @@
   <data name="Publisher" xml:space="preserve"><value>出版社</value></data>
   <data name="Quality" xml:space="preserve"><value>品質</value></data>
   <data name="Quality must be from 1 to 5." xml:space="preserve"><value>品質は1から5で指定してください。</value></data>
+  <data name="Quote" xml:space="preserve"><value>引用</value></data>
   <data name="Read more" xml:space="preserve"><value>続きを読む</value></data>
   <data name="Reader" xml:space="preserve"><value>読者</value></data>
   <data name="Reason" xml:space="preserve"><value>理由</value></data>
@@ -1124,6 +1133,7 @@
   <data name="Top" xml:space="preserve"><value>上</value></data>
   <data name="Top bar" xml:space="preserve"><value>上部バー</value></data>
   <data name="Topic and index category pages" xml:space="preserve"><value>トピック別・索引のカテゴリページ</value></data>
+  <data name="Topic title" xml:space="preserve"><value>トピックのタイトル</value></data>
   <data name="Topics" xml:space="preserve"><value>話題</value></data>
   <data name="Trade &amp; Professional" xml:space="preserve"><value>業界・専門誌</value></data>
   <data name="Transport &amp; Vehicles" xml:space="preserve"><value>交通・乗り物</value></data>
@@ -1193,6 +1203,7 @@
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>このリストは何のためのものですか？ 読者には項目の上に表示されます。</value></data>
   <data name="What links here" xml:space="preserve"><value>リンク元</value></data>
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>「{0}」の記事で変更したいところはありますか？</value></data>
+  <data name="What would you like to discuss?" xml:space="preserve"><value>何について話し合いたいですか？</value></data>
   <data name="Where to download from" xml:space="preserve"><value>ダウンロード元</value></data>
   <data name="Who can see it?" xml:space="preserve"><value>公開範囲</value></data>
   <data name="Why is this in “{0}”?" xml:space="preserve"><value>なぜ「{0}」に入れたのですか？</value></data>
@@ -1208,6 +1219,7 @@
   <data name="Women's Interest" xml:space="preserve"><value>女性向け</value></data>
   <data name="Write" xml:space="preserve"><value>書く</value></data>
   <data name="Write a note first." xml:space="preserve"><value>先にメモを書いてください。</value></data>
+  <data name="Write a reply…" xml:space="preserve"><value>返信を書く…</value></data>
   <data name="Write this page" xml:space="preserve"><value>このページを書く</value></data>
   <data name="Write your article content here using Markdown..." xml:space="preserve"><value>ここに Markdown で記事の本文を書きます...</value></data>
   <data name="Write your profile" xml:space="preserve"><value>プロフィールを書く</value></data>

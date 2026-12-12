@@ -13,6 +13,13 @@
 	TalkSubjectModel.PostNode? Opening = Model.PostTree.FirstOrDefault();
 }
 
+@section PageHead {
+	@if (SignedIn)
+	{
+		<link rel="stylesheet" href="~/css/pages/talk-composer.css" />
+	}
+}
+
 <div class="talk-page talk-thread" data-ignore="true">
 	<header class="talk-tools">
 		<a class="talk-back" href="@Model.TalkListPath"><svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>@L["All topics"]</a>
@@ -34,6 +41,25 @@
 		<h1>@Model.Subject?.Subject</h1>
 		<p>@L["This subject has no posts."]</p>
 	}
+	@if (SignedIn)
+	{
+		<form id="compose" class="talk-composer" method="post" action="@(Model.SubjectPath)?handler=Reply" asp-antiforgery="true"
+			  hidden="@(Request.Query["compose"] != "true" && ViewData.ModelState.IsValid)" data-preview="@(Model.TalkListPath)?handler=Preview"
+			  aria-label="@(Model.ReplyAuthor is null ? L["Reply"] : L["Reply to {0}", Model.ReplyAuthor])">
+			<input type="hidden" asp-for="Input.ParentTalkSubjectPostId" />
+			<partial name="_TalkWriter" model="(Model.SiteId, (string?)null, Model.SubjectPath)" />
+			@if (Model.ReplyAuthor is not null)
+			{
+				<noscript>@L["Reply to {0}", Model.ReplyAuthor]</noscript>
+			}
+			<div class="draft">
+				<textarea asp-for="Input.Text" rows="3" maxlength="10000" required
+						  aria-label="@L["Message"]" placeholder="@L["Write a reply…"]"></textarea>
+			</div>
+			<partial name="_TalkToolbar" model="false" />
+		</form>
+		<script type="module" src="~/js/talk.js"></script>
+	}
 	<div class="talk-exchange">
 		@if (Model.ReplyCount > 0)
 		{
@@ -52,21 +78,4 @@
 			<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg>@L["Reply"]
 		</a>
 	</div>
-	@if (SignedIn)
-	{
-		<dialog id="compose" aria-labelledby="compose-title" open="@(Request.Query["compose"] == "true" || !ViewData.ModelState.IsValid)">
-			<form method="post" action="@(Model.SubjectPath)?handler=Reply" asp-antiforgery="true">
-				<h2 id="compose-title">@(Model.ReplyAuthor is null ? L["Reply"] : L["Reply to {0}", Model.ReplyAuthor])</h2>
-				<div asp-validation-summary="All"></div>
-				<input type="hidden" asp-for="Input.ParentTalkSubjectPostId" />
-				<label>@L["Message"]<textarea asp-for="Input.Text" rows="5" maxlength="10000" required autofocus></textarea></label>
-				<p>@L["This discussion and its replies are public."] @L["Markdown supported"]</p>
-				<div class="talk-actions">
-					<a href="@Model.SubjectPath">@L["Cancel"]</a>
-					<button class="talk-primary" type="submit">@L["Post reply"]</button>
-				</div>
-			</form>
-		</dialog>
-		<script type="module" src="~/js/talk.js"></script>
-	}
 </div>
