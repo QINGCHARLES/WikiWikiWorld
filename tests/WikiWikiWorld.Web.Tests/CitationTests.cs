@@ -209,6 +209,8 @@ public sealed class CitationTests
 		};
 		RenderedArticle Article = await Renderer.RenderAsync(Revision, 1, "en", "/pull-quote-citations/edit", default);
 		using IDocument Document = new HtmlParser().ParseDocument(Article.Html);
+		Assert.DoesNotContain("<p><blockquote", Article.Html);
+		Assert.Equal(4, Document.QuerySelectorAll("blockquote.pullquote").Length);
 		IHtmlCollection<IElement> Callouts = Document.QuerySelectorAll("blockquote.pullquote:has(sup)");
 		Assert.Equal(3, Callouts.Length);
 		Assert.Equal("source", Callouts[0].QuerySelector("strong")!.TextContent);
@@ -250,7 +252,7 @@ public sealed class CitationTests
 		HtmlPrettifyMiddleware Middleware = new(async Request =>
 		{
 			Request.Response.ContentType = "text/html; charset=utf-8";
-			await Request.Response.WriteAsync("<!doctype html><html><body><article data-ignore=\"true\">" + Article.Html + "</article></body></html>");
+			await Request.Response.WriteAsync("<!doctype html><html><head></head><body><article data-ignore=\"true\">" + Article.Html + "</article></body></html>");
 		});
 		await Middleware.Invoke(Http);
 		using IDocument Document = new HtmlParser().ParseDocument(Encoding.UTF8.GetString(Output.ToArray()));

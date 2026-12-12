@@ -10,12 +10,12 @@ using AngleSharp.Html.Parser;
 namespace WikiWikiWorld.Web;
 
 /// <summary>
-/// Middleware to prettify HTML responses by cleaning the DOM and applying smart formatting.
+/// Formats full HTML responses, using DOM cleanup for documents outside the direct serializer’s supported subset.
 /// </summary>
 public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
 {
     /// <summary>
-    /// Formats full HTML pages while preserving Datastar fragments verbatim so they cannot replace the entire document.
+    /// Formats complete UTF-8 pages directly when supported. Other HTML uses DOM serialization and Datastar fragments pass through verbatim.
     /// </summary>
     /// <param name="Context">The HTTP context.</param>
     /// <returns>A task that represents the completion of request processing.</returns>
@@ -48,12 +48,17 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
             using StreamReader Reader = new(CaptureStream, SelectedEncoding, true, 1024, leaveOpen: true);
             string RawHtml = await Reader.ReadToEndAsync(Context.RequestAborted);
 
-            string FormattedHtml = await PrettifyHtmlAsync(RawHtml);
+            ReadOnlyMemory<byte> ResponseBytes;
+            if (SelectedEncoding.CodePage != Encoding.UTF8.CodePage ||
+                !TokenFormatter.TryFormat(RawHtml, Context.RequestAborted, out ResponseBytes))
+            {
+                string FormattedHtml = await PrettifyHtmlAsync(RawHtml, Context.RequestAborted);
+                ResponseBytes = SelectedEncoding.GetBytes(FormattedHtml);
+            }
 
             Context.Response.Headers.ContentLength = null;
             Context.Response.Body = OriginalBodyStream;
 
-            byte[] ResponseBytes = SelectedEncoding.GetBytes(FormattedHtml);
             await Context.Response.Body.WriteAsync(ResponseBytes, Context.RequestAborted);
         }
         finally
@@ -92,11 +97,12 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
     /// Parses and prettifies the HTML content using AngleSharp.
     /// </summary>
     /// <param name="Html">The raw HTML string to prettify.</param>
+    /// <param name="CancellationToken">Stops parsing when the request is aborted.</param>
     /// <returns>The formatted HTML string.</returns>
-    private static async Task<string> PrettifyHtmlAsync(string Html)
+    internal static async Task<string> PrettifyHtmlAsync(string Html, CancellationToken CancellationToken)
     {
         var Parser = new HtmlParser();
-        using var Document = await Parser.ParseDocumentAsync(Html);
+        using var Document = await Parser.ParseDocumentAsync(Html, CancellationToken);
 
         // STEP 1: Deep Clean (Normalize Whitespace & Remove Junk)
         Compact(Document);
@@ -117,22 +123,6 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
     /// <param name="Document">The HTML document to compact.</param>
     private static void Compact(IDocument Document)
     {
-        // 1. Layout Tags: Safe to remove purely empty whitespace nodes.
-        HashSet<string> LayoutTags = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "HTML", "HEAD", "BODY", "DIV", "MAIN", "SECTION", "ARTICLE", "HEADER", "FOOTER",
-            "UL", "OL", "DL", "TABLE", "THEAD", "TBODY", "TFOOT", "TR",
-            "NAV", "ASIDE", "FORM", "FIELDSET", "FIGURE", "SELECT", "OPTGROUP",
-            "SVG", "G", "DEFS", "SYMBOL"
-        };
-
-        // 2. Content Tags: We trim edges, but keep internal spaces single.
-        HashSet<string> ContentTags = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "DT", "DD", "TH", "TD", 
-            "BLOCKQUOTE", "FIGCAPTION", "OPTION", "LABEL", "LEGEND", "BUTTON", "CAPTION", "SUMMARY"
-        };
-
         // Regex to collapse multiple whitespace (staircasing) into single space
         Regex NormalizeRegex = new(@"\s+");
 
@@ -174,7 +164,7 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
             {
                 // If it's just empty space inside a Layout tag, delete it.
                 // Keeps the DOM tree clean for the formatter.
-                if (LayoutTags.Contains(parentTag) || node.Parent == Document)
+                if (HtmlFormattingRules.Layout.Contains(parentTag) || node.Parent == Document)
                 {
                     node.Remove();
                     continue;
@@ -182,7 +172,7 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
             }
 
             // TRIM EDGES: Fixes the "newline after <li>" and "pushed left text in <p>"
-            if (ContentTags.Contains(parentTag))
+            if (HtmlFormattingRules.Content.Contains(parentTag))
             {
                 if (node == parent.FirstChild)
                 {
@@ -204,19 +194,13 @@ public sealed class HtmlPrettifyMiddleware(RequestDelegate Next)
         // nothing to rendering. We deliberately exclude elements that may be empty
         // by design (void elements like <br>/<img>, form controls, layout containers,
         // and elements with semantic meaning even when empty like <td>).
-        HashSet<string> RemovableIfEmpty = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "P", "H1", "H2", "H3", "H4", "H5", "H6",
-            "LI", "DT", "DD", "BLOCKQUOTE", "FIGCAPTION"
-        };
-
         // Loop because removing an empty element may leave its parent empty.
         bool RemovedAny;
         do
         {
             RemovedAny = false;
             var EmptyElements = Document.Descendants<IElement>()
-                .Where(El => RemovableIfEmpty.Contains(El.LocalName) && !El.HasChildNodes)
+                .Where(El => HtmlFormattingRules.Removable.Contains(El.LocalName) && !El.HasChildNodes)
                 .ToList();
 
             foreach (var El in EmptyElements)

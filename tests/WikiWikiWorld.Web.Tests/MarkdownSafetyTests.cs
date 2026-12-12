@@ -210,7 +210,7 @@ public sealed class MarkdownSafetyTests
 		HtmlPrettifyMiddleware Middleware = new(async Request =>
 		{
 			Request.Response.ContentType = "text/html; charset=utf-8";
-			await Request.Response.WriteAsync("<!doctype html><html><body><article data-ignore=\"true\">" + Article.Html + "</article></body></html>");
+			await Request.Response.WriteAsync("<!doctype html><html><head></head><body><article data-ignore=\"true\">" + Article.Html + "</article></body></html>");
 		});
 		await Middleware.Invoke(Http);
 		using IDocument Document = new HtmlParser().ParseDocument(Encoding.UTF8.GetString(Output.ToArray()));

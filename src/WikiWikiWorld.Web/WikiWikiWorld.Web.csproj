@@ -39,6 +39,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WikiWikiWorld.Web.Tests" />
+    <InternalsVisibleTo Include="HtmlPrettify" />
     <ProjectReference Include="..\WikiWikiWorld.Data\WikiWikiWorld.Data.csproj" />
   </ItemGroup>
 

@@ -172,10 +172,10 @@ public sealed class PullQuoteInlineRenderer : HtmlObjectRenderer<PullQuoteInline
 	}
 }
 
-/// <summary>A standalone pull quote with its original, already numbered citations.</summary>
+/// <summary>A block-level quote with any already numbered citations from its paragraph.</summary>
 /// <param name="Quote">The parsed quote and its optional attribution.</param>
 /// <param name="Citations">The citation occurrences in source order.</param>
-internal sealed class CitedPullQuoteBlock(PullQuoteInline Quote, IReadOnlyList<CitationInline> Citations) : LeafBlock(null)
+internal sealed class StandalonePullQuoteBlock(PullQuoteInline Quote, IReadOnlyList<CitationInline> Citations) : LeafBlock(null)
 {
 	/// <summary>Gets the quote and its optional attribution.</summary>
 	internal PullQuoteInline Quote { get; } = Quote;
@@ -184,11 +184,11 @@ internal sealed class CitedPullQuoteBlock(PullQuoteInline Quote, IReadOnlyList<C
 	internal IReadOnlyList<CitationInline> Citations { get; } = Citations;
 }
 
-/// <summary>Renders a cited pull quote as a callout with source links beside its attribution.</summary>
-internal sealed class CitedPullQuoteRenderer : HtmlObjectRenderer<CitedPullQuoteBlock>
+/// <summary>Renders the callout outside a paragraph, including source links when present.</summary>
+internal sealed class StandalonePullQuoteRenderer : HtmlObjectRenderer<StandalonePullQuoteBlock>
 {
 	/// <inheritdoc/>
-	protected override void Write(HtmlRenderer Renderer, CitedPullQuoteBlock Block)
+	protected override void Write(HtmlRenderer Renderer, StandalonePullQuoteBlock Block)
 	{
 		Renderer.EnsureLine();
 		Renderer.Write("<blockquote").WriteAttributes(Block).Write(">");
@@ -218,13 +218,13 @@ public sealed partial class PullQuoteExtension : IMarkdownExtension
 			!HtmlRenderer.ObjectRenderers.Any(r => r is PullQuoteInlineRenderer))
 		{
 			HtmlRenderer.ObjectRenderers.Add(new PullQuoteInlineRenderer());
-			HtmlRenderer.ObjectRenderers.Add(new CitedPullQuoteRenderer());
+			HtmlRenderer.ObjectRenderers.Add(new StandalonePullQuoteRenderer());
 		}
 	}
 
-	/// <summary>Groups a paragraph-leading pull quote with its adjacent citations, stopping at the first other inline.</summary>
+	/// <summary>Promotes a paragraph-leading quote to a block so the browser never needs to close its enclosing paragraph. Adjacent citations move with it.</summary>
 	/// <param name="Document">The article document after citation numbering and backlink assignment.</param>
-	internal static void AttachCitations(MarkdownDocument Document)
+	internal static void PromoteBlocks(MarkdownDocument Document)
 	{
 		ParagraphBlock[] Candidates = [.. Document.Descendants<ParagraphBlock>()
 			.Where(Paragraph => Paragraph.Inline?.FirstChild is PullQuoteInline)];
@@ -250,12 +250,7 @@ public sealed partial class PullQuoteExtension : IMarkdownExtension
 				Item = Item.NextSibling;
 			}
 
-			if (Citations.Count == 0)
-			{
-				continue;
-			}
-
-			CitedPullQuoteBlock Block = new(Quote, Citations) { Span = Paragraph.Span, Line = Paragraph.Line, Column = Paragraph.Column };
+			StandalonePullQuoteBlock Block = new(Quote, Citations) { Span = Paragraph.Span, Line = Paragraph.Line, Column = Paragraph.Column };
 			HtmlAttributes Attributes = Block.GetAttributes();
 			int Index = Parent.IndexOf(Paragraph);
 			if (Item is null)

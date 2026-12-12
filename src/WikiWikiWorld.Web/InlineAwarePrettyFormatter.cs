@@ -18,15 +18,6 @@ public sealed class InlineAwarePrettyFormatter : PrettyMarkupFormatter
         InlineElement
     }
 
-    // Expanded list including SVG and Form elements to prevent unwanted breaks
-    private static readonly HashSet<string> InlineElements = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "a","abbr","b","bdi","bdo","br","cite","code","data","dfn","em","i","img","input",
-        "kbd","label","mark","q","s","samp","small","span","strong","sub","sup","time","u",
-        "var","wbr","button","select","textarea","option",
-        "svg","path","circle","rect","line","polyline","polygon","text","g","defs","symbol","use"
-    };
-
     private static readonly HashSet<string> PreformattedElements = new(StringComparer.OrdinalIgnoreCase)
     {
         "pre", "textarea", "script", "style", "template"
@@ -119,7 +110,7 @@ public sealed class InlineAwarePrettyFormatter : PrettyMarkupFormatter
     /// <param name="Node">The node to check.</param>
     /// <returns>True if the node is an inline element; otherwise, false.</returns>
     private static bool IsInline(INode Node) =>
-        Node is IElement Element && InlineElements.Contains(Element.NodeName);
+        Node is IElement Element && HtmlFormattingRules.Inline.Contains(Element.NodeName);
 
     /// <summary>
     /// Determines if the node is within a preformatted context (pre, textarea, script, style, or contenteditable).

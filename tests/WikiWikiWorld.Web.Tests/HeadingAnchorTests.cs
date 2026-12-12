@@ -244,7 +244,7 @@ public sealed class HeadingAnchorTests
 			HtmlPrettifyMiddleware Middleware = new(async Request =>
 			{
 				Request.Response.ContentType = "text/html; charset=utf-8";
-				await Request.Response.WriteAsync("<!doctype html><html><body>" + Html + "</body></html>");
+				await Request.Response.WriteAsync("<!doctype html><html><head></head><body>" + Html + "</body></html>");
 			});
 			await Middleware.Invoke(Http);
 			Html = Encoding.UTF8.GetString(Output.ToArray());
