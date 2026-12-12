@@ -215,6 +215,7 @@
   <data name="Confirming a domain makes every link to it, and to its subdomains, followed by search engines on every page, straight away." xml:space="preserve"><value>ドメインを承認すると、そのドメインとサブドメインへのすべてのリンクが、すべてのページで直ちに検索エンジンにフォローされるようになります。</value></data>
   <data name="Consumer &amp; Shopping" xml:space="preserve"><value>消費・ショッピング</value></data>
   <data name="Content is available under {0} unless otherwise noted." xml:space="preserve"><value>特記がない限り、コンテンツは {0} の下で利用できます。</value></data>
+  <data name="Continue in this series" xml:space="preserve"><value>このシリーズの前後の号</value></data>
   <data name="Contribute" xml:space="preserve"><value>投稿する</value></data>
   <data name="Contributions" xml:space="preserve"><value>投稿</value></data>
   <data name="Contributor" xml:space="preserve"><value>投稿者</value></data>
@@ -320,6 +321,7 @@
   <data name="Download" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Download address" xml:space="preserve"><value>ダウンロードアドレス</value></data>
   <data name="Download and use" xml:space="preserve"><value>ダウンロードして使う</value></data>
+  <data name="Download available · {0}" xml:space="preserve"><value>ダウンロード可能 · {0}</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>ダウンロードが始まらない場合はヘッダーを保存</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ダウンロードファイルはありません。</value></data>
   <data name="Download header" xml:space="preserve"><value>ヘッダーをダウンロード</value></data>
@@ -327,6 +329,8 @@
   <data name="Download site" xml:space="preserve"><value>ダウンロードサイト</value></data>
   <data name="Download the file from the member's address, check it, and enter its details below. The box will credit the member as its provider." xml:space="preserve"><value>メンバーのアドレスからファイルをダウンロードして確認し、詳細を下に入力してください。ボックスにはこのメンバーが提供者として表示されます。</value></data>
   <data name="Download the finished header, upload it as a {0}, then paste this markup into your article. The markup expects the file article’s URL slug to match the downloaded filename without “.avif”; if you give the file article a different slug, use that in the markup instead. Nothing is published automatically." xml:space="preserve"><value>完成したヘッダーをダウンロードし、{0}としてアップロードしてから、このマークアップを記事に貼り付けてください。マークアップは、ファイル記事のURLスラッグがダウンロードしたファイル名（「.avif」を除く）と同じだと想定しています。別のスラッグにした場合は、マークアップのほうを合わせてください。自動では何も公開されません。</value></data>
+  <data name="Download this issue." xml:space="preserve"><value>この号をダウンロードできます。</value></data>
+  <data name="Download this issue. {0}" xml:space="preserve"><value>この号をダウンロードできます。{0}</value></data>
   <data name="Download URL" xml:space="preserve"><value>ダウンロードURL</value></data>
   <data name="Downloaded" xml:space="preserve"><value>ダウンロード済み</value></data>
   <data name="Downloads" xml:space="preserve"><value>ダウンロード</value></data>
@@ -470,6 +474,8 @@
   <data name="Home" xml:space="preserve"><value>ホーム</value></data>
   <data name="Home &amp; Garden" xml:space="preserve"><value>住まい・園芸</value></data>
   <data name="Home page" xml:space="preserve"><value>ホーム</value></data>
+  <data name="Home.IssueCount|other" xml:space="preserve"><value>{0}号</value></data>
+  <data name="Home.MagazineCount|other" xml:space="preserve"><value>雑誌{0}誌</value></data>
   <data name="House rules" xml:space="preserve"><value>ハウスルール</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>HTMLサイトマップ</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>HTTP 308 恒久的リダイレクト</value></data>
@@ -622,6 +628,7 @@
   <data name="Newsletter Issue" xml:space="preserve"><value>ニュースレターの号</value></data>
   <data name="Next" xml:space="preserve"><value>次へ</value></data>
   <data name="Next image" xml:space="preserve"><value>次の画像</value></data>
+  <data name="Next issue" xml:space="preserve"><value>次の号</value></data>
   <data name="No" xml:space="preserve"><value>いいえ</value></data>
   <data name="No articles are currently listed in this category." xml:space="preserve"><value>このカテゴリには現在記事がありません。</value></data>
   <data name="No articles found for “{0}”." xml:space="preserve"><value>「{0}」に一致する記事はありません。</value></data>
@@ -755,6 +762,7 @@
   <data name="Preview backdrop" xml:space="preserve"><value>プレビュー背景</value></data>
   <data name="Previous" xml:space="preserve"><value>前へ</value></data>
   <data name="Previous image" xml:space="preserve"><value>前の画像</value></data>
+  <data name="Previous issue" xml:space="preserve"><value>前の号</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="Private" xml:space="preserve"><value>非公開</value></data>
   <data name="Private conversation" xml:space="preserve"><value>非公開の会話</value></data>
@@ -1250,6 +1258,7 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} px · 元の解像度のまま（拡大なし）。</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — 他の言語</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — トーク</value></data>
+  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - 雑誌百科事典</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/秒</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}</value></data>
@@ -1261,11 +1270,4 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>「{0}」は{1}ですが、このページは{2}です。同じ種類のページどうししかリンクできません。</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
-  <data name="Download available · {0}" xml:space="preserve"><value>ダウンロード可能 · {0}</value></data>
-  <data name="Download this issue." xml:space="preserve"><value>この号をダウンロードできます。</value></data>
-  <data name="Download this issue. {0}" xml:space="preserve"><value>この号をダウンロードできます。{0}</value></data>
-  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - 雑誌百科事典</value></data>
-  <data name="Continue in this series" xml:space="preserve"><value>このシリーズの前後の号</value></data>
-  <data name="Previous issue" xml:space="preserve"><value>前の号</value></data>
-  <data name="Next issue" xml:space="preserve"><value>次の号</value></data>
 </root>

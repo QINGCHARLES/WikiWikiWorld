@@ -250,6 +250,7 @@
   <data name="Confirming a domain makes every link to it, and to its subdomains, followed by search engines on every page, straight away." xml:space="preserve"><value>اعتماد نطاق يجعل محركات البحث تتبع كل رابط إليه وإلى نطاقاته الفرعية، في كل صفحة، فورًا.</value></data>
   <data name="Consumer &amp; Shopping" xml:space="preserve"><value>الاستهلاك والتسوق</value></data>
   <data name="Content is available under {0} unless otherwise noted." xml:space="preserve"><value>المحتوى متاح بموجب رخصة {0} ما لم يُذكر خلاف ذلك.</value></data>
+  <data name="Continue in this series" xml:space="preserve"><value>تابع هذه السلسلة</value></data>
   <data name="Contribute" xml:space="preserve"><value>ساهم</value></data>
   <data name="Contributions" xml:space="preserve"><value>المساهمات</value></data>
   <data name="Contributor" xml:space="preserve"><value>المساهم</value></data>
@@ -360,6 +361,7 @@
   <data name="Download" xml:space="preserve"><value>تنزيل</value></data>
   <data name="Download address" xml:space="preserve"><value>عنوان التنزيل</value></data>
   <data name="Download and use" xml:space="preserve"><value>التنزيل والاستخدام</value></data>
+  <data name="Download available · {0}" xml:space="preserve"><value>متاح للتنزيل · {0}</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>لم يبدأ التنزيل؟ احفظ الترويسة</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ملف التنزيل غير متاح.</value></data>
   <data name="Download header" xml:space="preserve"><value>تنزيل الترويسة</value></data>
@@ -367,6 +369,8 @@
   <data name="Download site" xml:space="preserve"><value>موقع التنزيل</value></data>
   <data name="Download the file from the member's address, check it, and enter its details below. The box will credit the member as its provider." xml:space="preserve"><value>نزّل الملف من عنوان العضو وافحصه ثم أدخل تفاصيله أدناه. سيُنسب الملف في الصندوق إلى العضو بوصفه مقدّمه.</value></data>
   <data name="Download the finished header, upload it as a {0}, then paste this markup into your article. The markup expects the file article’s URL slug to match the downloaded filename without “.avif”; if you give the file article a different slug, use that in the markup instead. Nothing is published automatically." xml:space="preserve"><value>نزّل الترويسة الجاهزة، وارفعها بوصفها {0}، ثم الصق هذا الترميز في مقالتك. يفترض الترميز أن المعرّف النصي لمقالة الملف يطابق اسم الملف المنزّل دون «‎.avif»؛ وإن أعطيت مقالة الملف معرّفًا آخر فاستخدمه في الترميز. لا يُنشر شيء تلقائيًا.</value></data>
+  <data name="Download this issue." xml:space="preserve"><value>نزّل هذا العدد.</value></data>
+  <data name="Download this issue. {0}" xml:space="preserve"><value>نزّل هذا العدد. {0}</value></data>
   <data name="Download URL" xml:space="preserve"><value>رابط التنزيل</value></data>
   <data name="Downloaded" xml:space="preserve"><value>تم التنزيل</value></data>
   <data name="Downloads" xml:space="preserve"><value>التنزيلات</value></data>
@@ -555,6 +559,18 @@
   <data name="Home" xml:space="preserve"><value>الرئيسية</value></data>
   <data name="Home &amp; Garden" xml:space="preserve"><value>المنزل والحديقة</value></data>
   <data name="Home page" xml:space="preserve"><value>الصفحة الرئيسية</value></data>
+  <data name="Home.IssueCount|few" xml:space="preserve"><value>{0} أعداد</value></data>
+  <data name="Home.IssueCount|many" xml:space="preserve"><value>{0} عددًا</value></data>
+  <data name="Home.IssueCount|one" xml:space="preserve"><value>{0} عدد</value></data>
+  <data name="Home.IssueCount|other" xml:space="preserve"><value>{0} عدد</value></data>
+  <data name="Home.IssueCount|two" xml:space="preserve"><value>{0} عددان</value></data>
+  <data name="Home.IssueCount|zero" xml:space="preserve"><value>{0} عدد</value></data>
+  <data name="Home.MagazineCount|few" xml:space="preserve"><value>{0} مجلات</value></data>
+  <data name="Home.MagazineCount|many" xml:space="preserve"><value>{0} مجلة</value></data>
+  <data name="Home.MagazineCount|one" xml:space="preserve"><value>{0} مجلة</value></data>
+  <data name="Home.MagazineCount|other" xml:space="preserve"><value>{0} مجلة</value></data>
+  <data name="Home.MagazineCount|two" xml:space="preserve"><value>{0} مجلتان</value></data>
+  <data name="Home.MagazineCount|zero" xml:space="preserve"><value>{0} مجلة</value></data>
   <data name="House rules" xml:space="preserve"><value>قواعد المكان</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>خريطة الموقع (HTML)</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>تحويل دائم HTTP 308</value></data>
@@ -727,6 +743,7 @@
   <data name="Newsletter Issue" xml:space="preserve"><value>عدد نشرة إخبارية</value></data>
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
   <data name="Next image" xml:space="preserve"><value>الصورة التالية</value></data>
+  <data name="Next issue" xml:space="preserve"><value>العدد التالي</value></data>
   <data name="No" xml:space="preserve"><value>لا</value></data>
   <data name="No articles are currently listed in this category." xml:space="preserve"><value>لا توجد مقالات مدرجة في هذا التصنيف حاليًا.</value></data>
   <data name="No articles found for “{0}”." xml:space="preserve"><value>لا توجد مقالات لـ«{0}».</value></data>
@@ -860,6 +877,7 @@
   <data name="Preview backdrop" xml:space="preserve"><value>خلفية المعاينة</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="Previous image" xml:space="preserve"><value>الصورة السابقة</value></data>
+  <data name="Previous issue" xml:space="preserve"><value>العدد السابق</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
   <data name="Private" xml:space="preserve"><value>خاصة</value></data>
   <data name="Private conversation" xml:space="preserve"><value>محادثة خاصة</value></data>
@@ -1440,6 +1458,7 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} بكسل · الدقة الأصلية، دون تكبير.</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — لغات أخرى</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — نقاش</value></data>
+  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - موسوعة المجلات</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0} و{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/ث</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
@@ -1451,11 +1470,4 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
-  <data name="Download available · {0}" xml:space="preserve"><value>متاح للتنزيل · {0}</value></data>
-  <data name="Download this issue." xml:space="preserve"><value>نزّل هذا العدد.</value></data>
-  <data name="Download this issue. {0}" xml:space="preserve"><value>نزّل هذا العدد. {0}</value></data>
-  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - موسوعة المجلات</value></data>
-  <data name="Continue in this series" xml:space="preserve"><value>تابع هذه السلسلة</value></data>
-  <data name="Previous issue" xml:space="preserve"><value>العدد السابق</value></data>
-  <data name="Next issue" xml:space="preserve"><value>العدد التالي</value></data>
 </root>

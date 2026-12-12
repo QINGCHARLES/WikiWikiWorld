@@ -20,6 +20,14 @@
 	{
 		<h1><img src="~/images/magazedia-wordmark.svg" width="701" height="132" alt="@Model.SiteName" /></h1>
 		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
+		@if (Model.Catalogue is { } Catalogue && (Catalogue.Publications > 0 || Catalogue.Issues > 0))
+		{
+			@* Each count is a whole translated phrase; the separator between them is drawn by CSS. *@
+			<p class="catalogue-counts">
+				<span>@HL[SharedResource.PluralPattern("Home.MagazineCount", Catalogue.Publications), UiFormat.Strong(Catalogue.Publications.ToString("N0"))]</span>
+				<span>@HL[SharedResource.PluralPattern("Home.IssueCount", Catalogue.Issues), UiFormat.Strong(Catalogue.Issues.ToString("N0"))]</span>
+			</p>
+		}
 	}
 	else
 	{

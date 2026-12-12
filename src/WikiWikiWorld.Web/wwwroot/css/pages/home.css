@@ -19,6 +19,35 @@
         margin-block-start: var(--space-2xs);
         font-size: var(--step-0);
     }
+
+    /* "3,183 magazines · 1,713 issues": each count is a whole translated phrase, so the dot between them is
+       drawn here and hidden from screen readers. The counts wrap as units on narrow screens. */
+    & .catalogue-counts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: 0.6em;
+        margin-block: var(--space-2xs) 0;
+        font-family: var(--font-family-san-serif);
+        font-size: var(--step--1);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        color: var(--color-text-muted);
+
+        & > span {
+            white-space: nowrap;
+        }
+
+        & > span + span::before {
+            content: "·" / "";
+            margin-inline-end: 0.6em;
+        }
+
+        & strong {
+            font-weight: 600;
+            color: var(--color-foreground);
+        }
+    }
 }
 
 /* Home - category pill strip */

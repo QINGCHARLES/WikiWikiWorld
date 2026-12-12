@@ -174,6 +174,15 @@ public sealed class IndexModel(
 	/// </summary>
 	public IReadOnlyList<LanguageAlternate> HomeAlternates { get; private set; } = [];
 
+	/// <summary>How long the masthead's publication and issue counts are shared before they are counted again.</summary>
+	private static readonly TimeSpan CatalogueCountsLifetime = TimeSpan.FromMinutes(30);
+
+	/// <summary>
+	/// Gets the number of publications and issues this edition covers, shown under Magazedia's masthead; <see langword="null"/>
+	/// on other sites.
+	/// </summary>
+	public CatalogueCounts? Catalogue { get; private set; }
+
 	/// <summary>
 	/// Handles the GET request for the home page or, for a Datastar "Show more" request, the next batch of
 	/// grid cards. The fragment carries Datastar headers that replace the old "Show more" button with the new
@@ -218,6 +227,11 @@ public sealed class IndexModel(
 			Response.Headers["datastar-selector"] = "#home-more";
 			Response.Headers["datastar-mode"] = "replace";
 			return Partial("_HomeCoverItems", this);
+		}
+
+		if (SiteId == MagazediaIdentity.SiteId)
+		{
+			Catalogue = await LoadCatalogueCountsAsync(CancellationToken);
 		}
 
 		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
@@ -399,25 +413,83 @@ public sealed class IndexModel(
 			? [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.Hash.ToLowerInvariant()).Distinct(StringComparer.Ordinal)]
 			: [];
 
+		HomeCoverKind Kind = ClassifyMarkedKind(Document) ?? (HasLegacyIssueCover ? HomeCoverKind.Issue : HomeCoverKind.Article);
+		return (Kind, DownloadHashes);
+	}
+
+	/// <summary>
+	/// Classifies an article from the markers its writers set: the first well-formed <c>{{Eyebrow}}</c>, or failing that
+	/// the first closed <c>Publication</c> or legacy issue infobox.
+	/// </summary>
+	/// <param name="Document">The article parsed with <see cref="PublicationPipeline"/>.</param>
+	/// <returns>The marked kind, or <see langword="null"/> when the article carries neither marker.</returns>
+	private static HomeCoverKind? ClassifyMarkedKind(MarkdownDocument Document)
+	{
 		EyebrowBlock? Eyebrow = Document.Descendants<EyebrowBlock>().FirstOrDefault(x => !x.IsMalformed);
 		if (Eyebrow is not null)
 		{
-			HomeCoverKind Kind = Eyebrow.Type switch
+			return Eyebrow.Type switch
 			{
 				EyebrowType.Magazine or EyebrowType.Zine or EyebrowType.Journal or EyebrowType.Newsletter => HomeCoverKind.Publication,
 				EyebrowType Type when EyebrowExtension.IsPublicationIssue(Type) => HomeCoverKind.Issue,
 				_ => HomeCoverKind.Article
 			};
-			return (Kind, DownloadHashes);
 		}
 
 		foreach (InfoboxBlock Box in Document.OfType<InfoboxBlock>().Where(x => x.ClosingPosition >= 0))
 		{
-			if (string.Equals(Box.TypeName, InfoboxBlockParser.LegacyTypeName, StringComparison.OrdinalIgnoreCase)) return (HomeCoverKind.Issue, DownloadHashes);
-			if (string.Equals(Box.TypeName, "Publication", StringComparison.OrdinalIgnoreCase)) return (HomeCoverKind.Publication, DownloadHashes);
+			if (string.Equals(Box.TypeName, InfoboxBlockParser.LegacyTypeName, StringComparison.OrdinalIgnoreCase)) return HomeCoverKind.Issue;
+			if (string.Equals(Box.TypeName, "Publication", StringComparison.OrdinalIgnoreCase)) return HomeCoverKind.Publication;
 		}
 
-		return (HasLegacyIssueCover ? HomeCoverKind.Issue : HomeCoverKind.Article, DownloadHashes);
+		return null;
+	}
+
+	/// <summary>
+	/// Counts the edition's current articles about publications and about individual issues, for the line under the
+	/// Magazedia masthead. Only articles marked by an Eyebrow or a publication/issue infobox count; the grid's guess
+	/// that any cover-bearing article is an issue does not apply here.
+	/// </summary>
+	/// <param name="CancellationToken">A cancellation token.</param>
+	/// <returns>The counts, cached per site and language for <see cref="CatalogueCountsLifetime"/>.</returns>
+	/// <remarks>
+	/// A miss parses every candidate article's Markdown, so the result is shared between requests and may lag recent
+	/// edits by up to the cache lifetime.
+	/// </remarks>
+	private async Task<CatalogueCounts> LoadCatalogueCountsAsync(CancellationToken CancellationToken)
+	{
+		var CacheKey = (typeof(CatalogueCounts), SiteId, Culture);
+		if (MemoryCache.TryGetValue(CacheKey, out CatalogueCounts? Cached) && Cached is not null)
+		{
+			return Cached;
+		}
+
+		List<string> Texts = await Context.ArticleRevisions
+			.AsNoTracking()
+			.Where(x => x.SiteId == SiteId && x.Culture == Culture && x.IsCurrent && x.DateDeleted == null
+				&& x.Type == ArticleType.Article
+				&& (x.Text.Contains("{{Eyebrow") || x.Text.Contains("{{Infobox")))
+			.Select(x => x.Text)
+			.ToListAsync(CancellationToken);
+
+		int Publications = 0;
+		int Issues = 0;
+		foreach (string Text in Texts)
+		{
+			switch (ClassifyMarkedKind(Markdown.Parse(Text, PublicationPipeline)))
+			{
+				case HomeCoverKind.Publication:
+					Publications++;
+					break;
+				case HomeCoverKind.Issue:
+					Issues++;
+					break;
+			}
+		}
+
+		CatalogueCounts Counts = new(Publications, Issues);
+		MemoryCache.Set(CacheKey, Counts, CatalogueCountsLifetime);
+		return Counts;
 	}
 
 	/// <summary>
@@ -500,6 +572,11 @@ public sealed record ArticleWithCover(
 	string TitleHtml,
 	string? TitleFitStyle,
 	string? SrcSet = null);
+
+/// <summary>The size of an edition's catalogue, as shown under the Magazedia masthead.</summary>
+/// <param name="Publications">Current articles marked as a magazine, zine, journal or newsletter.</param>
+/// <param name="Issues">Current articles marked as an individual issue of one.</param>
+public sealed record CatalogueCounts(int Publications, int Issues);
 
 /// <summary>Distinguishes publication brands and issues from other articles in the homepage grid.</summary>
 public enum HomeCoverKind
