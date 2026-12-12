@@ -1,4 +1,4 @@
-# PowerShell script to create a multi-domain development certificate for *.localhost sites
+﻿# PowerShell script to create a multi-domain development certificate for *.localhost sites
 # Run this script as Administrator if needed to trust the certificate in CurrentUser\Root
 
 $ErrorActionPreference = "Continue"
