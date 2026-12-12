@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 31, 11 December 2026 (issue navigation across a rename and before citations). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 32, 12 December 2026 (adult readers: quote profanity verbatim and cover sexual subjects plainly, section 4). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -101,6 +101,15 @@ When the guide is the article's only source, the article is a short stub stating
 ## 4. Prose
 
 Write in neutral, third-person, encyclopedic prose with journalistic clarity. Avoid promotional language, peacock words (“prestigious,” “renowned”), vague attribution (“some say,” “many believe”), speculation, and unsupported causal or evaluative conclusions. Present documented disputes proportionately with specific attribution and strong citations.
+
+### Adult readers
+
+Magazedia is written for adults, and many of the publications it covers were made for adults. Write for that reader, with the frankness of a good newspaper or reference work, not the caution of a children's encyclopedia.
+
+- **Quote people as they spoke or wrote.** When a source quotes an editor, contributor, cover subject or critic swearing, keep the words exactly as printed, in prose and pull quotes alike. Do not asterisk, abbreviate, soften or paraphrase them, or drop a quotation because of its language. A magazine or cover line whose title contains profanity is given in full.
+- **Name sexual subjects plainly.** Sexuality, sexual health, contraception, sexually transmitted infections, sex work, pornography, nudity, fetish and LGBTQ+ subjects are covered like any other subject: in accurate, plain terms, with the same sourcing and neutrality. Do not leave out a documented fact, a cover line, a feature or an issue's contents because the subject is sexual, and do not replace clear terms with euphemisms.
+- **Frankness is not gratuitousness.** Include explicit language or detail because it is the documented fact, the actual quotation or the publication's actual content, not for effect. The article's own narrative voice stays neutral and encyclopedic (above); swearing belongs in quotations and titles, not in your prose.
+- The other rules still apply: never sexualize minors, publish private people's details, or make defamatory claims about living people.
 
 Write about the publication. Keep the mechanics of reading a PDF, running OCR, inspecting scans or counting available images out of the article, including captions and footnotes. With a damaged or incomplete copy, state the facts the evidence supports and omit details you cannot establish. A gap in one copy establishes nothing about what the publisher printed. Give a print page count only when verified independently of the scan count. Keep useful source locators in citations. Mention a copy’s condition only when omitting it would materially mislead readers about a documented fact, such as a publisher-issued abridged edition. In that case, identify the edition and the documented difference in one brief statement.
 
