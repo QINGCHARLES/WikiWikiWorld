@@ -302,7 +302,11 @@ public sealed class ViewModel(
 		if (SpecificRevision is null)
 		{
 			ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-			CurrentRevision = await Context.ArticleRevisions.WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
+			// Direct equalities let SQLite seek the site/culture/slug index despite the conditional global filters.
+			CurrentRevision = await Context.ArticleRevisions
+				.WithSpecification(CurrentSpec)
+				.Where(r => r.SiteId == SiteId && r.Culture == Culture)
+				.FirstOrDefaultAsync(CancellationToken);
 		}
 		else
 		{

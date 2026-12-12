@@ -26,6 +26,8 @@
 
 ## Database maintenance
 
+- **Article reads:** Current article views explicitly match site and culture so SQLite can use the existing slug index alongside EF's conditional filters. Recent authors use the partial `IX_ArticleRevisions_ArticleContributors` index on non-deleted revisions. For existing databases, run `AddArticleContributors.sql` with `CheckArticleContributorsBefore.sql` and `VerifyArticleContributors.sql` from `src/WikiWikiWorld.Data/SqliteScripts` through the maintenance runner. The index is compatible with older builds and can stay in place on application rollback. Applied to development `data/app.db` on 2026-12-12 at 05:46 UTC with backup `data/.db-backups/app.db-20261212T054656Z-unezzxmf.db`. Integrity, foreign keys and index verification passed. Production application is pending.
+
 - Use `deploy/db-update.sh` for host-side schema updates and deliberate data repairs. See [the command, SQL assertion contract, permissions, backups and recovery procedure](doc/database-maintenance.md).
 - Prepare and test SQL on disposable data first. Follow production authorization already given; obtain approval only when production changes are not authorized. On failure, diagnose rather than improvising permissions or another execution method. Report the backup location, scripts applied and verification results.
 - Schema ownership remains manual SQL. Use application services/API for content edits that require revision creation and category indexing.
@@ -184,7 +186,7 @@
 - **Profile header:** the profile article's `{{ShortDescription}}` supplies the one-line bio. The decorative cover banner, volume numeral, epigraph, barcode, and headline contribution totals are not displayed.
 - **Badges and ranks** are computed per request from the totals in `ProfileBadgeCatalog`; there is no schema. Changing a threshold changes every profile retroactively.
 - **Previews (no storage yet):** the Reputation card, the Watchlist tab and the owner-only watchlist alerts card are labelled "Coming soon" or "Preview" and never show invented numbers. Replace them when those features have data.
-- **Performance:** finding each article's first revision groups `ArticleRevisions` by `CanonicalArticleId`, which has no index, so the profile header and each contributions page scan the table once. If profiles become slow, the optional additive index is `CREATE INDEX IX_ArticleRevisions_CanonicalArticleId_DateCreated ON ArticleRevisions (CanonicalArticleId, DateCreated);`. It has not been applied; follow the explicit schema procedure if adopted.
+- **Performance:** finding each article's first revision groups `ArticleRevisions` by `CanonicalArticleId`. The contributor index starts with that column and orders by contributor before date. Check the profile query plans before considering a separate index on `(CanonicalArticleId, DateCreated)`.
 - **Verification:** `dotnet test tests/WikiWikiWorld.Web.Tests -c Release --filter FullyQualifiedName~ProfileTests` (calendar, badge and formatting rules, plus the queries against SQLite).
 
 ## 🧩 Markdig Extensions
