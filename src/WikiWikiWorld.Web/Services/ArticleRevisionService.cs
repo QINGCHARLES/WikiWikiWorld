@@ -14,8 +14,8 @@ namespace WikiWikiWorld.Web.Services;
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="Logger">The logger.</param>
-/// <param name="GridVersions">Invalidates the edition's cached home grids after a deletion commits.</param>
-public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger, HomeGridVersions GridVersions)
+/// <param name="CacheVersions">Invalidates home grids and rendered articles after changes to linked content commit.</param>
+public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger, EditionCacheVersions CacheVersions)
 {
 	/// <summary>
 	/// Reads the publication an issue article belongs to: its title and display title supply the name and edition
@@ -332,7 +332,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	}
 
 	/// <summary>
-	/// Updates an article by replacing its current revision with a new current revision.
+	/// Publishes a new revision. Moves and file edits also invalidate cached references in the edition after commit.
 	/// </summary>
 	/// <param name="Command">The update command.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
@@ -434,6 +434,12 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 
 			await Transaction.CommitAsync(CT);
 
+			if (!string.Equals(CurrentArticle.UrlSlug, ArticleRevision.UrlSlug, StringComparison.Ordinal)
+				|| CurrentArticle.Type == ArticleType.File || ArticleRevision.Type == ArticleType.File)
+			{
+				CacheVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
+			}
+
 			NewRevision = ArticleRevision;
 		}, CancellationToken);
 
@@ -441,7 +447,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	}
 
 	/// <summary>
-	/// Reverts an article to its most recent previous revision.
+	/// Restores the most recent previous revision and invalidates the edition so old renders cannot become current again.
 	/// </summary>
 	/// <remarks>
 	/// When either the current or the restored revision sits at a user-page address, only that page's owner
@@ -496,13 +502,14 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await Context.SaveChangesAsync(CT);
 
 			await Transaction.CommitAsync(CT);
+			CacheVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
 		}, CancellationToken);
 
 		return PreviousRevision ?? throw new InvalidOperationException("The article revert did not restore a revision.");
 	}
 
 	/// <summary>
-	/// Soft-deletes all revisions for an article, reusing tracked instances and preserving historical memberships.
+	/// Soft-deletes all revisions, preserves historical memberships and invalidates cached references after commit.
 	/// </summary>
 	/// <param name="UrlSlug">The URL slug of the article to delete.</param>
 	/// <param name="ActingUserId">The account performing the deletion; only the owner may delete a user page.</param>
@@ -554,7 +561,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await Context.SaveChangesAsync(CT);
 
 			await Transaction.CommitAsync(CT);
-			GridVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
+			CacheVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
 		}, CancellationToken);
 	}
 }

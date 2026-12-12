@@ -25,6 +25,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="FileUploadStorageService">The file upload storage service.</param>
 /// <param name="MarkdownPipelineFactory">Parses saved text to check its infoboxes.</param>
 /// <param name="InfoboxSchemas">The site infobox schemas the checks compare against.</param>
+/// <param name="CacheVersions">Invalidates cached references when a file replacement commits.</param>
 [Authorize]
 public sealed class CreateEditModel(
     WikiWikiWorldDbContext Context,
@@ -33,7 +34,8 @@ public sealed class CreateEditModel(
     ArticleRevisionService ArticleRevisionService,
     FileUploadStorageService FileUploadStorageService,
     IMarkdownPipelineFactory MarkdownPipelineFactory,
-    InfoboxSchemaCatalog InfoboxSchemas)
+    InfoboxSchemaCatalog InfoboxSchemas,
+    EditionCacheVersions CacheVersions)
     : BasePageModel(SiteResolverService)
 {
     /// <summary>Gets the server's video upload limit for the file picker.</summary>
@@ -515,7 +517,7 @@ public sealed class CreateEditModel(
     }
 
     /// <summary>
-    /// Handles the editing of an existing article.
+    /// Saves an edit and invalidates cached references after a replacement upload commits.
     /// </summary>
     /// <param name="CurrentUserId">The ID of the current user.</param>
     /// <param name="CancellationToken">The cancellation token.</param>
@@ -709,6 +711,7 @@ public sealed class CreateEditModel(
 
                 await Context.SaveChangesAsync(CT);
                 await Transaction.CommitAsync(CT);
+                CacheVersions.Invalidate(SiteId, Culture);
             }, CancellationToken);
 
             if (StagedUpload is not null && CreatedFileRevision is not null)

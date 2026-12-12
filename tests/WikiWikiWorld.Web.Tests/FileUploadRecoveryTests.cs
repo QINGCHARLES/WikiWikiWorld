@@ -340,7 +340,8 @@ public sealed class FileUploadRecoveryTests : IDisposable
 		{
 			Sites = [new() { SiteId = SiteId, Domains = ["example.test"], DefaultCulture = "en" }]
 		}), new HttpContextAccessor { HttpContext = Http });
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
+		EditionCacheVersions Versions = new();
+		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, Versions);
 		byte[] Expected = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><title>new bytes</title></svg>");
 		using MemoryStream Input = new(Expected);
 		FormFile Upload = new(Input, 0, Expected.Length, "File", "picture.svg") { Headers = new HeaderDictionary(), ContentType = "image/svg+xml" };
@@ -350,7 +351,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 			using UserStore<User, Role, WikiWikiWorldDbContext, Guid> Store = new(Context);
 			using UserManager<User> Users = new(Store, Options.Create(new IdentityOptions()), new PasswordHasher<User>(),
 				[], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!, NullLogger<UserManager<User>>.Instance);
-			CreateEditModel Page = new(Context, Users, Resolver, Revisions, Storage, new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog)
+			CreateEditModel Page = new(Context, Users, Resolver, Revisions, Storage, new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog, Versions)
 			{
 				PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() }, UrlSlug = Slug, Title = "Picture", ArticleText = "New picture",
 				OriginalUrlSlug = EntryPoint == "razor-replace" ? Slug : string.Empty, SelectedType = ArticleType.File, UploadedFile = Upload
@@ -379,7 +380,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 		}
 		else
 		{
-			FileApiController Controller = new(Context, Resolver, Storage) { ControllerContext = new() { HttpContext = Http } };
+			FileApiController Controller = new(Context, Resolver, Storage, Versions) { ControllerContext = new() { HttpContext = Http } };
 			Result = await Controller.UploadFile(Slug, Upload, null, null, null, default);
 			if (FailFinalization)
 			{
@@ -391,6 +392,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 			}
 		}
 		FileRevision Current = await Context.FileRevisions.AsNoTracking().SingleAsync(r => r.IsCurrent == true);
+		Assert.Equal(EntryPoint.EndsWith("replace", StringComparison.Ordinal) ? 1L : 0L, Versions.GetVersion(SiteId, "en"));
 		Assert.NotNull(Current.StagingUploadId);
 		Assert.DoesNotContain("StagingUploadId", JsonSerializer.Serialize(Current));
 		string FinalPath = Storage.GetFinalFilePath(SiteId, Current.CanonicalFileId, Current.Id, Current.Filename);

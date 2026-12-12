@@ -439,7 +439,7 @@ public sealed class RedirectTests : IDisposable
 			new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
 			new(Context, Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot })),
 			new MarkdownPipelineFactory(new TrustedLinkDomainList()),
-			TestInfoboxSchemas.Catalog)
+			TestInfoboxSchemas.Catalog, new())
 		{
 			UrlSlug = Slug
 		};

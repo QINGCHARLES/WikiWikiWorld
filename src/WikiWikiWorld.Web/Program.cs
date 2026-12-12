@@ -115,7 +115,12 @@ Builder.Services.AddSingleton(Services =>
 
 // Add memory cache service
 Builder.Services.AddMemoryCache();
-Builder.Services.AddSingleton<HomeGridVersions>();
+Builder.Services.AddSingleton<EditionCacheVersions>();
+Builder.Services.AddOptions<ArticleRenderCacheOptions>()
+	.Bind(Builder.Configuration.GetSection(ArticleRenderCacheOptions.SectionName))
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+Builder.Services.AddKeyedSingleton(ArticleRenderCacheOptions.SectionName, CachedArticleRenderer.CreateCache);
 Builder.Services.AddSingleton<CatalogueCountsRefresher>();
 Builder.Services.AddHostedService(Services => Services.GetRequiredService<CatalogueCountsRefresher>());
 
@@ -220,7 +225,8 @@ Builder.Services.AddScoped<ProfileService>();
 Builder.Services.AddScoped<PrivateMessagingService>();
 Builder.Services.AddScoped<FirehoseService>();
 Builder.Services.AddScoped<ArticleSearchService>();
-Builder.Services.AddScoped<IArticleRenderer, ArticleRenderer>();
+Builder.Services.AddScoped<ArticleRenderer>();
+Builder.Services.AddScoped<IArticleRenderer, CachedArticleRenderer>();
 Builder.Services.AddScoped<PublicationHeadBuilder>();
 Builder.Services.AddSingleton<PublicationShareImageCache>();
 Builder.Services.AddSingleton<ImageDisplaySizeCache>();

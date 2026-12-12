@@ -19,16 +19,18 @@ namespace WikiWikiWorld.Web.Controllers.Api;
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="FileUploadStorageService">The file upload storage service.</param>
+/// <param name="CacheVersions">Invalidates cached references when a file replacement commits.</param>
 [Route("api/file")]
 [ApiController]
 [Produces("application/json")]
 public sealed class FileApiController(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
-	FileUploadStorageService FileUploadStorageService) : ControllerBase
+	FileUploadStorageService FileUploadStorageService,
+	EditionCacheVersions CacheVersions) : ControllerBase
 {
 	/// <summary>
-	/// Uploads an image or MP4 as a new revision for the file article identified by the given slug.
+	/// Uploads a new image or MP4 revision and invalidates cached references in the file article’s edition after commit.
 	/// </summary>
 	/// <param name="UrlSlug">The URL slug of the article.</param>
 	/// <param name="File">The replacement file, matching any current revision's media type.</param>
@@ -149,6 +151,7 @@ public sealed class FileApiController(
 				await Context.SaveChangesAsync(CT);
 
 				await Transaction.CommitAsync(CT);
+				CacheVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
 
 				// The revision id is assigned by SaveChanges; finalization (below) needs it
 				// to place the file at its per-revision path.

@@ -108,6 +108,13 @@
 - All application-owned query-string parameter names must be lowercase, including generated links, GET forms, redirects, and browser-history updates (for example `?sort=name&pagenumber=3`). This applies to URL parameter names, not C# member names; parameter values retain their required meaning and casing. Preserve externally required integration contracts.
 - Existing mixed-case URLs must remain readable when generated URLs move to lowercase. Profile contributions and bookmark links now emit lowercase query parameter names; model binding continues to accept legacy casing.
 
+## Article rendering cache
+
+- Each application instance shares rendered HTML and metadata for current articles. The page still loads the revision and builds account controls, bookmarks, discussion counts and other request-specific output on every visit. History, previews, other page types, category member lists and download boxes bypass the cache.
+- Set `ArticleRenderCache:LifetimeSeconds` (default 300, absolute) and `ArticleRenderCache:MaxSizeMiB` (default 64) in the web app’s appsettings.json. Environment overrides are `ArticleRenderCache__LifetimeSeconds` and `ArticleRenderCache__MaxSizeMiB`. Restart to apply changes. Zero for either disables caching. The separate budget estimates UTF-16 HTML, a source-length allowance for metadata and 1 KiB per entry. It does not cap process memory.
+- A new revision takes effect immediately. Ordinary edits to linked articles can take up to the configured lifetime to appear in an existing render. Deletions, moves, reverts and file replacements invalidate rendered articles and home grids for that edition after commit. Reloading trusted domains invalidates renders across editions.
+- Filter .NET cache metrics by `dotnet.cache.name=ArticleRenderCache`. `dotnet.cache.requests` reports hits and misses. `dotnet.cache.evictions`, `dotnet.cache.entries` and `dotnet.cache.estimated_size` report evictions, entry count and estimated bytes.
+
 ## Frontend weight and progressive enhancement
 
 - **Uploaded file headers:** `/sitefiles` responses use `UploadedFileResponseHeaders.Apply`. Every uploaded file gets `nosniff`. SVGs also get a `sandbox; default-src 'none'` CSP, so an opened SVG cannot run script as the site. The global CSP middleware keeps any policy already set. See [the reproduction and verification](doc/security-audit-handoff.md#4-svg-uploads-retain-active-content--current-investigation).

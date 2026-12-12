@@ -15,13 +15,13 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="MemoryCache">Shares first-page grids for the edition's category buttons and downloads toggle.</param>
-/// <param name="GridVersions">Identifies the edition's current snapshots after article deletions.</param>
+/// <param name="GridVersions">Identifies the edition's current snapshots after changes to linked content.</param>
 /// <param name="CatalogueCountsRefresher">Supplies the masthead's publication and issue counts, counted in the background.</param>
 public sealed class IndexModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	IMemoryCache MemoryCache,
-	HomeGridVersions GridVersions,
+	EditionCacheVersions GridVersions,
 	CatalogueCountsRefresher CatalogueCountsRefresher) : BasePageModel(SiteResolverService)
 {
 	/// <summary>Pairs the finished public cards with the continuation cursor from the same database read.</summary>

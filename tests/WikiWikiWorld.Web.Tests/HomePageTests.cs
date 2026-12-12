@@ -24,7 +24,7 @@ public sealed class HomePageTests : IDisposable
 	private readonly SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
 	private readonly WikiWikiWorldDbContext Context;
 	private readonly MemoryCache GridCache = new(new MemoryCacheOptions());
-	private readonly HomeGridVersions GridVersions = new();
+	private readonly EditionCacheVersions GridVersions = new();
 	private int ExecutedCommands;
 	private readonly Guid EditorId = Guid.NewGuid();
 	private readonly IOptions<SiteConfiguration> Configuration = Options.Create(new SiteConfiguration

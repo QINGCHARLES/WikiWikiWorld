@@ -21,6 +21,10 @@ public sealed class TrustedLinkDomainList : IReadOnlyList<string>
 {
 	/// <summary>The current snapshot; replaced whole, never mutated.</summary>
 	private volatile string[] Domains = [];
+	private long SnapshotVersion;
+
+	/// <summary>Changes with each published snapshot so cached HTML respects the current link policy.</summary>
+	internal long Version => Interlocked.Read(ref SnapshotVersion);
 
 	/// <summary>Serializes reloads so a reload that read older rows cannot overwrite a newer snapshot.</summary>
 	private readonly SemaphoreSlim ReloadGate = new(1, 1);
@@ -57,6 +61,7 @@ public sealed class TrustedLinkDomainList : IReadOnlyList<string>
 	{
 		ArgumentNullException.ThrowIfNull(TrustedDomains);
 		Domains = [.. TrustedDomains];
+		Interlocked.Increment(ref SnapshotVersion);
 	}
 
 	/// <summary>
@@ -78,6 +83,7 @@ public sealed class TrustedLinkDomainList : IReadOnlyList<string>
 				.Select(Row => Row.Domain)
 				.ToArrayAsync(CancellationToken);
 			Domains = Fresh;
+			Interlocked.Increment(ref SnapshotVersion);
 		}
 		finally
 		{

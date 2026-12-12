@@ -263,7 +263,7 @@ public sealed class UserArticleEditorTests : IDisposable
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
 		CreateEditModel Page = new(Context, Users, Resolver, new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
 			new(Context, Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot })),
-			new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog) { UrlSlug = Slug };
+			new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog, new()) { UrlSlug = Slug };
 		InitializePage(Page, Http);
 		return Page;
 	}
