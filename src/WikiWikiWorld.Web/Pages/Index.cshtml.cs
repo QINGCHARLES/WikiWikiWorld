@@ -16,11 +16,13 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="MemoryCache">Shares first-page grids for the edition's category buttons and downloads toggle.</param>
 /// <param name="GridVersions">Identifies the edition's current snapshots after article deletions.</param>
+/// <param name="CatalogueCountsRefresher">Supplies the masthead's publication and issue counts, counted in the background.</param>
 public sealed class IndexModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	IMemoryCache MemoryCache,
-	HomeGridVersions GridVersions) : BasePageModel(SiteResolverService)
+	HomeGridVersions GridVersions,
+	CatalogueCountsRefresher CatalogueCountsRefresher) : BasePageModel(SiteResolverService)
 {
 	/// <summary>Pairs the finished public cards with the continuation cursor from the same database read.</summary>
 	/// <param name="Cards">A snapshot of the resolved cards in display order.</param>
@@ -30,7 +32,7 @@ public sealed class IndexModel(
 	/// <summary>
 	/// Parses the existing publication and download directives for grid labels and filtering without rendering or enriching the articles.
 	/// </summary>
-	private static readonly MarkdownPipeline PublicationPipeline = new MarkdownPipelineBuilder()
+	internal static readonly MarkdownPipeline PublicationPipeline = new MarkdownPipelineBuilder()
 		.Use(new EyebrowExtension())
 		.Use(new InfoboxExtension())
 		.Use(new DownloadsBoxExtension([]))
@@ -174,12 +176,9 @@ public sealed class IndexModel(
 	/// </summary>
 	public IReadOnlyList<LanguageAlternate> HomeAlternates { get; private set; } = [];
 
-	/// <summary>How long the masthead's publication and issue counts are shared before they are counted again.</summary>
-	private static readonly TimeSpan CatalogueCountsLifetime = TimeSpan.FromMinutes(30);
-
 	/// <summary>
 	/// Gets the number of publications and issues this edition covers, shown under Magazedia's masthead; <see langword="null"/>
-	/// on other sites.
+	/// on other sites and until <see cref="Services.CatalogueCountsRefresher"/> has first counted this edition.
 	/// </summary>
 	public CatalogueCounts? Catalogue { get; private set; }
 
@@ -231,7 +230,7 @@ public sealed class IndexModel(
 
 		if (SiteId == MagazediaIdentity.SiteId)
 		{
-			Catalogue = await LoadCatalogueCountsAsync(CancellationToken);
+			Catalogue = CatalogueCountsRefresher.GetCounts(Culture);
 		}
 
 		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
@@ -423,7 +422,7 @@ public sealed class IndexModel(
 	/// </summary>
 	/// <param name="Document">The article parsed with <see cref="PublicationPipeline"/>.</param>
 	/// <returns>The marked kind, or <see langword="null"/> when the article carries neither marker.</returns>
-	private static HomeCoverKind? ClassifyMarkedKind(MarkdownDocument Document)
+	internal static HomeCoverKind? ClassifyMarkedKind(MarkdownDocument Document)
 	{
 		EyebrowBlock? Eyebrow = Document.Descendants<EyebrowBlock>().FirstOrDefault(x => !x.IsMalformed);
 		if (Eyebrow is not null)
@@ -443,53 +442,6 @@ public sealed class IndexModel(
 		}
 
 		return null;
-	}
-
-	/// <summary>
-	/// Counts the edition's current articles about publications and about individual issues, for the line under the
-	/// Magazedia masthead. Only articles marked by an Eyebrow or a publication/issue infobox count; the grid's guess
-	/// that any cover-bearing article is an issue does not apply here.
-	/// </summary>
-	/// <param name="CancellationToken">A cancellation token.</param>
-	/// <returns>The counts, cached per site and language for <see cref="CatalogueCountsLifetime"/>.</returns>
-	/// <remarks>
-	/// A miss parses every candidate article's Markdown, so the result is shared between requests and may lag recent
-	/// edits by up to the cache lifetime.
-	/// </remarks>
-	private async Task<CatalogueCounts> LoadCatalogueCountsAsync(CancellationToken CancellationToken)
-	{
-		var CacheKey = (typeof(CatalogueCounts), SiteId, Culture);
-		if (MemoryCache.TryGetValue(CacheKey, out CatalogueCounts? Cached) && Cached is not null)
-		{
-			return Cached;
-		}
-
-		List<string> Texts = await Context.ArticleRevisions
-			.AsNoTracking()
-			.Where(x => x.SiteId == SiteId && x.Culture == Culture && x.IsCurrent && x.DateDeleted == null
-				&& x.Type == ArticleType.Article
-				&& (x.Text.Contains("{{Eyebrow") || x.Text.Contains("{{Infobox")))
-			.Select(x => x.Text)
-			.ToListAsync(CancellationToken);
-
-		int Publications = 0;
-		int Issues = 0;
-		foreach (string Text in Texts)
-		{
-			switch (ClassifyMarkedKind(Markdown.Parse(Text, PublicationPipeline)))
-			{
-				case HomeCoverKind.Publication:
-					Publications++;
-					break;
-				case HomeCoverKind.Issue:
-					Issues++;
-					break;
-			}
-		}
-
-		CatalogueCounts Counts = new(Publications, Issues);
-		MemoryCache.Set(CacheKey, Counts, CatalogueCountsLifetime);
-		return Counts;
 	}
 
 	/// <summary>

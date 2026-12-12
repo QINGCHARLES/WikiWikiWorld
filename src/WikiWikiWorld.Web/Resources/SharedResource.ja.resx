@@ -475,7 +475,7 @@
   <data name="Home &amp; Garden" xml:space="preserve"><value>住まい・園芸</value></data>
   <data name="Home page" xml:space="preserve"><value>ホーム</value></data>
   <data name="Home.IssueCount|other" xml:space="preserve"><value>{0}号</value></data>
-  <data name="Home.MagazineCount|other" xml:space="preserve"><value>雑誌{0}誌</value></data>
+  <data name="Home.PublicationCount|other" xml:space="preserve"><value>{0}誌</value></data>
   <data name="House rules" xml:space="preserve"><value>ハウスルール</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>HTMLサイトマップ</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>HTTP 308 恒久的リダイレクト</value></data>

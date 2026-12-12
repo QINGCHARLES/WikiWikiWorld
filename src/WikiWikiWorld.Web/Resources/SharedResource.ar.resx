@@ -565,12 +565,12 @@
   <data name="Home.IssueCount|other" xml:space="preserve"><value>{0} عدد</value></data>
   <data name="Home.IssueCount|two" xml:space="preserve"><value>{0} عددان</value></data>
   <data name="Home.IssueCount|zero" xml:space="preserve"><value>{0} عدد</value></data>
-  <data name="Home.MagazineCount|few" xml:space="preserve"><value>{0} مجلات</value></data>
-  <data name="Home.MagazineCount|many" xml:space="preserve"><value>{0} مجلة</value></data>
-  <data name="Home.MagazineCount|one" xml:space="preserve"><value>{0} مجلة</value></data>
-  <data name="Home.MagazineCount|other" xml:space="preserve"><value>{0} مجلة</value></data>
-  <data name="Home.MagazineCount|two" xml:space="preserve"><value>{0} مجلتان</value></data>
-  <data name="Home.MagazineCount|zero" xml:space="preserve"><value>{0} مجلة</value></data>
+  <data name="Home.PublicationCount|few" xml:space="preserve"><value>{0} دوريات</value></data>
+  <data name="Home.PublicationCount|many" xml:space="preserve"><value>{0} دوريةً</value></data>
+  <data name="Home.PublicationCount|one" xml:space="preserve"><value>{0} دورية</value></data>
+  <data name="Home.PublicationCount|other" xml:space="preserve"><value>{0} دورية</value></data>
+  <data name="Home.PublicationCount|two" xml:space="preserve"><value>{0} دوريتان</value></data>
+  <data name="Home.PublicationCount|zero" xml:space="preserve"><value>{0} دورية</value></data>
   <data name="House rules" xml:space="preserve"><value>قواعد المكان</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>خريطة الموقع (HTML)</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>تحويل دائم HTTP 308</value></data>

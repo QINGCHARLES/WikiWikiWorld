@@ -24,7 +24,7 @@
 		{
 			@* Each count is a whole translated phrase; the separator between them is drawn by CSS. *@
 			<p class="catalogue-counts">
-				<span>@HL[SharedResource.PluralPattern("Home.MagazineCount", Catalogue.Publications), UiFormat.Strong(Catalogue.Publications.ToString("N0"))]</span>
+				<span>@HL[SharedResource.PluralPattern("Home.PublicationCount", Catalogue.Publications), UiFormat.Strong(Catalogue.Publications.ToString("N0"))]</span>
 				<span>@HL[SharedResource.PluralPattern("Home.IssueCount", Catalogue.Issues), UiFormat.Strong(Catalogue.Issues.ToString("N0"))]</span>
 			</p>
 		}

@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data;
@@ -529,7 +530,10 @@ public sealed class HomePageTests : IDisposable
 		Http.Request.Scheme = "https";
 		Http.Request.Host = new HostString(Host);
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		IndexModel Page = new(Context, Resolver, GridCache, GridVersions)
+		// Never started, so the page sees no counts, as before the first background round.
+		CatalogueCountsRefresher Counts = new(new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+			NullLogger<CatalogueCountsRefresher>.Instance);
+		IndexModel Page = new(Context, Resolver, GridCache, GridVersions, Counts)
 		{
 			PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() }
 		};

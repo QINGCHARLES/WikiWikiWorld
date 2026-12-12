@@ -59,8 +59,8 @@
   <data name="History.Revisions|other" xml:space="preserve"><value>{0} revisions</value></data>
   <data name="Home.IssueCount|one" xml:space="preserve"><value>{0} issue</value></data>
   <data name="Home.IssueCount|other" xml:space="preserve"><value>{0} issues</value></data>
-  <data name="Home.MagazineCount|one" xml:space="preserve"><value>{0} magazine</value></data>
-  <data name="Home.MagazineCount|other" xml:space="preserve"><value>{0} magazines</value></data>
+  <data name="Home.PublicationCount|one" xml:space="preserve"><value>{0} publication</value></data>
+  <data name="Home.PublicationCount|other" xml:space="preserve"><value>{0} publications</value></data>
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value> list. Only you can see this, until you make the list public.</value></data>
   <data name="IssuePages.ShowAllPages|one" xml:space="preserve"><value>Show {0} page</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>Show all {0} pages</value></data>

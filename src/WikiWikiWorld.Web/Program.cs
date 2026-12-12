@@ -115,6 +115,8 @@ Builder.Services.AddSingleton(Services =>
 // Add memory cache service
 Builder.Services.AddMemoryCache();
 Builder.Services.AddSingleton<HomeGridVersions>();
+Builder.Services.AddSingleton<CatalogueCountsRefresher>();
+Builder.Services.AddHostedService(Services => Services.GetRequiredService<CatalogueCountsRefresher>());
 
 // Configured Static File Path
 string DataPath = string.IsNullOrWhiteSpace(StartupOptions.DataPath)
