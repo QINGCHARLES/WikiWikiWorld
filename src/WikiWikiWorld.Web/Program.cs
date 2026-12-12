@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -360,9 +361,11 @@ Builder.Services.AddResponseCompression(options =>
 {
     // HTTPS pages opt in only when returning an anonymous public preview.
     options.MimeTypes = ["text/html"];
+    options.Providers.Add<BrotliCompressionProvider>();
     options.Providers.Add<GzipCompressionProvider>();
     options.Providers.Add<DeflateResponseCompressionProvider>();
 });
+Builder.Services.Configure<BrotliCompressionProviderOptions>(Options => Options.Level = CompressionLevel.Optimal);
 
 // 308 matches the previous rewrite-rule behavior (default is 307)
 Builder.Services.AddHttpsRedirection(options =>
