@@ -913,7 +913,7 @@ Use [IssueNavigation](/wiki:issue-navigation) on the individual issues to connec
 {{Citations}}
 ```
 
-Use the bare slugs of the issue articles, without a leading slash. Put the directive on a line by itself immediately before `{{Citations}}`. If a stub has no bibliography, place it at the end of the body before the end matter. The directive adds a **Continue in this series** heading.
+Use the bare slugs of the issue articles, without a leading slash. Put the directive on a line by itself immediately before `{{Citations}}`. After an External links list, start the directive at the left margin. If a stub has no bibliography, place it at the end of the body before the end matter. The directive adds a **Continue in this series** heading.
 
 ## Choose the neighbors
 

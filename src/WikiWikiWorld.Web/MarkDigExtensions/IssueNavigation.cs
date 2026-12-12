@@ -149,12 +149,21 @@ internal sealed class IssueNavigationParser : BlockParser
 	/// <summary>Limits parser dispatch to an opening brace.</summary>
 	public IssueNavigationParser() => OpeningCharacters = ['{'];
 
-	/// <inheritdoc/>
+	/// <summary>Opens a standalone directive at document level, including directly after a list.</summary>
+	/// <param name="Processor">The Markdown parser state for the current line.</param>
+	/// <returns>The state indicating whether the directive consumed the line.</returns>
 	public override BlockState TryOpen(BlockProcessor Processor)
 	{
 		StringSlice Line = Processor.Line;
-		if (Processor.IsCodeIndent || Processor.CurrentContainer is not MarkdownDocument || !Line.Match(Marker))
-			return BlockState.None;
+		if (Processor.IsCodeIndent || !Line.Match(Marker)) return BlockState.None;
+
+		// Markdig keeps ended list containers on its stack until a new block claims the line.
+		ContainerBlock? Container = Processor.CurrentContainer;
+		while (Container is { IsOpen: false } and (ListItemBlock or ListBlock))
+		{
+			Container = Container.Parent;
+		}
+		if (Container is not MarkdownDocument) return BlockState.None;
 
 		string Tail = Line.ToString()[Marker.Length..];
 		int End = DirectiveSyntax.FindClosingDelimiter(Tail, 0);

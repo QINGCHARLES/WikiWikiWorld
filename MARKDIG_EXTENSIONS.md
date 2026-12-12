@@ -615,7 +615,7 @@ CoverImage=file:wired-issue-1-back |#| AltText=Back cover
 
 ### `IssueNavigation`
 
-Put one standalone line immediately before `{{Citations}}` on an issue article. For an older stub without a bibliography, place it at the end of the body before any end matter. The block supplies its own heading, “Continue in this series.”
+Put one standalone line immediately before `{{Citations}}` on an issue article. After an External links list, start the directive at the left margin. For an older stub without a bibliography, place it at the end of the body before any end matter. The block supplies its own heading, “Continue in this series.”
 
 ```markdown
 {{IssueNavigation Previous=cinefex-no-21-april-1985 |#| Next=cinefex-no-23-august-1985}}

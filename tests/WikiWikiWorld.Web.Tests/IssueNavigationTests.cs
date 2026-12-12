@@ -15,9 +15,12 @@ namespace WikiWikiWorld.Web.Tests;
 /// <summary>Verifies issue navigation through the article pipeline and its SQLite lookups.</summary>
 public sealed class IssueNavigationTests
 {
-	/// <summary>Renders a rename boundary, including a wide primary cover and a title-only legacy stub.</summary>
-	[Fact]
-	public async Task ShowsCanonicalTitlesAndCurrentDestinationsBeforeCitations()
+	/// <summary>Renders a rename boundary between the External links list and Citations, including a wide primary cover and a title-only legacy stub.</summary>
+	/// <param name="BlankLineAfterList">Whether the article leaves an empty line between the list and navigation.</param>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ShowsCanonicalTitlesAndCurrentDestinationsBeforeCitations(bool BlankLineAfterList)
 	{
 		await using SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
 		await Connection.OpenAsync();
@@ -60,12 +63,15 @@ public sealed class IssueNavigationTests
 
 		ArticleRevision Middle = CreateIssue(EditorId, "field-notes-issue-22") with
 		{
-			Text = """
+			Text = $$$"""
 				{{Eyebrow MAGAZINEISSUE}}
 
 				An issue with a source{{Citation title=A source}}.
 
-				{{IssueNavigation Previous=form-issue-21 |#| Next=field-notes-issue-23}}
+				## External links
+
+				- [Official issue page](https://example.com/issue)
+				{{{(BlankLineAfterList ? "\n" : "")}}}{{IssueNavigation Previous=form-issue-21 |#| Next=field-notes-issue-23}}
 
 				{{Citations}}
 				"""
@@ -75,7 +81,9 @@ public sealed class IssueNavigationTests
 		using IDocument Html = new HtmlParser().ParseDocument(Rendered);
 		IElement Navigation = Assert.Single(Html.QuerySelectorAll("nav.issue-navigation"));
 		Assert.Equal("Continue in this series", Navigation.QuerySelector("h2")?.TextContent);
+		Assert.Equal("https://example.com/issue", Navigation.PreviousElementSibling?.QuerySelector("li a")?.GetAttribute("href"));
 		Assert.True(Navigation.NextElementSibling?.ClassList.Contains("citations"));
+		Assert.DoesNotContain("{{IssueNavigation", Rendered);
 		IElement[] Links = [.. Navigation.QuerySelectorAll("a")];
 		Assert.Equal(["prev", "next"], Links.Select(Link => Link.GetAttribute("rel")));
 		Assert.Equal(["/form-and-field-issue-21", "/field-notes-issue-23"], Links.Select(Link => Link.GetAttribute("href")));
@@ -208,6 +216,9 @@ public sealed class IssueNavigationTests
 	[InlineData("Inline {{IssueNavigation Previous=issue}} example.")]
 	[InlineData("```\n{{IssueNavigation Previous=issue}}\n```")]
 	[InlineData("> {{IssueNavigation Previous=issue}}")]
+	[InlineData("- {{IssueNavigation Previous=issue}}")]
+	[InlineData("- List item\n  {{IssueNavigation Previous=issue}}")]
+	[InlineData("> - Quoted list item\n> {{IssueNavigation Previous=issue}}")]
 	[InlineData("    {{IssueNavigation Previous=issue}}")]
 	[InlineData("{{IssueNavigation Previous=issue}} trailing text")]
 	[InlineData("{{IssueNavigation Previous=issue")]
