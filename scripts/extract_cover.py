@@ -128,6 +128,11 @@ def Main() -> None:
         shutil.copyfile(Source, Options.output)
     with Image.open(Options.output) as Cover:
         print(f"{Options.output}: {Cover.width}x{Cover.height}, {Method} ({Reason})")
+    if Options.page != 1:
+        # A contents page often shows a small copy of the cover captioned "On the cover", so a page
+        # chosen from the PDF's text can be the contents page; only looking at the image catches that.
+        print(f"note: page {Options.page} is not the PDF's first page. The front cover is normally page 1: "
+            "open this image and confirm it is a front cover, not a contents page, advertisement or inside page.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 30, 11 December 2026 (get a PDF's cover with `scripts/extract_cover.py`, in section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 31, 12 December 2026 (the front cover is PDF page 1; never choose a cover page from its text; section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -437,7 +437,9 @@ When you write from a copy of the issue (page images, a PDF, or a supplied cover
 
    Never pull a cover out with `pdfimages` yourself. A PDF cover is often a stack of layers, and a single embedded image can look like a whole cover while lacking the masthead, logo, date, or cover lines. The script renders the complete page, and keeps the original image only when it has checked that nothing is missing from it. Its rendering is the page as published, not a resize.
 
-   **Look at each image before uploading it.** Open the file in the image viewer and confirm that it shows the masthead and every cover line you described from the page. A blank panel, or a title you know only from the filename, means a layer is missing: do not upload it.
+   **The front cover is PDF page 1.** Use another page only after looking at page 1 and seeing that it is not the front cover, as when a scan opens with a blank or wrapper page, or for an alternate or flip-book cover. Never choose a page from its extracted text: a cover is often all image with no text at all, while the contents page carries a small copy of the cover captioned "On the cover". On 12 December 2026 an agent uploaded the contents pages of two *Every Day With Rachael Ray* issues as their covers this way.
+
+   **Look at each image before uploading it.** Open the file in the image viewer and confirm that it shows the masthead and every cover line you described from the page. A page headed "Contents", an advertisement or an inside page is not a cover, even when it shows a small picture of one. A blank panel, or a title you know only from the filename, means a layer is missing: do not upload it.
 2. **Check for an existing file.** `GET api/article/cover-of-[issue slug]`, and the `-alternate-no-1` slugs and so on. When the File article exists and shows this cover, use it and upload nothing. When the slug holds a different image, upload nothing under it and report the clash in the Notes for the editor.
 3. **Upload** each image as a File article titled under section 2 ("Cover of [issue title]", then "(Alternate №1)" and so on). Its text is one sentence identifying the image from the same evidence as the article, without links, because the issue article does not exist yet: `The front cover of *Playboy* (Macedonia) № 1, dated October 2010, featuring Karolina Gočeva.` Send it with the image file, a `Source` saying what the image is (`Scan of the printed issue`, `Page from the issue's PDF`; never a local path or filename), and `--prompts skip`, because a file upload is not article writing:
 
