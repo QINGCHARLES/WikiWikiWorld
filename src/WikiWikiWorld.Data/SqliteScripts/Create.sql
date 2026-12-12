@@ -226,6 +226,8 @@ CREATE TABLE ArticleTalkSubjects (
     CreatedByUserId TEXT NOT NULL,
     DateCreated TEXT NOT NULL,
     DateDeleted TEXT NULL,
+    DatePinned TEXT NULL,
+    PinnedByUserId TEXT NULL REFERENCES Users (Id) ON DELETE SET NULL,
     CONSTRAINT FK_ArticleTalkSubjects_Users_CreatedByUserId FOREIGN KEY (CreatedByUserId) REFERENCES Users (Id) ON DELETE CASCADE
 );
 

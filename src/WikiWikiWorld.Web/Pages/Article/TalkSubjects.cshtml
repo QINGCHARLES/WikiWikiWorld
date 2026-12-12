@@ -1,94 +1,97 @@
 @page
 @using Microsoft.AspNetCore.Identity
 @using WikiWikiWorld.Data.Models
-@using WikiWikiWorld.Web.Helpers
+@using WikiWikiWorld.Web.Pages.Article
 @inject SignInManager<User> SignInManager
-@model WikiWikiWorld.Web.Pages.Article.TalkSubjectsModel
+@inject WikiWikiWorld.Web.Services.IMarkdownPipelineFactory Markdown
+@model TalkSubjectsModel
 @{
 	ViewData["Title"] = L["{0} — Talk", Model.Article?.Title ?? L["Talk"]];
-	bool IsSignedIn = SignInManager.IsSignedIn(User);
+	ViewData["WideContent"] = true;
+	string Icons = Url.Asset("icons.svg");
+	bool SignedIn = SignInManager.IsSignedIn(User);
+	bool Unanswered = Request.Query["filter"] == "unanswered";
+	bool Empty = Model.Subjects.Count == 0;
+	string Compose = $"{Model.TalkPath}?compose=true#compose";
+	string NewTopicUrl = SignedIn ? Compose : $"/Account/Login?returnurl={Uri.EscapeDataString(Compose)}";
 }
 
-<div class="talk-page">
-	<div class="talk-layout">
-		<div class="talk-main">
-			<header class="talk-page-header">
-				<nav class="talk-breadcrumb" aria-label="@L["Breadcrumb"]">
-					<a href="@Model.ArticlePath">@Model.Article?.Title</a>
-					<span aria-hidden="true">›</span>
-					<span>@L["Talk"]</span>
-				</nav>
-				<h1>@L["Discussion: {0}", Model.Article?.Title ?? string.Empty]</h1>
-				<p>@HL["This discussion is public. Use {0} for a private conversation.", UiFormat.Link("/message/new", L["Talk.PrivateMessagesLink"])]</p>
-				<p class="talk-page-tag">@SharedResource.Plural("Talk.Subjects", Model.Subjects.Count)</p>
-			</header>
-
-			@if (Model.Subjects.Count == 0)
-			{
-				<p class="talk-empty">@L["No discussion subjects yet. Be the first to start one."]</p>
-			}
-			else
-			{
-				<ul class="talk-subject-list">
-					@foreach (WikiWikiWorld.Web.Pages.Article.TalkSubjectsModel.SubjectRow Row in Model.Subjects)
-					{
-						string AuthorName = Model.Authors.TryGetValue(Row.CreatedByUserId, out User? AuthorUser)
-							? AuthorUser.UserName ?? L["Unknown"].Value
-							: L["Unknown"].Value;
-						string SubjectUrl = $"{Model.TalkPath}/{Row.UrlSlug}";
-						<li class="talk-subject-row">
-							<a class="talk-subject-title" href="@SubjectUrl">@Row.Subject</a>
-							<div class="talk-subject-meta">
-								<span>@SharedResource.Plural("Talk.Posts", Row.PostCount)</span>
-								<span>•</span>
-								<span>@HL["by {0}", new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<a class=\"talk-subject-author\" href=\"").Append($"/@{AuthorName}/profile").AppendHtml("\">").Append($"@{AuthorName}").AppendHtml("</a>")]</span>
-								<span>•</span>
-								<time datetime="@Row.DateCreated.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">
-									@TimeAgo.GetDetailedTimeAgoString(DateTimeOffset.UtcNow, Row.DateCreated)
-								</time>
-							</div>
-						</li>
-					}
-				</ul>
-			}
-
-			<section class="talk-new-subject">
-				<h2>@L["Start a new subject"]</h2>
-				@if (!IsSignedIn)
-				{
-					<p>
-						@HL["{0} to start a discussion.", new Microsoft.AspNetCore.Html.HtmlString($"<a class=\"button\" href=\"/Account/Login\">{System.Net.WebUtility.HtmlEncode(L["Sign in"])}</a>")]
-					</p>
-				}
-				else
-				{
-					<form method="post" asp-page-handler="NewSubject" asp-route-ArticleSlug="@Model.ArticleSlug">
-						<div asp-validation-summary="ModelOnly" class="talk-validation"></div>
-
-						<div class="talk-form-field">
-							<label asp-for="Input.Subject">@L["Subject"]</label>
-							<input type="text"
-							       asp-for="Input.Subject"
-							       maxlength="150"
-							       required />
-							<span asp-validation-for="Input.Subject" class="talk-validation"></span>
-						</div>
-
-						<div class="talk-form-field">
-							<label asp-for="Input.Text">@L["Your first post (Markdown supported)"]</label>
-							<textarea asp-for="Input.Text"
-							          rows="5"
-							          maxlength="10000"
-							          required></textarea>
-							<span asp-validation-for="Input.Text" class="talk-validation"></span>
-						</div>
-
-						<button type="submit" class="button">@L["Post subject"]</button>
-					</form>
-				}
-			</section>
+<div class="talk-page" data-ignore="true">
+	<header class="talk-mast">
+		<div>
+			<a class="talk-back" href="@Model.ArticlePath"><svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg><bdi>@Model.Article?.Title</bdi></a>
+			<h1>@L["Discussion"]</h1>
 		</div>
-
-		<partial name="_TalkSidebar" />
+		<img class="talk-art" src="~/images/discussion.svg" width="260" height="188" alt="" />
+	</header>
+	<div class="@(Empty ? "talk-empty" : "talk-tools")">
+		@if (Empty)
+		{
+			<h2>@L["No topics yet"]</h2>
+			<p>@L["What would you change in the article about {0}?", Model.Article!.Title]</p>
+		}
+		else
+		{
+			<nav aria-label="@L["Filter discussions"]">
+				<a href="@Model.TalkPath" aria-current="@(!Unanswered ? "page" : null)">@L["All topics"] <span>@Model.Subjects.Count</span></a>
+				<a href="@(Model.TalkPath)?filter=unanswered" aria-current="@(Unanswered ? "page" : null)">@L["Unanswered"] <span>@Model.UnansweredCount</span></a>
+			</nav>
+		}
+		<a class="talk-primary" href="@NewTopicUrl" data-compose="@L["New topic"]">
+			<svg aria-hidden="true"><use href="@Icons#Add" /></svg>
+			@(Empty ? L["Start the discussion"] : L["New topic"])
+		</a>
 	</div>
+	@if (!Empty && Unanswered && Model.UnansweredCount == 0)
+	{
+		<p class="talk-empty">@L["Every topic has a reply."]</p>
+	}
+	<ul class="talk-index" role="list">
+		@foreach (TalkSubjectsModel.SubjectRow Row in Model.Subjects)
+		{
+			if (Unanswered && Row.ReplyCount != 0)
+			{
+				continue;
+			}
+			Model.Authors.TryGetValue(Row.CreatedByUserId, out User? Author);
+			string Name = Author?.UserName ?? L["Unknown"].Value;
+			<li>
+				<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}/profile")" title="@Name" aria-label="@Name">
+					<partial name="_TalkAvatar" model="(Author, Model.SiteId)" />
+				</a>
+				<a class="talk-topic" href="@($"{Model.TalkPath}/{Row.UrlSlug}")">
+					<span class="talk-title">
+						@if (Row.IsPinned)
+						{
+							<span class="talk-pin"><svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@L["Pinned"]</span>
+						}
+						<bdi>@Row.Subject</bdi>
+					</span>
+					<span class="talk-excerpt" dir="auto">@Markdig.Markdown.ToPlainText(Row.Excerpt, Markdown.GetUserContentPipeline())</span>
+					<span class="talk-count" title="@SharedResource.Plural("Talk.Replies", Row.ReplyCount)">
+						<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg><span aria-hidden="true">@Row.ReplyCount</span>
+						<span class="visually-hidden">@SharedResource.Plural("Talk.Replies", Row.ReplyCount)</span>
+					</span>
+					<partial name="_TalkTime" model="Row.DateCreated" />
+				</a>
+			</li>
+		}
+	</ul>
+	@if (SignedIn)
+	{
+		<dialog id="compose" aria-labelledby="compose-title" open="@(Request.Query["compose"] == "true" || !ViewData.ModelState.IsValid)">
+			<form method="post" action="@(Model.TalkPath)?handler=NewSubject" asp-antiforgery="true">
+				<h2 id="compose-title">@L["New topic"]</h2>
+				<div asp-validation-summary="All"></div>
+				<label>@L["Subject"]<input asp-for="Input.Subject" maxlength="150" required autofocus /></label>
+				<label>@L["Message"]<textarea asp-for="Input.Text" rows="5" maxlength="10000" required></textarea></label>
+				<p>@L["This discussion and its replies are public."] @L["Markdown supported"]</p>
+				<div class="talk-actions">
+					<a href="@Model.TalkPath">@L["Cancel"]</a>
+					<button class="talk-primary" type="submit">@L["Post topic"]</button>
+				</div>
+			</form>
+		</dialog>
+		<script type="module" src="~/js/talk.js"></script>
+	}
 </div>

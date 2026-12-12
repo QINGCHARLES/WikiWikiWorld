@@ -45,6 +45,12 @@ public sealed record ArticleTalkSubject
     /// </summary>
     public DateTimeOffset? DateDeleted { get; init; }
 
+	/// <summary>UTC time of pinning, or null for a topic in the regular chronological list.</summary>
+	public DateTimeOffset? DatePinned { get; set; }
+
+	/// <summary>Account that pinned this topic, cleared on unpin or account removal.</summary>
+	public Guid? PinnedByUserId { get; set; }
+
     /// <summary>
     /// Gets the posts associated with this subject.
     /// </summary>

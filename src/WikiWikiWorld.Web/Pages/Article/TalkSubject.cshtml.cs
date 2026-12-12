@@ -1,11 +1,9 @@
 using Ardalis.Specification.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using WikiWikiWorld.Data.Specifications;
-using WikiWikiWorld.Web.Helpers;
-using WikiWikiWorld.Web.Pages;
+using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Pages.Article;
 
@@ -16,11 +14,13 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="UserManager">The user manager.</param>
 /// <param name="MarkdownPipelineFactory">The Markdown pipeline factory; uses the shared user-content renderer for discussion posts.</param>
+/// <param name="Permissions">Checks current moderation rights for both the control and its handler.</param>
 public sealed class TalkSubjectModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	UserManager<User> UserManager,
-	IMarkdownPipelineFactory MarkdownPipelineFactory) : BasePageModel(SiteResolverService)
+	IMarkdownPipelineFactory MarkdownPipelineFactory,
+	PermissionService Permissions) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
 	/// Maximum indent depth before child posts collapse inside a &lt;details&gt; element.
@@ -60,6 +60,15 @@ public sealed class TalkSubjectModel(
 	/// </summary>
 	public IReadOnlyList<PostNode> PostTree { get; private set; } = [];
 
+	/// <summary>Whether this viewer may pin or unpin the current discussion.</summary>
+	public bool CanPin { get; private set; }
+
+	/// <summary>Number of visible posts after the opening message, including nested replies.</summary>
+	public int ReplyCount { get; private set; }
+
+	/// <summary>Names the reply recipient after sign-in, validation or a navigation without scripting.</summary>
+	public string? ReplyAuthor { get; private set; }
+
 	/// <summary>
 	/// Gets the lookup of author <see cref="User"/> records keyed by user id.
 	/// </summary>
@@ -83,11 +92,12 @@ public sealed class TalkSubjectModel(
 		: ArticleUrlHelper.BuildRelativePath(Article, $"talk/{Subject.UrlSlug}");
 
 	/// <summary>
-	/// Handles the GET request to render a single talk subject.
+	/// Displays a discussion and optionally targets a reply when navigating without JavaScript.
 	/// </summary>
+	/// <param name="ReplyTo">A post identifier from this thread, or null for a general reply.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The page or a not-found result.</returns>
-	public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken)
+	public async Task<IActionResult> OnGetAsync(int? ReplyTo, CancellationToken CancellationToken)
 	{
 		IActionResult? Failure = await LoadArticleAndSubjectAsync(CancellationToken);
 		if (Failure is not null)
@@ -95,8 +105,38 @@ public sealed class TalkSubjectModel(
 			return Failure;
 		}
 
+		Input.ParentTalkSubjectPostId = ReplyTo;
 		await LoadPostTreeAsync(CancellationToken);
 		return Page();
+	}
+
+	/// <summary>Sets the requested pin state on the topic resolved within this site and article.</summary>
+	/// <param name="Pinned">True to pin, false to return the topic to chronological order.</param>
+	/// <param name="CancellationToken">Cancels authorization, lookup and update.</param>
+	/// <returns>The thread after the change, or an authorization or lookup failure.</returns>
+	public async Task<IActionResult> OnPostPinAsync([FromForm] bool? Pinned, CancellationToken CancellationToken)
+	{
+		if (PermissionService.GetUserId(User) is not Guid Actor ||
+			!await Permissions.HasPermissionAsync(User, Permission.PinTalkTopics, CancellationToken))
+			return Forbid();
+
+		if (Pinned is null)
+			return BadRequest();
+
+		IActionResult? Failure = await LoadArticleAndSubjectAsync(CancellationToken);
+		if (Failure is not null)
+			return Failure;
+
+		ArticleTalkSubject Topic = Subject!;
+		if (Topic.DatePinned.HasValue != Pinned.Value)
+		{
+			Context.Attach(Topic);
+			Topic.DatePinned = Pinned.Value ? DateTimeOffset.UtcNow : null;
+			Topic.PinnedByUserId = Pinned.Value ? Actor : null;
+			await Context.SaveChangesAsync(CancellationToken);
+		}
+
+		return Redirect(SubjectPath);
 	}
 
 	/// <summary>
@@ -187,6 +227,9 @@ public sealed class TalkSubjectModel(
 		return null;
 	}
 
+	/// <summary>Builds the ordered reply tree, contributor lookup and viewer controls for this thread.</summary>
+	/// <param name="CancellationToken">Cancels database reads when the request ends.</param>
+	/// <returns>Completion after all visible posts are rendered and associated with their parents.</returns>
 	private async Task LoadPostTreeAsync(CancellationToken CancellationToken)
 	{
 		if (Subject is null)
@@ -194,13 +237,16 @@ public sealed class TalkSubjectModel(
 			return;
 		}
 
+		CanPin = await Permissions.HasPermissionAsync(User, Permission.PinTalkTopics, CancellationToken);
 		int SubjectId = Subject.Id;
 		List<ArticleTalkSubjectPost> Posts = await Context.ArticleTalkSubjectPosts
 			.AsNoTracking()
 			.Where(P => P.ArticleTalkSubjectId == SubjectId && P.DateDeleted == null)
 			.OrderBy(P => P.DateCreated)
+			.ThenBy(P => P.Id)
 			.ToListAsync(CancellationToken);
 
+		ReplyCount = Math.Max(0, Posts.Count - 1);
 		Dictionary<int, PostNode> Nodes = new(Posts.Count);
 		foreach (ArticleTalkSubjectPost Post in Posts)
 		{
@@ -231,22 +277,15 @@ public sealed class TalkSubjectModel(
 
 		PostTree = Roots;
 
-		List<Guid> AuthorIds = [.. Posts.Select(P => P.CreatedByUserId).Distinct()];
-		if (Subject is not null)
-		{
-			AuthorIds.Add(Subject.CreatedByUserId);
-		}
-		AuthorIds = [.. AuthorIds.Distinct()];
-
-		if (AuthorIds.Count == 0)
-		{
-			Authors = new Dictionary<Guid, User>();
-			return;
-		}
-
+		List<Guid> AuthorIds = [.. Posts.Select(P => P.CreatedByUserId).Append(Subject.CreatedByUserId).Distinct()];
 		UserByIdsSpec UserSpec = new(AuthorIds);
 		List<User> Users = await Context.Users.WithSpecification(UserSpec).ToListAsync(CancellationToken);
 		Authors = Users.ToDictionary(U => U.Id);
+
+		if (Input.ParentTalkSubjectPostId is int Target && Nodes.TryGetValue(Target, out PostNode? Recipient))
+		{
+			ReplyAuthor = Authors.GetValueOrDefault(Recipient.CreatedByUserId)?.UserName;
+		}
 	}
 
 	/// <summary>

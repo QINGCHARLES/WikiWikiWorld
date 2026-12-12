@@ -1,14 +1,9 @@
 using Ardalis.Specification.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using WikiWikiWorld.Data.Specifications;
-using WikiWikiWorld.Web.Configuration;
-using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
-using WikiWikiWorld.Web.Pages;
 
 namespace WikiWikiWorld.Web.Pages.Article;
 
@@ -41,9 +36,12 @@ public sealed class TalkSubjectsModel(
 	public ArticleRevision? Article { get; private set; }
 
 	/// <summary>
-	/// Gets the discussion subjects for the article, newest first.
+	/// Gets pinned topics first, then the remaining topics by creation time.
 	/// </summary>
 	public IReadOnlyList<SubjectRow> Subjects { get; private set; } = [];
+
+	/// <summary>Number of topics with no replies, including those whose replies have all been removed.</summary>
+	public int UnansweredCount => Subjects.Count(s => s.ReplyCount == 0);
 
 	/// <summary>
 	/// Gets the lookup of author <see cref="User"/> records keyed by user id.
@@ -120,19 +118,14 @@ public sealed class TalkSubjectsModel(
 			DateCreated = Now,
 		};
 
-		Context.ArticleTalkSubjects.Add(NewSubject);
-		await Context.SaveChangesAsync(CancellationToken);
-
-		ArticleTalkSubjectPost RootPost = new()
+		// Save the opening post and its topic together so the list always has a preview.
+		NewSubject.ArticleTalkSubjectPosts.Add(new()
 		{
-			ArticleTalkSubjectId = NewSubject.Id,
-			ParentTalkSubjectPostId = null,
 			Text = Input.Text.Trim(),
-			HasBeenEdited = false,
 			CreatedByUserId = CurrentUser.Id,
 			DateCreated = Now,
-		};
-		Context.ArticleTalkSubjectPosts.Add(RootPost);
+		});
+		Context.ArticleTalkSubjects.Add(NewSubject);
 		await Context.SaveChangesAsync(CancellationToken);
 
 		return Redirect(ArticleUrlHelper.BuildRelativePath(Article!, $"talk/{SubjectSlug}"));
@@ -157,6 +150,9 @@ public sealed class TalkSubjectsModel(
 		return null;
 	}
 
+	/// <summary>Loads the public topic index and a bounded opening excerpt without fetching reply bodies.</summary>
+	/// <param name="CancellationToken">Cancels the topic and contributor lookups.</param>
+	/// <returns>Completion after the rows and their author lookup have been populated.</returns>
 	private async Task LoadSubjectsAsync(CancellationToken CancellationToken)
 	{
 		if (Article is null)
@@ -169,7 +165,9 @@ public sealed class TalkSubjectsModel(
 		List<SubjectRow> Rows = await Context.ArticleTalkSubjects
 			.AsNoTracking()
 			.Where(s => s.CanonicalArticleId == CanonicalArticleId && s.DateDeleted == null)
-			.OrderByDescending(s => s.DateCreated)
+			.OrderByDescending(s => s.DatePinned)
+			.ThenByDescending(s => s.DateCreated)
+			.ThenByDescending(s => s.Id)
 			.Select(s => new SubjectRow
 			{
 				Id = s.Id,
@@ -177,8 +175,10 @@ public sealed class TalkSubjectsModel(
 				UrlSlug = s.UrlSlug,
 				CreatedByUserId = s.CreatedByUserId,
 				DateCreated = s.DateCreated,
-				PostCount = Context.ArticleTalkSubjectPosts
-					.Count(p => p.ArticleTalkSubjectId == s.Id && p.DateDeleted == null),
+				IsPinned = s.DatePinned != null,
+				Excerpt = s.ArticleTalkSubjectPosts.OrderBy(p => p.DateCreated).ThenBy(p => p.Id)
+					.Select(p => p.Text.Substring(0, 300)).FirstOrDefault() ?? string.Empty,
+				PostCount = s.ArticleTalkSubjectPosts.Count,
 			})
 			.ToListAsync(CancellationToken);
 
@@ -271,5 +271,14 @@ public sealed class TalkSubjectsModel(
 
 		/// <summary>Gets the count of non-deleted posts inside the subject.</summary>
 		public int PostCount { get; init; }
+
+		/// <summary>Number of visible posts after the opening message.</summary>
+		public int ReplyCount => Math.Max(0, PostCount - 1);
+
+		/// <summary>Whether the topic should display its moderation badge.</summary>
+		public bool IsPinned { get; init; }
+
+		/// <summary>Beginning of the first visible post, in the author's Markdown.</summary>
+		public required string Excerpt { get; init; }
 	}
 }

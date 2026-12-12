@@ -1,0 +1,184 @@
+@page "/prototypes/talk"
+@model WikiWikiWorld.Web.Pages.Prototypes.TalkModel
+@{
+	ViewData["Title"] = "Discussion · The New Yorker · Design preview";
+	ViewData["WideContent"] = true;
+	string Icons = Url.Asset("icons.svg");
+	string[] Designs = ["Index", "Inbox", "Letters", "Margins"];
+	string Design = Designs.FirstOrDefault(x => x.Equals(Request.Query["design"], StringComparison.OrdinalIgnoreCase)) ?? Designs[0];
+	string[] People = ["Maya Chen", "Leo Park", "Nina Ellis", "Jules Bell", "Sam Rivera", "You"];
+	const int PinnedTopicIndex = 0;
+	// These sample discussions and short article excerpts let each layout tell the same story.
+	(string Title, string Text, string Section, string Anchor, string Lead, string Highlight, string Ending, string? Cover, int Author, string Age, (int Author, string Age, string Text)[] Replies)[] Topics =
+	[
+		("Which title should we use for Steinberg’s cover?",
+		 "My copy of the March 1976 issue has no title on the cover. Should we use “9th Avenue” as the archive does, or spell out “Ninth”?",
+		 "Notable covers", "notable-covers", "Saul Steinberg’s March 29, 1976, cover, ", "View of the World from 9th Avenue", ", satirized Manhattan provincialism by rendering Ninth and Tenth Avenues in detail…",
+		 "march-29-1976", 0, "12 mins ago", [
+			(1, "9 mins ago", "I’d keep the numeral. It makes the title easier to find when someone searches the archive."),
+			(2, "6 mins ago", "The street signs in the drawing use numerals, too. Could we link the cover record in the caption?"),
+			(0, "2 mins ago", "Good idea. I’ll add the archive link and leave the title as it is.")
+		 ]),
+		("A closer look at the first issue",
+		 "The scan in our collection is dated February 28. Does anyone have the February 21 cover for the opening paragraph?",
+		 "Founding and the Ross years", "founding-and-the-ross-years-19251951", "The first issue, dated ", "February 21, 1925", ", sold for 15 cents and carried Rea Irvin’s cover drawing of a Regency-era dandy examining a butterfly through a monocle…",
+		 "28-february-1925", 1, "1 hr ago", []),
+		("Keeping the dots in “coöperate”",
+		 "I’d love to show the magazine’s house style with an example from an actual issue. Which passage should we quote?",
+		 "Fact-checking and house style", "fact-checking-and-house-style", "The magazine maintains ", "a distinctive house style", " shaped by longtime copy editors such as head grammarian Eleanor Gould and Mary Norris.",
+		 null, 2, "3 hrs ago", [
+			(3, "2 hrs ago", "Mary Norris wrote about the diaeresis herself. Her piece would give us both an example and an explanation."),
+			(4, "1 hr ago", "Let’s use a short quotation there and keep our own spelling consistent elsewhere.")
+		 ]),
+		("Four covers for the centenary",
+		 "Could we show the anniversary issues together? A row of covers would make the changes in illustration style easier to see.",
+		 "Publishing history timeline", "publishing-history-timeline", "The New Yorker marked its 100th anniversary with ", "four centenary issues", " and the Netflix documentary The New Yorker at 100.",
+		 null, 3, "Yesterday", []),
+		("Where should we link the radio show?",
+		 "I found the programme archive. Would a link in the digital section be more useful than another entry under external links?",
+		 "The Remnick era and centenary", "the-remnick-era-and-centenary-1998present", "Under Remnick, The New Yorker expanded into daily web journalism, a metered digital paywall in 2014, ", "audio programming with WNYC Studios", " in 2015, and documentary film…",
+		 null, 4, "2 days ago", [(0, "Yesterday", "Yes, right after the first mention. That’s where I went looking for it.")]),
+		("Eustace Tilley through the years",
+		 "The butterfly silhouettes on the 2015 cover are a lovely echo of the original. Is there room for a comparison in the history section?",
+		 "Introduction", "", "Founded in 1925 by Harold Ross and Jane Grant with financial backing from Raoul Fleischmann, The New Yorker published its debut issue dated February 21, 1925, with a cover by Rea Irvin introducing ", "the monocled dandy Eustace Tilley", ".",
+		 "23-february-2-march-2015", 0, "4 days ago", [(1, "3 days ago", "I’d put them together under Notable covers. The history section already has quite a bit on the first issue.")])
+	];
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/prototypes/talk.css" />
+}
+
+<div class="talk-preview" data-design="@Design" data-ignore="true">
+	<partial name="_TalkPortraits" />
+	<header class="mast">
+		<div>
+			<a class="return" href="/the-new-yorker">
+				<svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>
+				@if (Model.Images.TryGetValue("the-new-yorker-logo", out string? Logo))
+				{
+					<img src="@Logo" alt="" width="134" height="34" />
+				}
+				<span>The New Yorker</span>
+			</a>
+			<h1>Discussion</h1>
+		</div>
+		<img class="speech-bubbles" src="~/images/discussion.svg" width="260" height="188" alt="" />
+	</header>
+
+	<div class="tools">
+		<div class="filters" role="group" aria-label="Filter discussions">
+			<button aria-pressed="true">All topics <span>@Topics.Length</span></button>
+			<button aria-pressed="false">Unanswered <span>@Topics.Count(t => t.Replies.Length == 0)</span></button>
+		</div>
+		<button class="new-topic primary"><svg aria-hidden="true"><use href="@Icons#Add" /></svg>New topic</button>
+	</div>
+
+	<div class="reading">
+		<nav class="directory" aria-label="Discussion topics">
+			@for (int i = 0; i < Topics.Length; i++)
+			{
+				var Topic = Topics[i];
+				<a href="#topic-@i">
+					<svg class="portrait" aria-hidden="true"><use href="#person-@Topic.Author" /></svg>
+					<span class="subject">
+						@if (i == PinnedTopicIndex)
+						{
+							<span class="pin"><svg id="topic-pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(38 12 12)" d="M6 3a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 .5 2.9l-1 6a6 6 0 0 1 3.5 4.6H13l-1 8-1-8H4.5A6 6 0 0 1 8 10.4l-1-6A1.5 1.5 0 0 1 6 3Z"/></svg>Pinned</span>
+						}
+						@Topic.Title
+					</span>
+					<span class="excerpt">@Topic.Text</span>
+					<span class="by">@People[Topic.Author]</span>
+					<span class="age">@Topic.Age</span>
+					<span class="tally"><svg aria-hidden="true"><use href="@Icons#Discuss" /></svg><span>@Topic.Replies.Length</span><span class="visually-hidden"> @(Topic.Replies.Length == 1 ? "reply" : "replies")</span></span>
+				</a>
+			}
+		</nav>
+		<div class="conversations">
+			<a href="#" class="back"><svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>All topics</a>
+			@for (int i = 0; i < Topics.Length; i++)
+			{
+				var Topic = Topics[i];
+				<article id="topic-@i" tabindex="-1">
+					<div class="passage">
+						<a href="/the-new-yorker#@Topic.Anchor">@Topic.Section<svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg></a>
+						<blockquote>@Topic.Lead<mark>@Topic.Highlight</mark>@Topic.Ending</blockquote>
+						<button class="annotate"><svg aria-hidden="true"><use href="@Icons#NoteAdd" /></svg>Discuss this passage</button>
+					</div>
+					<div class="letter">
+						<div class="opening">
+							<div class="signature">
+								<svg class="portrait" aria-hidden="true"><use href="#person-@Topic.Author" /></svg>
+								<strong>@People[Topic.Author]</strong><span class="age">@Topic.Age</span>
+								@if (i == PinnedTopicIndex)
+								{
+									<span class="pin"><svg aria-hidden="true"><use href="#topic-pin" /></svg>Pinned</span>
+								}
+							</div>
+							<h2>@Topic.Title</h2>
+							<p>@Topic.Text</p>
+							@if (Topic.Cover is not null && Model.Images.TryGetValue($"cover-of-the-new-yorker-{Topic.Cover}", out string? ImageUrl))
+							{
+								<a class="enclosure" href="/file:cover-of-the-new-yorker-@Topic.Cover">
+									<img src="@ImageUrl" alt="The New Yorker cover, @Topic.Cover.Replace('-', ' ')" width="120" height="164" />
+								</a>
+							}
+						</div>
+						<div class="exchange">
+							<details open="@(Design is "Index" or "Inbox")">
+								<summary><svg aria-hidden="true"><use href="@Icons#ChevronDown" /></svg><span>@Topic.Replies.Length @(Topic.Replies.Length == 1 ? "reply" : "replies")</span></summary>
+								@foreach ((int Author, string Age, string Text) in Topic.Replies)
+								{
+									<div class="response">
+										<div class="signature">
+											<svg class="portrait" aria-hidden="true"><use href="#person-@Author" /></svg>
+											<strong>@People[Author]</strong><span class="age">@Age</span>
+										</div>
+										<p>@Text</p>
+										<button class="reply">Reply</button>
+									</div>
+								}
+							</details>
+							<button class="reply"><svg aria-hidden="true"><use href="@Icons#Discuss" /></svg>Reply</button>
+						</div>
+					</div>
+				</article>
+			}
+		</div>
+	</div>
+
+	<section class="empty" hidden>
+		<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg>
+		<h2>No topics yet</h2>
+		<p>What would you change in the article about <em>The New Yorker</em>?</p>
+		<button class="new-topic primary">Start the discussion</button>
+	</section>
+
+	<nav class="chooser" aria-label="Preview designs">
+		@foreach (string Name in Designs)
+		{
+			<a href="?design=@Name.ToLowerInvariant()" aria-current="@(Name == Design ? "page" : null)">@Name</a>
+		}
+		<button title="Preview empty page" aria-label="Preview empty page" aria-pressed="false">
+			<svg aria-hidden="true"><use href="@Icons#Note" /></svg>
+		</button>
+	</nav>
+
+	<dialog aria-labelledby="compose-heading">
+		<form method="dialog">
+			<h1 id="compose-heading">New topic</h1>
+			<label>Subject<input name="subject" required maxlength="150" autofocus /></label>
+			<label>Message<textarea name="message" rows="5" required maxlength="10000"></textarea></label>
+			<p>Preview only. Nothing will be published. Reload to reset.</p>
+			<div>
+				<button type="button">Cancel</button>
+				<button class="primary">Post topic</button>
+			</div>
+		</form>
+	</dialog>
+</div>
+
+@section Scripts {
+	<script type="module" src="~/js/prototypes/talk.js"></script>
+}

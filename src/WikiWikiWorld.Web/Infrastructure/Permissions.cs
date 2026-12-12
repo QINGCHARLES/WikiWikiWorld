@@ -23,7 +23,10 @@ public enum Permission
 	/// Create, edit, delete and annotate download records (what <c>{{DownloadsBox}}</c> shows) and review members' upload
 	/// submissions, including their transfer passwords, under <c>/Admin/Downloads</c> and <c>/Admin/UploadQueue</c>.
 	/// </summary>
-	ManageDownloads
+	ManageDownloads,
+
+	/// <summary>Pin or unpin a public discussion topic on an article.</summary>
+	PinTalkTopics
 }
 
 /// <summary>
@@ -42,7 +45,7 @@ public static class AppRoles
 	/// <summary>Trusted content editor who may delete articles.</summary>
 	public const string SeniorEditor = "Senior Editor";
 
-	/// <summary>Handles conduct (talk pages, messages, accounts). Holds no permission yet; reserved for moderation tools.</summary>
+	/// <summary>Moderates public discussions by pinning and unpinning topics.</summary>
 	public const string Moderator = "Moderator";
 
 	/// <summary>Marks an automation or API account. Holds no extra permission.</summary>
@@ -65,6 +68,7 @@ public static class AppRoles
 		Permission.DeleteArticles => RoleNames.Contains(Administrator) || RoleNames.Contains(SeniorEditor),
 		Permission.ReviewTrustedLinkDomains => RoleNames.Contains(Administrator),
 		Permission.ManageDownloads => RoleNames.Contains(Administrator),
+		Permission.PinTalkTopics => RoleNames.Contains(Administrator) || RoleNames.Contains(Moderator),
 		_ => false
 	};
 }

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 188">
+	<defs>
+		<path id="answer" d="M165 14c47 0 82 22 82 56 0 17-9 31-24 41 1 10 6 17 14 25 2 2 0 5-3 5-17-1-31-7-43-17-8 2-17 3-26 3-46 0-81-23-81-57s35-56 81-56Z"/>
+		<path id="question" d="M94 40c48 0 85 25 85 61s-37 60-85 60c-9 0-18-1-27-3-12 11-27 17-44 18-4 0-5-3-3-6 8-8 13-17 14-26-16-11-25-25-25-43 0-36 37-61 85-61Z"/>
+		<radialGradient id="ink" cx=".39" cy=".23" r=".72">
+			<stop stop-color="#63666b"/>
+			<stop offset=".74" stop-color="#303237"/>
+			<stop offset="1" stop-color="#18191b"/>
+		</radialGradient>
+		<radialGradient id="lime" cx=".39" cy=".27" r=".72">
+			<stop stop-color="#e2ff91"/>
+			<stop offset=".62" stop-color="#c1f548"/>
+			<stop offset=".88" stop-color="#b1e534"/>
+			<stop offset="1" stop-color="#95c32e"/>
+		</radialGradient>
+		<linearGradient id="rim" x2=".25" y2="1">
+			<stop stop-color="white" stop-opacity=".8"/>
+			<stop offset=".6" stop-color="white" stop-opacity="0"/>
+		</linearGradient>
+		<filter id="contact" x="-.3" y="-.3" width="1.6" height="1.6">
+			<feDropShadow dx="5" dy="6" stdDeviation="6" flood-opacity=".28"/>
+		</filter>
+	</defs>
+	<g transform="rotate(9 165 70)">
+		<use href="#answer" y="4" fill="#121315"/>
+		<use href="#answer" fill="url(#ink)" stroke="url(#rim)" stroke-width="2"/>
+		<path d="M153 43h61m-40 21h40" fill="none" stroke="#f7f7f5" stroke-width="9" stroke-linecap="round"/>
+	</g>
+	<g transform="translate(0 -1) rotate(-8 94 101) scale(.94)" filter="url(#contact)">
+		<use href="#question" y="5" fill="#8db72b"/>
+		<use href="#question" fill="url(#lime)" stroke="url(#rim)" stroke-width="2"/>
+		<g fill="#25272a">
+			<circle cx="57" cy="101" r="11"/>
+			<circle cx="94" cy="101" r="11"/>
+			<circle cx="131" cy="101" r="11"/>
+		</g>
+	</g>
+</svg>

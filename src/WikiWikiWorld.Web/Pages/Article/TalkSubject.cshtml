@@ -1,105 +1,72 @@
 @page
 @using Microsoft.AspNetCore.Identity
 @using WikiWikiWorld.Data.Models
-@using WikiWikiWorld.Web.Helpers
+@using WikiWikiWorld.Web.Pages.Article
 @inject SignInManager<User> SignInManager
-@model WikiWikiWorld.Web.Pages.Article.TalkSubjectModel
+@model TalkSubjectModel
 @{
-	ViewData["Title"] = (Model.Subject?.Subject ?? L["Talk"].Value) + " — " + (Model.Article?.Title ?? L["Talk"].Value);
-	bool IsSignedIn = SignInManager.IsSignedIn(User);
-	string CreatorName = Model.Subject is not null && Model.Authors.TryGetValue(Model.Subject.CreatedByUserId, out User? CreatorUser)
-		? CreatorUser.UserName ?? L["Unknown"].Value
-		: L["Unknown"].Value;
-	int PostCount = CountPosts(Model.PostTree);
+	ViewData["Title"] = $"{Model.Subject?.Subject} — {Model.Article?.Title}";
+	ViewData["WideContent"] = true;
+	string Icons = Url.Asset("icons.svg");
+	bool Pinned = Model.Subject?.DatePinned is not null;
+	bool SignedIn = SignInManager.IsSignedIn(User);
+	TalkSubjectModel.PostNode? Opening = Model.PostTree.FirstOrDefault();
 }
 
-<div class="talk-page">
-	<div class="talk-layout">
-		<div class="talk-main">
-			<header class="talk-page-header">
-				<nav class="talk-breadcrumb" aria-label="@L["Breadcrumb"]">
-					<a href="@Model.ArticlePath">@Model.Article?.Title</a>
-					<span aria-hidden="true">›</span>
-					<a href="@Model.TalkListPath">@L["Talk"]</a>
-					<span aria-hidden="true">›</span>
-					<span>@Model.Subject?.Subject</span>
-				</nav>
-				<h1>@Model.Subject?.Subject</h1>
-				<p>@L["This discussion and its replies are public."]</p>
-				<div class="talk-subject-meta">
-					<span>@HL["Started by {0}", new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<a class=\"talk-subject-author\" href=\"").Append($"/@{CreatorName}/profile").AppendHtml("\">").Append($"@{CreatorName}").AppendHtml("</a>")]</span>
-					@if (Model.Subject is not null)
-					{
-						<span>•</span>
-						<time datetime="@Model.Subject.DateCreated.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">
-							@TimeAgo.GetDetailedTimeAgoString(DateTimeOffset.UtcNow, Model.Subject.DateCreated)
-						</time>
-					}
-					<span>•</span>
-					<span>@SharedResource.Plural("Talk.Posts", PostCount)</span>
-				</div>
-			</header>
-
-			<section class="talk-thread">
-				@if (Model.PostTree.Count == 0)
-				{
-					<p class="talk-empty">@L["This subject has no posts."]</p>
-				}
-				else
-				{
-					@foreach (WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode Root in Model.PostTree)
-					{
-						WikiWikiWorld.Web.Pages.Article._TalkSubjectPostContext RootContext = new()
-						{
-							Node = Root,
-							Depth = 0,
-							Authors = Model.Authors,
-							ArticleSlug = Model.ArticleSlug,
-							SubjectSlug = Model.SubjectSlug,
-						};
-						<partial name="_TalkSubjectPost" model="@RootContext" />
-					}
-				}
-			</section>
-
-			<section class="talk-new-reply">
-				<h2>@L["Reply to this subject"]</h2>
-				@if (!IsSignedIn)
-				{
-					<p>
-						@HL["{0} to reply.", new Microsoft.AspNetCore.Html.HtmlString($"<a class=\"button\" href=\"/Account/Login\">{System.Net.WebUtility.HtmlEncode(L["Sign in"])}</a>")]
-					</p>
-				}
-				else
-				{
-					<form method="post" asp-page-handler="Reply" asp-route-ArticleSlug="@Model.ArticleSlug" asp-route-SubjectSlug="@Model.SubjectSlug">
-						<div asp-validation-summary="ModelOnly" class="talk-validation"></div>
-						<div class="talk-form-field">
-							<label asp-for="Input.Text">@L["Reply (Markdown supported)"]</label>
-							<textarea asp-for="Input.Text"
-							          rows="5"
-							          maxlength="10000"
-							          required></textarea>
-							<span asp-validation-for="Input.Text" class="talk-validation"></span>
-						</div>
-						<button type="submit" class="button">@L["Post reply"]</button>
-					</form>
-				}
-			</section>
-		</div>
-
-		<partial name="_TalkSidebar" />
-	</div>
-</div>
-
-@functions {
-	private static int CountPosts(IReadOnlyList<WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode> Nodes)
-	{
-		int Total = 0;
-		foreach (WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode Node in Nodes)
+<div class="talk-page talk-thread" data-ignore="true">
+	<header class="talk-tools">
+		<a class="talk-back" href="@Model.TalkListPath"><svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>@L["All topics"]</a>
+		@if (Model.CanPin)
 		{
-			Total += 1 + CountPosts(Node.Children);
+			<form method="post" action="@(Model.SubjectPath)?handler=Pin" asp-antiforgery="true">
+				<button class="talk-action" type="submit" name="pinned" value="@(Pinned ? "false" : "true")">
+					<svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@(Pinned ? L["Unpin topic"] : L["Pin topic"])
+				</button>
+			</form>
 		}
-		return Total;
+	</header>
+	@if (Opening is not null)
+	{
+		<partial name="_TalkSubjectPost" model="new _TalkSubjectPostContext(Model, Opening, 0)" />
 	}
-}
+	else
+	{
+		<h1>@Model.Subject?.Subject</h1>
+		<p>@L["This subject has no posts."]</p>
+	}
+	<div class="talk-exchange">
+		@if (Model.ReplyCount > 0)
+		{
+			<details open>
+				<summary><svg aria-hidden="true"><use href="@Icons#ChevronDown" /></svg>@SharedResource.Plural("Talk.Replies", Model.ReplyCount)</summary>
+				@foreach (TalkSubjectModel.PostNode Reply in Opening!.Children.Concat(Model.PostTree.Skip(1)))
+				{
+					<partial name="_TalkSubjectPost" model="new _TalkSubjectPostContext(Model, Reply, 0)" />
+				}
+			</details>
+		}
+		@{
+			string ReplyUrl = $"{Model.SubjectPath}?compose=true#compose";
+		}
+		<a class="talk-action" href="@(SignedIn ? ReplyUrl : $"/Account/Login?returnurl={Uri.EscapeDataString(ReplyUrl)}")" data-compose="@L["Reply"]">
+			<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg>@L["Reply"]
+		</a>
+	</div>
+	@if (SignedIn)
+	{
+		<dialog id="compose" aria-labelledby="compose-title" open="@(Request.Query["compose"] == "true" || !ViewData.ModelState.IsValid)">
+			<form method="post" action="@(Model.SubjectPath)?handler=Reply" asp-antiforgery="true">
+				<h2 id="compose-title">@(Model.ReplyAuthor is null ? L["Reply"] : L["Reply to {0}", Model.ReplyAuthor])</h2>
+				<div asp-validation-summary="All"></div>
+				<input type="hidden" asp-for="Input.ParentTalkSubjectPostId" />
+				<label>@L["Message"]<textarea asp-for="Input.Text" rows="5" maxlength="10000" required autofocus></textarea></label>
+				<p>@L["This discussion and its replies are public."] @L["Markdown supported"]</p>
+				<div class="talk-actions">
+					<a href="@Model.SubjectPath">@L["Cancel"]</a>
+					<button class="talk-primary" type="submit">@L["Post reply"]</button>
+				</div>
+			</form>
+		</dialog>
+		<script type="module" src="~/js/talk.js"></script>
+	}
+</div>

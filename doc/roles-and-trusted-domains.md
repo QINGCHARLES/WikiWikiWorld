@@ -9,12 +9,13 @@ permission. Moving a permission to another role is a one-line change there.
 |---|---|---|
 | Member (no role) | Edit, upload, talk, message, bookmark, **propose** trusted domains, delete their own `@user` page | |
 | Senior Editor | `DeleteArticles` | |
-| Moderator | nothing yet | Reserved for conduct tools (hiding talk posts and messages, blocking accounts) |
-| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads` | |
+| Moderator | `PinTalkTopics` | |
+| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads`, `PinTalkTopics` | |
 | Bot | nothing extra | Marks automation and API accounts |
 
 | Permission | Gates |
 |---|---|
+| `PinTalkTopics` | Pin or unpin a topic from its public discussion thread. |
 | `UseAdminTools` | `/Admin`, `/Admin/Users`, `/Admin/DomainRedirects`, `/Admin/MigrateFiles` (MigrateFiles also keeps its single-operator check) |
 | `DeleteArticles` | The `/{slug}/delete` confirmation page and `DELETE /api/article/{slug}`, except an account's own `@user` page. The article menu and the editor show their delete controls only to accounts that may delete that article (`PermissionService.MayDeleteArticleAsync`). Those controls, and the confirmation page's own button, open one modal "Delete …?" dialog (`Pages/Article/_DeleteArticleDialog.cshtml`, `js/confirm-dialog.js`) with Cancel focused, which posts to `/{slug}/delete`; without JavaScript they fall back to the page. |
 | `ReviewTrustedLinkDomains` | `/Admin/TrustedDomains` (confirm, deny, withdraw), and the pending-count badge on the account menu |

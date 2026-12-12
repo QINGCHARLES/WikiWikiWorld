@@ -90,9 +90,15 @@
   <data name="Sitemap.Entries|other" xml:space="preserve"><value>{0} entries</value></data>
   <data name="Sitemap.OtherLanguages" xml:space="preserve"><value>Other Languages</value></data>
   <data name="Sitemap.XmlSitemapLink" xml:space="preserve"><value>XML Sitemap</value></data>
+  <data name="Talk.HoursAgo|one" xml:space="preserve"><value>{0} hr ago</value></data>
+  <data name="Talk.HoursAgo|other" xml:space="preserve"><value>{0} hrs ago</value></data>
+  <data name="Talk.MinutesAgo|one" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Talk.MinutesAgo|other" xml:space="preserve"><value>{0} mins ago</value></data>
   <data name="Talk.Posts|one" xml:space="preserve"><value>{0} post</value></data>
   <data name="Talk.Posts|other" xml:space="preserve"><value>{0} posts</value></data>
   <data name="Talk.PrivateMessagesLink" xml:space="preserve"><value>private messages</value></data>
+  <data name="Talk.Replies|one" xml:space="preserve"><value>{0} reply</value></data>
+  <data name="Talk.Replies|other" xml:space="preserve"><value>{0} replies</value></data>
   <data name="Talk.ShowNestedReplies|one" xml:space="preserve"><value>Show {0} nested reply</value></data>
   <data name="Talk.ShowNestedReplies|other" xml:space="preserve"><value>Show {0} nested replies</value></data>
   <data name="Talk.Subjects|one" xml:space="preserve"><value>{0} subject</value></data>
@@ -100,6 +106,15 @@
   <data name="Talk.Threads|one" xml:space="preserve"><value>{0} Thread</value></data>
   <data name="Talk.Threads|other" xml:space="preserve"><value>{0} Threads</value></data>
   <data name="TalkPost.Edited" xml:space="preserve"><value>edited</value></data>
+  <data name="TimeAgo.CountEight" xml:space="preserve"><value>eight</value></data>
+  <data name="TimeAgo.CountFive" xml:space="preserve"><value>five</value></data>
+  <data name="TimeAgo.CountFour" xml:space="preserve"><value>four</value></data>
+  <data name="TimeAgo.CountNine" xml:space="preserve"><value>nine</value></data>
+  <data name="TimeAgo.CountOne" xml:space="preserve"><value>one</value></data>
+  <data name="TimeAgo.CountSeven" xml:space="preserve"><value>seven</value></data>
+  <data name="TimeAgo.CountSix" xml:space="preserve"><value>six</value></data>
+  <data name="TimeAgo.CountThree" xml:space="preserve"><value>three</value></data>
+  <data name="TimeAgo.CountTwo" xml:space="preserve"><value>two</value></data>
   <data name="TimeAgo.Day|one" xml:space="preserve"><value>{0} day</value></data>
   <data name="TimeAgo.Day|other" xml:space="preserve"><value>{0} days</value></data>
   <data name="TimeAgo.Hour|one" xml:space="preserve"><value>{0} hour</value></data>

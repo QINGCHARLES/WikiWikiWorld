@@ -1,0 +1,6 @@
+@using WikiWikiWorld.Web.Helpers
+@model DateTimeOffset
+@{
+	DateTimeOffset Posted = Model.ToUniversalTime();
+}
+<time datetime="@Posted.ToString("O")" title="@UiFormat.Format(Posted.UtcDateTime, "dd MMM yyyy HH:mm:ss 'UTC'", System.Globalization.CultureInfo.InvariantCulture, "yyyy-MM-dd HH:mm:ss 'UTC'")">@TimeAgo.GetDiscussionTime(DateTimeOffset.UtcNow, Posted)</time>

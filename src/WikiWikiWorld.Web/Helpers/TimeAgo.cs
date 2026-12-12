@@ -4,12 +4,36 @@
 /// Helper class for calculating relative time strings, in the request's UI language.
 /// </summary>
 /// <remarks>
-/// English keeps its original wording, with number words below ten ("Updated just over two hours ago").
-/// Other languages build the same phrase from <see cref="SharedResource"/> templates and plural-aware unit
-/// phrases (<c>TimeAgo.Hour|two</c> and so on), because word order and plural forms differ.
+/// Article, history and profile labels share sentence patterns, plural forms and localized counts.
+/// Discussion labels keep numeric counts and shorter units to fit topic lists.
 /// </remarks>
 public static class TimeAgo
 {
+	/// <summary>Formats a short discussion timestamp, using the site's UTC calendar for day labels.</summary>
+	/// <param name="CurrentTime">The instant the page was rendered.</param>
+	/// <param name="Posted">Creation time of the topic or reply.</param>
+	/// <returns>Elapsed minutes or hours, yesterday, recent days, or a calendar date for older posts.</returns>
+	public static string GetDiscussionTime(DateTimeOffset CurrentTime, DateTimeOffset Posted)
+	{
+		TimeSpan Age = CurrentTime - Posted;
+		if (Age.TotalMinutes < 1)
+			return SharedResource.Text("Just now");
+
+		if (Age.TotalHours < 1)
+			return SharedResource.Plural("Talk.MinutesAgo", Age.Minutes);
+
+		if (Age.TotalDays < 1)
+			return SharedResource.Plural("Talk.HoursAgo", Age.Hours);
+
+		int Days = (CurrentTime.UtcDateTime.Date - Posted.UtcDateTime.Date).Days;
+		return Days switch
+		{
+			1 => SharedResource.Text("Yesterday"),
+			< 7 => SharedResource.Format("{0} ago", SharedResource.Plural("TimeAgo.Day", Days)),
+			_ => UiFormat.Date(Posted.ToUniversalTime(), "MMM d, yyyy", "d")
+		};
+	}
+
 	/// <summary>
 	/// How the relative time is qualified, decided by how far the secondary unit is towards the next primary unit.
 	/// </summary>
@@ -44,13 +68,8 @@ public static class TimeAgo
 	/// A sentence such as "Updated just over two hours ago" in English, or its translation for the current UI culture.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="CurrentTime"/> is before <paramref name="UpdateTime"/>.</exception>
-	public static string GetDetailedTimeAgoString(DateTimeOffset CurrentTime, DateTimeOffset UpdateTime)
-	{
-		(Qualifier Kind, TimeUnit Primary, TimeUnit Secondary) = Describe(CurrentTime, UpdateTime);
-		return IsEnglish()
-			? "Updated " + FormatEnglish(Kind, Primary, Secondary)
-			: SharedResource.Format("Updated {0}", FormatLocalized(Kind, Primary, Secondary));
-	}
+	public static string GetDetailedTimeAgoString(DateTimeOffset CurrentTime, DateTimeOffset UpdateTime) =>
+		SharedResource.Format("Updated {0}", GetRelativeTime(CurrentTime, UpdateTime));
 
 	/// <summary>
 	/// Describes how long ago an instant was without the "Updated" prefix, such as "just over two hours ago".
@@ -62,14 +81,8 @@ public static class TimeAgo
 	public static string GetRelativeTime(DateTimeOffset CurrentTime, DateTimeOffset UpdateTime)
 	{
 		(Qualifier Kind, TimeUnit Primary, TimeUnit Secondary) = Describe(CurrentTime, UpdateTime);
-		return IsEnglish() ? FormatEnglish(Kind, Primary, Secondary) : FormatLocalized(Kind, Primary, Secondary);
+		return FormatLocalized(Kind, Primary, Secondary);
 	}
-
-	/// <summary>
-	/// Determines whether the current UI culture uses the built-in English wording.
-	/// </summary>
-	/// <returns><see langword="true"/> for English and the invariant culture.</returns>
-	private static bool IsEnglish() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
 
 	/// <summary>
 	/// Chooses the units and qualifier that describe the gap between two instants.
@@ -124,36 +137,7 @@ public static class TimeAgo
 	}
 
 	/// <summary>
-	/// Writes the original English phrase, without the "Updated" prefix.
-	/// </summary>
-	/// <param name="Kind">The qualifier.</param>
-	/// <param name="Primary">The largest unit.</param>
-	/// <param name="Secondary">The second unit, used only by <see cref="Qualifier.Pair"/>.</param>
-	/// <returns>A phrase such as "almost three hours ago" or "two hours, five minutes ago".</returns>
-	private static string FormatEnglish(Qualifier Kind, TimeUnit Primary, TimeUnit Secondary) => Kind switch
-	{
-		Qualifier.LessThanMinute => "less than a minute ago",
-		Qualifier.Almost => $"almost {EnglishUnit(Primary with { Value = Primary.Value + 1 })} ago",
-		Qualifier.Over => $"over {EnglishUnit(Primary)} ago",
-		Qualifier.JustOver => $"just over {EnglishUnit(Primary)} ago",
-		Qualifier.Pair => $"{EnglishUnit(Primary)}, {EnglishUnit(Secondary)} ago",
-		Qualifier.Single => $"{EnglishUnit(Primary)} ago",
-		_ => throw new ArgumentOutOfRangeException(nameof(Kind))
-	};
-
-	/// <summary>
-	/// Writes an English count and unit, spelling out numbers below ten.
-	/// </summary>
-	/// <param name="Unit">The unit and its count.</param>
-	/// <returns>Text such as "two hours" or "12 days".</returns>
-	private static string EnglishUnit(TimeUnit Unit)
-	{
-		string ValueText = Unit.Value < 10 ? NumberToWord(Unit.Value) : Unit.Value.ToString(CultureInfo.InvariantCulture);
-		return $"{ValueText} {Unit.Name}{(Unit.Value != 1 ? "s" : "")}";
-	}
-
-	/// <summary>
-	/// Writes the phrase for a non-English UI culture from shared resources.
+	/// Applies the UI language's sentence pattern to the selected time units.
 	/// </summary>
 	/// <param name="Kind">The qualifier.</param>
 	/// <param name="Primary">The largest unit.</param>
@@ -171,20 +155,24 @@ public static class TimeAgo
 	};
 
 	/// <summary>
-	/// Writes a count and unit in the current UI culture with the right plural form.
+	/// Selects the plural form from the numeric value before formatting the count for prose.
 	/// </summary>
-	/// <param name="Unit">The unit and its count.</param>
-	/// <returns>Text such as "3 ساعات" or "3時間".</returns>
-	private static string LocalizedUnit(TimeUnit Unit) => Unit.Name switch
+	/// <param name="Unit">The unit and count selected for the relative phrase.</param>
+	/// <returns>A localized unit such as "two hours", "ساعتين" or "2時間".</returns>
+	private static string LocalizedUnit(TimeUnit Unit)
 	{
-		"year" => SharedResource.Plural("TimeAgo.Year", Unit.Value),
-		"month" => SharedResource.Plural("TimeAgo.Month", Unit.Value),
-		"week" => SharedResource.Plural("TimeAgo.Week", Unit.Value),
-		"day" => SharedResource.Plural("TimeAgo.Day", Unit.Value),
-		"hour" => SharedResource.Plural("TimeAgo.Hour", Unit.Value),
-		"minute" => SharedResource.Plural("TimeAgo.Minute", Unit.Value),
-		_ => SharedResource.Plural("TimeAgo.Second", Unit.Value)
-	};
+		string Pattern = Unit.Name switch
+		{
+			"year" => SharedResource.PluralPattern("TimeAgo.Year", Unit.Value),
+			"month" => SharedResource.PluralPattern("TimeAgo.Month", Unit.Value),
+			"week" => SharedResource.PluralPattern("TimeAgo.Week", Unit.Value),
+			"day" => SharedResource.PluralPattern("TimeAgo.Day", Unit.Value),
+			"hour" => SharedResource.PluralPattern("TimeAgo.Hour", Unit.Value),
+			"minute" => SharedResource.PluralPattern("TimeAgo.Minute", Unit.Value),
+			_ => SharedResource.PluralPattern("TimeAgo.Second", Unit.Value)
+		};
+		return string.Format(CultureInfo.CurrentCulture, Pattern, ProseCount(Unit.Value));
+	}
 
 	/// <summary>
 	/// Represents a time unit with its name, value, and maximum value
@@ -237,22 +225,21 @@ public static class TimeAgo
 	}
 
 	/// <summary>
-	/// Converts a number to its English word for values less than 10.
+	/// Lets each language spell out small counts or keep digits in conversational timestamps.
 	/// </summary>
-	/// <param name="Number">The number to convert.</param>
-	/// <returns>The word representation, or the number as a string for values 10 or greater.</returns>
-	private static string NumberToWord(int Number) => Number switch
+	/// <param name="Count">The number of elapsed units, after any rounding.</param>
+	/// <returns>The localized small count or the usual numeric representation.</returns>
+	private static string ProseCount(int Count) => Count switch
 	{
-		0 => "zero",
-		1 => "one",
-		2 => "two",
-		3 => "three",
-		4 => "four",
-		5 => "five",
-		6 => "six",
-		7 => "seven",
-		8 => "eight",
-		9 => "nine",
-		_ => Number.ToString(CultureInfo.InvariantCulture)
+		1 => SharedResource.Text("TimeAgo.CountOne"),
+		2 => SharedResource.Text("TimeAgo.CountTwo"),
+		3 => SharedResource.Text("TimeAgo.CountThree"),
+		4 => SharedResource.Text("TimeAgo.CountFour"),
+		5 => SharedResource.Text("TimeAgo.CountFive"),
+		6 => SharedResource.Text("TimeAgo.CountSix"),
+		7 => SharedResource.Text("TimeAgo.CountSeven"),
+		8 => SharedResource.Text("TimeAgo.CountEight"),
+		9 => SharedResource.Text("TimeAgo.CountNine"),
+		_ => Count.ToString(CultureInfo.CurrentCulture)
 	};
 }

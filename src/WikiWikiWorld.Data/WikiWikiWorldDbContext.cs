@@ -293,6 +293,7 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 		Builder.Entity<ArticleTalkSubject>(b =>
 		{
 			b.HasKey(e => e.Id);
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.PinnedByUserId).OnDelete(DeleteBehavior.SetNull);
 			b.HasQueryFilter(SoftDeleteFilter, e => e.DateDeleted == null);
 			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
 			b.HasIndex(e => new { e.SiteId, e.CanonicalArticleId });

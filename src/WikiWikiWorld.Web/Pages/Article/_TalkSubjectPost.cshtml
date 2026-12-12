@@ -1,80 +1,54 @@
 @using Microsoft.AspNetCore.Identity
 @using WikiWikiWorld.Data.Models
 @using WikiWikiWorld.Web.Helpers
+@using WikiWikiWorld.Web.Pages.Article
 @inject SignInManager<User> SignInManager
-@model WikiWikiWorld.Web.Pages.Article._TalkSubjectPostContext
+@model _TalkSubjectPostContext
 @{
-	WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode Node = Model.Node;
-	int Depth = Model.Depth;
-	bool IsSignedIn = SignInManager.IsSignedIn(User);
-	bool CollapseChildren = Node.Children.Count > 0 && Depth >= WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.CollapseDepth;
-	string AuthorName = Model.Authors.TryGetValue(Node.CreatedByUserId, out User? AuthorUser)
-		? AuthorUser.UserName ?? L["Unknown"].Value
-		: L["Unknown"].Value;
+	TalkSubjectModel Thread = Model.Thread;
+	TalkSubjectModel.PostNode Node = Model.Node;
+	bool Opening = Node == Thread.PostTree[0];
+	Thread.Authors.TryGetValue(Node.CreatedByUserId, out User? Author);
+	string Name = Author?.UserName ?? L["Unknown"].Value;
+	string Icons = Url.Asset("icons.svg");
 }
 
-<article class="talk-post" id="post-@Node.Id" style="--depth: @Depth;">
-	<header class="talk-post-header">
-		<a class="talk-post-author" href="/@@@AuthorName/profile">@@@AuthorName</a>
-		<span class="talk-post-sep">•</span>
-		<time class="talk-post-date"
-		      datetime="@Node.DateCreated.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">
-			@TimeAgo.GetDetailedTimeAgoString(DateTimeOffset.UtcNow, Node.DateCreated)
-		</time>
+<article class="@(Opening ? "talk-opening" : "talk-response")" id="post-@Node.Id">
+	<header>
+		<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}/profile")">
+			<partial name="_TalkAvatar" model="(Author, Thread.SiteId)" />
+			<bdi>@Name</bdi>
+		</a>
+		<a class="talk-permalink" href="#post-@Node.Id"><partial name="_TalkTime" model="Node.DateCreated" /></a>
 		@if (Node.HasBeenEdited && Node.DateModified is DateTimeOffset Modified)
 		{
-			<span class="talk-post-sep">•</span>
-			<span class="talk-post-edited" title="@Modified.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@L["TalkPost.Edited"]</span>
+			<span title="@UiFormat.Date(Modified.ToUniversalTime(), "MMM d, yyyy HH:mm 'UTC'")">@L["TalkPost.Edited"]</span>
+		}
+		@if (Opening && Thread.Subject?.DatePinned is not null)
+		{
+			<span class="talk-pin"><svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@L["Pinned"]</span>
 		}
 	</header>
-
-	<div class="talk-post-body">
-		@Html.Raw(Node.Html)
-	</div>
-
-	<footer class="talk-post-footer">
-		@if (IsSignedIn)
-		{
-			<details class="talk-reply">
-				<summary>@L["Reply"]</summary>
-				<form method="post" asp-page-handler="Reply" asp-route-ArticleSlug="@Model.ArticleSlug" asp-route-SubjectSlug="@Model.SubjectSlug">
-					<input type="hidden" name="Input.ParentTalkSubjectPostId" value="@Node.Id" />
-					<div class="talk-form-field">
-						<label for="reply-@Node.Id">@L["Reply (Markdown supported)"]</label>
-						<textarea id="reply-@Node.Id"
-						          name="Input.Text"
-						          rows="4"
-						          maxlength="10000"
-						          required></textarea>
-					</div>
-					<button type="submit" class="button">@L["Post reply"]</button>
-				</form>
-			</details>
-		}
-	</footer>
-
-	@if (Node.Children.Count > 0)
+	@if (Opening)
 	{
-		if (CollapseChildren)
+		<h1><bdi>@Thread.Subject?.Subject</bdi></h1>
+	}
+	<div class="talk-body" data-ignore="true">@Html.Raw(Node.Html)</div>
+	@if (!Opening)
+	{
+		string ReplyUrl = $"{Thread.SubjectPath}?compose=true&replyto={Node.Id}#compose";
+		string Label = L["Reply to {0}", Name].Value;
+		<a class="talk-action" href="@(SignInManager.IsSignedIn(User) ? ReplyUrl : $"/Account/Login?returnurl={Uri.EscapeDataString(ReplyUrl)}")"
+		   data-compose="@Label" aria-label="@Label">@L["Reply"]</a>
+		@if (Node.Children.Count > 0)
 		{
-			<details class="talk-thread-collapse">
-				<summary>@SharedResource.Plural("Talk.ShowNestedReplies", Node.Children.Count)</summary>
-				<div class="talk-children">
-					@foreach (WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode Child in Node.Children)
-					{
-						<partial name="_TalkSubjectPost" model="@Model.ForChild(Child)" />
-					}
-				</div>
-			</details>
-		}
-		else
-		{
-			<div class="talk-children">
-				@foreach (WikiWikiWorld.Web.Pages.Article.TalkSubjectModel.PostNode Child in Node.Children)
+			<details open="@(Model.Depth < TalkSubjectModel.CollapseDepth)">
+				<summary><svg aria-hidden="true"><use href="@Icons#ChevronDown" /></svg>@SharedResource.Plural("Talk.Replies", Node.Children.Count)</summary>
+				@foreach (TalkSubjectModel.PostNode Child in Node.Children)
 				{
-					<partial name="_TalkSubjectPost" model="@Model.ForChild(Child)" />
+					<partial name="_TalkSubjectPost" model="new _TalkSubjectPostContext(Thread, Child, Model.Depth + 1)" />
 				}
-			</div>
+			</details>
 		}
 	}
 </article>
