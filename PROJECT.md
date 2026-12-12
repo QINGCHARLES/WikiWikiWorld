@@ -114,6 +114,7 @@
 - Set `ArticleRenderCache:LifetimeSeconds` (default 300, absolute) and `ArticleRenderCache:MaxSizeMiB` (default 64) in the web app’s appsettings.json. Environment overrides are `ArticleRenderCache__LifetimeSeconds` and `ArticleRenderCache__MaxSizeMiB`. Restart to apply changes. Zero for either disables caching. The separate budget estimates UTF-16 HTML, a source-length allowance for metadata and 1 KiB per entry. It does not cap process memory.
 - A new revision takes effect immediately. Ordinary edits to linked articles can take up to the configured lifetime to appear in an existing render. Deletions, moves, reverts and file replacements invalidate rendered articles and home grids for that edition after commit. Reloading trusted domains invalidates renders across editions.
 - Filter .NET cache metrics by `dotnet.cache.name=ArticleRenderCache`. `dotnet.cache.requests` reports hits and misses. `dotnet.cache.evictions`, `dotnet.cache.entries` and `dotnet.cache.estimated_size` report evictions, entry count and estimated bytes.
+- Deployed 2026-12-12 as `release-20261212T212738Z-b14cd6043792`. See [verification and rollback](doc/release-article-render-cache-2026-12-12.md).
 
 ## Frontend weight and progressive enhancement
 
