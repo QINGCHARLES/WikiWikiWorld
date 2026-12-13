@@ -39,8 +39,11 @@ choice is persisted.
   from the theme, because ink from the theme could be unreadable over a dark
   image.
 - **Filter thinning:** below a tint scale of 1, saturation thins with brightness.
-- **Not built:** dark-mode glass, because the site's dark theme is disabled;
-  saved tint settings; remembering the last ink between pages.
+- **Magazedia dark mode:** Carbon uses a dark translucent surface and light ink
+  over header images, including before sampling and without JavaScript. The
+  glass trial still supplies the lens and edge when available. Focus restores
+  the solid Carbon search surface.
+- **Not built:** saved tint settings or remembering the last ink between pages.
 
 ## Verification
 

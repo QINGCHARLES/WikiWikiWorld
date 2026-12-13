@@ -1,0 +1,261 @@
+/* Magazedia dark mode. The shared layout applies this sheet for Dark or a dark System appearance.
+   Keep absolute white, black and brand ink intact for artwork and text on lime controls. */
+:root {
+    color-scheme: dark;
+    accent-color: var(--color-primary);
+    background: var(--color-background);
+    --color-background: #101213;
+    --color-surface: #1d2022;
+    --color-surface-alt: #292d2f;
+    --color-border: #42484a;
+    --color-muted: #afb7ba;
+    --color-foreground: #e4e8e7;
+    --color-title: #f5f7f6;
+    --color-brand-lime: #bef34b;
+    --color-brand-lime-text: #b7e86c;
+    --color-brand-ink: #101218;
+    --color-background-footer: color-mix(in srgb, var(--color-background) 72%, black);
+    --color-foreground-inverse: var(--color-background);
+    --color-muted-mid: var(--color-muted);
+    --color-muted-soft: var(--color-muted);
+    --color-muted-subtle: var(--color-muted);
+    --color-muted-strong: var(--color-foreground);
+    --color-border-subtle: var(--color-border);
+    --color-border-faint: var(--color-surface-alt);
+    --color-surface-subtle: var(--color-surface);
+    --color-surface-stone: var(--color-surface);
+    --color-surface-pill: var(--color-surface);
+    --color-brand-lime-hover: color-mix(in oklch, var(--color-brand-lime) 82%, white);
+    --color-brand-lime-surface: color-mix(in srgb, var(--color-brand-lime) 14%, var(--color-surface));
+    --color-brand-lime-surface-soft: var(--color-brand-lime-surface);
+    --color-brand-lime-tint: var(--color-brand-lime-surface);
+    --color-brand-lime-border: color-mix(in srgb, var(--color-brand-lime) 38%, var(--color-surface));
+    --color-brand-lime-deep: var(--color-brand-lime-text);
+    --color-shadow-extrusion: color-mix(in srgb, var(--color-muted) 36%, var(--color-background));
+    --color-shadow-ambient-rgb: 0 0 0;
+
+    /* Cover mats, cards and rules. */
+    --color-paper: var(--color-surface);
+    --color-paper-alt: var(--color-surface-alt);
+    --color-paper-subtle: var(--color-surface);
+    --color-paper-stripe: var(--color-surface-alt);
+    --color-paper-muted: var(--color-surface-alt);
+    --color-paper-well: var(--color-surface-alt);
+    --color-paper-surface-soft: var(--color-surface);
+    --color-paper-track: var(--color-border);
+    --color-paper-border: var(--color-border);
+    --color-paper-border-action: var(--color-border);
+    --color-paper-border-warm: var(--color-border);
+    --color-paper-border-subtle: var(--color-border);
+    --color-paper-border-active: var(--color-border);
+    --color-paper-border-strong: color-mix(in srgb, var(--color-muted), var(--color-border));
+    --color-paper-border-dashed: var(--color-paper-border-strong);
+    --color-paper-rule: var(--color-border);
+    --color-paper-rule-soft: var(--color-surface-alt);
+    --color-paper-rule-subtle: var(--color-surface-alt);
+    --color-paper-rule-card: var(--color-border);
+    --color-paper-ink-subtle: var(--color-foreground);
+    --color-paper-ink-soft: var(--color-foreground);
+    --color-paper-ink-mid: var(--color-foreground);
+    --color-paper-ink-secondary: var(--color-foreground);
+    --color-paper-ink-muted: var(--color-muted);
+    --color-paper-ink-placeholder: var(--color-muted);
+
+    /* Notices and form fields. */
+    --color-info-surface: #192731;
+    --color-info-text: #d4e5f2;
+    --color-info-link: #94cfff;
+    --color-info-link-hover: #c3e5ff;
+    --color-danger-link: #ff9487;
+    --color-danger-text: #ffb5ad;
+    --color-danger-text-soft: var(--color-danger-text);
+    --color-danger-surface: #3d2224;
+    --color-danger-surface-soft: #301e20;
+    --color-danger-hover-surface: var(--color-danger-surface);
+    --color-danger-border: #98524b;
+    --color-warning-surface: #382e1b;
+    --color-warning-text: #ffd486;
+    --md-surface: var(--color-surface);
+    --md-surface-container-highest: var(--color-surface-alt);
+    --md-on-surface: var(--color-foreground);
+    --md-on-surface-variant: var(--color-muted);
+    --md-outline-variant: var(--color-muted);
+    --md-primary: var(--color-primary);
+}
+
+body > footer {
+    border-block-start: 1px solid var(--color-border);
+    /* Text, links and social icons retain the shared footer's primary green. */
+}
+
+h1, h2, h3, h4, h1.display-title { color: var(--color-title); }
+a { text-decoration-color: color-mix(in srgb, var(--color-hyperlinks) 65%, transparent); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+:is(a.button, button, summary.button):is(.show-more, .button-secondary, [data-button-variant="ghost"], [data-button-variant="naked"]) {
+    --button-color: var(--color-foreground);
+    --button-hover-color: var(--color-title);
+    --button-outline-color: var(--color-primary);
+}
+
+/* Header and search, including the glass over an article banner. */
+.search-form {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: inset 0 1px 0 #ffffff0a, 0 5px 16px #0002;
+
+    &:focus-within {
+        background: var(--color-surface);
+        border-color: var(--color-primary);
+    }
+    & .search-submit { color: var(--color-foreground); }
+}
+
+body:has(.hero-image) > header {
+    background: linear-gradient(#080a11a8, transparent);
+
+    & .search-form:not(:focus-within) {
+        background: color-mix(in srgb, var(--color-background) 72%, transparent);
+        border-color: #ffffff50;
+        & :is(.search-submit, input[type="search"]) {
+            color: var(--color-foreground);
+            mix-blend-mode: normal;
+        }
+    }
+    & .header-b a[data-button-variant="naked"] {
+        text-shadow: 0 1px 4px black;
+        --button-color: white;
+    }
+}
+
+/* Log In becomes the sole header action at the existing compact breakpoint. */
+@media (width <= 48rem) {
+    nav.header .header-b a.button[data-button-variant="naked"] {
+        --button-bg: var(--color-primary);
+        --button-border-color: var(--color-primary);
+        --button-color: var(--color-brand-ink);
+        --button-hover-bg: var(--color-brand-lime-hover);
+        --button-hover-color: var(--color-brand-ink);
+        --button-hover-border-color: var(--color-brand-lime-hover);
+        text-shadow: none;
+    }
+}
+
+.home-masthead h1 { filter: drop-shadow(0 5px 10px #0004); }
+.home-masthead .subtitle { color: var(--color-hyperlinks); }
+.home-category-list a { background: var(--color-surface); }
+.home-category-list a[aria-current="page"] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-brand-ink);
+}
+.home-downloads-toggle[aria-checked="true"] .home-downloads-track { background: var(--color-surface-alt); }
+.home-create-cta { background: var(--color-surface); }
+.search-result-item a, .auth-switch a { color: var(--color-hyperlinks); }
+
+.auth {
+    --md-on-surface-variant: var(--color-foreground);
+    --md-surface-container-highest: var(--color-surface-alt);
+    --md-outline-variant: var(--color-muted);
+    --auth-danger: var(--color-danger-link);
+}
+.auth-card { background: var(--color-surface); }
+.auth-alert { background: var(--color-danger-surface); color: var(--color-danger-text); }
+
+/* The light theme uses its foreground ink as the backing for dark cards. */
+.eyebrow {
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border-color: var(--color-border);
+}
+article > aside:is(.infobox, .downloads-box, .cover-carousel, .issue-credits), .file-details-card {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    filter: drop-shadow(3px 3px 0 var(--color-border)) drop-shadow(0 6px 10px #0003);
+}
+article > aside.infobox {
+    --infobox-ink: var(--color-foreground);
+    --infobox-quiet: var(--color-muted);
+}
+article > aside.issue-credits {
+    --credits-ink: var(--color-foreground);
+    --credits-quiet: var(--color-muted);
+    --credits-separator: var(--color-primary);
+}
+article > aside.infobox dt, article .citation-ref a,
+article :is(p, li, dd) a:not(.button, .cover-item) { color: var(--color-hyperlinks); }
+article > aside.downloads-box a.button { box-shadow: none; }
+article > .issue-contents { --contents-panel: var(--color-surface); }
+.issue-contents > .box-sources { background: var(--color-surface-alt); }
+blockquote.pullquote {
+    --pullquote-cite-color: var(--color-muted);
+    --pullquote-ornament-color: var(--color-primary);
+}
+article .hatnote { background: var(--color-surface); }
+.article-image--frame-dark > :is(.article-image__media, .article-image__caption--top),
+.file-matte-toggle, #file-history-panel a.file-history-original { background: var(--color-surface); }
+.file-matte-toggle button[aria-pressed="true"] {
+    --button-bg: var(--color-surface-alt);
+    --button-hover-bg: var(--color-surface-alt);
+}
+
+/* Shared account and article menus, including the in-place bookmark form. */
+.article-actions { --action-surface: var(--color-surface); }
+.article-actions .m3-split-button > details[open] > summary {
+    background: var(--color-surface-alt);
+    border-color: var(--color-border);
+    color: var(--color-primary);
+}
+.dropdown-menu > .menu-content {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+.avatar { border-color: var(--color-background); }
+.avatar > span { background: var(--color-surface-alt); color: var(--color-title); }
+#article-bookmark-status:not(:empty), #article-bookmark-prompt:has(span),
+#article-bookmark-new-list-field input, #article-bookmark > details[open] .bookmark-menu-badge {
+    background: var(--color-surface-alt);
+    color: var(--color-foreground);
+}
+#article-bookmark-new-list-field > button, .bookmark-menu-badge {
+    background: var(--color-primary);
+    color: var(--color-brand-ink);
+}
+
+/* Profile settings, activity, messages and bookmark editors share paper cards. */
+.profile, .bookmark-note-dialog {
+    --profile-ink: var(--color-foreground);
+    --profile-cream: var(--color-surface-alt);
+    --color-white: var(--color-surface);
+}
+.profile-theme-options label:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-brand-lime-surface);
+}
+.profile-theme-options input { accent-color: var(--color-primary); }
+.profile-rank, [aria-current="page"] > .profile-tab-count, .profile-owner-note-link,
+:is(.message-row, .message-participants, .message-thread) .avatar > span {
+    background: var(--color-surface-alt);
+    color: var(--color-primary);
+}
+.profile .bookmark-danger-action {
+    --button-color: white;
+    --button-hover-color: white;
+}
+
+.talk-page {
+    --ink: var(--color-foreground);
+    --secondary: var(--color-muted);
+    --rule: var(--color-border);
+
+    & .talk-avatar { color: var(--color-brand-ink); }
+    & :is(a, button).talk-primary, & .talk-composer .send {
+        background: var(--color-primary);
+        color: var(--color-brand-ink);
+        & svg { color: inherit; }
+        &:hover { background: var(--color-brand-lime-hover); }
+    }
+    & .talk-composer [role="group"] button { color: var(--color-foreground); }
+    & .talk-composer [role="option"][aria-selected="true"] { color: var(--color-brand-ink); }
+    & .talk-composer textarea::placeholder { color: var(--color-muted); }
+}

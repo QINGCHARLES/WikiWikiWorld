@@ -54,6 +54,11 @@
 	}
 
 	@await RenderSectionAsync("PageHead", required: false)
+	@if (Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId && DataTheme != "light")
+	{
+		@* An explicit Dark choice always applies. System follows device changes without a reload. *@
+		<link rel="stylesheet" href="~/css/sites/1/carbon.css" media="@(DataTheme is null ? "(prefers-color-scheme: dark)" : null)" />
+	}
 
 	@* <script defer src="https://cloud.umami.is/script.js" data-website-id="2681fe66-d481-4722-9df1-b50b7aa0010c"></script> *@
 	@* Analytics cover public pages on the production English Magazedia host. *@
