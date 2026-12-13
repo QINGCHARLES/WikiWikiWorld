@@ -1,0 +1,21 @@
+/* Safari can expose the document canvas behind its bottom toolbar. Match the footer
+   over its last gutter, keeping the usual page color for pull-to-refresh at the top. */
+@media (pointer: coarse) {
+    @supports (animation-timeline: scroll(root)) and (animation-range: 0px 100%) {
+        /* Keep the body background behind all content, even beyond the first screen. */
+        body {
+            block-size: max-content;
+        }
+
+        :root {
+            background-color: var(--color-background);
+            animation: footer-canvas step-start forwards;
+            animation-timeline: scroll(root);
+            animation-range: calc(100% - var(--grid-gutter)) 100%;
+        }
+
+        @keyframes footer-canvas {
+            to { background-color: var(--color-background-footer); }
+        }
+    }
+}
