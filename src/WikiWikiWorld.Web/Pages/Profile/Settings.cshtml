@@ -1,7 +1,8 @@
-@page
-@model WikiWikiWorld.Web.Pages.Settings.ThemeModel
+@page "/@{Username}/settings"
+@model WikiWikiWorld.Web.Pages.Profile.SettingsModel
 @{
-	ViewData["Title"] = Model.Header is { } Header ? L["{0} · Settings", Header.UserName] : L["Theme settings"];
+	ViewData["WideContent"] = true;
+	ViewData["Title"] = L["{0} · Settings", Model.Header.UserName];
 	string Current = (ViewData["PreferredTheme"] as string) ?? "system";
 }
 
@@ -10,14 +11,8 @@
 }
 
 <div class="profile">
-	@if (Model.Header is { } ProfileHeader)
-	{
-		<partial name="/Pages/Profile/_ProfileHeader.cshtml" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(ProfileHeader, ProfileTab.Settings)" />
-	}
-	else
-	{
-		<h1>@L["Theme settings"]</h1>
-	}
+	<partial name="_ProfileBack" model="Model.Header" />
+	<h1>@L["Settings"]</h1>
 
 	<div class="profile-stack">
 		<section class="profile-card" aria-labelledby="profile-settings-title">
@@ -53,7 +48,3 @@
 		</section>
 	</div>
 </div>
-
-@section Scripts {
-	<script src="~/js/profile.js" defer></script>
-}

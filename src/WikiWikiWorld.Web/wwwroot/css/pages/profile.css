@@ -1,29 +1,27 @@
-/* Profile - contributor masthead, profile tabs, overview cards, activity calendar and badges.
-   Layouts are intrinsic (flex wrapping, auto-fit grids, clamp()); there are no width breakpoints. */
+/* Public byline and standalone account pages. Notifications use the discussion layout below. */
+body:has(main > .profile) { grid-template-rows: auto 1fr auto; }
 
 .profile {
-	--profile-inline-size: min(100vw, 76rem);
-	--profile-ink: var(--color-brand-ink);
+	--profile-inline-size: 51rem;
+	--profile-ink: #202124;
 	--profile-paper: var(--color-paper);
 	--profile-cream: var(--color-paper-cream);
 	--profile-lime: var(--color-brand-lime);
 	--profile-lime-deep: var(--color-brand-lime-hover);
 	--profile-rule: var(--color-paper-rule);
-	--profile-quiet: var(--color-paper-ink-muted);
+	--profile-quiet: #64656a;
 	--profile-card-radius: 1rem;
 	--profile-pad: clamp(1rem, 0.75rem + 1.2vw, 1.4rem);
-	--profile-shadow: 0 1px 0 rgb(var(--color-shadow-ink-rgb) / 0.03), 0 0.75rem 2rem -1.25rem rgb(var(--color-shadow-ink-rgb) / 0.22);
 	--profile-label: 700 0.68rem/1.2 var(--font-family-wide-grotesque);
-	--profile-avatar: clamp(6rem, 4.5rem + 5vw, 9.5rem);
 
-	/* Breaks out of main's 65ch reading column, centred, like the home category strip. */
+	container: profile / inline-size;
 	box-sizing: border-box;
-	inline-size: var(--profile-inline-size);
-	margin-inline: calc((100% - var(--profile-inline-size)) / 2);
-	padding-inline: var(--grid-gutter);
-	padding-block-end: var(--space-xl);
-	font-family: var(--font-family-san-serif);
-	color: var(--color-foreground);
+	inline-size: min(var(--profile-inline-size), 100% - 2 * var(--grid-gutter));
+	margin: clamp(1.4rem, 4vw, 3.75rem) auto;
+	font: 1rem/1.45 var(--font-family-san-serif);
+	letter-spacing: -.012em;
+	color: var(--profile-ink);
+	overflow-wrap: anywhere;
 
 	& *,
 	& *::before,
@@ -51,283 +49,174 @@
 	}
 }
 
-/* Figures use the wide grotesque: the Lyon web cuts carry only old-style numerals, where a zero reads as "o". */
-.profile-calendar-stats dd {
-	font-family: var(--font-family-wide-grotesque);
-	font-weight: 800;
-	font-stretch: 112%;
-	letter-spacing: -0.02em;
-	font-variant-numeric: tabular-nums;
+.profile > h1, .profile-identity h1, .profile :is(.profile-card-title, .profile-activity h2, .bookmark-title) {
+	margin: 0;
+	text-align: start;
+	text-transform: none;
+	filter: none;
+	color: inherit;
+	font: 740 clamp(2rem, 7cqi, 3.625rem)/1.06 var(--font-family-wide-grotesque);
+	font-stretch: 110%;
+	letter-spacing: -.055em;
 }
 
-/* Shared small-caps label used by card titles and stats. */
-.profile-card-title,
-.profile-calendar-stats dt,
-.profile-soon {
-	font: var(--profile-label);
-	font-stretch: 125%;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+.profile :is(.profile-card-title, .profile-activity h2, .bookmark-title) {
+	font-size: clamp(1.3rem, 3.6cqi, 1.8rem);
+	font-weight: 710;
+	letter-spacing: -.04em;
 }
-
-/* ---- Profile header ---- */
-
-.profile-masthead {
-	margin-block-start: var(--space-s);
-}
-
-/* ---- Identity bar ---- */
 
 .profile-identity {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	gap: var(--space-s) var(--space-m);
-	padding-inline: clamp(0.5rem, 0.25rem + 2vw, 2.5rem);
-}
-
-.profile-avatar {
-	--avatar-size: var(--profile-avatar);
-
-	position: relative;
-	box-shadow: 0 0.9rem 2rem -0.5rem rgb(var(--color-shadow-deep-rgb) / 0.35);
-	background: var(--profile-ink);
-
-	& .avatar-initials {
-		font-family: 'Lyon Custom Headings', Georgia, serif;
-		font-weight: 900;
-		text-transform: none;
-		color: var(--profile-cream);
-		background:
-			radial-gradient(90% 90% at 25% 15%, var(--color-brand-lime-bright-glow), transparent 70%),
-			linear-gradient(160deg, var(--color-brand-lime-shadow), var(--profile-ink));
-	}
-}
-
-.profile-identity-text {
-	flex: 1 1 18rem;
-	min-inline-size: 0;
-	padding-block-start: var(--space-s);
-}
-
-/* Overrides the site's centred, upper-case, extruded article title. */
-.profile .profile-name {
-	margin: 0;
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);
-	line-height: 1;
-	letter-spacing: -0.025em;
-	text-transform: none;
-	text-align: start;
-	color: var(--profile-ink);
-	filter: none;
-	overflow-wrap: anywhere;
-}
-
-.profile-facts {
-	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.45rem 0.9rem;
-	margin: 0.7rem 0 0;
-	padding: 0;
-	list-style: none;
-	font-size: 0.9rem;
-	color: var(--profile-quiet);
-
-	& time {
-		color: var(--color-foreground);
-		font-weight: 500;
-	}
-}
-
-.profile-rank,
-.profile-role {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4em;
-	padding: 0.25em 0.75em;
-	border-radius: 999px;
-	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.02em;
-}
-
-.profile-rank {
-	background: var(--profile-ink);
-	color: var(--profile-lime);
-
-	&::before {
-		content: "";
-		inline-size: 0.45em;
-		block-size: 0.45em;
-		border-radius: 50%;
-		background: currentColor;
-	}
-}
-
-.profile-role {
-	background: var(--color-brand-lime-surface);
-	color: var(--color-hyperlinks);
-}
-
-.profile-summary {
-	max-inline-size: 60ch;
-	margin: 0.75rem 0 0;
-	font-family: var(--font-family-serif);
-	font-size: 1.05rem;
-	line-height: 1.5;
-	color: var(--color-paper-ink-mid);
-}
-
-.profile-actions {
-	display: flex;
 	flex-wrap: wrap;
-	gap: 0.6rem;
-	padding-block-end: 0.25rem;
+	--portrait-size: clamp(3.75rem, 12cqi, 6.25rem);
+	--identity-gap: clamp(.85rem, 2.8cqi, 1.45rem);
+	gap: var(--identity-gap);
 
-	& .button {
-		--button-padding: 0.65em 1.15em;
-		--button-border-width: 1.5px;
-		--button-gap: 0.5em;
-		--button-font-size: 0.9rem;
-		--button-icon-size: 1rem;
-
-		font-family: var(--font-family-san-serif);
-		letter-spacing: 0;
-		white-space: nowrap;
+	& .avatar {
+		--avatar-size: var(--portrait-size);
+		border: 0;
+		box-shadow: none;
 	}
 
-	& .button[data-button-variant="ghost"] {
-		--button-bg: var(--color-white);
-		--button-color: var(--profile-ink);
-		--button-border-color: var(--profile-rule);
-		--button-hover-bg: var(--profile-ink);
-		--button-hover-color: var(--profile-cream);
-		--button-hover-border-color: var(--profile-ink);
+	& .avatar > span {
+		background: #dbe9fc;
+		color: #223752;
+		font: 670 calc(var(--avatar-size) * .46)/1 var(--font-family-wide-grotesque);
 	}
+
+	& > div { flex: 1 1 auto; min-inline-size: 0; max-inline-size: calc(100% - var(--portrait-size) - var(--identity-gap)); }
+	& p { margin: .4rem 0 0; color: var(--profile-quiet); font-size: .9rem; }
 }
 
 .profile .profile-action-accent {
-	--button-bg: var(--color-brand-lime);
-	--button-color: var(--color-brand-ink);
-	--button-border-color: var(--color-brand-lime);
-	--button-hover-bg: var(--color-brand-lime-hover);
-	--button-hover-color: var(--color-brand-ink);
-	--button-hover-border-color: var(--color-brand-lime-hover);
-	--button-outline-color: var(--color-brand-ink);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .45rem;
+	min-block-size: 2.75rem;
+	padding: .55rem 1.15rem;
+	border: none;
+	border-radius: 99rem;
+	text-decoration: none;
+	font: 650 .93rem/1.3 var(--font-family-san-serif);
+	letter-spacing: -.01em;
+	background: var(--profile-ink);
+	color: var(--color-background);
+
+	& svg { inline-size: 1rem; block-size: 1rem; color: var(--profile-lime); }
+	&:hover { background: var(--color-foreground); }
 }
 
-/* ---- Tabs ---- */
-
-.profile-tabs {
-	margin-block-start: var(--space-m);
-	border-block-end: 1px solid var(--profile-rule);
-
-	& ul {
-		position: relative;
-		display: flex;
-		gap: clamp(0.75rem, 0.25rem + 2vw, 2rem);
-		margin: 0;
-		padding: 0 clamp(0.5rem, 0.25rem + 2vw, 2.5rem);
-		list-style: none;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
-		/* Fades the trailing edge so a strip wider than the screen reads as scrollable. */
-		mask-image: linear-gradient(to right, var(--color-black) calc(100% - 1.5rem), transparent);
-	}
-
-	& li {
-		flex: none;
-	}
-
-	& a,
-	& .profile-tab-soon {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5em;
-		padding-block: 0.95rem 0.85rem;
-		border-block-end: 2px solid transparent;
-		margin-block-end: -1px;
-		color: var(--profile-quiet);
-		font-size: 0.95rem;
-		font-weight: 600;
-		text-decoration: none;
-		white-space: nowrap;
-		transition: color 0.15s ease, border-color 0.15s ease;
-	}
-
-	& a:hover {
-		color: var(--color-foreground);
-	}
-
-	& a[aria-current="page"] {
-		color: var(--profile-ink);
-		border-block-end-color: var(--profile-ink);
-	}
-
-	& .profile-tab-soon {
-		opacity: 0.55;
-		cursor: default;
-	}
-
-	& svg {
-		flex: none;
-	}
-}
-
-.profile-tab-count {
-	padding: 0.15em 0.55em;
-	border-radius: 999px;
-	background: var(--color-paper-muted);
+.profile-link {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	min-block-size: 2.75rem;
 	color: var(--profile-quiet);
-	font-size: 0.72rem;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
+	font: 600 .92rem/1.3 var(--font-family-san-serif);
+	text-decoration: none;
 
-	[aria-current="page"] > & {
-		background: var(--profile-ink);
-		color: var(--profile-lime);
-	}
+	& svg { inline-size: .95rem; block-size: .95rem; flex: none; }
+	&:hover { color: var(--profile-ink); text-decoration: underline var(--profile-lime) 2px; }
 }
 
-/* ---- Body layout: main column and an aside that wraps beneath it when space runs out ---- */
+.profile-back:dir(ltr) svg, .profile-link:not(.profile-back):dir(rtl) svg { rotate: 180deg; }
 
-.profile-body {
+.profile-summary {
+	margin: 1.25rem 0 0;
+	font-size: 1.125rem;
+}
+
+.profile-article {
+	--aside-outset: 0px;
+	container: profile-article / inline-size;
+	margin-block-start: clamp(1.25rem, 4cqi, 2.15rem);
+	font: clamp(1.2rem, 3cqi, 1.5rem)/1.45 var(--font-family-serif);
+	letter-spacing: -.015em;
+
+	& > :first-child { margin-block-start: 0; }
+	& > :last-child { margin-block-end: 0; }
+	& aside { margin-inline-end: 0; }
+}
+
+.profile-link + .profile-article { margin-block-start: .75rem; }
+
+/* A short introduction and one authored row of covers can sit side by side.
+   Longer wiki articles retain their ordinary block flow and grid folding. */
+.profile-article:has(> p:first-child + .cover-grid:last-child > :nth-child(-n + 3):last-child) {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: var(--space-l) clamp(1.5rem, 0.5rem + 3vw, 3.5rem);
-	padding-block-start: var(--space-l);
+	align-items: center;
+	gap: 1.2rem 5%;
+
+	& > p { flex: 1.2 1 19rem; margin: 0; }
+	& > .cover-grid {
+		flex: 1 1 17rem;
+		min-inline-size: 0;
+		grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+		gap: 3%;
+		margin: 0;
+	}
+
+	/* Compact mats use the image's own title and alt text. Keep captions for missing images. */
+	& .cover-item:has(img) .cover-inscription { display: none; }
 }
 
-/* minmax(0, 1fr) tracks stop the calendar's 53 weeks from widening the column past its share. */
-.profile-main {
-	flex: 999 1 34rem;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-l);
-	min-inline-size: 0;
+@container profile-article (inline-size < 36rem) {
+	.profile-article aside {
+		float: none;
+		max-inline-size: none;
+		margin-inline: 0;
+	}
 }
 
-.profile-aside {
-	flex: 1 1 19rem;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-s);
-	min-inline-size: 0;
+.profile-activity {
+	margin-block-start: clamp(1.65rem, 5cqi, 2.75rem);
+
+	& header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: .15rem .65rem;
+		margin-block-end: .6rem;
+	}
+
+	& li { border-block-start: 1px solid var(--profile-rule); }
+	& li a {
+		display: flex;
+		align-items: center;
+		gap: clamp(.6rem, 2cqi, 1rem);
+		padding-block: 1rem;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	& li svg {
+		inline-size: 2.4rem;
+		block-size: 2.4rem;
+		padding: .64rem;
+		border-radius: 50%;
+		background: var(--color-surface);
+		flex: none;
+	}
+
+	& li span { min-inline-size: 0; }
+	& strong { display: block; font-weight: 650; letter-spacing: -.02em; }
+	& a:hover strong { text-decoration: underline var(--profile-lime) 2px; text-underline-offset: .22em; }
+	& small, & time { color: var(--profile-quiet); font-size: .875rem; }
+	& small { display: block; margin-block-start: .12rem; }
+	& time { margin-inline-start: auto; text-align: end; font-size: .82rem; text-wrap: balance; flex-shrink: 0; max-inline-size: 30%; }
 }
 
-/* ---- Cards ---- */
-
-.profile-card {
-	padding: var(--profile-pad);
-	border: 1px solid var(--profile-rule);
-	border-radius: var(--profile-card-radius);
-	background: var(--color-white);
-	box-shadow: var(--profile-shadow);
+@container profile (inline-size < 32rem) {
+	.profile-identity h1 { font-size: clamp(1.6rem, 9cqi, 2.4rem); }
+	.profile-activity li svg { display: none; }
+	.profile-activity .profile-link { font-size: .82rem; gap: .1rem; }
+	.profile-activity header { column-gap: .35rem; }
+	.profile .profile-activity h2 { font-size: 1.2rem; }
 }
 
 .profile-card-head {
@@ -336,13 +225,6 @@
 	justify-content: space-between;
 	gap: 0.75rem;
 	margin-block-end: 0.95rem;
-}
-
-.profile .profile-card-title {
-	margin: 0;
-	color: var(--profile-quiet);
-	filter: none;
-	text-align: start;
 }
 
 .profile-card-note {
@@ -360,559 +242,11 @@
 	color: var(--profile-quiet);
 }
 
-.profile-card-link {
-	display: inline-flex;
-	gap: 0.4em;
-	margin-block-start: 0.9rem;
-	font-size: 0.88rem;
-	font-weight: 600;
-	color: var(--profile-ink);
-	text-decoration: none;
-
-	&:hover {
-		color: var(--color-hyperlinks);
-		text-decoration: underline;
-		text-decoration-color: var(--color-primary);
-	}
-}
-
-.profile-soon {
-	margin: 0;
-	padding: 0.35em 0.7em;
-	border-radius: 999px;
-	border: 1px dashed currentColor;
-	color: var(--profile-quiet);
-	font-size: 0.6rem;
-	letter-spacing: 0.12em;
-}
-
-/* ---- Activity calendar ---- */
-
-.profile-calendar {
-	--cal-gap: 3px;
-	--cal-cell-min: 0.6rem;
-	--cal-cell-max: 1.15rem;
-}
-
-.profile-calendar-stats {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-	gap: 0.75rem;
-	margin: 0 0 1.1rem;
-
-	& div {
-		display: flex;
-		flex-direction: column-reverse;
-		gap: 0.35rem;
-		padding: 0.8rem 0.9rem;
-		border-radius: 0.75rem;
-		background: var(--profile-paper);
-		border: 1px solid var(--color-paper-rule-card);
-	}
-
-	& dt {
-		color: var(--profile-quiet);
-	}
-
-	& dd {
-		margin: 0;
-		font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.7rem);
-		line-height: 1;
-		color: var(--profile-ink);
-	}
-}
-
-/* row-reverse starts the scroller at its right edge, so the newest weeks show first on narrow screens. */
-.profile-calendar-scroll {
-	display: flex;
-	flex-direction: row-reverse;
-	gap: var(--cal-gap);
-	overflow-x: auto;
-	overscroll-behavior-x: contain;
-	padding-block-end: 0.35rem;
-	scrollbar-width: thin;
-}
-
-/* Weeks share the width equally between a legible minimum (below which the row scrolls) and a maximum. A flex
-   column, unlike a grid row, lets each day's aspect-ratio set its height. */
-.profile-calendar-week {
-	flex: 1 1 0;
-	min-inline-size: var(--cal-cell-min);
-	max-inline-size: var(--cal-cell-max);
-	display: flex;
-	flex-direction: column;
-	gap: var(--cal-gap);
-}
-
-.profile-calendar-month {
-	block-size: 1.1rem;
-	font-size: 0.68rem;
-	font-weight: 600;
-	line-height: 1;
-	color: var(--profile-quiet);
-	white-space: nowrap;
-}
-
-.profile-calendar-day {
-	display: block;
-	aspect-ratio: 1;
-	border-radius: 28%;
-	background: var(--color-brand-lime-heatmap-0);
-
-	&[data-level="1"] { background: var(--color-brand-lime-heatmap-1); }
-	&[data-level="2"] { background: var(--color-brand-lime); }
-	&[data-level="3"] { background: var(--color-brand-lime-hover); }
-	&[data-level="4"] { background: var(--color-brand-lime-heatmap-4); }
-	&[data-future] { visibility: hidden; }
-}
-
-.profile-calendar-legend {
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-	gap: 4px;
-	margin: 0.6rem 0 0;
-	font-size: 0.72rem;
-	color: var(--profile-quiet);
-
-	& .profile-calendar-day {
-		inline-size: 0.75rem;
-	}
-
-	& span:first-child { margin-inline-end: 0.3rem; }
-	& span:last-child { margin-inline-start: 0.3rem; }
-}
-
-/* ---- Profile article ---- */
-
-.profile-section-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.5rem 1rem;
-	padding-block-end: 0.75rem;
-	margin-block-end: var(--space-s);
-	border-block-end: 1px solid var(--profile-rule);
-}
-
-.profile .profile-section-title {
-	margin: 0;
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: clamp(1.5rem, 1.25rem + 1vw, 2.1rem);
-	letter-spacing: -0.015em;
-	color: var(--profile-ink);
-}
-
-.profile-section-link {
-	font-size: 0.88rem;
-	font-weight: 600;
-	color: var(--profile-quiet);
-	text-decoration: none;
-
-	&:hover {
-		color: var(--color-hyperlinks);
-	}
-}
-
-.profile-owner-note {
-	display: flex;
-	align-items: center;
-	gap: 0.85rem;
-	margin-block-end: var(--space-s);
-	padding: 0.8rem 1rem;
-	border-radius: 0.85rem;
-	background: var(--color-brand-lime-surface-soft);
-	border: 1px solid var(--color-brand-lime-border);
-	color: var(--color-brand-lime-deep);
-	font-size: 0.9rem;
-	line-height: 1.45;
-
-	& svg {
-		flex: none;
-	}
-
-	& p {
-		flex: 1;
-		margin: 0;
-		font-family: var(--font-family-san-serif);
-	}
-
-	& code {
-		background: var(--color-brand-lime-tint);
-	}
-}
-
-.profile-owner-note-link {
-	flex: none;
-	padding: 0.45em 1em;
-	border-radius: 999px;
-	background: var(--profile-ink);
-	color: var(--profile-lime);
-	font-weight: 700;
-	text-decoration: none;
-
-	&:hover {
-		background: var(--color-brand-ink-hover);
-	}
-}
-
-/* The article renders with the site's article styles; asides float inside this column instead of pulling into the
-   page margin, and stack once the column is narrow. */
-.profile-article {
-	--aside-outset: 0px;
-
-	container: profile-article / inline-size;
-	max-inline-size: 68ch;
-	font-family: var(--font-family-serif);
-	font-size: var(--step-0);
-	line-height: 1.55;
-
-	& > :first-child {
-		margin-block-start: 0;
-	}
-
-	& aside {
-		margin-inline-end: 0;
-	}
-}
-
-@container profile-article (inline-size < 36rem) {
-	.profile-article aside {
-		float: none;
-		max-inline-size: none;
-		margin-inline: 0;
-	}
-}
-
-.profile-empty {
-	display: grid;
-	justify-items: start;
-	gap: 0.6rem;
-	padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
-	border: 1px dashed var(--color-paper-border-dashed);
-	border-radius: var(--profile-card-radius);
-	background:
-		radial-gradient(60% 80% at 100% 0%, var(--color-brand-lime-surface), transparent 70%),
-		var(--profile-paper);
-
-	& p {
-		max-inline-size: 58ch;
-		margin: 0;
-		font-family: var(--font-family-san-serif);
-		font-size: 0.95rem;
-		line-height: 1.55;
-		color: var(--color-paper-ink-secondary);
-	}
-
-	& .button {
-		--button-padding: 0.65em 1.2em;
-		--button-border-width: 1.5px;
-		--button-font-size: 0.9rem;
-
-		margin-block-start: 0.4rem;
-		font-family: var(--font-family-san-serif);
-	}
-}
-
-.profile-empty-mark {
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: 2.5rem;
-	line-height: 1;
-	color: var(--color-hyperlinks);
-}
-
-.profile .profile-empty-title {
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: 1.35rem;
-	color: var(--profile-ink);
-}
-
-/* ---- Badges: typographic medallions ---- */
-
-.profile-badge-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr));
-	gap: 0.9rem 0.5rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.profile-badge {
-	--medal-face: var(--color-medal-bronze-face);
-	--medal-rim: var(--color-medal-bronze-rim);
-	--medal-ink: var(--color-medal-bronze-ink);
-
-	display: grid;
-	justify-items: center;
-	align-content: start;
-	gap: 0.4rem;
-	text-align: center;
-
-	&[data-tier="silver"] {
-		--medal-face: var(--color-medal-silver-face);
-		--medal-rim: var(--color-medal-silver-rim);
-		--medal-ink: var(--color-medal-silver-ink);
-	}
-
-	&[data-tier="gold"] {
-		--medal-face: var(--color-medal-gold-face);
-		--medal-rim: var(--color-medal-gold-rim);
-		--medal-ink: var(--color-medal-gold-ink);
-	}
-
-	&[data-tier="ink"] {
-		--medal-face: var(--profile-ink);
-		--medal-rim: var(--profile-lime);
-		--medal-ink: var(--profile-lime);
-	}
-
-	&[data-locked] {
-		--medal-face: var(--color-medal-locked-face);
-		--medal-rim: var(--color-medal-locked-rim);
-		--medal-ink: var(--color-medal-locked-ink);
-	}
-}
-
-.profile-badge-medal {
-	display: grid;
-	place-items: center;
-	inline-size: 3.1rem;
-	aspect-ratio: 1;
-	border-radius: 50%;
-	font-family: var(--font-family-wide-grotesque);
-	font-weight: 800;
-	font-stretch: 112%;
-	font-size: 1.2rem;
-	line-height: 1;
-	color: var(--medal-ink);
-	background:
-		radial-gradient(circle at 32% 25%, rgb(var(--color-white-rgb) / 0.55), transparent 45%),
-		var(--medal-face);
-	box-shadow:
-		inset 0 0 0 2px var(--medal-rim),
-		inset 0 0 0 4px rgb(var(--color-white-rgb) / 0.35),
-		0 0.35rem 0.8rem -0.35rem rgb(var(--color-shadow-ink-rgb) / 0.45);
-
-	[data-locked] > & {
-		background: var(--medal-face);
-		box-shadow: inset 0 0 0 1.5px var(--medal-rim);
-		border: 1.5px dashed var(--medal-rim);
-	}
-}
-
-.profile-badge-name {
-	hyphens: auto;
-	font-size: 0.72rem;
-	font-weight: 700;
-	line-height: 1.2;
-	color: var(--profile-ink);
-
-	[data-locked] > & {
-		color: var(--profile-quiet);
-	}
-}
-
-.profile-badge-progress {
-	inline-size: 2.8rem;
-	block-size: 0.25rem;
-	border: 0;
-	border-radius: 999px;
-	overflow: hidden;
-	appearance: none;
-	background: var(--color-paper-track);
-	color: var(--color-primary);
-
-	&::-webkit-progress-bar { background: var(--color-paper-track); }
-	&::-webkit-progress-value { background: var(--color-primary); border-radius: 999px; }
-	&::-moz-progress-bar { background: var(--color-primary); border-radius: 999px; }
-}
-
-.profile-badge-count {
-	font-size: 0.66rem;
-	color: var(--profile-quiet);
-	font-variant-numeric: tabular-nums;
-}
-
-.profile-badges-locked {
-	margin-block-start: 1rem;
-	padding-block-start: 0.8rem;
-	border-block-start: 1px solid var(--profile-rule);
-
-	& summary {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		margin-block-end: 0.2rem;
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: var(--profile-quiet);
-		list-style: none;
-		cursor: pointer;
-
-		&:hover { color: var(--color-foreground); }
-	}
-
-	& svg {
-		transition: rotate 0.2s ease;
-	}
-
-	&[open] svg {
-		rotate: 180deg;
-	}
-
-	&[open] summary {
-		margin-block-end: 0.9rem;
-	}
-}
-
-/* ---- Focus areas ---- */
-
-.profile-focus {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.45rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.profile-focus-pill {
-	--pill-bg: var(--color-pill-default-bg);
-	--pill-fg: var(--color-pill-default-fg);
-	--pill-hover-bg: var(--color-pill-default-hover);
-
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5em;
-	padding: 0.4em 0.5em 0.4em 0.8em;
-	border-radius: 999px;
-	background: var(--pill-bg);
-	color: var(--pill-fg);
-	font-size: 0.82rem;
-	font-weight: 600;
-	text-decoration: none;
-	transition: background-color 0.15s ease;
-
-	&:hover {
-		background: var(--pill-hover-bg);
-	}
-
-	&[data-hue="1"] { --pill-bg: var(--color-pill-1-bg); --pill-fg: var(--color-pill-1-fg); --pill-hover-bg: var(--color-pill-1-hover); }
-	&[data-hue="2"] { --pill-bg: var(--color-pill-2-bg); --pill-fg: var(--color-pill-2-fg); --pill-hover-bg: var(--color-pill-2-hover); }
-	&[data-hue="3"] { --pill-bg: var(--color-pill-3-bg); --pill-fg: var(--color-pill-3-fg); --pill-hover-bg: var(--color-pill-3-hover); }
-	&[data-hue="4"] { --pill-bg: var(--color-pill-4-bg); --pill-fg: var(--color-pill-4-fg); --pill-hover-bg: var(--color-pill-4-hover); }
-	&[data-hue="5"] { --pill-bg: var(--color-pill-5-bg); --pill-fg: var(--color-pill-5-fg); --pill-hover-bg: var(--color-pill-5-hover); }
-}
-
-.profile-focus-count {
-	min-inline-size: 1.6em;
-	padding: 0.1em 0.45em;
-	border-radius: 999px;
-	background: rgb(var(--color-white-rgb) / 0.75);
-	font-size: 0.72rem;
-	font-weight: 700;
-	text-align: center;
-	font-variant-numeric: tabular-nums;
-}
-
-/* ---- Recent activity ---- */
-
-.profile-activity {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-
-	& li {
-		--dot: var(--color-primary);
-
-		position: relative;
-		padding-inline-start: 1.15rem;
-		padding-block: 0.65rem;
-
-		&:first-child { padding-block-start: 0; }
-		&:not(:last-child) { border-block-end: 1px solid var(--color-paper-rule-subtle); }
-
-		&::before {
-			content: "";
-			position: absolute;
-			inset-inline-start: 0;
-			inset-block-start: calc(0.65rem + 0.45em);
-			inline-size: 0.5rem;
-			aspect-ratio: 1;
-			border-radius: 50%;
-			background: var(--dot);
-		}
-
-		&:first-child::before { inset-block-start: 0.45em; }
-		&[data-kind="created"] { --dot: var(--color-status-created); }
-		&[data-kind="discussed"] { --dot: var(--color-status-discussed); }
-	}
-
-	& p {
-		margin: 0;
-		font-family: var(--font-family-san-serif);
-	}
-}
-
-.profile-activity-line {
-	font-size: 0.9rem;
-	line-height: 1.35;
-
-	& a {
-		color: var(--profile-ink);
-		font-weight: 700;
-		text-decoration: none;
-		overflow-wrap: anywhere;
-
-		&:hover {
-			color: var(--color-hyperlinks);
-			text-decoration: underline;
-			text-decoration-color: var(--color-primary);
-		}
-	}
-}
-
-.profile-activity-verb {
-	color: var(--profile-quiet);
-}
-
-.profile-activity-meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0 0.5rem;
-	margin-block-start: 0.2rem !important;
-	font-size: 0.78rem;
-	color: var(--profile-quiet);
-}
-
-.profile-activity-summary {
-	font-style: italic;
-	overflow-wrap: anywhere;
-
-	&::before {
-		content: "·";
-		margin-inline-end: 0.5rem;
-		font-style: normal;
-	}
-}
-
-/* ---- Sub-pages: contributions, bookmarks and messages ---- */
-
 .profile-stack {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--space-m);
 	padding-block-start: var(--space-l);
-}
-
-.profile-card-head-wrap {
-	flex-wrap: wrap;
-	align-items: center;
 }
 
 .profile-card-button {
@@ -961,7 +295,7 @@
 	z-index: 1;
 	margin: 1.25rem 0 0.25rem;
 	padding-block: 0.4rem;
-	background: var(--color-white);
+	background: var(--color-background);
 	font: var(--profile-label);
 	font-stretch: 125%;
 	letter-spacing: 0.16em;
@@ -1118,9 +452,9 @@
 
 /* ---- Private messages: inbox rows, the conversation thread, and the compose and reply forms ---- */
 
-/* The conversation and compose pages have no profile header, so they sit in a narrower reading column. */
+/* Keep private conversation text within a narrower reading column. */
 .profile.profile-narrow {
-	--profile-inline-size: min(100vw, 48rem);
+	--profile-inline-size: 48rem;
 }
 
 .message-head {
@@ -1143,19 +477,8 @@
 	}
 }
 
-/* Overrides the site's centred, upper-case, extruded article title, like .profile-name. */
 .profile .message-title {
-	margin: 0;
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.5rem);
-	line-height: 1.08;
-	letter-spacing: -0.02em;
-	text-transform: none;
-	text-align: start;
-	text-wrap: balance;
-	color: var(--profile-ink);
-	filter: none;
+	font-size: clamp(1.7rem, 5cqi, 2.5rem);
 }
 
 .message-footnote {
@@ -1181,6 +504,9 @@
 
 .message-toolbar {
 	display: flex;
+	align-items: center;
+	gap: .75rem;
+	flex-wrap: wrap;
 	margin-block-end: 0.5rem;
 }
 
@@ -1554,78 +880,7 @@
 	}
 }
 
-/* ---- Previews of planned modules ---- */
-
-.profile-preview {
-	background:
-		repeating-linear-gradient(135deg, transparent 0 10px, var(--color-paper-stripe) 10px 11px),
-		var(--color-white);
-}
-
-.profile-preview-spark {
-	display: block;
-	inline-size: 100%;
-	block-size: 3rem;
-	color: var(--color-paper-ink-dim);
-}
-
-.profile-preview-copy {
-	margin: 0.7rem 0 0;
-	font-size: 0.85rem;
-	line-height: 1.5;
-	color: var(--profile-quiet);
-}
-
-.profile-card-ink {
-	border-color: transparent;
-	color: var(--profile-cream);
-	background:
-		radial-gradient(90% 120% at 100% 0%, oklch(var(--color-brand-lime-raw) / 0.22), transparent 60%),
-		var(--profile-ink);
-
-	& .profile-card-title,
-	& .profile-soon {
-		color: oklch(var(--color-paper-cream-raw) / 0.65);
-	}
-}
-
-.profile .profile-ink-title {
-	margin: 0;
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: 1.35rem;
-	color: var(--profile-cream);
-	text-align: start;
-}
-
-.profile-ink-copy {
-	margin: 0.5rem 0 1rem;
-	font-family: var(--font-family-serif);
-	font-size: 0.95rem;
-	line-height: 1.5;
-	color: oklch(var(--color-paper-cream-raw) / 0.8);
-}
-
-.profile-ink-cta {
-	margin: 0;
-	padding: 0.65em 1em;
-	border-radius: 999px;
-	border: 1px dashed oklch(var(--color-brand-lime-raw) / 0.6);
-	color: var(--profile-lime);
-	font-size: 0.85rem;
-	font-weight: 700;
-	text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.profile-tabs a,
-	.profile-badges-locked svg,
-	.profile-focus-pill {
-		transition: none;
-	}
-}
-
-/* Device preferences use the same card and action styling as the other profile sections. */
+/* Device preferences. */
 .profile-settings-description,
 .profile-settings-status {
 	margin: 0 0 1rem;
@@ -1696,6 +951,8 @@
 }
 
 /* ---- Bookmarks: list sidebar beside the selected list; it wraps above the list when space runs out ---- */
+.profile:has(#bookmark-browser) { --profile-inline-size: 65rem; }
+
 .bookmark-navigation-status:empty {
 	display: none;
 }
@@ -1718,7 +975,7 @@
 		display: grid;
 		gap: 0.15rem;
 		max-block-size: min(60vh, 32rem);
-		margin: 0 calc(var(--profile-pad) * -0.5);
+		margin: 0;
 		padding: 0;
 		overflow-y: auto;
 		list-style: none;
@@ -1825,21 +1082,7 @@
 	min-inline-size: 0;
 }
 
-.profile .bookmark-title {
-	margin: 0.35rem 0 0;
-	font-family: 'Lyon Custom Headings', Georgia, serif;
-	font-weight: 900;
-	font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
-	line-height: 1.1;
-	color: var(--profile-ink);
-	text-align: start;
-	filter: none;
-	overflow-wrap: anywhere;
-
-	&:focus {
-		outline: none;
-	}
-}
+.profile .bookmark-title:focus { outline: none; }
 
 .bookmark-meta {
 	display: flex;
@@ -2040,10 +1283,10 @@
 
 /* The article page's note dialog sits outside .profile, so it brings the profile tokens it uses. */
 .bookmark-note-dialog {
-	--profile-ink: var(--color-brand-ink);
+	--profile-ink: #202124;
 	--profile-paper: var(--color-paper);
 	--profile-rule: var(--color-paper-rule);
-	--profile-quiet: var(--color-paper-ink-muted);
+	--profile-quiet: #64656a;
 	--profile-pad: clamp(1rem, 0.75rem + 1.2vw, 1.4rem);
 	--profile-card-radius: 1.25rem;
 }

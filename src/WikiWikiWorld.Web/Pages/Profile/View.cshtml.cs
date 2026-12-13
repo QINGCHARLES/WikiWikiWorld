@@ -1,8 +1,7 @@
 namespace WikiWikiWorld.Web.Pages.Profile;
 
 /// <summary>
-/// The profile overview at <c>/@user/profile</c>: the shared masthead, the user's profile article, their activity
-/// calendar, badges, focus areas, and recent activity.
+/// Shows the contributor’s identity, authored profile article and most recent public activity at <c>/@user/profile</c>.
 /// </summary>
 /// <param name="ProfileService">Loads the profile header and overview data.</param>
 /// <param name="ArticleRenderer">Renders the user's profile article with the full wiki pipeline.</param>

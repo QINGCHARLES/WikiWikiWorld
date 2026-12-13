@@ -6,7 +6,7 @@ Give contributors a private inbox at `/@{Username}/notifications`. Start with re
 
 ## Phase 1 implementation
 
-Open **Avatar → Notifications** or the owner-only profile tab. A general Talk reply alerts the topic starter. A nested reply alerts only the parent author. New topics, self-replies and historical posts generate no alerts. The post and receipt commit together. The avatar totals unread replies and pending trusted-domain reviews for authorized reviewers. Each menu entry shows its own count.
+Open **Avatar → Notifications**. A general Talk reply alerts the topic starter. A nested reply alerts only the parent author. New topics, self-replies and historical posts generate no alerts. The post and receipt commit together. The avatar totals unread replies and pending trusted-domain reviews for authorized reviewers. Each menu entry shows its own count.
 
 The inbox supports All, Unread, paging, mark read or unread, hide with undo, mute, unmute and an edition-specific reply preference. Opening the row acknowledges the alert and navigates to the current post anchor. The count refreshes on navigation and after inbox actions. No background polling runs.
 
@@ -20,7 +20,7 @@ An anonymous GET to [the supplied URL](https://en.magazedia.com/@QINGCHARLES/not
 | --- | --- |
 | [Account menu](../src/WikiWikiWorld.Web/Pages/Shared/_Layout.cshtml) and [routes](../src/WikiWikiWorld.Web/Program.cs) | A localized Notifications link and SVG bell. No matching page or route. The number on the account menu counts pending trusted domains for reviewers. |
 | [Schema](../src/WikiWikiWorld.Data/SqliteScripts/Create.sql), [EF context](../src/WikiWikiWorld.Data/WikiWikiWorldDbContext.cs) and [durability notes](write-durability.md) | No inbox, receipts, preferences or watches. Notifications appear as an example of a possible future write workload. No producer, delivery service or personal feed endpoint was found. |
-| [Watch proposal, phase 5](reports-watchlist-takedown-plan.md#phase-5-watch-article-watchlist-and-notifications) | Proposed `ArticleWatches` and a feed calculated from revisions. [Watch article](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml) is a placeholder. So are the [profile tab](../src/WikiWikiWorld.Web/Pages/Profile/_ProfileHeader.cshtml) and [alerts card](../src/WikiWikiWorld.Web/Pages/Profile/View.cshtml). |
+| [Watch proposal, phase 5](reports-watchlist-takedown-plan.md#phase-5-watch-article-watchlist-and-notifications) | Proposed `ArticleWatches` and a feed calculated from revisions. [Watch article](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml) is a placeholder. |
 | [Talk replies](../src/WikiWikiWorld.Web/Pages/Article/TalkSubject.cshtml.cs) and [topic creation](../src/WikiWikiWorld.Web/Pages/Article/TalkSubjects.cshtml.cs) | Posts already identify the author, optional parent and topic. Threads have stable post anchors. Topic creation also writes the opening post. |
 | [Private messaging](private-messaging.md) and [Messages page](../src/WikiWikiWorld.Web/Pages/Profile/Messages.cshtml.cs) | Working participant-only conversations, owner checks and pagination. No per-recipient read markers. |
 | [Firehose](../src/WikiWikiWorld.Web/Pages/Article/Firehose.cshtml.cs) | Counts public revisions since a supplied ID. Useful for checking for new activity, but it has no recipient or saved unread state. |
@@ -79,7 +79,7 @@ The **Mentions** filter (`?mentions=true`) lists mention deliveries. Opening one
 
 ### 3. Add Watching without flooding the inbox
 
-Keep phase 5's private watchlist, watch/unwatch control, canonical identity, auto-watch for newly created pages only, and bot filter. Replace the profile placeholders when this works. Bookmarks remain independent. Cover both web and API creation paths.
+Keep phase 5's private watchlist, watch/unwatch control, canonical identity, auto-watch for newly created pages only, and bot filter. Bookmarks remain independent. Cover both web and API creation paths.
 
 - Use one `ArticleWatches` row per user, site, culture and canonical article ID. Record the starting revision ID and last acknowledged revision ID. IDs distinguish simultaneous edits. Start at the current revision. Never alert for the reader's own changes. Hide bot edits by default with a visible opt-in.
 - Calculate one row per changed watch from eligible revisions, e.g. **4 new edits to The Face**. Use the destinations above. Keep the watchlist as the history and management view. Reading the group advances only through the revision shown. A later edit remains unread. **Stop watching** ends alerts for that page.

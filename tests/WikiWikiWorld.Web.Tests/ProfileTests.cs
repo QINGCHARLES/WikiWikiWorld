@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -16,7 +15,7 @@ using Xunit;
 namespace WikiWikiWorld.Web.Tests;
 
 /// <summary>
-/// Verifies the profile calendar, badge, and formatting rules, and the profile queries against actual SQLite.
+/// Verifies the profile timestamps, visibility and activity queries against actual SQLite.
 /// </summary>
 public sealed class ProfileTests : IDisposable
 {
@@ -38,147 +37,6 @@ public sealed class ProfileTests : IDisposable
 	public void Dispose() => Connection.Dispose();
 
 	/// <summary>
-	/// The window starts on the Monday 52 weeks before the current week, whatever weekday today is.
-	/// </summary>
-	/// <param name="Today">An ISO date inside the week starting Monday 19 October 2026.</param>
-	[Theory]
-	[InlineData("2026-10-19")]
-	[InlineData("2026-10-23")]
-	[InlineData("2026-10-25")]
-	public void CalendarStartsOnMondayFiftyTwoWeeksBack(string Today)
-	{
-		DateOnly FirstDay = ProfileActivityCalendar.GetFirstDay(DateOnly.Parse(Today, CultureInfo.InvariantCulture));
-
-		Assert.Equal(new DateOnly(2025, 10, 20), FirstDay);
-		Assert.Equal(DayOfWeek.Monday, FirstDay.DayOfWeek);
-	}
-
-	/// <summary>
-	/// Edits are bucketed by UTC day, out-of-window edits are ignored, and streaks and month labels follow the days.
-	/// </summary>
-	[Fact]
-	public void CalendarBucketsDaysAndComputesStreaks()
-	{
-		DateOnly Today = new(2026, 10, 23);
-		DateTimeOffset[] Timestamps =
-		[
-			// 23:30 at UTC-5 is the next UTC day: 2026-10-23.
-			new(2026, 10, 22, 23, 30, 0, TimeSpan.FromHours(-5)),
-			new(2026, 10, 22, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 10, 21, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 10, 21, 10, 0, 0, TimeSpan.Zero),
-			new(2026, 3, 2, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 3, 3, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 3, 4, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 3, 5, 9, 0, 0, TimeSpan.Zero),
-			new(2024, 1, 1, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 10, 30, 9, 0, 0, TimeSpan.Zero)
-		];
-
-		ProfileActivityCalendar Calendar = ProfileActivityCalendar.Build(Timestamps, Today);
-
-		Assert.Equal(ProfileActivityCalendar.WeekCount, Calendar.Weeks.Count);
-		Assert.All(Calendar.Weeks, w => Assert.Equal(7, w.Days.Count));
-		Assert.Equal(8, Calendar.TotalCount);
-		Assert.Equal(7, Calendar.ActiveDayCount);
-		Assert.Equal(4, Calendar.LongestStreakDays);
-		Assert.Equal(3, Calendar.CurrentStreakDays);
-
-		ProfileActivityDay[] AllDays = [.. Calendar.Weeks.SelectMany(w => w.Days)];
-		Assert.Equal(2, AllDays.Single(d => d.Date == new DateOnly(2026, 10, 21)).Count);
-		Assert.Equal(2, AllDays.Single(d => d.Date == new DateOnly(2026, 10, 21)).Level);
-		Assert.Equal(1, AllDays.Single(d => d.Date == Today).Count);
-		Assert.True(AllDays.Single(d => d.Date == new DateOnly(2026, 10, 24)).IsFuture);
-		Assert.False(AllDays.Single(d => d.Date == Today).IsFuture);
-		Assert.Contains(Calendar.Weeks, w => w.MonthStart == new DateOnly(2026, 3, 1));
-	}
-
-	/// <summary>
-	/// The current streak survives a quiet today by counting from yesterday, and stops at the first gap.
-	/// </summary>
-	[Fact]
-	public void CurrentStreakCountsFromYesterdayWhenTodayIsQuiet()
-	{
-		DateOnly Today = new(2026, 10, 23);
-		DateTimeOffset[] Timestamps =
-		[
-			new(2026, 10, 22, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 10, 21, 9, 0, 0, TimeSpan.Zero),
-			new(2026, 10, 19, 9, 0, 0, TimeSpan.Zero)
-		];
-
-		ProfileActivityCalendar Calendar = ProfileActivityCalendar.Build(Timestamps, Today);
-
-		Assert.Equal(2, Calendar.CurrentStreakDays);
-		Assert.Equal(2, Calendar.LongestStreakDays);
-	}
-
-	/// <summary>
-	/// Intensity levels use fixed thresholds.
-	/// </summary>
-	/// <param name="Count">The edit count for a day.</param>
-	/// <param name="Expected">The expected level.</param>
-	[Theory]
-	[InlineData(0, 0)]
-	[InlineData(1, 1)]
-	[InlineData(3, 2)]
-	[InlineData(4, 3)]
-	[InlineData(7, 3)]
-	[InlineData(8, 4)]
-	[InlineData(500, 4)]
-	public void CalendarLevelsUseFixedThresholds(int Count, int Expected) =>
-		Assert.Equal(Expected, ProfileActivityCalendar.GetLevel(Count));
-
-	/// <summary>
-	/// Earned badges come first in catalog order, and progress is clamped to 0–100%.
-	/// </summary>
-	[Fact]
-	public void BadgesListEarnedFirstWithClampedProgress()
-	{
-		ProfileStats Stats = new() { EditCount = 60, ArticlesEditedCount = 9, ArticlesStartedCount = 1, TalkPostCount = 4 };
-
-		IReadOnlyList<ProfileBadge> Badges = ProfileBadgeCatalog.Evaluate(Stats, MembershipDays: 400, LongestStreakDays: 3, CategoryCount: 12);
-
-		Assert.Equal(11, Badges.Count);
-		Assert.Equal(["debut", "regular", "byline", "polymath", "anniversary"], Badges.TakeWhile(b => b.IsEarned).Select(b => b.Key));
-		Assert.All(Badges.SkipWhile(b => b.IsEarned), b => Assert.False(b.IsEarned));
-		Assert.Equal(12, Badges.Single(b => b.Key == "archivist").ProgressPercent);
-		Assert.Equal(100, Badges.Single(b => b.Key == "polymath").ProgressPercent);
-		Assert.Equal(40, Badges.Single(b => b.Key == "columnist").ProgressPercent);
-	}
-
-	/// <summary>
-	/// Ranks begin at their edit thresholds.
-	/// </summary>
-	/// <param name="EditCount">The user's edit count.</param>
-	/// <param name="Expected">The expected rank.</param>
-	[Theory]
-	[InlineData(0, "Reader")]
-	[InlineData(1, "Contributor")]
-	[InlineData(49, "Contributor")]
-	[InlineData(50, "Regular")]
-	[InlineData(500, "Archivist")]
-	[InlineData(2_500, "Masthead")]
-	public void RankFollowsEditThresholds(int EditCount, string Expected) =>
-		Assert.Equal(Expected, ProfileBadgeCatalog.GetRank(EditCount));
-
-	/// <summary>
-	/// Roman numerals use subtractive pairs, and values outside 1–3999 are rejected.
-	/// </summary>
-	[Fact]
-	public void RomanNumeralsFormatAndRejectOutOfRange()
-	{
-		Assert.Equal("I", ProfileFormatting.ToRomanNumeral(1));
-		Assert.Equal("IV", ProfileFormatting.ToRomanNumeral(4));
-		Assert.Equal("VIII", ProfileFormatting.ToRomanNumeral(8));
-		Assert.Equal("XIV", ProfileFormatting.ToRomanNumeral(14));
-		Assert.Equal("MCMXCIV", ProfileFormatting.ToRomanNumeral(1994));
-		Assert.Equal("MMMCMXCIX", ProfileFormatting.ToRomanNumeral(3999));
-		Assert.Throws<ArgumentOutOfRangeException>(() => ProfileFormatting.ToRomanNumeral(0));
-		Assert.Throws<ArgumentOutOfRangeException>(() => ProfileFormatting.ToRomanNumeral(4000));
-	}
-
-	/// <summary>
 	/// Relative times drop the "Updated" prefix and treat future instants as now.
 	/// </summary>
 	[Fact]
@@ -191,21 +49,9 @@ public sealed class ProfileTests : IDisposable
 	}
 
 	/// <summary>
-	/// Whole years count anniversaries reached, so the masthead volume turns over on the join date.
-	/// </summary>
-	[Fact]
-	public void WholeYearsCountAnniversaries()
-	{
-		DateTimeOffset Joined = new(2019, 3, 14, 10, 0, 0, TimeSpan.Zero);
-
-		Assert.Equal(6, ProfileService.GetWholeYearsBetween(Joined, new DateTimeOffset(2026, 3, 13, 0, 0, 0, TimeSpan.Zero)));
-		Assert.Equal(7, ProfileService.GetWholeYearsBetween(Joined, new DateTimeOffset(2026, 3, 14, 12, 0, 0, TimeSpan.Zero)));
-		Assert.Equal(0, ProfileService.GetWholeYearsBetween(Joined, Joined.AddDays(-1)));
-	}
-
-	/// <summary>
 	/// Totals are scoped to the current site, exclude user pages, and credit a start only for an article's first revision.
 	/// </summary>
+	/// <returns>Completion after verifying the profile data against SQLite.</returns>
 	[Fact]
 	public async Task HeaderTotalsAreSiteScopedAndExcludeUserPages()
 	{
@@ -221,20 +67,18 @@ public sealed class ProfileTests : IDisposable
 		Assert.Equal(4, Header.Stats.EditCount);
 		Assert.Equal(2, Header.Stats.ArticlesEditedCount);
 		Assert.Equal(1, Header.Stats.ArticlesStartedCount);
-		Assert.Equal(1, Header.Stats.TalkPostCount);
-		Assert.Equal(1, Header.BookmarkCount);
-		Assert.Equal("Contributor", Header.Rank);
+		Assert.False(Header.HasPublicBookmarkLists);
 		Assert.True(Header.HasProfileArticle);
 		Assert.False(Header.IsProfileArticleWritten);
-		Assert.Null(Header.Tagline);
+		Assert.Null(Header.Summary);
 		Assert.Equal(Seed.SarahJoined, Header.DateJoined);
-		Assert.Equal(Seed.LatestPost, Header.LastActive);
 	}
 
 	/// <summary>
-	/// A visitor is not the owner and does not see the private bookmark count; written articles expose their directives;
-	/// accounts with the default join date fall back to their first revision.
+	/// A visitor sees the authored bio and no private lists.
+	/// Accounts with the default join date fall back to their first revision.
 	/// </summary>
+	/// <returns>Completion after verifying the profile data against SQLite.</returns>
 	[Fact]
 	public async Task HeaderForVisitorReadsDirectivesAndFallsBackJoinDate()
 	{
@@ -246,9 +90,8 @@ public sealed class ProfileTests : IDisposable
 
 		Assert.NotNull(Header);
 		Assert.False(Header.IsOwner);
-		Assert.Null(Header.BookmarkCount);
+		Assert.False(Header.HasPublicBookmarkLists);
 		Assert.True(Header.IsProfileArticleWritten);
-		Assert.Equal("Style, citation, repeat.", Header.Tagline);
 		Assert.Equal("Collector of 1990s fashion titles.", Header.Summary);
 		Assert.Equal(Seed.MagsFirstRevision, Header.DateJoined);
 		Assert.Null(await Service.GetHeaderAsync("nobody", new ClaimsPrincipal(new ClaimsIdentity()), 1, CancellationToken.None));
@@ -257,6 +100,7 @@ public sealed class ProfileTests : IDisposable
 	/// <summary>
 	/// Contributions are ordered by timestamp even when identifiers are not, mark creations, and page correctly.
 	/// </summary>
+	/// <returns>Completion after verifying the profile data against SQLite.</returns>
 	[Fact]
 	public async Task ContributionsOrderByTimestampAndPage()
 	{
@@ -279,10 +123,11 @@ public sealed class ProfileTests : IDisposable
 	}
 
 	/// <summary>
-	/// The overview's focus areas come from current revisions, and its feed merges edits with talk posts.
+	/// Only the three latest public edits and talk posts from this site appear in the overview.
 	/// </summary>
+	/// <returns>Completion after verifying the profile data against SQLite.</returns>
 	[Fact]
-	public async Task OverviewGroupsCurrentCategoriesAndMergesActivity()
+	public async Task OverviewMergesAndLimitsPublicActivity()
 	{
 		ProfileSeed Seed = await SeedAsync();
 		await using WikiWikiWorldDbContext Context = CreateContext(SiteId: 1);
@@ -291,15 +136,37 @@ public sealed class ProfileTests : IDisposable
 
 		ProfileOverview Overview = await Service.GetOverviewAsync(Header, CancellationToken.None);
 
-		Assert.Equal(["fashion-magazines", "photography"], Overview.FocusAreas.Select(f => f.CategorySlug));
-		Assert.Equal([2, 1], Overview.FocusAreas.Select(f => f.ArticleCount));
-		Assert.Equal("Fashion magazines", Overview.FocusAreas[0].Label);
-		Assert.Equal(2, Overview.CategoryCount);
+		Assert.Equal(3, Overview.RecentActivity.Count);
+		Assert.Equal(Seed.LatestPost, Overview.RecentActivity[0].Date);
+		Assert.Equal("/alpha", Overview.RecentActivity[2].Path);
 		Assert.Equal(ProfileActivityKind.Discussed, Overview.RecentActivity[0].Kind);
 		Assert.Equal("/beta/talk/sources", Overview.RecentActivity[0].Path);
+		Assert.Equal("Beta", Overview.RecentActivity[0].Title);
+		Assert.Equal("Sources", Overview.RecentActivity[0].Summary);
 		Assert.Equal("/beta", Overview.RecentActivity[1].Path);
 		Assert.Null(Overview.ProfileArticle);
-		Assert.Contains(Overview.Badges, b => b.Key == "byline" && b.IsEarned);
+	}
+
+	/// <summary>Private lists are undiscoverable. Even an empty public list makes the visitor link available.</summary>
+	/// <returns>Completion after checking the same anonymous viewer before and after publication.</returns>
+	[Fact]
+	public async Task PublicListsLinkTracksListVisibility()
+	{
+		await SeedAsync();
+		await using WikiWikiWorldDbContext Context = CreateContext(SiteId: 1);
+		ProfileService Service = CreateService(Context);
+		ClaimsPrincipal Visitor = new(new ClaimsIdentity());
+		ProfileHeader Before = (await Service.GetHeaderAsync("Sarah", Visitor, 1, default))!;
+		Assert.False(Before.IsViewerAuthenticated);
+		Assert.False(Before.HasPublicBookmarkLists);
+		Context.BookmarkLists.Add(new BookmarkList
+		{
+			SiteId = 1, Name = "Covers", IsPublic = true, CreatedByUserId = Before.UserId, DateCreated = DateTimeOffset.UtcNow
+		});
+		await Context.SaveChangesAsync();
+
+		ProfileHeader After = (await Service.GetHeaderAsync("Sarah", Visitor, 1, default))!;
+		Assert.True(After.HasPublicBookmarkLists);
 	}
 
 	/// <summary>

@@ -51,6 +51,7 @@ function CreateHarness() {
 		click() { this.dispatchEvent(new Event('click', { cancelable: true })); }
 	}
 	const Input = new Element('input');
+	Input.dataset = { suggestionsLabel: 'Suggested recipients' };
 	const List = new Element();
 	const Document = new Target();
 	Document.activeElement = Input;
@@ -90,6 +91,11 @@ function CreateHarness() {
 		}
 	};
 }
+
+Test('the recipient list uses the accessible label supplied by the compose page', () => {
+	const { List } = CreateHarness();
+	Assert.equal(List.getAttribute('aria-label'), 'Suggested recipients');
+});
 
 Test('clearing before the debounce prevents the old search from reopening suggestions', async () => {
 	const Harness = CreateHarness();

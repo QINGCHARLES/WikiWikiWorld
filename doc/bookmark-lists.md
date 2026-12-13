@@ -213,8 +213,8 @@ isolated so the running Windows development process could remain active.
   instead offers Clear list. Both require confirmation and have no UI undo. Articles and other lists
   remain untouched. Article saves, deletion, and undo use a transaction executed through the configured
   SQLite retry strategy, so a concurrent save cannot revive a deleted list.
-- Responses are no-store and vary by Datastar-Request. Public-list links appear in the profile tabs when
-  at least one public list exists; the visitor's tab count includes only publicly readable memberships.
+- Responses are no-store and vary by Datastar-Request. Visitors see **Public lists** on a profile only when
+  at least one public list exists. Owners open **Bookmarks** from the avatar menu.
 - Renaming and manual list ordering are not implemented.
 
 ## Database upgrade: visibility and recent-page index

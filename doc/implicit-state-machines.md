@@ -6,7 +6,7 @@ Reviewed 2026-11-05 against the current working tree, including uncommitted and 
 
 This inventory groups related machines into 45 workflow families. A family can contain independent dimensions: for example, an image editor's operation, pointer gesture, and cached export are separate machines. Names such as **Ready** below are descriptions inferred from the code, not existing enum members.
 
-Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema definitions, and project references under `src/`. Deployment scripts and API client scripts are outside this app-runtime inventory. Vendor internals, generated compiler async/iterator machines, and every ordinary form field's browser state are not enumerated. Pure classification, such as article type or computed profile badge tier, is not treated as a lifecycle. Some infrastructure machines delegate execution to the framework; two ingestion/deployment families are only partially implemented here.
+Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema definitions, and project references under `src/`. Deployment scripts and API client scripts are outside this app-runtime inventory. Vendor internals, generated compiler async/iterator machines, and every ordinary form field's browser state are not enumerated. Pure classification, such as article type, is not treated as a lifecycle. Some infrastructure machines delegate execution to the framework; two ingestion/deployment families are only partially implemented here.
 
 ## Domain and server workflows
 
@@ -92,8 +92,8 @@ Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema defin
 ### D12. Device theme preference
 
 - **State:** system/light/dark preference, plus the effective OS theme when system is selected. Preference lives in a browser cookie, not in account state.
-- **Transitions:** settings POST normalizes the value, writes the cookie, and redirects with confirmation; page filter reads the preference; system preference delegates effective color scheme to CSS/browser state.
-- **Owners:** [Theme.cshtml.cs](../src/WikiWikiWorld.Web/Pages/Settings/Theme.cshtml.cs), [ThemePageFilter.cs](../src/WikiWikiWorld.Web/Infrastructure/ThemePageFilter.cs), shared layout and color CSS.
+- **Transitions:** Only the signed-in profile owner can open Settings and submit a preference. Saving normalizes the value, writes the cookie and redirects with confirmation. The page filter reads the cookie. System follows the device appearance through CSS.
+- **Owners:** [Settings.cshtml.cs](../src/WikiWikiWorld.Web/Pages/Profile/Settings.cshtml.cs), [ThemePageFilter.cs](../src/WikiWikiWorld.Web/Infrastructure/ThemePageFilter.cs), shared layout and color CSS.
 
 ### D13. Publication submission and ingestion status — partially implemented
 
@@ -184,7 +184,7 @@ Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema defin
 
 - **State:** native `details.open`; account/Edit/Bookmark menus share the `site-menu` name so the browser coordinates exclusivity. Other disclosures have independent state.
 - **Transitions:** native summary activation opens/closes; Escape in [dropdown-menu.js](../src/WikiWikiWorld.Web/wwwroot/js/dropdown-menu.js) closes the open menu and restores trigger focus. CSS supplies outside-click coverage.
-- **Instances:** shared account menu, article Edit and Bookmark menus, home category expansion, language-change forms, talk reply forms and thread collapse, profile locked badges, and generated IssueCredits groups.
+- **Instances:** shared account menu, article Edit and Bookmark menus, home category expansion, language-change forms, talk reply forms and thread collapse, and generated IssueCredits groups.
 - **Owners:** the corresponding Razor templates, [IssueCredits.cs](../src/WikiWikiWorld.Web/MarkDigExtensions/IssueCredits.cs), [home.css](../src/WikiWikiWorld.Web/wwwroot/css/pages/home.css), and shared menu CSS. These already use browser-owned state; they do not need a parallel application enum.
 
 ### U11. Carousel position and active dot
@@ -198,12 +198,6 @@ Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema defin
 - **State:** ordinary external activation link → iframe inserted/loading → iframe loaded/focused. The replacement node is the state marker.
 - **Transitions:** validated unmodified activation replaces the link with the embed; load transfers focus. Modified clicks retain ordinary link behavior.
 - **Owner:** [article-view.js](../src/WikiWikiWorld.Web/wwwroot/js/article-view.js), with generated markup in [YouTube.cs](../src/WikiWikiWorld.Web/MarkDigExtensions/YouTube.cs).
-
-### U13. Profile sharing feedback
-
-- **State:** unsupported/hidden; native-share capability or copy-only capability; pending browser operation; copied/failed feedback; reset timer queued.
-- **Transitions:** share invokes the browser sheet or writes the clipboard; copy success/failure updates label and live region; a two-second timer restores the default. Repeated feedback resets the timer.
-- **Owner:** [profile.js](../src/WikiWikiWorld.Web/wwwroot/js/profile.js).
 
 ### U14. Header paper-texture enhancement
 

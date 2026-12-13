@@ -225,6 +225,7 @@ article .hatnote { background: var(--color-surface); }
 /* Profile settings, activity, messages and bookmark editors share paper cards. */
 .profile, .bookmark-note-dialog {
     --profile-ink: var(--color-foreground);
+    --profile-quiet: var(--color-muted);
     --profile-cream: var(--color-surface-alt);
     --color-white: var(--color-surface);
 }
@@ -233,7 +234,7 @@ article .hatnote { background: var(--color-surface); }
     background: var(--color-brand-lime-surface);
 }
 .profile-theme-options input { accent-color: var(--color-primary); }
-.profile-rank, [aria-current="page"] > .profile-tab-count, .profile-owner-note-link,
+.profile .profile-action-accent svg { color: var(--color-brand-ink); }
 :is(.message-row, .message-participants, .message-thread) .avatar > span {
     background: var(--color-surface-alt);
     color: var(--color-primary);

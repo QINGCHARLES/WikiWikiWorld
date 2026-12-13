@@ -1,6 +1,7 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.NewMessageModel
 @{
+	ViewData["WideContent"] = true;
 	ViewData["Title"] = Model.HasPresetRecipient ? L["Message to {0}", Model.RecipientDisplayName ?? string.Empty] : L["New conversation"];
 	string IconSpriteUrl = Url.Asset("icons.svg");
 	string CancelUrl = Model.HasPresetRecipient ? $"/@{Model.Recipient}/profile" : $"/@{User.Identity?.Name}/messages";

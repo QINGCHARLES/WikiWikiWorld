@@ -14,19 +14,14 @@ namespace WikiWikiWorld.Web.Services;
 /// encyclopedia work, so a new member starts from zero.
 /// </summary>
 /// <param name="Context">The database context for the current request.</param>
-/// <param name="UserManager">Resolves users, roles, and the signed-in viewer.</param>
-/// <param name="PipelineFactory">Supplies the article Markdown pipeline used to read the profile article's tagline directives.</param>
+/// <param name="UserManager">Resolves users and the signed-in viewer.</param>
+/// <param name="PipelineFactory">Supplies the article Markdown pipeline used to read the profile article's short description.</param>
 public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<User> UserManager, IMarkdownPipelineFactory PipelineFactory)
 {
 	/// <summary>
 	/// The number of entries in the overview's activity feed.
 	/// </summary>
-	private const int RecentActivityCount = 6;
-
-	/// <summary>
-	/// The number of focus-area categories listed on the overview.
-	/// </summary>
-	private const int FocusAreaCount = 8;
+	private const int RecentActivityCount = 3;
 
 	/// <summary>
 	/// Loads the shared header for a profile, including the viewer's relationship to it.
@@ -58,7 +53,6 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 		string ProfileArticleSlug = $"@{StoredUserName}";
 
 		ProfileStats Stats = await GetStatsAsync(TargetUser.Id, CancellationToken);
-		DateTimeOffset? LastActive = await GetLastActiveAsync(TargetUser.Id, CancellationToken);
 
 		// Accounts registered before the join date was recorded hold the default value; their first revision is the
 		// best available stand-in.
@@ -77,15 +71,6 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 			.FirstOrDefaultAsync(CancellationToken);
 		bool IsProfileArticleWritten = ProfileArticleText is not null
 			&& !string.Equals(ProfileArticleText.Trim(), ArticleRevisionService.GetDefaultUserArticleText(StoredUserName), StringComparison.Ordinal);
-		(string? Tagline, string? Summary) = ReadProfileDirectives(IsProfileArticleWritten ? ProfileArticleText : null);
-		IList<string> Roles = await UserManager.GetRolesAsync(TargetUser);
-		bool HasPublicBookmarkLists = await Context.BookmarkLists.AnyAsync(l => l.CreatedByUserId == TargetUser.Id && l.IsPublic, CancellationToken);
-		int? BookmarkCount = IsOwner || HasPublicBookmarkLists
-			? await Context.Bookmarks.CountAsync(b => b.CreatedByUserId == TargetUser.Id &&
-				Context.BookmarkLists.Any(l => l.Id == b.BookmarkListId && (IsOwner || l.IsPublic)) &&
-				Context.ArticleRevisions.Any(r => r.IsCurrent && r.CanonicalArticleId == b.CanonicalArticleId), CancellationToken)
-			: null;
-
 		return new ProfileHeader
 		{
 			UserId = TargetUser.Id,
@@ -94,24 +79,18 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 				? $"/sitefiles/{SiteId.ToString(CultureInfo.InvariantCulture)}/profilepics/{TargetUser.ProfilePicGuid.Value}.png"
 				: null,
 			DateJoined = DateJoined,
-			LastActive = LastActive,
 			IsOwner = IsOwner,
 			IsViewerAuthenticated = IsViewerAuthenticated,
 			HasProfileArticle = ProfileArticleText is not null,
 			IsProfileArticleWritten = IsProfileArticleWritten,
-			Tagline = Tagline,
-			Summary = Summary,
-			Roles = [.. Roles.Order(StringComparer.OrdinalIgnoreCase)],
+			Summary = IsProfileArticleWritten && ProfileArticleText is not null ? ReadSummary(ProfileArticleText) : null,
 			Stats = Stats,
-			BookmarkCount = BookmarkCount,
-			HasPublicBookmarkLists = HasPublicBookmarkLists,
-			VolumeNumber = DateJoined is { } Joined ? GetWholeYearsBetween(Joined, DateTimeOffset.UtcNow) + 1 : 1,
-			Rank = ProfileBadgeCatalog.GetRank(Stats.EditCount)
+			HasPublicBookmarkLists = await Context.BookmarkLists.AnyAsync(l => l.CreatedByUserId == TargetUser.Id && l.IsPublic, CancellationToken)
 		};
 	}
 
 	/// <summary>
-	/// Loads the overview tab: the activity calendar, focus areas, recent activity, badges, and the profile article.
+	/// Loads the latest public activity and the profile article, excluding the automatic registration placeholder.
 	/// </summary>
 	/// <param name="Header">The header already loaded for this request.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
@@ -120,8 +99,6 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	{
 		ArgumentNullException.ThrowIfNull(Header);
 
-		ProfileActivityCalendar Calendar = await GetCalendarAsync(Header.UserId, CancellationToken);
-		IReadOnlyList<ProfileFocusArea> AllFocusAreas = await GetFocusAreasAsync(Header.UserId, CancellationToken);
 		IReadOnlyList<ProfileActivityItem> RecentActivity = await GetRecentActivityAsync(Header.UserId, CancellationToken);
 
 		string ProfileArticleSlug = $"@{Header.UserName}";
@@ -133,39 +110,11 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 				.FirstOrDefaultAsync(CancellationToken)
 			: null;
 
-		int MembershipDays = Header.DateJoined is { } Joined
-			? (int)Math.Max(0, (DateTimeOffset.UtcNow - Joined).TotalDays)
-			: 0;
-
 		return new ProfileOverview
 		{
-			Calendar = Calendar,
-			FocusAreas = [.. AllFocusAreas.Take(FocusAreaCount)],
-			CategoryCount = AllFocusAreas.Count,
 			RecentActivity = RecentActivity,
-			Badges = ProfileBadgeCatalog.Evaluate(Header.Stats, MembershipDays, Calendar.LongestStreakDays, AllFocusAreas.Count),
 			ProfileArticle = ProfileArticle
 		};
-	}
-
-	/// <summary>
-	/// Loads the last year of the user's edits as a calendar.
-	/// </summary>
-	/// <param name="UserId">The profile owner.</param>
-	/// <param name="CancellationToken">A cancellation token.</param>
-	/// <returns>The calendar ending today (UTC).</returns>
-	public async Task<ProfileActivityCalendar> GetCalendarAsync(Guid UserId, CancellationToken CancellationToken)
-	{
-		DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
-		DateTimeOffset WindowStart = new(ProfileActivityCalendar.GetFirstDay(Today).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-
-		// Timestamps are stored as normalized UTC text, so this comparison is a lexicographic range scan.
-		List<DateTimeOffset> Timestamps = await GetContributionRevisions(UserId)
-			.Where(r => r.DateCreated >= WindowStart)
-			.Select(r => r.DateCreated)
-			.ToListAsync(CancellationToken);
-
-		return ProfileActivityCalendar.Build(Timestamps, Today);
 	}
 
 	/// <summary>
@@ -222,7 +171,7 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	}
 
 	/// <summary>
-	/// Counts the user's revisions, edited articles, started articles, and talk posts.
+	/// Counts the user's revisions, edited articles and started articles.
 	/// </summary>
 	/// <param name="UserId">The profile owner.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
@@ -244,18 +193,11 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 			.Distinct()
 			.CountAsync(CancellationToken);
 
-		// Posts carry no site of their own; joining the subject applies its site filter.
-		int TalkPostCount = await Context.ArticleTalkSubjectPosts
-			.Where(p => p.CreatedByUserId == UserId)
-			.Join(Context.ArticleTalkSubjects, p => p.ArticleTalkSubjectId, s => s.Id, (p, s) => p.Id)
-			.CountAsync(CancellationToken);
-
 		return new ProfileStats
 		{
 			EditCount = EditCount,
 			ArticlesEditedCount = ArticlesEditedCount,
-			ArticlesStartedCount = ArticlesStartedCount,
-			TalkPostCount = TalkPostCount
+			ArticlesStartedCount = ArticlesStartedCount
 		};
 	}
 
@@ -297,59 +239,6 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	}
 
 	/// <summary>
-	/// Finds the most recent revision or talk post time. Timestamps are normalized UTC text, so ordering them as
-	/// strings is chronological; identifiers are not guaranteed to follow time for imported or backfilled rows.
-	/// </summary>
-	/// <param name="UserId">The profile owner.</param>
-	/// <param name="CancellationToken">A cancellation token.</param>
-	/// <returns>The latest activity time, or <see langword="null"/> when the user has none.</returns>
-	private async Task<DateTimeOffset?> GetLastActiveAsync(Guid UserId, CancellationToken CancellationToken)
-	{
-		DateTimeOffset? LastEdit = await Context.ArticleRevisions
-			.Where(r => r.CreatedByUserId == UserId)
-			.OrderByDescending(r => r.DateCreated)
-			.Select(r => (DateTimeOffset?)r.DateCreated)
-			.FirstOrDefaultAsync(CancellationToken);
-
-		DateTimeOffset? LastPost = await Context.ArticleTalkSubjectPosts
-			.Where(p => p.CreatedByUserId == UserId)
-			.Join(Context.ArticleTalkSubjects, p => p.ArticleTalkSubjectId, s => s.Id, (p, s) => p)
-			.OrderByDescending(p => p.DateCreated)
-			.Select(p => (DateTimeOffset?)p.DateCreated)
-			.FirstOrDefaultAsync(CancellationToken);
-
-		return (LastEdit, LastPost) switch
-		{
-			({ } Edit, { } Post) => Edit > Post ? Edit : Post,
-			({ } Edit, null) => Edit,
-			(null, { } Post) => Post,
-			_ => null
-		};
-	}
-
-	/// <summary>
-	/// Groups the categories of the current revisions of every article the user has edited, busiest first.
-	/// </summary>
-	/// <param name="UserId">The profile owner.</param>
-	/// <param name="CancellationToken">A cancellation token.</param>
-	/// <returns>Every category with its article count, ordered by count and then slug.</returns>
-	private async Task<IReadOnlyList<ProfileFocusArea>> GetFocusAreasAsync(Guid UserId, CancellationToken CancellationToken)
-	{
-		IQueryable<Guid> EditedArticleIds = GetContributionRevisions(UserId).Select(r => r.CanonicalArticleId);
-
-		var Groups = await Context.ArticleRevisions
-			.Where(r => r.IsCurrent && r.Type != ArticleType.User && EditedArticleIds.Contains(r.CanonicalArticleId))
-			.SelectMany(r => r.CategoryMemberships)
-			.GroupBy(m => m.CategorySlug)
-			.Select(g => new { Slug = g.Key, Count = g.Count() })
-			.OrderByDescending(g => g.Count)
-			.ThenBy(g => g.Slug)
-			.ToListAsync(CancellationToken);
-
-		return [.. Groups.Select(g => new ProfileFocusArea(g.Slug, ToCategoryLabel(g.Slug), g.Count))];
-	}
-
-	/// <summary>
 	/// Merges the newest revisions and talk posts into one feed.
 	/// </summary>
 	/// <param name="UserId">The profile owner.</param>
@@ -371,9 +260,9 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 
 		IEnumerable<ProfileActivityItem> PostItems = Posts.Select(p => new ProfileActivityItem(
 			ProfileActivityKind.Discussed,
-			p.Subject,
-			ArticleUrlHelper.BuildRelativePath(p.UrlSlug, p.Type, $"talk/{p.SubjectSlug}"),
 			p.Title,
+			ArticleUrlHelper.BuildRelativePath(p.UrlSlug, p.Type, $"talk/{p.SubjectSlug}"),
+			p.Subject,
 			p.Type,
 			p.DateCreated));
 
@@ -381,56 +270,14 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	}
 
 	/// <summary>
-	/// Reads the <c>{{Subtitle}}</c> and <c>{{ShortDescription}}</c> directives from the profile article, so the header
-	/// can show the owner's own tagline and summary on every tab. Parsing without enrichment or rendering is cheap.
+	/// Reads the optional one-line bio using the same Markdown syntax as the contributor's article.
 	/// </summary>
-	/// <param name="Text">The profile article Markdown, or <see langword="null"/> when there is no article.</param>
-	/// <returns>The first subtitle and short description, each <see langword="null"/> when absent or blank.</returns>
-	private (string? Tagline, string? Summary) ReadProfileDirectives(string? Text)
+	/// <param name="Text">The authored profile Markdown.</param>
+	/// <returns>The first short description, or null when absent or blank.</returns>
+	private string? ReadSummary(string Text)
 	{
-		if (string.IsNullOrWhiteSpace(Text))
-		{
-			return (null, null);
-		}
-
 		MarkdownDocument Document = Markdown.Parse(Text, PipelineFactory.GetPipeline());
-		string? Tagline = Document.Descendants<SubtitleBlock>().FirstOrDefault()?.Content;
 		string? Summary = Document.Descendants<ShortDescriptionBlock>().FirstOrDefault()?.Content;
-		return (string.IsNullOrWhiteSpace(Tagline) ? null : Tagline.Trim(), string.IsNullOrWhiteSpace(Summary) ? null : Summary.Trim());
-	}
-
-	/// <summary>
-	/// Turns a category slug into a readable label: hyphens become spaces and the first letter is capitalized.
-	/// </summary>
-	/// <param name="Slug">The stored category slug.</param>
-	/// <returns>The label, or the slug unchanged when it is empty.</returns>
-	public static string ToCategoryLabel(string Slug)
-	{
-		if (string.IsNullOrWhiteSpace(Slug))
-		{
-			return Slug;
-		}
-
-		string Spaced = Slug.Replace('-', ' ');
-		return string.Concat(Spaced[..1].ToUpper(CultureInfo.InvariantCulture), Spaced[1..]);
-	}
-
-	/// <summary>
-	/// Counts complete years between two instants, as an age would be counted.
-	/// </summary>
-	/// <param name="Start">The earlier instant.</param>
-	/// <param name="End">The later instant.</param>
-	/// <returns>The number of anniversaries of <paramref name="Start"/> reached by <paramref name="End"/>, never negative.</returns>
-	public static int GetWholeYearsBetween(DateTimeOffset Start, DateTimeOffset End)
-	{
-		DateTime StartUtc = Start.UtcDateTime;
-		DateTime EndUtc = End.UtcDateTime;
-		int Years = EndUtc.Year - StartUtc.Year;
-		if (EndUtc.Month < StartUtc.Month || (EndUtc.Month == StartUtc.Month && EndUtc.Day < StartUtc.Day))
-		{
-			Years--;
-		}
-
-		return Math.Max(0, Years);
+		return string.IsNullOrWhiteSpace(Summary) ? null : Summary.Trim();
 	}
 }
