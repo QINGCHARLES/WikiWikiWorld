@@ -38,6 +38,11 @@ Phases 0 to 2 are the legal exposure; 3 to 5 are product features. Phase 1's qui
 
 ## Phase 0: register a DMCA designated agent (owner action)
 
+**Status (2026-12-04): registered.** Service provider "Magazedia", designation **DMCA-1088518**, Active, expires
+2029-12-04 (recorded in [PROJECT.md](../PROJECT.md#copyright-agent-dmca)). Phase 1's DMCA page still needs the filed
+details from the owner: legal name, street address, agent name or role, agent address, phone, email, and the
+alternate names listed. Step 7, the repeat-infringer policy (D4), is still open.
+
 ### Why it matters
 
 Under 17 U.S.C. § 512, a site that hosts material uploaded by users (§ 512(c)), or links to it (§ 512(d), the

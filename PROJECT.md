@@ -36,6 +36,17 @@
 
 - **Download URL notes:** Repaired the stale `DownloadUrls_old` foreign key in development and production on 2026-11-07 at 18:03 UTC. `Create.sql` and the historical copyright/status migration now reference `DownloadUrls` correctly. All 26 tables retained every row and their identity history; integrity, foreign-key and fresh-schema parity checks passed. See [repair scripts, backups, verification and recovery](doc/download-url-notes.md). No application release or restart was required.
 
+## Copyright agent (DMCA)
+
+- **Registered 2026-12-04** in the [DMCA Designated Agent Directory](https://dmca.copyright.gov/): service provider
+  "Magazedia", designation **DMCA-1088518**, status Active.
+- **Expires 2029-12-04**, three years after registration. Any amendment or resubmission ($6) starts a new three-year
+  term. That includes adding a site or culture domain, or changing the agent, address, phone or email. Record the new
+  expiry here each time. The directory emails reminders 90, 60, 30 and 7 days before expiry. Keep a second reminder
+  that doesn't depend on the agent inbox.
+- The DMCA page must show the agent details exactly as filed. Process, open decisions and phases are in the
+  [copyright agent, takedown, Report and Watch plan](doc/reports-watchlist-takedown-plan.md).
+
 ## Roles and trusted link domains
 
 - The account menu opens **Admin** at `/Admin`. The workspace uses the regular site header and footer and opts into the shared full-width content layout. Its sidebar becomes an **Admin sections** disclosure on narrow screens. The workspace links to Users, Trusted domains, Downloads, Upload queue, Domain Redirects, and File migration for the permitted operator. Disabling an account revokes its browser sessions and API tokens. Re-enabling allows new sign-ins. Apply [the account status schema update](doc/roles-and-trusted-domains.md#account-administration) before running this build on an existing database.
