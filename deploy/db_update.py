@@ -29,7 +29,12 @@ def Apply(Database: Path, SqlFile: Path, VerifyFile: Path, PrecheckFile: Path | 
     Sql = SqlFile.read_text(encoding="utf-8-sig")
     Verify = VerifyFile.read_text(encoding="utf-8-sig")
     Precheck = PrecheckFile.read_text(encoding="utf-8-sig") if PrecheckFile else None
-    with closing(sqlite3.connect(Database.as_uri() + "?mode=rw", uri=True,
+    Uri = Database.as_uri()
+    if Database.drive.startswith("\\\\"):
+        # Path.resolve expands Windows mapped drives to UNC. SQLite needs an empty
+        # URI authority, with both leading slashes of //server/share in the path.
+        Uri = "file://" + Uri.removeprefix("file:")
+    with closing(sqlite3.connect(Uri + "?mode=rw", uri=True,
                                  isolation_level=None, timeout=30)) as Connection:
         Connection.execute("PRAGMA foreign_keys=ON")
         Connection.execute("PRAGMA synchronous=FULL")
