@@ -1,6 +1,7 @@
 /* Home - masthead (site wordmark and subtitle) */
 
 .home-masthead {
+    --color-text-muted: var(--color-muted-soft);
     margin-block: var(--space-s-m) var(--space-l-xl);
 
     & h1 {
