@@ -1,6 +1,6 @@
 # Notifications for Magazedia
 
-12 December 2026 · Phase 1 implemented in development. Production rollout pending.
+12 December 2026 · Phase 1 is live. See [production verification and rollback](release-notifications-2026-12-12.md).
 
 Give contributors a private inbox at `/@{Username}/notifications`. Start with replies to real discussions. A reader should be able to see who replied, read enough to recognize the conversation, jump to the exact post, and quiet a busy thread in a few seconds.
 
