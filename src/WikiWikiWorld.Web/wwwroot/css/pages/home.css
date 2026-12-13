@@ -329,8 +329,7 @@
 }
 
 /* "Show more": the last grid cell, spanning every column. Datastar replaces it with the next batch.
-   The button itself is the shared .show-more design (components/buttons.css); only the busy state,
-   while the next batch loads, is specific to the home page. */
+   The button itself uses the shared .show-more design (components/buttons.css). */
 #home-more {
     grid-column: 1 / -1;
     display: flex;
@@ -343,6 +342,28 @@
 
         & svg {
             animation: home-more-bounce 0.8s ease-in-out infinite alternate;
+        }
+    }
+}
+
+/* Match the issue grid's half-row preview. Give the covers their full height and focus ring when tabbing into
+   the preview, then return to the fade after focus moves past it. The control stays outside the mask. */
+@media screen {
+    .home-cover-grid:has(> [data-row-preview]):not(:has(> [data-row-preview]:focus-visible)) {
+        & > [data-row-preview] {
+            margin-block-end: calc(-50% / var(--mat-ratio));
+            clip-path: inset(0 0 50%);
+            mask-image: linear-gradient(to bottom, black, transparent 50%);
+        }
+
+        & > #home-more {
+            position: relative;
+            z-index: 1;
+            margin-block-start: calc(-1 * var(--cover-grid-gap) - 0.5rem);
+            padding-block-start: 0;
+            pointer-events: none;
+
+            & > a { pointer-events: auto; }
         }
     }
 }
