@@ -4,7 +4,7 @@ namespace WikiWikiWorld.Web.Pages.Profile;
 
 /// <summary>Owner-only inbox and delivery controls for the current site and language.</summary>
 /// <param name="Profiles">Resolves the named account and verifies the signed-in owner.</param>
-/// <param name="Notifications">Queries visible replies and manages scoped receipts.</param>
+/// <param name="Notifications">Queries visible replies and mentions and manages scoped receipts.</param>
 /// <param name="Sites">Resolves host scope before handlers run.</param>
 [Authorize]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -20,6 +20,10 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 	/// <summary>Limits the page to items still awaiting acknowledgement.</summary>
 	[BindProperty(SupportsGet = true)]
 	public bool Unread { get; set; }
+
+	/// <summary>Limits the inbox to direct mentions in Talk posts.</summary>
+	[BindProperty(SupportsGet = true)]
+	public bool Mentions { get; set; }
 
 	/// <summary>Opens delivery preferences instead of loading the inbox.</summary>
 	[BindProperty(SupportsGet = true)]
@@ -39,6 +43,9 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 	/// <summary>Current reply delivery preference when settings are open.</summary>
 	public bool RepliesEnabled { get; private set; }
 
+	/// <summary>Current mention delivery preference when settings are open.</summary>
+	public bool MentionsEnabled { get; private set; }
+
 	/// <summary>Topics the owner can unmute even after hiding the original receipt.</summary>
 	public IReadOnlyDictionary<int, string> MutedTopics { get; private set; } = new Dictionary<int, string>();
 
@@ -54,7 +61,7 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 	/// <summary>Preserves the selected view on form submission and redirect.</summary>
 	public string CurrentPath => Settings ? $"{InboxPath}?settings=true" : PagePath(Before, Through);
 
-	/// <summary>Builds local links for older activity and redirects without accepting an arbitrary return URL.</summary>
+	/// <summary>Keeps the active filter and paging snapshot in local links and form redirects.</summary>
 	/// <param name="Cursor">Exclusive upper ID, omitted on the newest page.</param>
 	/// <param name="Cutoff">Snapshot carried onto older pages.</param>
 	/// <returns>Inbox URL with lowercase parameter names.</returns>
@@ -64,6 +71,10 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 		if (Unread)
 		{
 			Query.Add("unread=true");
+		}
+		if (Mentions)
+		{
+			Query.Add("mentions=true");
 		}
 		if (Cursor.HasValue && Cutoff.HasValue)
 		{
@@ -79,7 +90,7 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 	{
 		AllowSearchEngineIndexingOfPage = false;
 		Response.Headers.Vary = "Datastar-Request";
-		if (!ModelState.IsValid || Before is <= 0 || Through is <= 0 || Before.HasValue != Through.HasValue)
+		if (!ModelState.IsValid || (Unread && Mentions) || Before is <= 0 || Through is <= 0 || Before.HasValue != Through.HasValue)
 			return BadRequest();
 		if (RouteData.Values["Username"] is not string Username)
 			return NotFound();
@@ -94,19 +105,20 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 		return null;
 	}
 
-	/// <summary>Loads the requested view after authorization, leaving unread state untouched.</summary>
+	/// <summary>Loads delivery preferences or filtered receipts without changing read state.</summary>
 	/// <param name="CancellationToken">Cancels database queries.</param>
 	/// <returns>Completion after loading only the active view.</returns>
 	private async Task LoadAsync(CancellationToken CancellationToken)
 	{
 		if (Settings)
 		{
-			RepliesEnabled = await Notifications.RepliesEnabledAsync(Owner, CancellationToken);
+			RepliesEnabled = await Notifications.IsEnabledAsync(Owner, NotificationService.Reply, CancellationToken);
+			MentionsEnabled = await Notifications.IsEnabledAsync(Owner, NotificationService.Mention, CancellationToken);
 			MutedTopics = await Notifications.MutedTopicsAsync(Owner, CancellationToken);
 		}
 		else
 		{
-			Inbox = await Notifications.LoadAsync(Owner, Unread, Before, Through, CancellationToken);
+			Inbox = await Notifications.LoadAsync(Owner, Unread, Mentions, Before, Through, CancellationToken);
 		}
 	}
 
@@ -124,7 +136,7 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 		return Page();
 	}
 
-	/// <summary>Processes explicit desired states, with a normal redirect for navigation and a fragment for enhanced forms.</summary>
+	/// <summary>Updates inbox items or independent reply and mention preferences, refreshing the active view.</summary>
 	/// <param name="Operation">Action selected by the submitted button.</param>
 	/// <param name="Id">Receipt, topic or bulk cutoff for the chosen operation.</param>
 	/// <param name="CancellationToken">Cancels the operation and any subsequent refresh.</param>
@@ -169,7 +181,10 @@ public sealed class NotificationsModel(ProfileService Profiles, NotificationServ
 				break;
 			case "enable":
 			case "disable":
-				await Notifications.SetRepliesAsync(Owner, Operation == "enable", CancellationToken);
+			case "enablementions":
+			case "disablementions":
+				string Kind = Operation is "enablementions" or "disablementions" ? NotificationService.Mention : NotificationService.Reply;
+				await Notifications.SetEnabledAsync(Owner, Kind, Operation is "enable" or "enablementions", CancellationToken);
 				NotificationNotice = SharedResource.Text("Notification settings saved.");
 				break;
 			default:

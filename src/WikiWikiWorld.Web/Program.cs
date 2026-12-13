@@ -224,6 +224,7 @@ Builder.Services.AddScoped<BookmarkService>();
 Builder.Services.AddScoped<ProfileService>();
 Builder.Services.AddScoped<PrivateMessagingService>();
 Builder.Services.AddScoped<NotificationService>();
+Builder.Services.AddScoped<TalkMentions>();
 Builder.Services.AddScoped<FirehoseService>();
 Builder.Services.AddScoped<ArticleSearchService>();
 Builder.Services.AddScoped<ArticleRenderer>();

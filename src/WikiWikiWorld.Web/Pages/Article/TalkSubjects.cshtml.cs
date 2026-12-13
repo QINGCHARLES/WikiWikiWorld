@@ -13,10 +13,14 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="UserManager">The user manager.</param>
+/// <param name="Mentions">Resolves public usernames for suggestions and preview links.</param>
+/// <param name="Notifications">Saves the topic and opening-post mentions together.</param>
 public sealed class TalkSubjectsModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
-	UserManager<User> UserManager) : BasePageModel(SiteResolverService)
+	UserManager<User> UserManager,
+	TalkMentions Mentions,
+	NotificationService Notifications) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
 	/// Gets or sets the article slug captured from the URL rewrite.
@@ -75,11 +79,24 @@ public sealed class TalkSubjectsModel(
 		return Page();
 	}
 
-	/// <summary>Previews a signed-in contributor’s topic or reply without saving a post.</summary>
+	/// <summary>Suggests public handles for the signed-in topic and reply editors.</summary>
+	/// <param name="Prefix">Text after the current at sign.</param>
+	/// <param name="CancellationToken">Cancels obsolete lookups while the writer types.</param>
+	/// <returns>Only public usernames, or an authentication error.</returns>
+	public async Task<IActionResult> OnGetMentionsAsync(string? Prefix, CancellationToken CancellationToken)
+	{
+		Response.Headers.CacheControl = "private, no-store";
+		if (User.Identity?.IsAuthenticated != true || !Guid.TryParse(UserManager.GetUserId(User), out Guid AuthorId))
+			return Unauthorized();
+
+		return new JsonResult(await Mentions.SuggestAsync(Prefix ?? string.Empty, AuthorId, CancellationToken));
+	}
+
+	/// <summary>Previews a signed-in contributor’s topic or reply without saving a post or alerting anyone.</summary>
 	/// <param name="Message">Unpublished message in the discussion Markdown dialect.</param>
-	/// <param name="Markdown">The renderer used for posted messages.</param>
+	/// <param name="CancellationToken">Cancels the profile link lookup.</param>
 	/// <returns>Sanitized HTML in JSON, or an error for anonymous, empty or oversized requests.</returns>
-	public IActionResult OnPostPreview([FromForm] string? Message, [FromServices] IMarkdownPipelineFactory Markdown)
+	public async Task<IActionResult> OnPostPreviewAsync([FromForm] string? Message, CancellationToken CancellationToken)
 	{
 		if (User.Identity?.IsAuthenticated != true)
 			return Unauthorized();
@@ -87,11 +104,11 @@ public sealed class TalkSubjectsModel(
 		if (string.IsNullOrWhiteSpace(Message) || Message.Length > 10_000)
 			return BadRequest();
 
-		return new JsonResult(Markdown.RenderUserContentMarkdown(Message.Trim()));
+		return new JsonResult((await Mentions.RenderAsync([Message.Trim()], CancellationToken))[0]);
 	}
 
 	/// <summary>
-	/// Handles the POST request for creating a new discussion subject (with an initial root post).
+	/// Creates the topic and opening post with any eligible mention notifications.
 	/// </summary>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>A redirect to the new subject thread, the same page with validation errors, or a challenge.</returns>
@@ -140,8 +157,7 @@ public sealed class TalkSubjectsModel(
 			CreatedByUserId = CurrentUser.Id,
 			DateCreated = Now,
 		});
-		Context.ArticleTalkSubjects.Add(NewSubject);
-		await Context.SaveChangesAsync(CancellationToken);
+		await Notifications.SaveTopicAsync(NewSubject, Article.Culture, CancellationToken);
 
 		return Redirect(ArticleUrlHelper.BuildRelativePath(Article!, $"talk/{SubjectSlug}"));
 	}
