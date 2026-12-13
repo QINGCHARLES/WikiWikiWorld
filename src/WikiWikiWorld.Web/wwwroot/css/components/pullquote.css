@@ -50,6 +50,17 @@ blockquote.pullquote p {
     overflow-wrap: break-word;
 }
 
+/* Hang the quote marks so centring uses only the words. Each mark is a zero-width box that its glyph overflows:
+   rightward for the closing mark, and leftward for the opening one, which uses right-to-left direction to do it. */
+blockquote.pullquote p > :is(.quote-open, .quote-close) {
+    display: inline-block;
+    inline-size: 0;
+}
+
+blockquote.pullquote p > .quote-open {
+    direction: rtl;
+}
+
 blockquote.pullquote p :is(strong, b) {
     font-family: var(--font-family-wide-grotesque);
     font-stretch: 125%;

@@ -146,12 +146,14 @@ public sealed class PullQuoteInlineRenderer : HtmlObjectRenderer<PullQuoteInline
 	}
 
 	/// <summary>Writes the quotation and groups its original reference links on the attribution line.</summary>
+	/// <remarks>Each curly quote mark gets its own element so the stylesheet can hang it outside the text. The centred
+	/// first and last lines then line up on their words instead of being pushed sideways by the marks.</remarks>
 	/// <param name="Renderer">The article HTML renderer.</param>
 	/// <param name="Quote">The quoted words and optional attribution.</param>
 	/// <param name="Citations">Citation occurrences already numbered in source order.</param>
 	internal static void WriteContents(HtmlRenderer Renderer, PullQuoteInline Quote, IReadOnlyList<CitationInline> Citations)
 	{
-		Renderer.Write($"<p>\u201c{InlineEmphasis.ToHtml(Quote.QuoteText)}\u201d</p>");
+		Renderer.Write($"<p><span class=\"quote-open\">\u201c</span>{InlineEmphasis.ToHtml(Quote.QuoteText)}<span class=\"quote-close\">\u201d</span></p>");
 		if (string.IsNullOrWhiteSpace(Quote.Attribution) && Citations.Count == 0) return;
 
 		Renderer.Write("<cite>");
