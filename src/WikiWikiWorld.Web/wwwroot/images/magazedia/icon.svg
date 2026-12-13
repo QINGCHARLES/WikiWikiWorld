@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Magazedia · Lime cover</title>
+  <rect width="16" height="16" rx="3" fill="#bef34b"/>
+  <path fill="#101218" d="M2 3l3 1.5 2.5 3L11 1.75 14 3.25V13l-3-1.5V7.75l-2.2 3.6L5 9.45v5.05L2 13Z"/>
+  <path fill="#bef34b" d="M3 3.5l1 .5v10l-1-.5ZM8.1 8.36l3.9-6.11 1 .5-4.25 6.66Z"/>
+</svg>

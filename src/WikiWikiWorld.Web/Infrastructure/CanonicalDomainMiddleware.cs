@@ -11,8 +11,7 @@ namespace WikiWikiWorld.Web.Infrastructure;
 /// Canonicalizes the request host before routing: strips "www.", applies configured host
 /// mappings (for example, magazedia.wiki to magazedia.com), redirects unknown hosts to a
 /// configured target, answers remaining hosts that match no configured site with a standalone
-/// 404 page, and rewrites the root path to the culture selector page for sites
-/// whose root domain only serves culture selection.
+/// 404 page, and rewrites the culture selector and Magazedia favicon paths before routing.
 /// </summary>
 public sealed class CanonicalDomainMiddleware
 {
@@ -42,7 +41,7 @@ public sealed class CanonicalDomainMiddleware
 	}
 
 	/// <summary>
-	/// Processes the request, issuing a canonical-host redirect or culture-selector rewrite when required.
+	/// Redirects noncanonical hosts and selects the site's culture selector or root favicon when applicable.
 	/// </summary>
 	/// <remarks>
 	/// Redirect source hosts (www hosts, mapped domains, article redirect domains, unknown hosts) are not
@@ -108,7 +107,8 @@ public sealed class CanonicalDomainMiddleware
 
 		// 5. Hosts that survive the redirects but match no configured site (for example bogus.localhost in
 		// development) get a self-contained page; continuing would throw when the site-scoped DbContext is built.
-		if (!MatchesConfiguredSite(Host))
+		SiteInfo? CurrentSite = FindConfiguredSite(Host);
+		if (CurrentSite is null)
 		{
 			await WriteUnknownHostPageAsync(Context, Host);
 			return;
@@ -119,6 +119,11 @@ public sealed class CanonicalDomainMiddleware
 			IsCultureSelectorRootDomain(Host))
 		{
 			Context.Request.Path = "/CultureSelect";
+		}
+		else if (Context.Request.Path == "/favicon.ico" && CurrentSite.SiteId == MagazediaIdentity.SiteId)
+		{
+			// Clients that skip the HTML icon links still get the site's ICO from the static asset endpoint.
+			Context.Request.Path = "/images/magazedia/favicon.ico";
 		}
 
 		await Next(Context);
@@ -177,18 +182,17 @@ public sealed class CanonicalDomainMiddleware
 	}
 
 	/// <summary>
-	/// Determines whether the host equals, or is a subdomain of, any configured site domain: the same rule
+	/// Finds the first site whose domain matches the host or a parent of it, using the same rule
 	/// <see cref="Services.SiteResolverService"/> uses to find the base domain, so a match here means site
 	/// resolution will not fail for want of a domain.
 	/// </summary>
 	/// <param name="Host">The request host, without port.</param>
-	/// <returns><see langword="true"/> when a configured site serves the host.</returns>
-	private bool MatchesConfiguredSite(string Host)
+	/// <returns>The configured site, or <see langword="null"/> for an unmatched host.</returns>
+	private SiteInfo? FindConfiguredSite(string Host)
 	{
-		return SiteConfiguration.Sites
-			.SelectMany(Site => Site.Domains)
-			.Any(Domain => Host.Equals(Domain, StringComparison.OrdinalIgnoreCase) ||
-				Host.EndsWith($".{Domain}", StringComparison.OrdinalIgnoreCase));
+		return SiteConfiguration.Sites.FirstOrDefault(Site => Site.Domains.Any(Domain =>
+			Host.Equals(Domain, StringComparison.OrdinalIgnoreCase) ||
+			Host.EndsWith($".{Domain}", StringComparison.OrdinalIgnoreCase)));
 	}
 
 	/// <summary>
