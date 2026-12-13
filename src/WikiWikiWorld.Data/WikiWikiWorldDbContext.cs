@@ -119,6 +119,15 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	/// </summary>
 	public DbSet<ArticleTalkSubjectPost> ArticleTalkSubjectPosts { get; set; } = null!;
 
+	/// <summary>Private activity receipts for the current edition.</summary>
+	public DbSet<Notification> Notifications => Set<Notification>();
+
+	/// <summary>Per-recipient delivery overrides in the current edition.</summary>
+	public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
+	/// <summary>Topics excluded from future delivery in this edition.</summary>
+	public DbSet<MutedTalkSubject> MutedTalkSubjects => Set<MutedTalkSubject>();
+
 	/// <summary>Gets private conversations; callers must additionally enforce participant membership.</summary>
 	public DbSet<PrivateConversation> PrivateConversations { get; set; } = null!;
 
@@ -213,6 +222,8 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
 			b.HasQueryFilter(CultureFilter, e => _allowCrossSiteAndCultureQueries || e.Culture == _currentCulture);
 			b.HasIndex(e => new { e.SiteId, e.Culture, e.UrlSlug, e.DateCreated });
+			b.HasIndex(e => new { e.CanonicalArticleId, e.SiteId, e.Culture }, "IX_ArticleRevisions_CurrentByCanonicalId")
+				.HasFilter("IsCurrent AND DateDeleted IS NULL");
 			b.HasIndex(e => new { e.CanonicalArticleId, e.CreatedByUserId, e.DateCreated }, "IX_ArticleRevisions_ArticleContributors")
 				.HasFilter("DateDeleted IS NULL");
 			b.HasIndex(e => new { e.SiteId, e.Culture, e.UrlSlug, e.IsCurrent }).HasFilter("IsCurrent = 1 AND DateDeleted IS NULL");
@@ -304,6 +315,36 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasKey(e => e.Id);
 			b.HasQueryFilter(SoftDeleteFilter, e => e.DateDeleted == null);
 			b.HasIndex(e => new { e.ArticleTalkSubjectId, e.ParentTalkSubjectPostId });
+		});
+
+		Builder.Entity<Notification>(b =>
+		{
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.RecipientUserId).OnDelete(DeleteBehavior.Cascade);
+			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
+			b.HasQueryFilter(CultureFilter, e => _allowCrossSiteAndCultureQueries || e.Culture == _currentCulture);
+			b.HasOne(e => e.Post).WithMany().HasForeignKey(e => e.PostId).OnDelete(DeleteBehavior.Cascade);
+			b.HasIndex(e => new { e.PostId, e.RecipientUserId }).IsUnique().HasDatabaseName("UX_Notifications_Post_Recipient");
+			b.HasIndex(e => new { e.RecipientUserId, e.SiteId, e.Culture, e.Id }, "IX_Notifications_Inbox")
+				.IsDescending(false, false, false, true).HasFilter("DateHidden IS NULL");
+			b.HasIndex(e => new { e.RecipientUserId, e.SiteId, e.Culture, e.Id }, "IX_Notifications_Unread")
+				.IsDescending(false, false, false, true).HasFilter("DateHidden IS NULL AND DateRead IS NULL");
+		});
+
+		Builder.Entity<NotificationPreference>(b =>
+		{
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.RecipientUserId).OnDelete(DeleteBehavior.Cascade);
+			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
+			b.HasQueryFilter(CultureFilter, e => _allowCrossSiteAndCultureQueries || e.Culture == _currentCulture);
+			b.HasKey(e => new { e.RecipientUserId, e.SiteId, e.Culture, e.Kind });
+		});
+
+		Builder.Entity<MutedTalkSubject>(b =>
+		{
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.RecipientUserId).OnDelete(DeleteBehavior.Cascade);
+			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
+			b.HasQueryFilter(CultureFilter, e => _allowCrossSiteAndCultureQueries || e.Culture == _currentCulture);
+			b.HasKey(e => new { e.RecipientUserId, e.SiteId, e.Culture, e.SubjectId });
+			b.HasOne<ArticleTalkSubject>().WithMany().HasForeignKey(e => e.SubjectId).OnDelete(DeleteBehavior.Cascade);
 		});
 
 		Builder.Entity<PrivateConversation>(b =>

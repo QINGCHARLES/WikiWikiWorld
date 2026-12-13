@@ -1184,6 +1184,131 @@
 	margin-block-end: 0.5rem;
 }
 
+/* The inbox shares Talk's measure, typography, controls and contributor portraits. */
+#notification-inbox {
+	--inset: clamp(.25rem, 2cqi, 1.2rem);
+	min-inline-size: 0;
+
+	header { margin-block-end: clamp(1.5rem, 4cqi, 2.5rem); }
+	h2 {
+		border-block-start: 1px solid var(--rule);
+		padding-block-start: 1.5rem;
+		font-size: 1.3rem;
+	}
+	h2:not(:first-of-type) { margin-block-start: 2rem; }
+	p { font: inherit; color: var(--secondary); }
+	button { text-box-trim: none; }
+	.talk-tools > div, .notification-notice, .notification-pager {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .25rem clamp(.5rem, 2cqi, 1.25rem);
+	}
+	.talk-tools button { color: var(--ink); }
+	.talk-tools a.talk-action {
+		inline-size: 2.75rem;
+		border-radius: 50%;
+		&:hover { background: var(--color-surface); }
+	}
+	#notification-scope { text-align: end; font-size: .85rem; }
+	.notification-notice {
+		background: var(--color-brand-lime-tint);
+		color: var(--ink);
+		padding: .65rem 1rem;
+		border-radius: .75rem;
+		&:has(button) {
+			position: sticky;
+			inset-block-start: .5rem;
+			z-index: 2;
+		}
+	}
+	.notification-pager { justify-content: center; margin-block-start: 1rem; }
+	.notification-row {
+		position: relative;
+		border-block-start: 1px solid var(--rule);
+		&[data-unread="true"] {
+			background: var(--color-surface-alt);
+			strong { font-weight: 680; }
+		}
+		&:is(:hover, :has(:focus-visible)) { background: var(--color-surface); }
+	}
+	.notification-open {
+		display: flex;
+		box-sizing: border-box;
+		inline-size: 100%;
+		align-items: flex-start;
+		gap: clamp(.7rem, 2cqi, 1rem);
+		padding: 1.15rem var(--inset) .3rem;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-align: start;
+		overflow-wrap: anywhere;
+		&:active { transform: none; }
+		.talk-avatar {
+			inline-size: clamp(2.25rem, 6cqi, 2.75rem);
+			block-size: auto;
+			aspect-ratio: 1;
+			font: 650 1rem/1 var(--font-family-san-serif);
+		}
+	}
+	.notification-copy {
+		display: grid;
+		min-inline-size: 0;
+		gap: .25rem;
+		strong { font-size: 1.075rem; font-weight: 520; letter-spacing: -.02em; line-height: 1.3; }
+	}
+	.notification-excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		color: var(--color-muted-strong);
+	}
+	.notification-topic { color: var(--secondary); font-size: .84rem; }
+	.notification-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		padding: 0 var(--inset) .35rem;
+		button {
+			min-inline-size: 2.75rem;
+			padding-inline: .75rem;
+			border-radius: 99rem;
+			&:hover { background: var(--rule); text-decoration: none; }
+		}
+	}
+
+	/* Float the same controls above the row only when a pointer can reveal them. */
+	@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+		@container discussion (inline-size >= 32rem) {
+			.notification-open { padding-block-end: 1.15rem; }
+			.notification-actions {
+				position: absolute;
+				inset-block-start: -1.1rem;
+				inset-inline-end: 0;
+				z-index: 1;
+				padding: 0;
+				border-radius: 99rem;
+				background: var(--ink);
+				box-shadow: 0 .2rem .55rem rgb(var(--color-shadow-ink-rgb) / .2);
+				button {
+					color: var(--color-white);
+					&:is(:hover, :focus-visible) { background: rgb(255 255 255 / .14); }
+					&:focus-visible { outline: 2px solid var(--color-brand-lime); outline-offset: -4px; }
+				}
+			}
+			.notification-row:not(:hover, :has(:focus-visible)) .notification-actions {
+				opacity: 0;
+				pointer-events: none;
+			}
+		}
+	}
+}
+
 /* Unlike other list rows this one never wraps, so the avatar stays beside the subject on a phone. */
 .profile-list-row.message-row {
 	flex-wrap: nowrap;

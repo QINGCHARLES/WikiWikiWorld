@@ -8,7 +8,7 @@ Written 2026-12-04. Nothing in this plan has been built or applied yet.
 | --- | --- | --- |
 | **Report article** (article "⋯" menu) | A menu item | `href="#"` ([View.cshtml:245](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml)). No page, table or queue. |
 | **Watch article** (same menu) | A menu item | `href="#"` ([View.cshtml:227](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml)). The profile Watchlist tab and "Watchlist alerts" card are "Coming soon" placeholders. |
-| **Notifications** (account menu) | A link to `/@user/notifications` | No page: 404. |
+| **Notifications** (account menu) | Owner inbox at `/@user/notifications` | [Talk replies implemented in development](notifications-plan.md). Watching remains planned. |
 | **Copyright & DMCA** (footer, sitemap) | A link to `/dmca:` | The route is registered in `Program.cs`, but there is no `Dmca.cshtml`: 404. |
 | **Terms of Use** (footer, sitemap) | A link to `/terms:` | Same: route only, 404. |
 | **US copyright agent** | Nothing | No agent is registered with the US Copyright Office (as far as the repository records). |
@@ -160,7 +160,7 @@ Add any culture subdomain that goes live later, which counts as an amendment ($6
 | --- | --- |
 | **Report article** | Link to `/dmca:` for copyright, and add a plain "Contact us" email link for anything else. No general contact address is configured: only `PrivacyContactEmail` exists, per site. Either use the agent mailbox or add a `ContactEmail` site setting. Hide the item if the DMCA page is not yet live. |
 | **Watch article** | Hide the menu item. |
-| **Notifications** (account menu) | Hide the link. |
+| **Notifications** (account menu) | Keep the inbox link with the Talk notifications release. |
 | **Terms of Use** (footer and sitemap) | Leave it until Phase 3, or remove it from the footer and sitemap until then. |
 
 ### 1b. `/dmca:` page
@@ -342,10 +342,10 @@ written by other people since `DateLastSeen`.
   - Anonymous readers get a sign-in link.
 - **Watchlist:** `/@user/watchlist` replaces the "Coming soon" profile tab. It lists watched articles with their latest
   change, marks those changed since last seen, and has "Mark all seen" and "Stop watching" actions. Owner only.
-- **Notifications:** `/@user/notifications`, the link that 404s today.
-  - The first version shows only watchlist changes, newest first, paged.
+- **Notifications:** integrate grouped changes into the [existing Talk inbox](notifications-plan.md#3-add-watching-without-flooding-the-inbox) at `/@user/notifications`.
+  - Merge eligible watchlist changes and direct activity before paging, newest first.
   - It replaces the owner-only "Watchlist alerts" card on the profile.
-  - An unread count in the header is optional. It costs one query per signed-in page, so measure it before adding it.
+  - Count each changed watch once in the existing avatar indicator. Measure signed-in header cost.
 - **Bot filter:** a "Hide bot edits" filter (Bot role), because MaggieTheBot makes most edits.
 - **Auto-watch** (D8): watch pages you create.
 - **Email digests:** out of scope, because there is no mail sender. Adding one needs a package or provider (approval

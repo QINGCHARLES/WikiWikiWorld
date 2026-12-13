@@ -28,7 +28,10 @@ public enum ProfileTab
 	/// <summary>
 	/// The owner-only preferences at <c>/@user/settings</c>.
 	/// </summary>
-	Settings
+	Settings,
+
+	/// <summary>Owner-only activity inbox for the current language edition.</summary>
+	Notifications
 }
 
 /// <summary>

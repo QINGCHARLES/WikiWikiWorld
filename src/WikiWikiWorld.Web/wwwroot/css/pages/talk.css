@@ -161,6 +161,7 @@ body:has(.talk-page) { grid-template-rows: auto 1fr auto; }
 		> header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .65rem; font-size: .92rem; }
 		.talk-avatar { inline-size: 2.25rem; block-size: 2.25rem; font-size: 1rem; }
 		h1 { margin-block: .85rem; }
+		&:target > .talk-body { background: var(--color-brand-lime-tint); outline: .35rem solid var(--color-brand-lime-tint); }
 		&:target > header .talk-permalink { text-decoration: underline var(--color-brand-lime) 3px; }
 	}
 	.talk-body {

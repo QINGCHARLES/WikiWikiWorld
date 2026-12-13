@@ -487,8 +487,7 @@ nav.header .header-b a.button[href="/Account/Register"] {
     border-radius: 9999px;
 }
 
-/* Count of items waiting for this account (trusted-domain proposals, for administrators): on the avatar, and at the
-   end of the matching menu row. */
+/* The avatar totals unread replies and authorized review work. Menu rows show the breakdown. */
 .account-menu-count {
     min-inline-size: 1.15rem;
     block-size: 1.15rem;

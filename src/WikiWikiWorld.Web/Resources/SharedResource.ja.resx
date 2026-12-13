@@ -30,9 +30,12 @@
   <data name="Account details" xml:space="preserve"><value>アカウントの詳細</value></data>
   <data name="Account menu for {0}" xml:space="preserve"><value>{0} のアカウントメニュー</value></data>
   <data name="Account menu for {0}, {1}" xml:space="preserve"><value>{0} のアカウントメニュー、{1}</value></data>
+  <data name="Account menu for {0}, {1}, {2}" xml:space="preserve"><value>{0} のアカウントメニュー、{1}、{2}</value></data>
   <data name="Account status" xml:space="preserve"><value>アカウントの状態</value></data>
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>信頼ドメインの提案 {0} 件が審査待ち</value></data>
+  <data name="AccountMenu.Unread|other" xml:space="preserve"><value>未読の通知 {0} 件</value></data>
   <data name="Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Actions for reply from {0}" xml:space="preserve"><value>{0} さんからの返信の操作</value></data>
   <data name="Active days" xml:space="preserve"><value>活動日数</value></data>
   <data name="Active {0}" xml:space="preserve"><value>最終活動 {0}</value></data>
   <data name="Activity" xml:space="preserve"><value>アクティビティ</value></data>
@@ -122,6 +125,7 @@
   <data name="Award" xml:space="preserve"><value>賞</value></data>
   <data name="Back cover" xml:space="preserve"><value>裏表紙</value></data>
   <data name="Back to latest ↑" xml:space="preserve"><value>最新に戻る ↑</value></data>
+  <data name="Back to notifications" xml:space="preserve"><value>通知に戻る</value></data>
   <data name="Back to revision" xml:space="preserve"><value>版に戻る</value></data>
   <data name="Back to the newest" xml:space="preserve"><value>最新に戻る</value></data>
   <data name="Back to the upload queue" xml:space="preserve"><value>アップロード待ちリストに戻る</value></data>
@@ -242,6 +246,7 @@
   <data name="Could not save the note. Check your connection and try again." xml:space="preserve"><value>メモを保存できませんでした。接続を確認して、もう一度お試しください。</value></data>
   <data name="Could not save. Reload to check your bookmark before trying again." xml:space="preserve"><value>保存できませんでした。もう一度試す前に、ページを再読み込みしてブックマークを確認してください。</value></data>
   <data name="Could not save. Reload to check your lists before trying again." xml:space="preserve"><value>保存できませんでした。もう一度試す前に、ページを再読み込みしてリストを確認してください。</value></data>
+  <data name="Could not save. Reload to check your notifications." xml:space="preserve"><value>保存できませんでした。再読み込みして通知を確認してください。</value></data>
   <data name="Couldn't check for changes. Last checked {0}. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。最終確認は{0}です。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
   <data name="Couldn't check for changes. Retrying in 30 seconds; you can also refresh the page." xml:space="preserve"><value>変更を確認できませんでした。30秒後に再試行します。ページを再読み込みすることもできます。</value></data>
   <data name="Couldn’t load the preview. Try again." xml:space="preserve"><value>プレビューを読み込めませんでした。もう一度お試しください。</value></data>
@@ -314,6 +319,7 @@
   <data name="Discuss" xml:space="preserve"><value>ディスカッション</value></data>
   <data name="Discussed" xml:space="preserve"><value>議論</value></data>
   <data name="Discussion" xml:space="preserve"><value>ディスカッション</value></data>
+  <data name="Discussion replies" xml:space="preserve"><value>ディスカッションへの返信</value></data>
   <data name="Discussion: {0}" xml:space="preserve"><value>ディスカッション：{0}</value></data>
   <data name="Display Title" xml:space="preserve"><value>表示タイトル</value></data>
   <data name="Distributor" xml:space="preserve"><value>配給会社</value></data>
@@ -428,6 +434,7 @@
   <data name="Film, TV &amp; Radio" xml:space="preserve"><value>映画・テレビ・ラジオ</value></data>
   <data name="Filter by starting letter" xml:space="preserve"><value>頭文字で絞り込む</value></data>
   <data name="Filter discussions" xml:space="preserve"><value>話題を絞り込む</value></data>
+  <data name="Filter notifications" xml:space="preserve"><value>通知の絞り込み</value></data>
   <data name="Find a page title" xml:space="preserve"><value>ページ名を検索</value></data>
   <data name="Find a page…" xml:space="preserve"><value>ページを検索…</value></data>
   <data name="Find accounts and manage sign-in access." xml:space="preserve"><value>アカウントを検索し、ログインの可否を管理します。</value></data>
@@ -475,6 +482,8 @@
   <data name="HEIC decoding failed." xml:space="preserve"><value>HEIC のデコードに失敗しました。</value></data>
   <data name="Help catalogue print history" xml:space="preserve"><value>印刷物の歴史を一緒に記録しよう</value></data>
   <data name="Help grow the archive by pointing us at a copy of a publication (magazine, fanzine, bookazine, mook, etc.) you have hosted on a file-transfer service. Another contributor will download, verify, and post it." xml:space="preserve"><value>ファイル転送サービスにアップロードした刊行物（雑誌、ファンジン、ムックなど）のコピーを教えて、アーカイブづくりに協力してください。ほかの投稿者がダウンロードして確認し、掲載します。</value></data>
+  <data name="Hide" xml:space="preserve"><value>非表示にする</value></data>
+  <data name="Hide notification from {0}" xml:space="preserve"><value>{0} さんからの通知を非表示にする</value></data>
   <data name="History" xml:space="preserve"><value>歴史</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>← 記事に戻る</value></data>
   <data name="History.Revisions|other" xml:space="preserve"><value>{0}件の版</value></data>
@@ -590,10 +599,15 @@
   <data name="Making your header on your device… Large pictures can take a while." xml:space="preserve"><value>端末上でヘッダーを作成しています… 大きな画像は時間がかかることがあります。</value></data>
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>ウィキネットワーク全体のアカウントとサイト運用を管理します。</value></data>
   <data name="Map legacy or alternate domains to specific articles. Requests to these domains receive an {0} to the target article on that culture. Because mappings link to the canonical article identifier, {1}." xml:space="preserve"><value>旧ドメインや別ドメインを特定の記事に割り当てます。これらのドメインへのリクエストは、その言語の転送先記事への{0}を受け取ります。割り当ては記事の正規IDにひもづくため、{1}。</value></data>
+  <data name="Mark all read" xml:space="preserve"><value>すべて既読にする</value></data>
+  <data name="Mark all read applies to every page in this edition." xml:space="preserve"><value>この言語版の全ページの通知が既読になります。</value></data>
+  <data name="Mark read" xml:space="preserve"><value>既読にする</value></data>
+  <data name="Mark unread" xml:space="preserve"><value>未読にする</value></data>
   <data name="Markdown formatting" xml:space="preserve"><value>Markdown 書式</value></data>
   <data name="Markdown supported" xml:space="preserve"><value>Markdown 対応</value></data>
   <data name="Markdown supported · Blank line for new paragraph" xml:space="preserve"><value>Markdown 対応 · 空行で段落を分けます</value></data>
   <data name="Markdown: {0}, {1}, {2}, a blank line for a new paragraph." xml:space="preserve"><value>Markdown：{0}、{1}、{2}、空行で段落を分けます。</value></data>
+  <data name="Marked all notifications in this edition as read." xml:space="preserve"><value>この言語版の通知をすべて既読にしました。</value></data>
   <data name="Masthead" xml:space="preserve"><value>マストヘッド</value></data>
   <data name="Mat" xml:space="preserve"><value>マット</value></data>
   <data name="Member's notes" xml:space="preserve"><value>メンバーのメモ</value></data>
@@ -623,6 +637,8 @@
   <data name="Movie" xml:space="preserve"><value>映画</value></data>
   <data name="MP4 with H.264 video and optional AAC audio, up to {0:N0} bytes." xml:space="preserve"><value>MP4（映像は H.264、音声がある場合は AAC）、{0:N0} バイトまで。</value></data>
   <data name="Music" xml:space="preserve"><value>音楽</value></data>
+  <data name="Mute thread" xml:space="preserve"><value>スレッドをミュート</value></data>
+  <data name="Muted threads" xml:space="preserve"><value>ミュートしたスレッド</value></data>
   <data name="My Bookmarks" xml:space="preserve"><value>ブックマーク</value></data>
   <data name="My Contributions" xml:space="preserve"><value>自分の投稿</value></data>
   <data name="Name" xml:space="preserve"><value>名前</value></data>
@@ -635,6 +651,7 @@
   <data name="New list…" xml:space="preserve"><value>新しいリスト…</value></data>
   <data name="New topic" xml:space="preserve"><value>新しい話題</value></data>
   <data name="Newer" xml:space="preserve"><value>新しい順へ</value></data>
+  <data name="Newest" xml:space="preserve"><value>最新</value></data>
   <data name="Newest registrations" xml:space="preserve"><value>登録が新しい順</value></data>
   <data name="News &amp; Politics" xml:space="preserve"><value>ニュース・政治</value></data>
   <data name="Newsletter" xml:space="preserve"><value>ニュースレター</value></data>
@@ -663,7 +680,9 @@
   <data name="No matching articles found." xml:space="preserve"><value>一致する記事はありません。</value></data>
   <data name="No matching edits this week." xml:space="preserve"><value>今週は該当する編集がありません。</value></data>
   <data name="No matching users found." xml:space="preserve"><value>該当するユーザーが見つかりませんでした。</value></data>
+  <data name="No muted threads." xml:space="preserve"><value>ミュートしたスレッドはありません。</value></data>
   <data name="No new header was created." xml:space="preserve"><value>新しいヘッダーは作成されませんでした。</value></data>
+  <data name="No older notifications." xml:space="preserve"><value>これより前の通知はありません。</value></data>
   <data name="No pages currently link to this article." xml:space="preserve"><value>現在この記事にリンクしているページはありません。</value></data>
   <data name="No picture selected." xml:space="preserve"><value>画像が選ばれていません。</value></data>
   <data name="No preview for this file" xml:space="preserve"><value>このファイルはプレビューできません</value></data>
@@ -701,7 +720,12 @@
   <data name="Nothing saved here in this language yet. Use the bookmark button on any article to add it to this list." xml:space="preserve"><value>この言語ではまだ何も保存されていません。記事のブックマークボタンでこのリストに追加できます。</value></data>
   <data name="Nothing to preview yet." xml:space="preserve"><value>プレビューする内容はまだありません。</value></data>
   <data name="Nothing yet. Edits and talk posts will appear here." xml:space="preserve"><value>まだありません。編集やトークの投稿がここに表示されます。</value></data>
+  <data name="Notification hidden." xml:space="preserve"><value>通知を非表示にしました。</value></data>
+  <data name="Notification pages" xml:space="preserve"><value>通知ページ</value></data>
+  <data name="Notification settings" xml:space="preserve"><value>通知設定</value></data>
+  <data name="Notification settings saved." xml:space="preserve"><value>通知設定を保存しました。</value></data>
   <data name="Notifications" xml:space="preserve"><value>通知</value></data>
+  <data name="Notify me when someone replies to my post or to a topic I started in this edition." xml:space="preserve"><value>この言語版で自分の投稿や自分が立てたトピックに返信があったときに通知します。</value></data>
   <data name="Now" xml:space="preserve"><value>現在</value></data>
   <data name="Older" xml:space="preserve"><value>古い順へ</value></data>
   <data name="Oldest registrations" xml:space="preserve"><value>登録が古い順</value></data>
@@ -852,6 +876,7 @@
   <data name="Replace Image" xml:space="preserve"><value>画像を置き換える</value></data>
   <data name="Replacement {0} article" xml:space="preserve"><value>置き換える{0}の記事</value></data>
   <data name="Replies" xml:space="preserve"><value>返信</value></data>
+  <data name="Replies to your posts and topics will appear here." xml:space="preserve"><value>投稿やトピックへの返信がここに表示されます。</value></data>
   <data name="Reply" xml:space="preserve"><value>返信</value></data>
   <data name="Reply (Markdown supported)" xml:space="preserve"><value>返信（Markdown 対応）</value></data>
   <data name="Reply to this subject" xml:space="preserve"><value>この話題に返信</value></data>
@@ -1090,6 +1115,7 @@
   <data name="This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>このヘッダーはウィキのアップロード上限（10 MiB）を超えています。画質を下げるか切り抜きを小さくして、もう一度ダウンロードしてください。</value></data>
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>この HEIC/HEIF 画像をデコードできませんでした。PNG か JPEG で保存し直してください。</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>これは{0}で、読者が最初に目にするものです。{1} が見出しのエピグラフに、{2} が1行の紹介文になります。</value></data>
+  <data name="This item is no longer available." xml:space="preserve"><value>この項目は表示できなくなりました。</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>このリストにはこの言語の記事がありません。</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先もリダイレクトのため、連鎖できません）。</value></data>
   <data name="This page redirects to {0} (target page does not exist yet)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先のページはまだありません）。</value></data>
@@ -1104,6 +1130,8 @@
   <data name="This upload qualifies under copyright exemptions for non-profit purposes such as criticism, comment, news reporting, teaching, scholarship, or historical preservation/archiving." xml:space="preserve"><value>このアップロードは、批評、論評、報道、教育、研究、歴史的な保存・アーカイブなどの非営利目的の著作権の例外に該当します。</value></data>
   <data name="This username or email is unavailable." xml:space="preserve"><value>このユーザー名またはメールアドレスは使用できません。</value></data>
   <data name="this wiki" xml:space="preserve"><value>このウィキ</value></data>
+  <data name="Thread muted." xml:space="preserve"><value>スレッドをミュートしました。</value></data>
+  <data name="Thread unmuted." xml:space="preserve"><value>スレッドのミュートを解除しました。</value></data>
   <data name="Tick the box to confirm that you want to delete this article." xml:space="preserve"><value>この記事を削除する場合は、チェックボックスをオンにして確認してください。</value></data>
   <data name="Time period" xml:space="preserve"><value>期間</value></data>
   <data name="TimeAgo.CountEight" xml:space="preserve"><value>8</value></data>
@@ -1145,6 +1173,8 @@
   <data name="Trusted domains" xml:space="preserve"><value>信頼ドメイン</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>信頼ドメイン（{0}）</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>信頼リンクドメイン</value></data>
+  <data name="Turn off reply notifications" xml:space="preserve"><value>返信の通知をオフにする</value></data>
+  <data name="Turn on reply notifications" xml:space="preserve"><value>返信の通知をオンにする</value></data>
   <data name="Unable to load the migration report." xml:space="preserve"><value>移行レポートを読み込めませんでした。</value></data>
   <data name="Unanswered" xml:space="preserve"><value>返信なし</value></data>
   <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
@@ -1152,7 +1182,9 @@
   <data name="Unknown" xml:space="preserve"><value>不明</value></data>
   <data name="Unknown contributor" xml:space="preserve"><value>不明な投稿者</value></data>
   <data name="Unlink this article from all languages" xml:space="preserve"><value>この記事をすべての言語からリンク解除</value></data>
+  <data name="Unmute" xml:space="preserve"><value>ミュートを解除</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>固定を解除</value></data>
+  <data name="Unread" xml:space="preserve"><value>未読</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>最大{0}人まで。一覧の全員が読んで返信でき、参加者は後から変更できません。</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>{0}に更新</value></data>
   <data name="Upload cancelled. Select a file to try again." xml:space="preserve"><value>アップロードをキャンセルしました。再試行するにはファイルを選択してください。</value></data>
@@ -1239,6 +1271,7 @@
   <data name="You haven't started any conversations yet." xml:space="preserve"><value>まだ会話を始めていません。</value></data>
   <data name="You must be logged in to create articles. {0}." xml:space="preserve"><value>記事を作成するにはログインが必要です。{0}。</value></data>
   <data name="You must be logged in to edit articles. {0}." xml:space="preserve"><value>記事を編集するにはログインが必要です。{0}。</value></data>
+  <data name="You're all caught up." xml:space="preserve"><value>未読の通知はありません。</value></data>
   <data name="You're viewing a prior revision." xml:space="preserve"><value>以前の版を表示しています。</value></data>
   <data name="Your account" xml:space="preserve"><value>自分のアカウント</value></data>
   <data name="Your account is locked out." xml:space="preserve"><value>アカウントはロックされています。</value></data>
@@ -1279,6 +1312,7 @@
   <data name="{0} of {1} selected proposals denied." xml:space="preserve"><value>選択した {1} 件の提案のうち {0} 件を却下しました。</value></data>
   <data name="{0} on {1} between {2} and {3}." xml:space="preserve"><value>{2}から{3}までの{1}で{0}。</value></data>
   <data name="{0} progress: {1} of {2}" xml:space="preserve"><value>{0} の進捗：{2}中{1}</value></data>
+  <data name="{0} replied to you" xml:space="preserve"><value>{0} さんから返信がありました</value></data>
   <data name="{0} s left" xml:space="preserve"><value>残り {0} 秒</value></data>
   <data name="{0} to link this article to another language." xml:space="preserve"><value>この記事を他の言語にリンクするには{0}してください。</value></data>
   <data name="{0} to reply." xml:space="preserve"><value>返信するには{0}してください。</value></data>
@@ -1291,6 +1325,7 @@
   <data name="{0} · Bookmarks" xml:space="preserve"><value>{0} · ブックマーク</value></data>
   <data name="{0} · Contributions" xml:space="preserve"><value>{0} · 投稿</value></data>
   <data name="{0} · Messages" xml:space="preserve"><value>{0} · メッセージ</value></data>
+  <data name="{0} · Notifications" xml:space="preserve"><value>{0} · 通知</value></data>
   <data name="{0} · Profile" xml:space="preserve"><value>{0} · プロフィール</value></data>
   <data name="{0} · Settings" xml:space="preserve"><value>{0} · 設定</value></data>
   <data name="{0} × {1} px" xml:space="preserve"><value>{0} × {1} px</value></data>

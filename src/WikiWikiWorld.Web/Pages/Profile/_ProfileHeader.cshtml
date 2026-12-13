@@ -129,6 +129,12 @@
 					@L["Messages"]
 				</a>
 			</li>
+			<li>
+				<a href="/@@@Header.UserName/notifications" aria-current="@TabCurrent(ProfileTab.Notifications)">
+					<svg width="16" height="16" aria-hidden="true"><use href="@(Url.Asset("icons.svg"))#Notifications"></use></svg>
+					@L["Notifications"]
+				</a>
+			</li>
 			@* Watchlists have no storage yet; the tab previews the planned section without linking anywhere. *@
 			<li>
 				<span class="profile-tab-soon" aria-disabled="true" title="@L["Watchlists are coming soon"]">
