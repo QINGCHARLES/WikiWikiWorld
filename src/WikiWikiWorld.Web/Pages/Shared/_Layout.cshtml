@@ -31,6 +31,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>@(ViewData["DocumentTitle"] ?? $"{ViewData["Title"]} • {(string.IsNullOrWhiteSpace(Model.SiteName) ? "Magazedia" : Model.SiteName)}")</title>
+	@* The Typekit stylesheet blocks rendering and @imports p.typekit.net, found only once it arrives; its font files
+	   are anonymous CORS requests, which need a connection of their own. Opening both early saves round trips. *@
+	<link rel="preconnect" href="https://p.typekit.net">
+	<link rel="preconnect" href="https://use.typekit.net" crossorigin>
 	<link rel="stylesheet" href="https://use.typekit.net/kwb1ind.css">
 	@foreach (string StylesheetPath in Stylesheets.GetPaths(Model.SiteId))
 	{
