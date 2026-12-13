@@ -1309,4 +1309,24 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>「{0}」は{1}ですが、このページは{2}です。同じ種類のページどうししかリンクできません。</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
+  <data name="Permanently delete the newest revision" xml:space="preserve"><value>最新の版を完全に削除</value></data>
+  <data name="Permanently delete the newest upload" xml:space="preserve"><value>最新のアップロードを完全に削除</value></data>
+  <data name="This removes the revision for good, and the previous revision becomes current again, at its own address. It cannot be undone or restored by anyone." xml:space="preserve"><value>この版は完全に削除され、一つ前の版がそのアドレスで現在の版に戻ります。元に戻すことはできず、誰も復元できません。</value></data>
+  <data name="This removes the upload and its stored file for good, and the previous upload becomes current. It cannot be undone or restored by anyone." xml:space="preserve"><value>このアップロードと保存されたファイルは完全に削除され、一つ前のアップロードが現在のものになります。元に戻すことはできず、誰も復元できません。</value></data>
+  <data name="To be deleted" xml:space="preserve"><value>削除されるもの</value></data>
+  <data name="Becomes current" xml:space="preserve"><value>現在のものになるもの</value></data>
+  <data name="No earlier revision. Delete the article instead." xml:space="preserve"><value>これより前の版はありません。代わりに記事を削除してください。</value></data>
+  <data name="No earlier upload. Delete the file article instead." xml:space="preserve"><value>これより前のアップロードはありません。代わりにファイル記事を削除してください。</value></data>
+  <data name="Saved" xml:space="preserve"><value>保存日時</value></data>
+  <data name="By" xml:space="preserve"><value>投稿者</value></data>
+  <data name="Uploaded" xml:space="preserve"><value>アップロード日時</value></data>
+  <data name="Yes, delete it permanently" xml:space="preserve"><value>はい、完全に削除します</value></data>
+  <data name="Delete permanently" xml:space="preserve"><value>完全に削除</value></data>
+  <data name="Delete this upload permanently" xml:space="preserve"><value>このアップロードを完全に削除</value></data>
+  <data name="Back to the file" xml:space="preserve"><value>ファイルに戻る</value></data>
+  <data name="Back to the history" xml:space="preserve"><value>履歴に戻る</value></data>
+  <data name="Tick the box to confirm the permanent deletion." xml:space="preserve"><value>完全に削除することを確認するには、チェックボックスをオンにしてください。</value></data>
+  <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>版を完全に削除しました。一つ前の版が現在の版に戻りました。</value></data>
+  <data name="The upload was permanently deleted. The previous upload is current again." xml:space="preserve"><value>アップロードを完全に削除しました。一つ前のアップロードが現在のものに戻りました。</value></data>
+  <data name="The upload was permanently deleted, but some of its files could not be removed from storage. The server log lists them." xml:space="preserve"><value>アップロードを完全に削除しましたが、一部のファイルをストレージから削除できませんでした。サーバーログに一覧があります。</value></data>
 </root>

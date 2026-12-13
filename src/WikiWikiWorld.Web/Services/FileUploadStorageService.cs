@@ -177,6 +177,45 @@ public sealed class FileUploadStorageService(
 		return Path.Combine(GetImageDirectory(SiteId), RelativePath.Replace('/', Path.DirectorySeparatorChar));
 	}
 
+	/// <summary>
+	/// Deletes one revision's original and every copy made from it (display sizes, video poster, share cards), which
+	/// all sit beside the original as <c>{original}.{suffix}</c>. Other revisions of the same file are untouched.
+	/// </summary>
+	/// <remarks>
+	/// The original goes first so no new display size or share card can be made from it while the copies are removed.
+	/// Call this only after the revision's row has been deleted: the bytes are then unreferenced.
+	/// </remarks>
+	/// <param name="SiteId">The site whose storage holds the bytes.</param>
+	/// <param name="CanonicalFileId">The file's stable identity.</param>
+	/// <param name="RevisionId">The deleted revision's identifier.</param>
+	/// <param name="OriginalFileName">The revision filename supplying the extension.</param>
+	/// <returns>The paths that exist but could not be deleted; empty when every file is gone.</returns>
+	public IReadOnlyList<string> DeleteRevisionFiles(int SiteId, Guid CanonicalFileId, int RevisionId, string OriginalFileName)
+	{
+		string OriginalPath = GetFinalFilePath(SiteId, CanonicalFileId, RevisionId, OriginalFileName);
+		DirectoryInfo Directory = new(Path.GetDirectoryName(OriginalPath)!);
+		if (!Directory.Exists) return [];
+
+		string OriginalName = Path.GetFileName(OriginalPath);
+		List<string> Failures = [];
+		List<FileInfo> Files = [.. Directory.EnumerateFiles()
+			.Where(File => File.Name.Equals(OriginalName, StringComparison.Ordinal)
+				|| File.Name.StartsWith(OriginalName + ".", StringComparison.Ordinal))
+			.OrderBy(File => File.Name.Length)];
+		foreach (FileInfo File in Files)
+		{
+			try
+			{
+				File.Delete();
+			}
+			catch (Exception Failure) when (Failure is IOException or UnauthorizedAccessException)
+			{
+				Failures.Add(File.FullName);
+			}
+		}
+		return Failures;
+	}
+
 	/// <summary>Resolves a v2 token against committed metadata before moving or age-deleting its bytes.</summary>
 	/// <param name="SiteId">The site from the staging directory.</param>
 	/// <param name="TemporaryFile">The v2 staging candidate.</param>

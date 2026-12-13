@@ -233,6 +233,7 @@ Builder.Services.AddSingleton<ImageDisplaySizeCache>();
 Builder.Services.AddSingleton<SiteLogoUrlProvider>();
 Builder.Services.AddScoped<FileUploadStorageService>();
 Builder.Services.AddScoped<FileMigrationService>();
+Builder.Services.AddScoped<RevisionPurgeService>();
 Builder.Services.AddScoped<ArticleDomainRedirectService>();
 Builder.Services.AddScoped<ArticleLanguageService>();
 Builder.Services.AddSingleton<TrustedLinkDomainList>();
@@ -416,6 +417,7 @@ Builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Wiki/Upload", "wiki:upload");
     options.Conventions.AddPageRoute("/Wiki/TrustedDomains", "wiki:trusted-domains");
     options.Conventions.AddPageRoute("/Profile/View", "@{Username}/profile");
+    options.Conventions.AddPageRoute("/Wiki/PurgeRevision", "wiki:purge-revision");
     options.Conventions.AddPageRoute("/Profile/Contributions", "@{Username}/contributions");
     options.Conventions.AddPageRoute("/Profile/Messages", "@{Username}/messages/{Tab?}");
     options.Conventions.AddPageRoute("/Profile/Bookmarks", "@{Username}/bookmarks/{listid:int?}");

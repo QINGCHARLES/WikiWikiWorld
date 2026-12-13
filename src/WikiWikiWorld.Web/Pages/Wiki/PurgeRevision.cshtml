@@ -1,0 +1,196 @@
+@page
+@model WikiWikiWorld.Web.Pages.Wiki.PurgeRevisionModel
+@using WikiWikiWorld.Web.Pages.Article
+@{
+	bool IsFile = Model.Target == WikiWikiWorld.Web.Pages.Wiki.RevisionPurgeTarget.File;
+	ViewData["Title"] = IsFile ? L["Permanently delete the newest upload"] : L["Permanently delete the newest revision"];
+}
+@functions {
+	/// <summary>Names a revision's author, or a dash when the account no longer exists.</summary>
+	/// <param name="UserId">The author's account id.</param>
+	/// <returns>The username or a dash.</returns>
+	private string Author(Guid UserId) => Model.UserNames.GetValueOrDefault(UserId) ?? "—";
+}
+
+<figure></figure>
+<hgroup>
+	<h1>@L["Delete permanently"]</h1>
+	<p class="subtitle"><a href="@Model.ArticlePath">@Model.ArticleTitle</a></p>
+</hgroup>
+
+<article class="purge-revision">
+	@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+	{
+		<p role="status">@Model.SuccessMessage</p>
+	}
+	@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+	{
+		<p role="alert">@Model.ErrorMessage</p>
+	}
+
+	<h2>@ViewData["Title"]</h2>
+	<p>
+		@(IsFile
+			? L["This removes the upload and its stored file for good, and the previous upload becomes current. It cannot be undone or restored by anyone."]
+			: L["This removes the revision for good, and the previous revision becomes current again, at its own address. It cannot be undone or restored by anyone."])
+	</p>
+
+	<div class="purge-comparison">
+		@if (Model.ArticlePreview is { } Article)
+		{
+			@foreach ((string Heading, ArticleRevision? Revision) in new[] { (L["To be deleted"].Value, (ArticleRevision?)Article.Newest), (L["Becomes current"].Value, Article.Previous) })
+			{
+				<section>
+					<h2>@Heading</h2>
+					@if (Revision is null)
+					{
+						<p>@L["No earlier revision. Delete the article instead."]</p>
+					}
+					else
+					{
+						<dl>
+							<dt>@L["Saved"]</dt>
+							<dd><a href="@ArticleUrlHelper.BuildRevisionPath(Revision, ArticleHistoryModel.FormatRevisionTimestamp(Revision.DateCreated))"><time datetime="@Revision.DateCreated.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@UiFormat.Date(Revision.DateCreated, "dd MMMM yyyy, HH:mm")</time></a></dd>
+							<dt>@L["By"]</dt>
+							<dd>@Author(Revision.CreatedByUserId)</dd>
+							<dt>@L["Title"]</dt>
+							<dd>@Revision.Title</dd>
+							<dt>@L["Address"]</dt>
+							<dd><code>/@Revision.UrlSlug</code></dd>
+							@if (!string.IsNullOrWhiteSpace(Revision.RevisionReason))
+							{
+								<dt>@L["Reason"]</dt>
+								<dd>@Revision.RevisionReason</dd>
+							}
+						</dl>
+					}
+				</section>
+			}
+		}
+		else if (Model.FilePreview is { } File)
+		{
+			@foreach ((string Heading, FileRevision? Revision) in new[] { (L["To be deleted"].Value, (FileRevision?)File.Newest), (L["Becomes current"].Value, File.Previous) })
+			{
+				<section>
+					<h2>@Heading</h2>
+					@if (Revision is null)
+					{
+						<p>@L["No earlier upload. Delete the file article instead."]</p>
+					}
+					else
+					{
+						string FileUrl = ImageUrlHelper.BuildImageUrl(Model.SiteId, Revision.CanonicalFileId, Revision.Id, Revision.Filename);
+						string PreviewUrl = Revision.Type == FileType.Video ? FileUrl + VideoFileHelper.PosterSuffix : FileUrl;
+						<a href="@FileUrl" target="_blank" rel="noopener">
+							<img src="@PreviewUrl" alt="@Revision.Filename" width="@Revision.ImageWidthPixels" height="@Revision.ImageHeightPixels" loading="lazy" />
+						</a>
+						<dl>
+							<dt>@L["Uploaded"]</dt>
+							<dd><time datetime="@Revision.DateCreated.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@UiFormat.Date(Revision.DateCreated, "dd MMMM yyyy, HH:mm")</time></dd>
+							<dt>@L["By"]</dt>
+							<dd>@Author(Revision.CreatedByUserId)</dd>
+							<dt>@L["File"]</dt>
+							<dd><code>@Revision.Filename</code></dd>
+							@if (!string.IsNullOrWhiteSpace(Revision.RevisionReason))
+							{
+								<dt>@L["Reason"]</dt>
+								<dd>@Revision.RevisionReason</dd>
+							}
+						</dl>
+					}
+				</section>
+			}
+		}
+	</div>
+
+	@if (Model.CanPurge)
+	{
+		<form method="post">
+			<input type="hidden" asp-for="UrlSlug" />
+			<input type="hidden" asp-for="Target" />
+			<input type="hidden" name="RevisionId" value="@(Model.ArticlePreview?.Newest.Id ?? Model.FilePreview!.Newest.Id)" />
+			<label class="purge-confirm">
+				<input type="checkbox" name="Confirmed" value="true" required aria-describedby="purge-confirm-error" />
+				@L["Yes, delete it permanently"]
+			</label>
+			<span id="purge-confirm-error" class="field-validation-error" asp-validation-for="Confirmed"></span>
+			<div class="form-actions">
+				<button type="submit" class="button" data-button-variant="negative">@L["Delete permanently"]</button>
+				<a href="@(IsFile ? Model.ArticlePath + "#file-history-panel" : Model.HistoryPath)" class="button" data-button-variant="ghost">@L["Cancel"]</a>
+			</div>
+		</form>
+	}
+	else
+	{
+		<p><a href="@(IsFile ? Model.ArticlePath + "#file-history-panel" : Model.HistoryPath)">@(IsFile ? L["Back to the file"] : L["Back to the history"])</a></p>
+	}
+</article>
+
+<style>
+	.purge-revision .purge-comparison {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 1.5rem;
+		margin-block: 1.5rem;
+	}
+
+	.purge-revision section {
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+	}
+
+	.purge-revision section:first-child {
+		border-color: var(--uchu-red-6);
+	}
+
+	.purge-revision section h2 {
+		margin-block: 0 0.75rem;
+		font-size: 1.1rem;
+	}
+
+	.purge-revision img {
+		display: block;
+		max-inline-size: 100%;
+		max-block-size: 14rem;
+		block-size: auto;
+		inline-size: auto;
+		margin-block-end: 0.75rem;
+	}
+
+	.purge-revision dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.35rem 1rem;
+		margin: 0;
+	}
+
+	.purge-revision dt {
+		font-weight: 600;
+	}
+
+	.purge-revision dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.purge-revision .purge-confirm {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-weight: 600;
+	}
+
+	.purge-revision .purge-confirm input {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		accent-color: var(--uchu-red-6);
+	}
+
+	.purge-revision .form-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-block-start: 1.5rem;
+	}
+</style>

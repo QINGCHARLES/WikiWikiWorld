@@ -26,7 +26,13 @@ public enum Permission
 	ManageDownloads,
 
 	/// <summary>Pin or unpin a public discussion topic on an article.</summary>
-	PinTalkTopics
+	PinTalkTopics,
+
+	/// <summary>
+	/// Permanently remove the newest revision of an article or of an uploaded file, restoring the one before it. Unlike
+	/// every other delete, nothing is kept to restore.
+	/// </summary>
+	PurgeRevisions
 }
 
 /// <summary>
@@ -69,6 +75,7 @@ public static class AppRoles
 		Permission.ReviewTrustedLinkDomains => RoleNames.Contains(Administrator),
 		Permission.ManageDownloads => RoleNames.Contains(Administrator),
 		Permission.PinTalkTopics => RoleNames.Contains(Administrator) || RoleNames.Contains(Moderator),
+		Permission.PurgeRevisions => RoleNames.Contains(Administrator),
 		_ => false
 	};
 }

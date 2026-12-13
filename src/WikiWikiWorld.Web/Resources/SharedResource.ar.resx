@@ -1524,4 +1524,24 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
+  <data name="Permanently delete the newest revision" xml:space="preserve"><value>حذف أحدث مراجعة نهائيًا</value></data>
+  <data name="Permanently delete the newest upload" xml:space="preserve"><value>حذف أحدث ملف مرفوع نهائيًا</value></data>
+  <data name="This removes the revision for good, and the previous revision becomes current again, at its own address. It cannot be undone or restored by anyone." xml:space="preserve"><value>يزيل هذا المراجعة نهائيًا، وتعود المراجعة السابقة لتصبح الحالية على عنوانها الخاص. لا يمكن التراجع عن ذلك ولا يستطيع أحد استعادتها.</value></data>
+  <data name="This removes the upload and its stored file for good, and the previous upload becomes current. It cannot be undone or restored by anyone." xml:space="preserve"><value>يزيل هذا الملف المرفوع والملف المخزَّن نهائيًا، ويصبح الملف المرفوع السابق هو الحالي. لا يمكن التراجع عن ذلك ولا يستطيع أحد استعادته.</value></data>
+  <data name="To be deleted" xml:space="preserve"><value>سيُحذف</value></data>
+  <data name="Becomes current" xml:space="preserve"><value>سيصبح الحالي</value></data>
+  <data name="No earlier revision. Delete the article instead." xml:space="preserve"><value>لا توجد مراجعة سابقة. احذف المقالة بدلًا من ذلك.</value></data>
+  <data name="No earlier upload. Delete the file article instead." xml:space="preserve"><value>لا يوجد ملف مرفوع سابق. احذف مقالة الملف بدلًا من ذلك.</value></data>
+  <data name="Saved" xml:space="preserve"><value>تاريخ الحفظ</value></data>
+  <data name="By" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="Uploaded" xml:space="preserve"><value>تاريخ الرفع</value></data>
+  <data name="Yes, delete it permanently" xml:space="preserve"><value>نعم، احذفه نهائيًا</value></data>
+  <data name="Delete permanently" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Delete this upload permanently" xml:space="preserve"><value>حذف هذا الملف المرفوع نهائيًا</value></data>
+  <data name="Back to the file" xml:space="preserve"><value>العودة إلى الملف</value></data>
+  <data name="Back to the history" xml:space="preserve"><value>العودة إلى السجل</value></data>
+  <data name="Tick the box to confirm the permanent deletion." xml:space="preserve"><value>حدِّد المربع لتأكيد الحذف النهائي.</value></data>
+  <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>حُذفت المراجعة نهائيًا. عادت المراجعة السابقة لتصبح الحالية.</value></data>
+  <data name="The upload was permanently deleted. The previous upload is current again." xml:space="preserve"><value>حُذف الملف المرفوع نهائيًا. عاد الملف المرفوع السابق ليصبح الحالي.</value></data>
+  <data name="The upload was permanently deleted, but some of its files could not be removed from storage. The server log lists them." xml:space="preserve"><value>حُذف الملف المرفوع نهائيًا، لكن تعذّر إزالة بعض ملفاته من التخزين. يسردها سجل الخادم.</value></data>
 </root>

@@ -446,6 +446,14 @@ hgroup.file-heading > h1.display-title {
 	color: var(--color-foreground);
 }
 
+/* Administrators only: the link to permanently delete the newest upload. */
+.file-history-purge {
+	margin: 0.4rem 0 0;
+	font-size: var(--step--1);
+
+	& a { color: var(--uchu-red-6); }
+}
+
 #file-history-panel a.file-history-original {
 	flex: none;
 	align-self: flex-start;

@@ -425,6 +425,9 @@ else if (Model.DisplayedRevision is not null)
 		@if (Model.FilePreview is { } Preview)
 		{
 			bool CanSwitchPreview = Model.FileRevisionHistory.Count(Rev => Rev.IsVideo == Preview.IsVideo) > 1;
+			// Administrators may purge the newest upload while an earlier one remains to take its place.
+			bool MayPurgeNewestUpload = Model.FileRevisionHistory is [{ IsCurrent: true }, _, ..] && Model.CurrentRevision is not null
+				&& await Permissions.HasPermissionAsync(User, WikiWikiWorld.Web.Infrastructure.Permission.PurgeRevisions, HttpContext.RequestAborted);
 			<section id="file-history-panel" aria-labelledby="file-history-heading">
 				<header>
 					<h2 id="file-history-heading">@L["File History"]</h2>
@@ -493,6 +496,10 @@ else if (Model.DisplayedRevision is not null)
 								@if (!string.IsNullOrWhiteSpace(Rev.RevisionReason))
 								{
 									<p class="file-history-comment">@Rev.RevisionReason</p>
+								}
+								@if (MayPurgeNewestUpload && Rev.IsCurrent)
+								{
+									<p class="file-history-purge"><a href="@Url.Page("/Wiki/PurgeRevision", new { UrlSlug = Model.CurrentRevision!.UrlSlug, Target = "File" })">@L["Delete this upload permanently"]</a></p>
 								}
 							</div>
 							<a href="@Rev.FileUrl" class="file-history-original" target="_blank" rel="noopener" title="@RevLinkTitle">@L["Original"]</a>

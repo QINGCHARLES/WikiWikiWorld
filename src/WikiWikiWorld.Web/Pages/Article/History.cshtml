@@ -1,8 +1,12 @@
 @page
 @model ArticleHistoryModel
 @using WikiWikiWorld.Data.Models
+@inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @{
 	ViewData["Title"] = L["Revision History: {0}", Model.ArticleTitle];
+	// Only the newest revision can be purged, and only while an earlier one remains to take its place.
+	bool MayPurgeNewest = Model.ArticleRevisions is [{ IsCurrent: true }, _, ..]
+		&& await Permissions.HasPermissionAsync(User, WikiWikiWorld.Web.Infrastructure.Permission.PurgeRevisions, HttpContext.RequestAborted);
 }
 
 <figure>
@@ -83,6 +87,10 @@
 						</div>
 						<div class="revision-actions">
 							<a href="@RevisionUrl" class="btn-view">@L["View"]</a>
+							@if (MayPurgeNewest && Revision.IsCurrent)
+							{
+								<a href="@Url.Page("/Wiki/PurgeRevision", new { UrlSlug = Revision.UrlSlug, Target = "Article" })" class="btn-view" data-variant="negative">@L["Delete permanently"]</a>
+							}
 						</div>
 					</li>
 				}
@@ -252,7 +260,21 @@
 	.revision-actions {
 		flex-shrink: 0;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
+		gap: var(--space-xs);
+	}
+
+	/* The administrators' permanent delete on the newest revision. */
+	.btn-view[data-variant="negative"] {
+		color: var(--uchu-red-6);
+		border-color: currentColor;
+	}
+
+	.btn-view[data-variant="negative"]:hover {
+		background: var(--uchu-red-6);
+		color: white;
+		border-color: var(--uchu-red-6);
 	}
 
 	.btn-view {
