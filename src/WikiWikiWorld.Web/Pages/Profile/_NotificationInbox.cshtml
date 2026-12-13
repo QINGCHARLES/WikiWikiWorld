@@ -41,6 +41,11 @@
 			formaction="@(ActionPath)@(Model.RepliesEnabled ? "disable" : "enable")">
 			@(Model.RepliesEnabled ? L["Turn off reply notifications"] : L["Turn on reply notifications"])
 		</button>
+		<h2>@L["Mentions"]</h2>
+		<p>@L["Notify me when someone mentions me in a discussion in this edition."]</p>
+		<button class="talk-primary" formaction="@(ActionPath)@(Model.MentionsEnabled ? "disablementions" : "enablementions")">
+			@(Model.MentionsEnabled ? L["Turn off mention notifications"] : L["Turn on mention notifications"])
+		</button>
 		<h2>@L["Muted threads"]</h2>
 		@if (Model.MutedTopics.Count == 0)
 		{
@@ -60,14 +65,15 @@
 	{
 		<div class="talk-tools">
 			<nav aria-label="@L["Filter notifications"]">
-				<a href="@Model.InboxPath" aria-current="@(!Model.Unread ? "page" : null)">@L["All"]</a>
+				<a href="@Model.InboxPath" aria-current="@(!Model.Unread && !Model.Mentions ? "page" : null)">@L["All"]</a>
 				<a href="@(Model.InboxPath)?unread=true" aria-current="@(Model.Unread ? "page" : null)">@L["Unread"]</a>
+				<a href="@(Model.InboxPath)?mentions=true" aria-current="@(Model.Mentions ? "page" : null)">@L["Mentions"]</a>
 			</nav>
 			<div>
 				@if (Model.Inbox.Through > 0)
 				{
 					<button class="talk-action" formaction="@(ActionPath)readall&id=@Model.Inbox.Through" aria-describedby="notification-scope"
-						title="@L["Mark all read applies to every page in this edition."]">@L["Mark all read"]</button>
+						title="@L["Mark all read includes all replies and mentions in this edition."]">@L["Mark all read"]</button>
 				}
 				<a class="talk-action" href="@SettingsPath" aria-label="@L["Notification settings"]" title="@L["Notification settings"]">
 					<svg aria-hidden="true"><use href="@Icons#Settings" /></svg>
@@ -76,15 +82,15 @@
 		</div>
 		@if (Model.Inbox.Through > 0)
 		{
-			<p class="@(Model.Before.HasValue || Model.Inbox.HasOlder ? null : "visually-hidden")" id="notification-scope">@L["Mark all read applies to every page in this edition."]</p>
+			<p class="@(Model.Mentions || Model.Before.HasValue || Model.Inbox.HasOlder ? null : "visually-hidden")" id="notification-scope">@L["Mark all read includes all replies and mentions in this edition."]</p>
 		}
 		@if (Model.Inbox.Items.Count == 0)
 		{
 			<p class="talk-empty">@(Model.Before.HasValue ? L["No older notifications."] :
-				Model.Unread ? L["You're all caught up."] : L["Replies to your posts and topics will appear here."])</p>
+				Model.Unread ? L["You're all caught up."] : Model.Mentions ? L["No mentions yet."] : L["Replies and mentions will appear here."])</p>
 		}
 		<ul class="profile-list" role="list">
-			@foreach (ReplyAlert Item in Model.Inbox.Items)
+			@foreach (TalkAlert Item in Model.Inbox.Items)
 			{
 				string Author = Item.Author ?? L["Unknown"].Value;
 				string ReadAction = Item.Unread ? L["Mark read"].Value : L["Mark unread"].Value;
@@ -96,14 +102,14 @@
 							{
 								<span class="visually-hidden">@L["Unread"]</span>
 							}
-							<strong>@L["{0} replied to you", Author]</strong>
+							<strong>@(Item.IsMention ? L["{0} mentioned you", Author] : L["{0} replied to you", Author])</strong>
 							<span class="notification-excerpt" dir="auto">@Item.Excerpt</span>
 							<span class="notification-topic">
 								<partial name="/Pages/Article/_TalkTime.cshtml" model="Item.DateCreated" /> · <bdi>@Item.Title</bdi> · <bdi>@Item.Subject</bdi>
 							</span>
 						</span>
 					</button>
-					<div class="notification-actions" role="group" aria-label="@L["Actions for reply from {0}", Author]">
+					<div class="notification-actions" role="group" aria-label="@L["Actions for notification from {0}", Author]">
 						<button class="talk-action" formaction="@(ActionPath)hide&id=@Item.Id"
 							aria-label="@L["Hide notification from {0}", Author]" title="@L["Hide"]">
 							<svg aria-hidden="true"><use href="@Icons#Delete" /></svg>

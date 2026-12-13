@@ -977,7 +977,7 @@ Authored properties are limited to `id`, `class`, `title`, `lang`, `dir`, `role`
 
 ## User-content Markdown
 
-`IMarkdownPipelineFactory.RenderUserContentMarkdown` renders discussions, private messages and notes through the cached `GetUserContentPipeline()` pipeline. Null or whitespace-only source renders as an empty string. It deliberately omits every custom `{{...}}` directive and most advanced article extensions, and supports:
+Talk, private messages and notes share the cached `GetUserContentPipeline()` pipeline. Private messages and notes use `IMarkdownPipelineFactory.RenderUserContentMarkdown`, which returns an empty string for null or whitespace-only input. The pipeline omits every custom `{{...}}` directive and most advanced article extensions, and supports:
 
 - CommonMark paragraphs, headings, emphasis, strong emphasis, block quotes, code, links, images, and ordered/unordered lists.
 - Automatic links for `http://`, `https://`, `ftp://`, `mailto:`, `tel:`, and `www.` text.
@@ -995,6 +995,12 @@ breaks here in a talk post.
 ```
 
 Task lists, custom directives, automatic heading IDs, generic attributes, diagrams, mathematics, grid tables, alerts, and the other full-article-only features are not enabled in the user-content pipeline.
+
+### Talk mentions
+
+In a topic body or reply, `@username` links to a matching contributor's profile. [TalkMentions](src/WikiWikiWorld.Web/Services/TalkMentions.cs) resolves complete names case-insensitively in ordinary Markdown text. It skips quoted blocks, code, links, images, email addresses and escaped at signs. Previews and published posts use the same rules. Topic titles, articles, private messages and notes do not interpret mentions.
+
+Only a new post can send a [mention notification](doc/notifications-plan.md#2-add-public-mentions). Previewing a draft and rendering older posts never send alerts.
 
 ## Deliberately unavailable authoring paths
 

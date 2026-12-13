@@ -103,6 +103,26 @@
 		overscroll-behavior: contain;
 	}
 	.composer-preview, .composer-bar, .composer-error { margin-inline-start: var(--indent, 0px); }
+	[role=listbox]:not([hidden]) {
+		display: flex;
+		flex: none;
+		overflow-x: auto;
+		gap: .35rem;
+		padding-block: .25rem;
+		font-size: .92rem;
+		[role=option] {
+			display: flex;
+			align-items: center;
+			flex: none;
+			min-block-size: 2.75rem;
+			padding-inline: .9rem;
+			border-radius: 99rem;
+			cursor: pointer;
+			background: var(--color-surface);
+			&:hover { background: var(--color-brand-lime-tint); }
+			&[aria-selected=true] { background: var(--ink); color: var(--color-white); }
+		}
+	}
 	/* Leave room for the focus mark beside the text. */
 	.draft { margin-inline-start: calc(var(--indent, 0px) - .65rem); }
 	textarea {

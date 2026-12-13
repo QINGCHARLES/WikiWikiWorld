@@ -35,7 +35,14 @@
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>信頼ドメインの提案 {0} 件が審査待ち</value></data>
   <data name="AccountMenu.Unread|other" xml:space="preserve"><value>未読の通知 {0} 件</value></data>
   <data name="Actions" xml:space="preserve"><value>操作</value></data>
-  <data name="Actions for reply from {0}" xml:space="preserve"><value>{0} さんからの返信の操作</value></data>
+  <data name="Actions for notification from {0}" xml:space="preserve"><value>{0} さんからの通知の操作</value></data>
+  <data name="Mentions" xml:space="preserve"><value>メンション</value></data>
+  <data name="Notify me when someone mentions me in a discussion in this edition." xml:space="preserve"><value>この言語版の議論でメンションされたときに通知します。</value></data>
+  <data name="Turn off mention notifications" xml:space="preserve"><value>メンション通知をオフにする</value></data>
+  <data name="Turn on mention notifications" xml:space="preserve"><value>メンション通知をオンにする</value></data>
+  <data name="No mentions yet." xml:space="preserve"><value>まだメンションはありません。</value></data>
+  <data name="{0} mentioned you" xml:space="preserve"><value>{0} さんがあなたをメンションしました</value></data>
+  <data name="Suggested contributors" xml:space="preserve"><value>投稿者の候補</value></data>
   <data name="Active days" xml:space="preserve"><value>活動日数</value></data>
   <data name="Active {0}" xml:space="preserve"><value>最終活動 {0}</value></data>
   <data name="Activity" xml:space="preserve"><value>アクティビティ</value></data>
@@ -600,7 +607,7 @@
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>ウィキネットワーク全体のアカウントとサイト運用を管理します。</value></data>
   <data name="Map legacy or alternate domains to specific articles. Requests to these domains receive an {0} to the target article on that culture. Because mappings link to the canonical article identifier, {1}." xml:space="preserve"><value>旧ドメインや別ドメインを特定の記事に割り当てます。これらのドメインへのリクエストは、その言語の転送先記事への{0}を受け取ります。割り当ては記事の正規IDにひもづくため、{1}。</value></data>
   <data name="Mark all read" xml:space="preserve"><value>すべて既読にする</value></data>
-  <data name="Mark all read applies to every page in this edition." xml:space="preserve"><value>この言語版の全ページの通知が既読になります。</value></data>
+  <data name="Mark all read includes all replies and mentions in this edition." xml:space="preserve"><value>「すべて既読にする」で、この言語版のすべての返信とメンションが既読になります。</value></data>
   <data name="Mark read" xml:space="preserve"><value>既読にする</value></data>
   <data name="Mark unread" xml:space="preserve"><value>未読にする</value></data>
   <data name="Markdown formatting" xml:space="preserve"><value>Markdown 書式</value></data>
@@ -876,7 +883,7 @@
   <data name="Replace Image" xml:space="preserve"><value>画像を置き換える</value></data>
   <data name="Replacement {0} article" xml:space="preserve"><value>置き換える{0}の記事</value></data>
   <data name="Replies" xml:space="preserve"><value>返信</value></data>
-  <data name="Replies to your posts and topics will appear here." xml:space="preserve"><value>投稿やトピックへの返信がここに表示されます。</value></data>
+  <data name="Replies and mentions will appear here." xml:space="preserve"><value>返信とメンションがここに表示されます。</value></data>
   <data name="Reply" xml:space="preserve"><value>返信</value></data>
   <data name="Reply (Markdown supported)" xml:space="preserve"><value>返信（Markdown 対応）</value></data>
   <data name="Reply to this subject" xml:space="preserve"><value>この話題に返信</value></data>

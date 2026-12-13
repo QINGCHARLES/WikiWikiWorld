@@ -130,6 +130,12 @@ Always check the result against the printed page before saving.
 * [Trusted Domains](/wiki:trusted-domains) — View trusted link domains or propose a new one. Sign-in required.
 * [API Reference](/wiki:api-docs/) — Explore the endpoints for working with the wiki programmatically.
 
+## Mention someone on Talk
+
+Type `@` followed by a contributor's username in the message of a new topic or reply. Choose a suggestion or type the full name. **Preview** lets you check that the name links to the right profile before you post. Quoted text, code, links and email addresses don't send alerts.
+
+When you post, up to ten other contributors can receive a mention notification. Repeating a name sends only one alert. If someone qualifies for both a reply and a mention, they get the reply alert. You can review mentions under **Notifications → Mentions**, mute a thread or turn off mention alerts in notification settings.
+
 ## Directive Syntax Conventions
 
 Magazedia wikitext directives follow consistent syntax patterns:

@@ -1,6 +1,6 @@
 # Notifications for Magazedia
 
-12 December 2026 · Phase 1 is live. See [production verification and rollback](release-notifications-2026-12-12.md).
+12 December 2026 · Phase 1 is live. See [production verification and rollback](release-notifications-2026-12-12.md). [Phase 2](#2-add-public-mentions) is implemented in development.
 
 Give contributors a private inbox at `/@{Username}/notifications`. Start with replies to real discussions. A reader should be able to see who replied, read enough to recognize the conversation, jump to the exact post, and quiet a busy thread in a few seconds.
 
@@ -38,7 +38,7 @@ Borrow Reddit's [per-type notification controls](https://support.reddithelp.com/
 
 ### Inbox
 
-- Give the inbox a standalone heading with a link back to the profile. Show **All** and **Unread** views, newest first, with 50 rows per page. Add filters for Replies, Mentions and Watching as each source ships. Put **Settings** and **Mark all read** above the list. Show distinct empty states for no activity and all caught up.
+- Give the inbox a standalone heading with a link back to the profile. Show **All**, **Unread** and **Mentions** views, newest first, with 50 rows per page. Put **Settings** and **Mark all read** above the list. Show distinct empty states for no activity, no mentions and all caught up.
 - Align the Talk avatar with the sender line, followed by a short escaped reply preview and a quieter line with the time, publication and topic. Unread replies use a subtle background, stronger type and a screen-reader label. The main action opens the reply in context, expanding any collapsed ancestors. Hovering or focusing a row reveals a trash can for **Hide**, an envelope for **Mark read** or **Mark unread**, and a muted speaker labeled **Mute thread**. Touch devices and narrow screens show the same controls below each reply. **Undo** restores the notification.
 - Opening an item marks only that item read. Use an antiforgery-protected POST followed by a redirect for this action. GET requests never change state.
 - Mark all read covers the whole current site and language inbox through the snapshot displayed, including earlier pages. Say so even in a filtered view. Later arrivals stay unread. A mute or category opt-out stops future alerts and preserves existing history. Expose an unmute list in settings.
@@ -69,7 +69,13 @@ If a post disappears or access changes while the inbox is open, return to the re
 
 ### 2. Add public mentions
 
-Use the existing restricted Talk Markdown pipeline on new topics and replies. Recognize complete `@username` references in ordinary prose, excluding quoted text, email addresses, code and link destinations. Resolve distinct names through Identity, cap recipients, and ignore unknown accounts. Define and test boundaries against allowed usernames before committing to authored syntax. Keep article text and private messages outside this parser. Apply preferences and thread mutes first. If both reply and mention qualify, send one reply alert. Never replay old content or edits.
+In a Talk topic body or reply, type `@` and a username prefix. The signed-in editor suggests up to six other contributors. Select one with a click or the up/down arrows and Enter or Tab. Escape dismisses suggestions. Typing the full name works without JavaScript.
+
+[TalkMentions](../src/WikiWikiWorld.Web/Services/TalkMentions.cs) uses the restricted Talk Markdown tree for preview, display and delivery. Known names link to the current profile. Matching ignores case and supports ASCII letters, digits, underscores, hyphens, plus signs and internal periods. Trailing periods are punctuation. Quotes, code, links, images, escaped at signs and email addresses don't trigger mentions. Topic titles, articles and private messages are outside this feature.
+
+Only publishing a new post creates alerts. The first ten distinct, known accounts other than the author are candidates in reading order. Thread mutes suppress both kinds. Reply and mention preferences default to enabled independently in each edition. If both apply, the recipient gets one reply. If replies are disabled, an eligible explicit mention can still reach them. The post and receipts commit together using the Phase 1 schema. No migration or historical backfill is needed.
+
+The **Mentions** filter (`?mentions=true`) lists mention deliveries. Opening one marks it read and follows the same post anchor used for replies. **Mark all read** includes replies and mentions across the edition through the displayed snapshot, even in a filtered view. See [NotificationTests](../tests/WikiWikiWorld.Web.Tests/NotificationTests.cs) for SQLite coverage.
 
 ### 3. Add Watching without flooding the inbox
 

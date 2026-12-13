@@ -13,14 +13,14 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="UserManager">The user manager.</param>
-/// <param name="MarkdownPipelineFactory">The Markdown pipeline factory; uses the shared user-content renderer for discussion posts.</param>
+/// <param name="Mentions">Renders restricted discussion Markdown with account links across the whole thread.</param>
 /// <param name="Permissions">Checks current moderation rights for both the control and its handler.</param>
 /// <param name="Notifications">Commits the reply and eligible inbox receipt together.</param>
 public sealed class TalkSubjectModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	UserManager<User> UserManager,
-	IMarkdownPipelineFactory MarkdownPipelineFactory,
+	TalkMentions Mentions,
 	PermissionService Permissions,
 	NotificationService Notifications) : BasePageModel(SiteResolverService)
 {
@@ -142,7 +142,7 @@ public sealed class TalkSubjectModel(
 	}
 
 	/// <summary>
-	/// Saves a general or nested reply and alerts the topic starter or parent author when eligible.
+	/// Saves a general or nested reply with eligible reply and mention notifications.
 	/// </summary>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The post anchor, validation errors, a challenge or a refusal for an unavailable topic or parent.</returns>
@@ -215,7 +215,7 @@ public sealed class TalkSubjectModel(
 		return null;
 	}
 
-	/// <summary>Builds the ordered reply tree, contributor lookup and viewer controls for this thread.</summary>
+	/// <summary>Renders linked mentions in one batch and builds the ordered tree, contributors and viewer controls.</summary>
 	/// <param name="CancellationToken">Cancels database reads when the request ends.</param>
 	/// <returns>Completion after all visible posts are rendered and associated with their parents.</returns>
 	private async Task LoadPostTreeAsync(CancellationToken CancellationToken)
@@ -235,14 +235,16 @@ public sealed class TalkSubjectModel(
 			.ToListAsync(CancellationToken);
 
 		ReplyCount = Math.Max(0, Posts.Count - 1);
+		IReadOnlyList<string> Bodies = await Mentions.RenderAsync(Posts.Select(p => p.Text), CancellationToken);
 		Dictionary<int, PostNode> Nodes = new(Posts.Count);
-		foreach (ArticleTalkSubjectPost Post in Posts)
+		for (int i = 0; i < Posts.Count; i++)
 		{
+			ArticleTalkSubjectPost Post = Posts[i];
 			Nodes[Post.Id] = new PostNode
 			{
 				Id = Post.Id,
 				ParentTalkSubjectPostId = Post.ParentTalkSubjectPostId,
-				Html = MarkdownPipelineFactory.RenderUserContentMarkdown(Post.Text),
+				Html = Bodies[i],
 				CreatedByUserId = Post.CreatedByUserId,
 				DateCreated = Post.DateCreated,
 				HasBeenEdited = Post.HasBeenEdited,
