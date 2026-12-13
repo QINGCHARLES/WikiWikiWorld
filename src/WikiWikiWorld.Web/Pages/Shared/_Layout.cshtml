@@ -32,11 +32,6 @@
     <meta name="color-scheme" content="light dark" />
 	<partial name="_Favicons" />
     <title>@(ViewData["DocumentTitle"] ?? $"{ViewData["Title"]} • {(string.IsNullOrWhiteSpace(Model.SiteName) ? "Magazedia" : Model.SiteName)}")</title>
-	@* The Typekit stylesheet blocks rendering and @imports p.typekit.net, found only once it arrives; its font files
-	   are anonymous CORS requests, which need a connection of their own. Opening both early saves round trips. *@
-	<link rel="preconnect" href="https://p.typekit.net">
-	<link rel="preconnect" href="https://use.typekit.net" crossorigin>
-	<link rel="stylesheet" href="https://use.typekit.net/kwb1ind.css">
 	@foreach (string StylesheetPath in Stylesheets.GetPaths(Model.SiteId))
 	{
 		<link rel="stylesheet" href="@Url.Asset(StylesheetPath)" />
@@ -105,9 +100,11 @@
 	<partial name="@(Model?.SiteId == 4 ? "~/Pages/Shared/Sites/Cinepedia/_Footer.cshtml" : "~/Pages/Shared/_Footer.cshtml")" />
 
 	<script type="module" src="~/js/vendor/datastar-1.0.4.js"></script>
-	<script src="~/js/dropdown-menu.js"></script>
-	<script src="~/js/search-dropdown.js"></script>
-	<script src="~/js/carousel.js"></script>
+	@* Deferred so they never hold up the first paint. Each only adds delegated listeners or wires up markup that
+	   is already parsed, and nothing else calls into them; deferred scripts still run in this order. *@
+	<script defer src="~/js/dropdown-menu.js"></script>
+	<script defer src="~/js/search-dropdown.js"></script>
+	<script defer src="~/js/carousel.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -4,4 +4,9 @@
 	ViewData["Title"] = L["{0} · Notifications", Model.Header.UserName];
 	ViewData["WideContent"] = true;
 }
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/talk.css" />
+	<link rel="stylesheet" href="~/css/pages/profile.css" />
+}
 <partial name="_NotificationInbox" model="Model" />

@@ -5,6 +5,10 @@
 	HtmlSitemapSectionPage SectionPage = Model.SectionPage;
 }
 
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/sitemap.css" />
+}
+
 <div class="sitemap-page">
 	<nav class="sitemap-breadcrumb" aria-label="@L["Breadcrumb"]">
 		<a href="/info:sitemap">@L["Sitemap"]</a>

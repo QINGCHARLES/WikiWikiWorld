@@ -17,6 +17,10 @@
 	string UpdatesUrl = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Model.FeedUrl(),
 		new Dictionary<string, string?> { ["handler"] = "Updates", ["after"] = Model.Activity.LatestId.ToString() });
 }
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/firehose.css" />
+}
 <div class="firehose" data-updates-url="@UpdatesUrl" data-ui-text="@ScriptText">
 	<div class="fh-breadcrumb"><a href="/">@Model.SiteName</a><span>/</span>@L["Community"]<span>/</span>@L["Firehose.RecentChanges"]</div>
 	<header class="fh-heading">

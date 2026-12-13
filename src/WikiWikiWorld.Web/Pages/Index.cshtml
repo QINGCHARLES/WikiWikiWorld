@@ -5,6 +5,7 @@
 	string IconSpriteUrl = Url.Asset("icons.svg");
 }
 @section PageHead {
+	<link rel="stylesheet" href="~/css/pages/home.css" />
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
 	{
 		<script type="application/ld+json">@Html.Raw(HomeJsonLd)</script>

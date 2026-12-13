@@ -6,6 +6,10 @@
 	string CancelUrl = Model.HasPresetRecipient ? $"/@{Model.Recipient}/profile" : $"/@{User.Identity?.Name}/messages";
 }
 
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/profile.css" />
+}
+
 <div class="profile profile-narrow">
 	<header class="message-head">
 		<a class="message-back" href="/@@@User.Identity?.Name/messages"><span aria-hidden="true">@L["Arrow.Back"]</span> @L["Messages"]</a>

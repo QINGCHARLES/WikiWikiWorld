@@ -56,6 +56,26 @@
     }
 }
 
+/* A hovered or focused card is raised above its neighbours, so the lifted picture's shadow, and on the home grid
+   its sliding label (pages/home.css), pass over them. It stays raised until the label has slid back
+   (--label-slide); reduced motion drops the slide, so the card drops at once. */
+.cover-item {
+    --label-slide: 0.3s;
+
+    transition: z-index 0s linear var(--label-slide);
+
+    &:is(:hover, :focus-visible) {
+        z-index: 2;
+        transition-delay: 0s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cover-item {
+        --label-slide: 0s;
+    }
+}
+
 /* The frame stays unpositioned, so the card (the mat) is the containing block of what is laid against it. */
 .cover-frame {
     display: block;

@@ -6,6 +6,11 @@
 	ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.PlainTextTitle) ? Model.BrowserTitle : L["Article Not Found"];
 }
 @section PageHead {
+	@* The signed-in bookmark menu's note dialog shares the profile's bookmark editor styles. *@
+	@if (Model.BookmarkControl.IsSignedIn)
+	{
+		<link rel="stylesheet" href="~/css/pages/profile.css" />
+	}
 	@if (Model.Head is { } Metadata)
 	{
 		@if (Metadata.Citation is { } Citation)
