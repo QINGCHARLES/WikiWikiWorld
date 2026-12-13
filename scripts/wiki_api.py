@@ -314,6 +314,42 @@ def SplitApostropheProblem(Method: str, Path_: str, JsonPath: Path | None, Field
     return None
 
 
+NonAsciiRun = re.compile(r"[^\x00-\x7f]{2,}")
+
+
+def MojibakeProblem(Method: str, Path_: str, JsonPath: Path | None, Fields: list[str]) -> str | None:
+    """Refuse an article save whose title or text holds UTF-8 that was decoded in a legacy Windows code page.
+
+    UTF-8 read through a console or tool in code page 437 (the Windows OEM default) or 1252 (ANSI) turns each
+    non-ASCII character into two or three wrong ones: “ becomes ΓÇ£ or â€œ, é becomes ├⌐ or Ã©. A run of
+    non-ASCII characters is flagged only when re-encoding it in one of those code pages gives valid UTF-8 that
+    differs from it, which ordinary accented or Greek text never does. Returns the error message, or None.
+    """
+    if Method.upper() not in {"POST", "PUT"} or re.match(r"/?api/article/", Path_) is None:
+        return None
+    Body = json.loads(JsonPath.read_text(encoding="utf-8-sig")) if JsonPath is not None else None
+    Values = ([Body.get("Title"), Body.get("Text")] if isinstance(Body, dict) else
+              [Field.split("=", 1)[1] for Field in Fields if Field.startswith(("Title=", "Text="))])
+    Examples: dict[str, str] = {}
+    for Value in filter(None, Values):
+        for Run in NonAsciiRun.finditer(Value):
+            for CodePage in ("cp437", "cp1252"):
+                try:
+                    Repaired = Run.group(0).encode(CodePage).decode("utf-8")
+                except UnicodeError:
+                    continue
+                if Repaired != Run.group(0):
+                    Examples.setdefault(Run.group(0), Repaired)
+                    break
+    if not Examples:
+        return None
+    Shown = ", ".join(f"{Bad!r} should be {Good!r}" for Bad, Good in list(Examples.items())[:5])
+    return (f"The text holds garbled characters ({Shown}): UTF-8 read in a Windows code page. Nothing was sent. "
+            "Read and write files as UTF-8 (Python: open(..., encoding='utf-8'); pdftotext: write to a file with "
+            "-enc UTF-8 and read that file, rather than capturing its console output in PowerShell), then rebuild "
+            "the text from the source.")
+
+
 def SaveText(JsonPath: Path | None, Fields: list[str]) -> str | None:
     """Return the article text a save sends, from a JSON body's Text or a Text form field; None when there is none."""
     if JsonPath is not None:
@@ -430,10 +466,11 @@ def Main() -> int:
         f"{Name}={Path(FilePath).read_text(encoding='utf-8')}"
         for Name, FilePath in (FormFile.split("=", 1) for FormFile in Arguments.form_file)
     ]
-    SlugProblem = SplitApostropheProblem(Arguments.method, Arguments.path, Arguments.json, Fields)
-    if SlugProblem:
-        print(SlugProblem, file=sys.stderr)
-        return 2
+    for Problem in (SplitApostropheProblem(Arguments.method, Arguments.path, Arguments.json, Fields),
+                    MojibakeProblem(Arguments.method, Arguments.path, Arguments.json, Fields)):
+        if Problem:
+            print(Problem, file=sys.stderr)
+            return 2
     if (IsArticleSave(Arguments.method, Arguments.path, HostOverride)
             and (Arguments.prompts or "").strip().lower() != "skip"
             and (Text := SaveText(Arguments.json, Fields)) is not None):

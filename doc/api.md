@@ -22,6 +22,8 @@ python scripts/wiki_api.py request dev --host en.cinepedia.wiki.localhost GET ap
 python scripts/wiki_api.py request prod --host en.cinepedia.wiki GET api/article/the-matrix
 ```
 
+Before sending an article create or update, `wiki_api.py` refuses a title or text holding UTF-8 that was decoded in a Windows code page (`“` written as `ΓÇ£` or `â€œ`, `é` as `├⌐` or `Ã©`). This usually means `pdftotext` or another tool's console output was captured in PowerShell. Write such output to a file as UTF-8 and read that file instead.
+
 ---
 
 ## Authentication API
