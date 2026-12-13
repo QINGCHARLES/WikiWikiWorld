@@ -138,9 +138,9 @@ public class DownloadsBoxBlockRenderer(IReadOnlyList<string> ApprovedDomains) : 
             FileFormatText = "FILE";
         }
 
-        // Render file info with PDF icon to the left of the filename and metadata/provider below
+        // Render file info with the file type's icon to the left of the filename and metadata/provider below
         Renderer.Write("<div>");
-        Renderer.Write("<span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" /></svg></span>");
+        Renderer.Write($"<span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>{FileIconPaths(FileFormatText)}</svg></span>");
         Renderer.Write("<div>");
         Renderer.Write($"<p class=\"filename\">{HtmlEscape(Download.Filename)}</p>");
         Renderer.Write($"<p class=\"filesize\">{HtmlEscape(FileFormatText)} &middot; {FileSizeText}</p>");
@@ -170,6 +170,19 @@ public class DownloadsBoxBlockRenderer(IReadOnlyList<string> ApprovedDomains) : 
         Renderer.Write("<path d=\"M12 4l0 12\" />");
         Renderer.Write($"</svg>{HtmlEscape(SharedResource.Text("Download"))}</a>");
     }
+
+    /// <summary>
+    /// Chooses the drawing for a download's file icon: a page lettered PDF or ZIP for those formats,
+    /// and a blank page for every other, so the icon never claims a type the file is not.
+    /// </summary>
+    /// <param name="FileFormat">The filename's extension in upper case, without its dot.</param>
+    /// <returns>SVG path elements for a 24 by 24 view box.</returns>
+    private static String FileIconPaths(String FileFormat) => FileFormat switch
+    {
+        "PDF" => "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M17 18h2\" /><path d=\"M20 15h-3v6\" /><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z\" />",
+        "ZIP" => "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\" /><path d=\"M16 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\" /><path d=\"M12 15v6\" /><path d=\"M5 15h3l-3 6h3\" />",
+        _ => "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" />"
+    };
 
     /// <summary>
     /// Formats a file size in bytes to a human-readable string.
