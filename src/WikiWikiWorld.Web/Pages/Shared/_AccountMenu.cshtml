@@ -1,0 +1,115 @@
+@model BasePageModel
+@using Microsoft.AspNetCore.Identity
+@using WikiWikiWorld.Data.Models
+@inject UserManager<User> UserManager
+@inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
+@inject TrustedLinkDomainService TrustedDomains
+@inject NotificationService Notifications
+@{
+	string IconSpriteUrl = Url.Asset("icons.svg");
+	User? CurrentUser = await UserManager.GetUserAsync(User);
+	string UserName = CurrentUser?.UserName ?? User?.Identity?.Name ?? "profile";
+	int SiteId = Model.SiteId;
+	if (SiteId <= 0)
+	{
+		SiteId = 1;
+	}
+	string ProfileUrl = $"/@{UserName}/profile";
+	string? ProfilePicGuid = CurrentUser?.ProfilePicGuid?.ToString();
+	string? AvatarPath = !string.IsNullOrWhiteSpace(ProfilePicGuid)
+		? Url.Content($"~/sitefiles/{SiteId}/profilepics/{ProfilePicGuid}.png")
+		: null;
+	string AvatarInitial = !string.IsNullOrEmpty(UserName)
+		? char.ToUpperInvariant(UserName[0]).ToString()
+		: "?";
+	bool CanReviewDomains = await Permissions.HasPermissionAsync(User!, WikiWikiWorld.Web.Infrastructure.Permission.ReviewTrustedLinkDomains, Context.RequestAborted);
+	bool CanUseAdminTools = await Permissions.HasPermissionAsync(User!, WikiWikiWorld.Web.Infrastructure.Permission.UseAdminTools, Context.RequestAborted);
+	int PendingDomainCount = CanReviewDomains ? await TrustedDomains.CountPendingAsync(Context.RequestAborted) : 0;
+	int Unread = CurrentUser is null || Model.SiteId <= 0 || string.IsNullOrEmpty(Model.Culture)
+		? 0 : await Notifications.CountUnreadAsync(new(CurrentUser.Id, SiteId, Model.Culture), Context.RequestAborted);
+	int Total = Unread + PendingDomainCount;
+	string UnreadLabel = SharedResource.Plural("AccountMenu.Unread", Unread);
+	string PendingLabel = SharedResource.Plural("AccountMenu.PendingTrustedDomains", PendingDomainCount);
+	string AccountMenuLabel = (Unread > 0, PendingDomainCount > 0) switch
+	{
+		(true, true) => L["Account menu for {0}, {1}, {2}", UserName, UnreadLabel, PendingLabel],
+		(true, false) => L["Account menu for {0}, {1}", UserName, UnreadLabel],
+		(false, true) => L["Account menu for {0}, {1}", UserName, PendingLabel],
+		_ => L["Account menu for {0}", UserName]
+	};
+}
+<details id="account-menu" name="site-menu" class="dropdown-menu account-menu">
+	<summary class="account-menu-trigger" aria-label="@AccountMenuLabel">
+		<span class="avatar header-avatar" aria-hidden="true">
+			@if (!string.IsNullOrWhiteSpace(AvatarPath))
+			{
+				<img src="@AvatarPath" alt="" width="44" height="44" />
+			}
+			else
+			{
+				<span class="avatar-initials">@AvatarInitial</span>
+			}
+		</span>
+		@if (Total > 0)
+		{
+			<span class="account-menu-count" aria-hidden="true">@(Total > 99 ? "99+" : Total.ToString(CultureInfo.CurrentCulture))</span>
+		}
+	</summary>
+	<div class="menu-content">
+		<a href="@ProfileUrl">
+			<span class="avatar account-menu-avatar" aria-hidden="true">
+				@if (!string.IsNullOrWhiteSpace(AvatarPath))
+				{
+					<img src="@AvatarPath" alt="" width="44" height="44" />
+				}
+				else
+				{
+					<span class="avatar-initials">@AvatarInitial</span>
+				}
+			</span>
+			<span class="account-menu-profile">@L["View My Profile"]<small>@UserName</small></span>
+		</a>
+		<a href="@($"/@{UserName}/contributions")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Contributions"></use></svg><span>@L["My Contributions"]</span></a>
+		<a href="@($"/@{UserName}/bookmarks")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Bookmarks"></use></svg><span>@L["My Bookmarks"]</span></a>
+		<a href="@($"/@{UserName}/messages")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Messages"></use></svg><span>@L["Messages"]</span></a>
+		<a href="@($"/@{Uri.EscapeDataString(UserName)}/notifications")">
+			<svg width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Notifications"></use></svg>
+			<span>@L["Notifications"]</span>
+			@if (Unread > 0)
+			{
+				<span class="account-menu-count" aria-hidden="true">@Unread</span>
+				<span class="visually-hidden">@UnreadLabel</span>
+			}
+		</a>
+		@if (CanUseAdminTools)
+		{
+			<a asp-page="/Admin/Index">
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Lock"></use></svg><span>@L["Admin"]</span>
+				@if (PendingDomainCount > 0)
+				{
+					<span class="account-menu-count">@PendingDomainCount<span class="visually-hidden"> @L["waiting"]</span></span>
+				}
+			</a>
+		}
+		else if (CanReviewDomains)
+		{
+			<a href="/Admin/TrustedDomains">
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Links"></use></svg><span>@L["Trusted domains"]</span>
+				@if (PendingDomainCount > 0)
+				{
+					<span class="account-menu-count">@PendingDomainCount<span class="visually-hidden"> @L["waiting"]</span></span>
+				}
+			</a>
+		}
+		else
+		{
+			<a href="/wiki:trusted-domains"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Links"></use></svg><span>@L["Trusted domains"]</span></a>
+		}
+		<hr />
+		<a href="@($"/@{Uri.EscapeDataString(UserName)}/settings")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Settings"></use></svg><span>@L["Settings"]</span></a>
+		<hr />
+		<form method="post" asp-page="/Account/Logout">
+			<button type="submit"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#LogOut"></use></svg><span>@L["Log Out"]</span></button>
+		</form>
+	</div>
+</details>

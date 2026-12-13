@@ -17,7 +17,7 @@
 	}
 </div>
 <div class="composer-author">
-	<partial name="_TalkAvatar" model="(Writer, Model.SiteId)" />
+	<partial name="_TalkAvatar" model="(Writer?.Id, Writer?.UserName, Writer?.ProfilePicGuid, Model.SiteId)" />
 	<div>
 		<strong><bdi>@Writer?.UserName</bdi></strong>
 		<span title="@L["This discussion and its replies are public."]">

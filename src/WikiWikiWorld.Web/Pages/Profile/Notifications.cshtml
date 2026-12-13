@@ -1,0 +1,7 @@
+@page
+@model WikiWikiWorld.Web.Pages.Profile.NotificationsModel
+@{
+	ViewData["Title"] = L["{0} · Notifications", Model.Header.UserName];
+	ViewData["WideContent"] = true;
+}
+<partial name="_NotificationInbox" model="Model" />

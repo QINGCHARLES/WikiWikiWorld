@@ -15,12 +15,14 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="UserManager">The user manager.</param>
 /// <param name="MarkdownPipelineFactory">The Markdown pipeline factory; uses the shared user-content renderer for discussion posts.</param>
 /// <param name="Permissions">Checks current moderation rights for both the control and its handler.</param>
+/// <param name="Notifications">Commits the reply and eligible inbox receipt together.</param>
 public sealed class TalkSubjectModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	UserManager<User> UserManager,
 	IMarkdownPipelineFactory MarkdownPipelineFactory,
-	PermissionService Permissions) : BasePageModel(SiteResolverService)
+	PermissionService Permissions,
+	NotificationService Notifications) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
 	/// Maximum indent depth before child posts collapse inside a &lt;details&gt; element.
@@ -140,10 +142,10 @@ public sealed class TalkSubjectModel(
 	}
 
 	/// <summary>
-	/// Handles the POST request to add a reply (top-level or nested) to this subject.
+	/// Saves a general or nested reply and alerts the topic starter or parent author when eligible.
 	/// </summary>
 	/// <param name="CancellationToken">A cancellation token.</param>
-	/// <returns>A redirect back to the subject (with a post anchor), the page with validation errors, or a challenge.</returns>
+	/// <returns>The post anchor, validation errors, a challenge or a refusal for an unavailable topic or parent.</returns>
 	public async Task<IActionResult> OnPostReplyAsync(CancellationToken CancellationToken)
 	{
 		if (!User.Identity?.IsAuthenticated ?? true)
@@ -169,20 +171,6 @@ public sealed class TalkSubjectModel(
 			return Challenge();
 		}
 
-		if (Input.ParentTalkSubjectPostId is int ParentId)
-		{
-			bool ParentBelongsToSubject = await Context.ArticleTalkSubjectPosts
-				.AsNoTracking()
-				.AnyAsync(P => P.Id == ParentId
-				            && P.ArticleTalkSubjectId == Subject!.Id
-				            && P.DateDeleted == null, CancellationToken);
-
-			if (!ParentBelongsToSubject)
-			{
-				return NotFound();
-			}
-		}
-
 		ArticleTalkSubjectPost NewPost = new()
 		{
 			ArticleTalkSubjectId = Subject!.Id,
@@ -193,8 +181,8 @@ public sealed class TalkSubjectModel(
 			DateCreated = DateTimeOffset.UtcNow,
 		};
 
-		Context.ArticleTalkSubjectPosts.Add(NewPost);
-		await Context.SaveChangesAsync(CancellationToken);
+		if (!await Notifications.SaveReplyAsync(Subject, Article!.Culture, NewPost, CancellationToken))
+			return NotFound();
 
 		string Redirected = $"{SubjectPath}#post-{NewPost.Id}";
 		return Redirect(Redirected);

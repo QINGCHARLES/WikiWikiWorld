@@ -1,13 +1,12 @@
-@using WikiWikiWorld.Data.Models
-@model (User? Author, int SiteId)
+@model (Guid? AuthorId, string? Author, Guid? Picture, int SiteId)
 @{
-	string Name = Model.Author?.UserName ?? L["Unknown"].Value;
+	string Name = Model.Author ?? L["Unknown"].Value;
 }
-@if (Model.Author?.ProfilePicGuid is Guid Picture)
+@if (Model.Picture is Guid Picture)
 {
 	<img class="talk-avatar" src="/sitefiles/@Model.SiteId/profilepics/@(Picture).png" alt="" width="50" height="50" loading="lazy" />
 }
 else
 {
-	<span class="talk-avatar" aria-hidden="true" data-tone="@((Model.Author?.Id.GetHashCode() ?? 0) & 3)">@(Name.Length == 0 ? "?" : System.Globalization.StringInfo.GetNextTextElement(Name).ToUpperInvariant())</span>
+	<span class="talk-avatar" aria-hidden="true" data-tone="@((Model.AuthorId?.GetHashCode() ?? 0) & 3)">@(Name.Length == 0 ? "?" : System.Globalization.StringInfo.GetNextTextElement(Name).ToUpperInvariant())</span>
 }

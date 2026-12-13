@@ -56,6 +56,16 @@
 	<symbol id="LogOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M9 21H4V3h5M14 7l5 5-5 5M8 12h11" />
 	</symbol>
+	<symbol id="MarkRead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M2 9 11 3a2 2 0 0 1 2 0l9 6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 9l10 6 10-6" />
+	</symbol>
+	<symbol id="MarkUnread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+		<rect x="2" y="5" width="20" height="14" rx="2" />
+		<path d="m3 6 9 7 9-7" />
+	</symbol>
+	<symbol id="Mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M11 4 6 9H2v6h4l5 5ZM16 9l6 6m0-6-6 6" />
+	</symbol>
 	<symbol id="Messages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a9 9 0 0 1 18 0Z" /><path d="M7 9h10M7 13h7" />
 	</symbol>
@@ -63,7 +73,7 @@
 		<circle cx="12" cy="5.5" r="1.75"></circle><circle cx="12" cy="12" r="1.75"></circle><circle cx="12" cy="18.5" r="1.75"></circle>
 	</symbol>
 	<symbol id="Notifications" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-		<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4M12 2V1" />
+		<path d="M3 12 6 4h12l3 8v7H3zM3 12h5l2 3h4l2-3h5" />
 	</symbol>
 	<symbol id="Report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line>

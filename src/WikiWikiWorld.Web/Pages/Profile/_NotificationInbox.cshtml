@@ -1,0 +1,140 @@
+@model WikiWikiWorld.Web.Pages.Profile.NotificationsModel
+@{
+	string ActionPath = Model.CurrentPath + (Model.CurrentPath.Contains('?') ? "&" : "?") + "operation=";
+	string SettingsPath = $"{Model.InboxPath}?settings=true";
+	string Icons = Url.Asset("icons.svg");
+}
+<form id="notification-inbox" class="talk-page" method="post" action="@Model.CurrentPath" asp-antiforgery="true"
+	data-signals="{_inboxFailed: false}" data-indicator="_savingInbox"
+	data-on:click="const Action = evt.target.closest('button[formaction]:not([data-navigate])');
+		if (Action) {
+			evt.preventDefault();
+			if (!$_savingInbox) {
+				$_inboxFailed = false;
+				@@post(Action.formAction, {contentType: 'form', retry: 'never', retryMaxCount: 0}).catch(() => {$_inboxFailed = true})
+			}
+		}"
+	data-on:datastar-fetch__document="if (evt.detail.el === el &amp;&amp; evt.detail.type === 'error') $_inboxFailed = true">
+	<header>
+		<a class="talk-back" href="@(Model.Settings ? Model.InboxPath : Model.Header.ProfilePath)">
+			<svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>
+			<bdi>@(Model.Settings ? L["Back to notifications"].Value : Model.Header.UserName)</bdi>
+		</a>
+		<h1>@(Model.Settings ? L["Notification settings"] : L["Notifications"])</h1>
+	</header>
+	<p role="alert" data-show="$_inboxFailed" style="display:none">@L["Could not save. Reload to check your notifications."]</p>
+	@if (Model.NotificationNotice is string Notice)
+	{
+		<p class="notification-notice" role="status">
+			@Notice
+			@if (Model.UndoNotificationId is int UndoId)
+			{
+				<button class="talk-action" formaction="@(ActionPath)undo&id=@UndoId">@L["Undo"]</button>
+			}
+		</p>
+	}
+	@if (Model.Settings)
+	{
+		<h2>@L["Discussion replies"]</h2>
+		<p>@L["Notify me when someone replies to my post or to a topic I started in this edition."]</p>
+		<button class="talk-primary"
+			formaction="@(ActionPath)@(Model.RepliesEnabled ? "disable" : "enable")">
+			@(Model.RepliesEnabled ? L["Turn off reply notifications"] : L["Turn on reply notifications"])
+		</button>
+		<h2>@L["Muted threads"]</h2>
+		@if (Model.MutedTopics.Count == 0)
+		{
+			<p>@L["No muted threads."]</p>
+		}
+		<ul class="profile-list">
+			@foreach ((int Id, string Topic) in Model.MutedTopics)
+			{
+				<li class="profile-list-row">
+					<bdi class="profile-list-main">@Topic</bdi>
+					<button class="talk-action" formaction="@(ActionPath)unmute&id=@Id">@L["Unmute"]</button>
+				</li>
+			}
+		</ul>
+	}
+	else
+	{
+		<div class="talk-tools">
+			<nav aria-label="@L["Filter notifications"]">
+				<a href="@Model.InboxPath" aria-current="@(!Model.Unread ? "page" : null)">@L["All"]</a>
+				<a href="@(Model.InboxPath)?unread=true" aria-current="@(Model.Unread ? "page" : null)">@L["Unread"]</a>
+			</nav>
+			<div>
+				@if (Model.Inbox.Through > 0)
+				{
+					<button class="talk-action" formaction="@(ActionPath)readall&id=@Model.Inbox.Through" aria-describedby="notification-scope"
+						title="@L["Mark all read applies to every page in this edition."]">@L["Mark all read"]</button>
+				}
+				<a class="talk-action" href="@SettingsPath" aria-label="@L["Notification settings"]" title="@L["Notification settings"]">
+					<svg aria-hidden="true"><use href="@Icons#Settings" /></svg>
+				</a>
+			</div>
+		</div>
+		@if (Model.Inbox.Through > 0)
+		{
+			<p class="@(Model.Before.HasValue || Model.Inbox.HasOlder ? null : "visually-hidden")" id="notification-scope">@L["Mark all read applies to every page in this edition."]</p>
+		}
+		@if (Model.Inbox.Items.Count == 0)
+		{
+			<p class="talk-empty">@(Model.Before.HasValue ? L["No older notifications."] :
+				Model.Unread ? L["You're all caught up."] : L["Replies to your posts and topics will appear here."])</p>
+		}
+		<ul class="profile-list" role="list">
+			@foreach (ReplyAlert Item in Model.Inbox.Items)
+			{
+				string Author = Item.Author ?? L["Unknown"].Value;
+				string ReadAction = Item.Unread ? L["Mark read"].Value : L["Mark unread"].Value;
+				<li id="notification-@Item.Id" class="notification-row" data-unread="@(Item.Unread ? "true" : "false")">
+					<button class="notification-open" data-navigate="true" formaction="@(ActionPath)open&id=@Item.Id">
+						<partial name="/Pages/Article/_TalkAvatar.cshtml" model="(Item.AuthorId, Item.Author, Item.Picture, Model.SiteId)" />
+						<span class="notification-copy">
+							@if (Item.Unread)
+							{
+								<span class="visually-hidden">@L["Unread"]</span>
+							}
+							<strong>@L["{0} replied to you", Author]</strong>
+							<span class="notification-excerpt" dir="auto">@Item.Excerpt</span>
+							<span class="notification-topic">
+								<partial name="/Pages/Article/_TalkTime.cshtml" model="Item.DateCreated" /> · <bdi>@Item.Title</bdi> · <bdi>@Item.Subject</bdi>
+							</span>
+						</span>
+					</button>
+					<div class="notification-actions" role="group" aria-label="@L["Actions for reply from {0}", Author]">
+						<button class="talk-action" formaction="@(ActionPath)hide&id=@Item.Id"
+							aria-label="@L["Hide notification from {0}", Author]" title="@L["Hide"]">
+							<svg aria-hidden="true"><use href="@Icons#Delete" /></svg>
+						</button>
+						<button class="talk-action" formaction="@(ActionPath)@(Item.Unread ? "read" : "unread")&id=@Item.Id"
+							aria-label="@ReadAction" title="@ReadAction">
+							<svg aria-hidden="true"><use href="@Icons#@(Item.Unread ? "MarkRead" : "MarkUnread")" /></svg>
+						</button>
+						@if (!Item.Muted)
+						{
+							<button class="talk-action" formaction="@(ActionPath)mute&id=@Item.Id">
+								<svg aria-hidden="true"><use href="@Icons#Mute" /></svg>
+								@L["Mute thread"]
+							</button>
+						}
+					</div>
+				</li>
+			}
+		</ul>
+		@if (Model.Before.HasValue || Model.Inbox.HasOlder)
+		{
+			<nav class="notification-pager" aria-label="@L["Notification pages"]">
+				@if (Model.Before.HasValue)
+				{
+					<a href="@Model.PagePath(null, null)">@L["Newest"]</a>
+				}
+				@if (Model.Inbox.HasOlder)
+				{
+					<a href="@Model.PagePath(Model.Inbox.Items[^1].Id, Model.Inbox.Through)" rel="next">@L["Older"]</a>
+				}
+			</nav>
+		}
+	}
+</form>

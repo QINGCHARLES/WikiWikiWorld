@@ -111,8 +111,8 @@ Trusting `example.com` also trusts every subdomain (`LinkDomainHelper.IsApproved
 **Workflow.** Any member proposes a domain with a required reason at `/wiki:trusted-domains`, or through `POST /api/trusted-domains` (see [the API](api.md#trusted-domains-api); the article prompts tell MaggieTheBot to propose the official sites it links). A pasted address is
 reduced to its host: lowercase, punycode for IDN names, and usually without `www.`. The GOV.UK portal keeps its full
 host `www.gov.uk`; proposals and confirmations for the shared suffix `gov.uk` are refused. IP addresses, bare top-level domains, domains already
-trusted (directly or through a parent) and domains already waiting are refused. Administrators see a count on their
-avatar and on the **Admin** account-menu link. **Trusted domains** in the workspace opens the review queue.
+trusted (directly or through a parent) and domains already waiting are refused. Administrators see the pending count on the
+**Admin** account-menu link. The avatar adds it to [unread replies](notifications-plan.md). **Trusted domains** in the workspace opens the review queue.
 Administrators can confirm selected proposals together without notes, or review a single proposal to confirm or
 deny it with an optional note. They can withdraw trust later. Each proposal is its own row in `TrustedLinkDomains`, recording who proposed,
 reviewed and withdrew it and when. A partial unique index allows one pending-or-trusted row per domain; denied and
