@@ -88,8 +88,7 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 	protected override void Write(HtmlRenderer Renderer, IssueContentsBlock Block)
 	{
 		string Source = Block.Source.ToString().TrimEnd();
-		List<IssueContentsGroup>? Groups = Block.IsClosed && Source.EndsWith("}}", StringComparison.Ordinal)
-			? ParseGroups(Source[IssueContentsParser.Marker.Length..^2]) : null;
+		List<IssueContentsGroup>? Groups = Parse(Block);
 		if (Groups is null)
 		{
 			Renderer.Write("<pre class=\"issue-contents-error\">").WriteEscape(Source).WriteLine("</pre>");
@@ -133,6 +132,16 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 		Renderer.WriteLine("</div>");
 		BoxSources.WriteFooter(Renderer, Block);
 		Renderer.WriteLine("</section>");
+	}
+
+	/// <summary>Reads a collected directive the way it renders: closed with <c>}}</c> and every item valid.</summary>
+	/// <param name="Block">The collected directive.</param>
+	/// <returns>Ordered groups, or null when the box shows its raw source instead.</returns>
+	internal static List<IssueContentsGroup>? Parse(IssueContentsBlock Block)
+	{
+		string Source = Block.Source.ToString().TrimEnd();
+		return Block.IsClosed && Source.EndsWith("}}", StringComparison.Ordinal)
+			? ParseGroups(Source[IssueContentsParser.Marker.Length..^2]) : null;
 	}
 
 	/// <summary>Validates all items before rendering, preserving malformed source instead of dropping data.</summary>
@@ -186,6 +195,24 @@ public sealed class IssueContentsRenderer : HtmlObjectRenderer<IssueContentsBloc
 /// <summary>Adds manually authored issue contents to article Markdown without data lookup or JavaScript.</summary>
 public sealed class IssueContentsExtension : IMarkdownExtension
 {
+	/// <summary>
+	/// Reports each <c>{{IssueContents}}</c> box that cannot be read and so shows its raw source on the page instead of
+	/// the contents listing, for the save warnings.
+	/// </summary>
+	/// <param name="Document">The parsed article.</param>
+	/// <returns>One message per unreadable box, naming its line; empty when there are none.</returns>
+	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+		return [.. Document.Descendants<IssueContentsBlock>()
+			.Where(static b => IssueContentsRenderer.Parse(b) is null)
+			.Select(static b => $"Line {b.Line + 1}: {{{{IssueContents}}}} cannot be read, so the page shows its raw source "
+				+ "instead of the contents. Check that it closes with }}, that |~| comes only between items (not before the "
+				+ "first or after the last), that every part between |#| is Key=value with a value, that no key repeats in "
+				+ "an item, that entries use only Title, Kind, Description, Credit, Pages and Translation and each has a Title, "
+				+ "and that every Group has at least one entry.")];
+	}
+
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{
