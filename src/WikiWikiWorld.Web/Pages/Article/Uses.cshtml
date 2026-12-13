@@ -1,0 +1,52 @@
+@page
+@model WikiWikiWorld.Web.Pages.Article.UsesModel
+@using WikiWikiWorld.Web.Services
+@{
+	ViewData["Title"] = L["Pages that use \"{0}\"", Model.CurrentArticle?.Title ?? string.Empty];
+}
+
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-12">
+			<h1 class="display-title" style="@Model.DisplayTitleFitStyle" data-ignore="true">@Html.Raw(Model.DisplayTitleHtml)</h1>
+			<p class="lead">
+				@L["The following pages use this file:"]
+			</p>
+
+			@if (Model.Usages.Count > 0)
+			{
+				<ul class="list-group">
+					@foreach (FileUsage Usage in Model.Usages)
+					{
+						<li class="list-group-item">
+							<a href="@Usage.Path">@Usage.Title</a>
+							<small>(@string.Join(", ", Usage.Kinds.Select(Kind => Kind switch
+							{
+								FileUseKind.HeaderImage => L["Header image"].Value,
+								FileUseKind.CoverCarousel => L["Cover"].Value,
+								FileUseKind.CoverGrid => L["Cover grid"].Value,
+								FileUseKind.Image => L["Image"].Value,
+								FileUseKind.Video => L["Video"].Value,
+								FileUseKind.IssuePages => L["Issue pages"].Value,
+								FileUseKind.DisplayTitleLogo => L["Title logo"].Value,
+								FileUseKind.Redirect => L["Redirect"].Value,
+								FileUseKind.Link => L["Link"].Value,
+								_ => throw new InvalidOperationException($"Unhandled file use {Kind}.")
+							})))</small>
+						</li>
+					}
+				</ul>
+			}
+			else
+			{
+				<div class="alert alert-info">
+					@L["No pages currently use this file."]
+				</div>
+			}
+
+			<div class="mt-3">
+				<a href="@Model.CanonicalArticlePath" class="btn btn-secondary">@L["Return to Article"]</a>
+			</div>
+		</div>
+	</div>
+</div>

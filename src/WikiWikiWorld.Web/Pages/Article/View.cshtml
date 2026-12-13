@@ -239,6 +239,15 @@ else if (Model.DisplayedRevision is not null)
 							</svg>
 							<span>@L["What links here"]</span>
 						</a>
+						@if (Model.CurrentRevision.Type == WikiWikiWorld.Data.Models.ArticleType.File)
+						{
+							<a href="@($"{Model.CurrentArticlePath}/uses")" rel="nofollow">
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+									<use href="@IconSpriteUrl#List"></use>
+								</svg>
+								<span>@L["What uses this file"]</span>
+							</a>
+						}
 						<a href="@($"{Model.CurrentArticlePath}/languages")" rel="nofollow">
 							<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 								<use href="@IconSpriteUrl#Languages"></use>

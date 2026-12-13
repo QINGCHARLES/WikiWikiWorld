@@ -1371,4 +1371,13 @@
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>版を完全に削除しました。一つ前の版が現在の版に戻りました。</value></data>
   <data name="The upload was permanently deleted. The previous upload is current again." xml:space="preserve"><value>アップロードを完全に削除しました。一つ前のアップロードが現在のものに戻りました。</value></data>
   <data name="The upload was permanently deleted, but some of its files could not be removed from storage. The server log lists them." xml:space="preserve"><value>アップロードを完全に削除しましたが、一部のファイルをストレージから削除できませんでした。サーバーログに一覧があります。</value></data>
+  <data name="What uses this file" xml:space="preserve"><value>このファイルの使用先</value></data>
+  <data name="Pages that use &quot;{0}&quot;" xml:space="preserve"><value>「{0}」を使用しているページ</value></data>
+  <data name="The following pages use this file:" xml:space="preserve"><value>次のページがこのファイルを使用しています：</value></data>
+  <data name="No pages currently use this file." xml:space="preserve"><value>現在このファイルを使用しているページはありません。</value></data>
+  <data name="Header image" xml:space="preserve"><value>ヘッダー画像</value></data>
+  <data name="Cover grid" xml:space="preserve"><value>表紙グリッド</value></data>
+  <data name="Issue pages" xml:space="preserve"><value>誌面ページ</value></data>
+  <data name="Title logo" xml:space="preserve"><value>タイトルロゴ</value></data>
+  <data name="Video" xml:space="preserve"><value>動画</value></data>
 </root>
