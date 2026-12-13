@@ -101,9 +101,7 @@ public sealed class IssueCreditsRenderer(MarkdownPipeline NamePipeline) : HtmlOb
 	protected override void Write(HtmlRenderer Renderer, IssueCreditsBlock Block)
 	{
 		string Source = Block.Source.ToString().TrimEnd();
-		List<IssueCreditGroup>? Groups = Block.IsClosed && Source.EndsWith("}}", StringComparison.Ordinal)
-			? ParseGroups(Source[IssueCreditsParser.Marker.Length..^2])
-			: null;
+		List<IssueCreditGroup>? Groups = Parse(Block);
 		if (Groups is null)
 		{
 			Renderer.Write("<pre class=\"issue-credits-error\">").WriteEscape(Source).WriteLine("</pre>");
@@ -162,6 +160,19 @@ public sealed class IssueCreditsRenderer(MarkdownPipeline NamePipeline) : HtmlOb
 		}
 		BoxSources.WriteFooter(Renderer, Block);
 		Renderer.WriteLine("</aside>");
+	}
+
+	/// <summary>
+	/// Reads a collected directive the way it renders: closed with <c>}}</c> and every item valid.
+	/// </summary>
+	/// <param name="Block">The collected directive.</param>
+	/// <returns>Ordered groups, or null when the box shows its raw source instead.</returns>
+	internal static List<IssueCreditGroup>? Parse(IssueCreditsBlock Block)
+	{
+		string Source = Block.Source.ToString().TrimEnd();
+		return Block.IsClosed && Source.EndsWith("}}", StringComparison.Ordinal)
+			? ParseGroups(Source[IssueCreditsParser.Marker.Length..^2])
+			: null;
 	}
 
 	/// <summary>
@@ -227,6 +238,24 @@ public sealed class IssueCreditsRenderer(MarkdownPipeline NamePipeline) : HtmlOb
 /// <param name="ApprovedDomains">External domains covered by the site's approved-link policy.</param>
 public sealed class IssueCreditsExtension(IReadOnlyList<string> ApprovedDomains) : IMarkdownExtension
 {
+	/// <summary>
+	/// Reports each <c>{{IssueCredits}}</c> box that cannot be read and so shows its raw source on the page instead of
+	/// the credits, for the save warnings.
+	/// </summary>
+	/// <param name="Document">The parsed article.</param>
+	/// <returns>One message per unreadable box, naming its line; empty when there are none.</returns>
+	public static IReadOnlyList<string> FindProblems(MarkdownDocument Document)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+		return [.. Document.Descendants<IssueCreditsBlock>()
+			.Where(static b => IssueCreditsRenderer.Parse(b) is null)
+			.Select(static b => $"Line {b.Line + 1}: {{{{IssueCredits}}}} cannot be read, so the page shows its raw source "
+				+ "instead of the credits. Check that it closes with }}, that |~| comes only between items (not before the "
+				+ "first or after the last), that every part between |#| is Key=value with a value, that it starts with a "
+				+ "Group item, that groups use only Group, Featured and Open and entries only Role and Name, that every "
+				+ "entry has a Name, and that every Group has at least one entry.")];
+	}
+
 	/// <inheritdoc/>
 	public void Setup(MarkdownPipelineBuilder Pipeline)
 	{
