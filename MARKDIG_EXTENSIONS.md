@@ -710,6 +710,7 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - MediaWiki markup, which this site does not render, so it shows as text: `[[Title|slug]]` and `[[Title]]` links (logo tokens such as `[[Fallback|#|file-slug]]` are not links), `== Heading ==` headings, and `''italic''` or `'''bold'''` apostrophe emphasis, each with the Markdown to write instead;
 - a `{{Hatnote}}` written after the lead or other article content, where it no longer sits at the top;
 - `{{Image}}` directives with unknown properties, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Size` combined with `full`/`breakout`/`max`, or `CaptionPosition=top` without `Caption`;
+- a `{{PullQuote}}` with nothing in bold, to check rather than always fix (a quote with no standout phrase may stay unbolded);
 - a `{{PullQuote}}` with fewer than four prose paragraphs since the previous one (headings, tables and paragraphs made only of directives do not count);
 - a `{{PullQuote}}` whose words do not appear in the article's own text (case, punctuation, emphasis and directives such as citations are ignored);
 - catalogue numbers written into the text: `ISSN`, `ISBN`, `USPS`, `LCCN` or `OCLC` followed by its number, or `Company No.` with one (infobox keys such as `ISSN=` do not count);

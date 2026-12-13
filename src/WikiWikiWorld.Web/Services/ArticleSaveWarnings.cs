@@ -13,7 +13,8 @@ namespace WikiWikiWorld.Web.Services;
 /// <remarks>
 /// Besides the infobox checks in <see cref="InfoboxExtension.FindProblems"/>, misplaced hatnotes
 /// (<see cref="HatnoteExtension.FindProblems"/>), invalid image options (<see cref="ImageExtension.FindProblems"/>),
-/// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>), carousel covers with no alt text
+/// crowded pull quotes (<see cref="PullQuoteExtension.FindProblems"/>), pull quotes with nothing in bold
+/// (<see cref="PullQuoteExtension.FindUnbolded"/>), carousel covers with no alt text
 /// (<see cref="CoverCarouselExtension.FindProblems"/>), <c>{{IssuePages}}</c> with no file and unreadable
 /// <c>{{IssueThumbnailsData}}</c> lines (<see cref="IssuePagesExtension.FindProblems"/>), <c>{{IssueContents}}</c> and
 /// <c>{{IssueCredits}}</c> boxes that cannot be read and show their raw source (<see cref="IssueContentsExtension.FindProblems"/>,
@@ -59,6 +60,7 @@ public static partial class ArticleSaveWarnings
 			.. ImageExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindProblems(Document),
 			.. PullQuoteExtension.FindUnquoted(Document, Text),
+			.. PullQuoteExtension.FindUnbolded(Document),
 			.. CoverCarouselExtension.FindProblems(Document),
 			.. TimelineExtension.FindProblems(Document),
 			.. IssuePagesExtension.FindProblems(Document),

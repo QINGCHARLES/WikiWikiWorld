@@ -349,6 +349,27 @@ public sealed partial class PullQuoteExtension : IMarkdownExtension
 	}
 
 	/// <summary>
+	/// Finds pull quotes with no bold phrase. The Magazedia prompts ask writers to bold the phrase that carries the
+	/// point, which renders in heavy capitals; a quote with none is usually an oversight, though not always wrong.
+	/// </summary>
+	/// <param name="Document">The parsed article, with inlines.</param>
+	/// <returns>One message per pull quote with nothing in bold, naming its line; empty when there are none.</returns>
+	/// <remarks>Bold is detected the way the quote renders, through <see cref="InlineEmphasis.ToHtml"/>, so an
+	/// unclosed <c>**</c> counts as no bold.</remarks>
+	public static IReadOnlyList<string> FindUnbolded(MarkdownDocument Document)
+	{
+		ArgumentNullException.ThrowIfNull(Document);
+
+		// Inline line numbers are not set by the parser, so each quote reports the line of the paragraph holding it.
+		return [.. Document.Descendants<ParagraphBlock>()
+			.Where(static Paragraph => Paragraph.Inline is not null)
+			.SelectMany(static Paragraph => Paragraph.Inline!.Descendants<PullQuoteInline>()
+				.Where(static Quote => !InlineEmphasis.ToHtml(Quote.QuoteText).Contains("<strong>", StringComparison.Ordinal))
+				.Select(_ => $"Line {Paragraph.Line + 1}: this {{{{PullQuote}}}} has nothing in bold. Check it: bold the "
+					+ "phrase that carries the point, or leave it as it is if no phrase stands out."))];
+	}
+
+	/// <summary>
 	/// Reduces text to lower-case letters and digits separated by single spaces, so formatting cannot hide a match.
 	/// </summary>
 	/// <param name="Value">The text to reduce.</param>
