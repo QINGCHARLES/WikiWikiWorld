@@ -1591,4 +1591,13 @@
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>حُذفت المراجعة نهائيًا. عادت المراجعة السابقة لتصبح الحالية.</value></data>
   <data name="The upload was permanently deleted. The previous upload is current again." xml:space="preserve"><value>حُذف الملف المرفوع نهائيًا. عاد الملف المرفوع السابق ليصبح الحالي.</value></data>
   <data name="The upload was permanently deleted, but some of its files could not be removed from storage. The server log lists them." xml:space="preserve"><value>حُذف الملف المرفوع نهائيًا، لكن تعذّر إزالة بعض ملفاته من التخزين. يسردها سجل الخادم.</value></data>
+  <data name="What uses this file" xml:space="preserve"><value>ما يستخدم هذا الملف</value></data>
+  <data name="Pages that use &quot;{0}&quot;" xml:space="preserve"><value>الصفحات التي تستخدم «{0}»</value></data>
+  <data name="The following pages use this file:" xml:space="preserve"><value>الصفحات التالية تستخدم هذا الملف:</value></data>
+  <data name="No pages currently use this file." xml:space="preserve"><value>لا توجد صفحات تستخدم هذا الملف حاليًا.</value></data>
+  <data name="Header image" xml:space="preserve"><value>صورة الترويسة</value></data>
+  <data name="Cover grid" xml:space="preserve"><value>شبكة الأغلفة</value></data>
+  <data name="Issue pages" xml:space="preserve"><value>صفحات العدد</value></data>
+  <data name="Title logo" xml:space="preserve"><value>شعار العنوان</value></data>
+  <data name="Video" xml:space="preserve"><value>فيديو</value></data>
 </root>

@@ -221,6 +221,7 @@ Builder.Services.AddScoped<SiteResolverService>();
 Builder.Services.AddScoped<ISiteContextService, SiteContextService>();
 Builder.Services.AddScoped<ArticleRevisionService>();
 Builder.Services.AddScoped<BookmarkService>();
+Builder.Services.AddScoped<FileUsageService>();
 Builder.Services.AddScoped<ProfileService>();
 Builder.Services.AddScoped<PrivateMessagingService>();
 Builder.Services.AddScoped<NotificationService>();
@@ -434,7 +435,7 @@ Builder.Services.AddRazorPages(options =>
 // Shared UI text lives in Resources/SharedResource.*.resx, keyed by the English text; see SharedResource.
 Builder.Services.AddLocalization(Options => Options.ResourcesPath = "Resources");
 
-// Catch-all article routing (article view, /edit, /history, /talk, /revision, /links, /languages, 404:)
+// Catch-all article routing (article view, /edit, /history, /talk, /revision, /links, /uses, /languages, 404:)
 Builder.Services.AddSingleton<ArticleRouteTransformer>();
 Builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -683,7 +684,7 @@ App.UseWhen(Context => Context.GetEndpoint()?.Metadata.GetMetadata<StaticAssetDe
 App.MapRazorPages().WithStaticAssets();
 
 // Lowest-precedence catch-all: routes unmatched paths into the article page space
-// (view, /edit, /history, /talk, /revision, /links, /languages, 404:). Replaces the old XML catch-all
+// (view, /edit, /history, /talk, /revision, /links, /uses, /languages, 404:). Replaces the old XML catch-all
 // rewrite rule; all conventional routes above win automatically.
 App.MapDynamicPageRoute<ArticleRouteTransformer>($"{{**{ArticleRouteTransformer.SlugRouteValueName}}}");
 

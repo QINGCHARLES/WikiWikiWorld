@@ -29,6 +29,12 @@ public sealed class VideoExtension(IReadOnlyList<string>? ApprovedDomains = null
 		}
 	}
 
+	/// <summary>Lists the File article slugs that the document's valid <c>{{Video file:…}}</c> directives embed.</summary>
+	/// <param name="Document">An article parsed with the full article pipeline; code examples are already excluded.</param>
+	/// <returns>Each embedded slug, without its <c>file:</c> prefix, once per directive in source order.</returns>
+	internal static IEnumerable<string> ReferencedFileSlugs(MarkdownDocument Document) =>
+		Document.Descendants<VideoBlock>().Select(static Block => Block.Slug);
+
 	/// <summary>Resolves referenced File articles and their active MP4 revisions in the article's site and culture.</summary>
 	/// <param name="Document">The parsed article.</param>
 	/// <param name="Context">The database context for the article.</param>

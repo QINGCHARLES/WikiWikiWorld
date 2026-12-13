@@ -403,6 +403,17 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 	}
 
 	/// <summary>
+	/// Lists the File article slugs that a grid names explicitly through <c>CoverImage=</c>. Tiles without one show
+	/// their article's own cover, which is an indirect use and is not listed.
+	/// </summary>
+	/// <param name="Block">A parsed, not necessarily enriched, cover grid.</param>
+	/// <returns>Each normalised cover slug, once per tile in source order.</returns>
+	internal static IEnumerable<string> ReferencedCoverSlugs(CoverGridBlock Block) =>
+		ParseEntries(Block.RawContent.ToString()).Entries
+			.Where(static Entry => Entry.CoverSlug is not null)
+			.Select(static Entry => Entry.CoverSlug!);
+
+	/// <summary>
 	/// Reads one entry per line, with a positional article slug followed by optional properties, and the
 	/// <c>Group=</c> lines that divide the entries into labeled groups.
 	/// </summary>

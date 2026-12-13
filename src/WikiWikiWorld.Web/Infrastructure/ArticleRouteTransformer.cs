@@ -5,7 +5,7 @@ namespace WikiWikiWorld.Web.Infrastructure;
 
 /// <summary>
 /// Routes otherwise-unmatched request paths into the article page space: article views,
-/// per-article actions expressed as URL suffixes (/edit, /history, /delete, /talk, /revision, /revision/{timestamp}/source, /links, /languages),
+/// per-article actions expressed as URL suffixes (/edit, /history, /delete, /talk, /revision, /revision/{timestamp}/source, /links, /uses, /languages),
 /// and the 404: namespace. Registered as a dynamic catch-all, so every conventional page,
 /// controller, and static file route takes precedence automatically.
 /// Suffix parsing is greedy so article slugs containing "/" are supported.
@@ -115,6 +115,11 @@ public sealed class ArticleRouteTransformer : DynamicRouteValueTransformer
 		if (TryStripSuffix(Slug, "/links", out string? LinksSlug))
 		{
 			return Page("/Article/Links", new RouteValueDictionary { ["UrlSlug"] = LinksSlug });
+		}
+
+		if (TryStripSuffix(Slug, "/uses", out string? UsesSlug))
+		{
+			return Page("/Article/Uses", new RouteValueDictionary { ["UrlSlug"] = UsesSlug });
 		}
 
 		if (TryStripSuffix(Slug, "/languages", out string? LanguagesSlug))
