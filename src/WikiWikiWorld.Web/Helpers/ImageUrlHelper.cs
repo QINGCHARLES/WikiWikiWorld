@@ -41,9 +41,10 @@ public static class ImageUrlHelper
 	/// <remarks>
 	/// The original upload is never changed. A display size exists only when it is narrower than the original;
 	/// <see cref="Infrastructure.ImageDisplaySizeMiddleware"/> makes each one the first time it is requested and
-	/// refuses any width not listed here.
+	/// refuses any width not listed here. 960 serves 3× phones: a one-column home cover there needs about 890 pixels,
+	/// and without it an original narrower than 1280 pixels was sent whole.
 	/// </remarks>
-	public static readonly IReadOnlyList<int> DisplayWidthsPixels = [640, 1280, 1920];
+	public static readonly IReadOnlyList<int> DisplayWidthsPixels = [640, 960, 1280, 1920];
 
 	/// <summary>The suffix format appended to an original image URL to name one of its display sizes.</summary>
 	private const string DisplaySizeSuffixFormat = ".w{0}.avif";
