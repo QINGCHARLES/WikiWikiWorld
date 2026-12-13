@@ -4,6 +4,7 @@
 	ViewData["Title"] = "Discussion · The New Yorker · Design preview";
 	ViewData["WideContent"] = true;
 	string Icons = Url.Asset("icons.svg");
+	bool CompareComposers = Request.Query.ContainsKey("composer");
 	string[] Designs = ["Index", "Inbox", "Letters", "Margins"];
 	string Design = Designs.FirstOrDefault(x => x.Equals(Request.Query["design"], StringComparison.OrdinalIgnoreCase)) ?? Designs[0];
 	string[] People = ["Maya Chen", "Leo Park", "Nina Ellis", "Jules Bell", "Sam Rivera", "You"];
@@ -47,6 +48,10 @@
 
 @section PageHead {
 	<link rel="stylesheet" href="~/css/prototypes/talk.css" />
+	@if (CompareComposers)
+	{
+		<link rel="stylesheet" href="~/css/prototypes/composer.css" />
+	}
 }
 
 <div class="talk-preview" data-design="@Design" data-ignore="true">
@@ -155,7 +160,7 @@
 		<button class="new-topic primary">Start the discussion</button>
 	</section>
 
-	<nav class="chooser" aria-label="Preview designs">
+	<nav class="chooser" aria-label="Preview designs" hidden="@CompareComposers">
 		@foreach (string Name in Designs)
 		{
 			<a href="?design=@Name.ToLowerInvariant()" aria-current="@(Name == Design ? "page" : null)">@Name</a>
@@ -165,20 +170,32 @@
 		</button>
 	</nav>
 
-	<dialog aria-labelledby="compose-heading">
-		<form method="dialog">
-			<h1 id="compose-heading">New topic</h1>
-			<label>Subject<input name="subject" required maxlength="150" autofocus /></label>
-			<label>Message<textarea name="message" rows="5" required maxlength="10000"></textarea></label>
-			<p>Preview only. Nothing will be published. Reload to reset.</p>
-			<div>
-				<button type="button">Cancel</button>
-				<button class="primary">Post topic</button>
-			</div>
-		</form>
-	</dialog>
+	@if (!CompareComposers)
+	{
+		<dialog aria-labelledby="compose-heading">
+			<form method="dialog">
+				<h1 id="compose-heading">New topic</h1>
+				<label>Subject<input name="subject" required maxlength="150" autofocus /></label>
+				<label>Message<textarea name="message" rows="5" required maxlength="10000"></textarea></label>
+				<p>Preview only. Nothing will be published. Reload to reset.</p>
+				<div>
+					<button type="button">Cancel</button>
+					<button class="primary">Post topic</button>
+				</div>
+			</form>
+		</dialog>
+	}
 </div>
+
+@if (CompareComposers)
+{
+	<partial name="_Composer" model="Model" />
+}
 
 @section Scripts {
 	<script type="module" src="~/js/prototypes/talk.js"></script>
+	@if (CompareComposers)
+	{
+		<script type="module" src="~/js/prototypes/composer.js"></script>
+	}
 }

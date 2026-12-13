@@ -1,0 +1,96 @@
+@using Microsoft.AspNetCore.Identity
+@using WikiWikiWorld.Data.Models
+@inject UserManager<User> Accounts
+@model WikiWikiWorld.Web.Pages.Prototypes.TalkModel
+@{
+	User? Author = await Accounts.GetUserAsync(User);
+	string Icons = Url.Asset("icons.svg");
+}
+<div id="composer-demo" data-ignore="true">
+	<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+		<symbol id="compose-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></symbol>
+		<symbol id="compose-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+		<symbol id="compose-eye" viewBox="0 0 24 24"><path d="M1.6 12Q12-4 22.4 12 12 28 1.6 12Z"/><circle cx="12" cy="12" r="3.2" /></symbol>
+		<symbol id="compose-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2.5 2-2a4.6 4.6 0 0 1 6.5 6.5l-2 2m-11-2-2 2a4.6 4.6 0 0 0 6.5 6.5l2-2"/></symbol>
+		<symbol id="compose-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
+		<symbol id="compose-quote" viewBox="0 0 24 24"><path d="M10 5c-5 2-7 5-7 10v3h7v-7H6q.5-2 4-4zm11 0c-5 2-7 5-7 10v3h7v-7h-4q.5-2 4-4z" fill="currentColor" stroke="none"/></symbol>
+	</svg>
+	<dialog class="compose-modal" aria-labelledby="writing-title">
+		<section class="writing" data-ignore="true" aria-labelledby="writing-title">
+			<aside class="source-page">
+				@if (Model.Images.TryGetValue("cover-of-the-new-yorker-march-29-1976", out string? Cover))
+				{
+					<img src="@Cover" alt="The New Yorker, March 29, 1976" />
+				}
+				<div>
+					<a href="/the-new-yorker" target="_blank" rel="noopener">The New Yorker <span aria-hidden="true">↗</span></a>
+					<p>Saul Steinberg’s <em>View of the World from 9th Avenue</em> appeared on the March 29, 1976 cover.</p>
+				</div>
+			</aside>
+			<form id="writing-form" method="dialog">
+				@Html.AntiForgeryToken()
+				<div class="writing-top">
+					<button type="button" data-close="true" aria-label="Close and keep draft" title="Close and keep draft">
+						<svg aria-hidden="true"><use href="#compose-cross"/></svg>
+					</button>
+					<h1 id="writing-title">New topic</h1>
+					<button type="submit" class="send top-send">Post</button>
+				</div>
+				<div class="writing-scroll">
+					<div class="identity">
+						@if (Author?.ProfilePicGuid is Guid Picture)
+						{
+							<img src="/sitefiles/@Model.SiteId/profilepics/@(Picture).png" width="46" height="46" alt=""/>
+						}
+						else
+						{
+							<svg class="author-face" aria-hidden="true"><use href="#person-5"/></svg>
+						}
+						<div>
+							<strong>@(Author?.UserName ?? "You")</strong>
+							<span><svg aria-hidden="true"><use href="@Icons#Globe"/></svg>Public <span class="location">· The New Yorker</span></span>
+						</div>
+					</div>
+					<div class="quoted" hidden>
+						<strong></strong>
+					</div>
+					<div class="draft">
+						<textarea aria-label="Topic title" placeholder="Topic title" rows="1" maxlength="150" name="subject" required enterkeyhint="next"></textarea>
+						<textarea name="message" aria-label="Message" placeholder="What would you like to discuss?" rows="5" required maxlength="10000"></textarea>
+					</div>
+					<div class="proof" hidden tabindex="0">
+						<div class="rendered" data-ignore="true"></div>
+					</div>
+					<span class="writing-error" role="alert"></span>
+				</div>
+				<div class="writing-bar">
+					<div role="group" aria-label="Markdown formatting" class="formatting">
+						<button type="button" data-tool="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+						<button type="button" data-tool="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+						<button type="button" data-tool="link" title="Insert link" aria-label="Insert link"><svg aria-hidden="true"><use href="#compose-link"/></svg></button>
+						<button type="button" data-tool="quote" title="Quote" aria-label="Quote"><svg aria-hidden="true"><use href="#compose-quote"/></svg></button>
+						<button type="button" data-tool="list" title="Bulleted list" aria-label="Bulleted list"><svg aria-hidden="true"><use href="#compose-list"/></svg></button>
+					</div>
+					<button type="button" class="proof-toggle" aria-pressed="false"><svg aria-hidden="true"><use href="#compose-eye"/></svg><span>Preview</span></button>
+					<button type="submit" class="send bottom-send"><span>Post topic</span><svg aria-hidden="true"><use href="#compose-up"/></svg></button>
+				</div>
+			</form>
+		</section>
+	</dialog>
+	<nav class="composer-picker" aria-label="Compare composer prototypes" data-ignore="true">
+		<span class="demo-label">Prototype</span>
+		<div role="group" aria-label="Composer style">
+			<button data-style="sheet">Sheet</button>
+			<button data-style="inline">Inline</button>
+			<button data-style="studio">Studio</button>
+		</div>
+		<div role="group" aria-label="Writing task">
+			<button data-task="topic">Topic</button>
+			<button data-task="reply">Reply</button>
+		</div>
+		<button class="phone-toggle" aria-pressed="false" aria-label="Phone layout" title="Phone layout">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 19h2"/></svg>
+		</button>
+	</nav>
+	<div role="status" class="demo-status"></div>
+</div>

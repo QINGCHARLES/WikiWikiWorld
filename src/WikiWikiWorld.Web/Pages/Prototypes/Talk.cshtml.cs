@@ -14,6 +14,21 @@ public sealed class TalkModel(
 	/// <summary>Available artwork keyed by file slug. Missing artwork is omitted from the preview.</summary>
 	public IReadOnlyDictionary<string, string> Images { get; private set; } = new Dictionary<string, string>();
 
+	/// <summary>Renders a draft with the same Markdown rules as a discussion post, without saving it.</summary>
+	/// <param name="Message">Draft body entered in the development composer.</param>
+	/// <param name="Markdown">The application's user-content renderer.</param>
+	/// <returns>Safe post markup for the local preview, or an error for unavailable or invalid drafts.</returns>
+	public IActionResult OnPostPreview([FromForm] string? Message, [FromServices] IMarkdownPipelineFactory Markdown)
+	{
+		if (!Environment.IsDevelopment() || SiteId != 1 || Culture != "en")
+			return NotFound();
+
+		if (string.IsNullOrWhiteSpace(Message) || Message.Length > 10_000)
+			return BadRequest();
+
+		return Content(Markdown.RenderUserContentMarkdown(Message), "text/html; charset=utf-8");
+	}
+
 	/// <summary>Collects the masthead and covers in one read without loading or modifying any discussions.</summary>
 	/// <param name="CancellationToken">Cancels the file lookup if the browser leaves.</param>
 	/// <returns>The English Magazedia preview in Development, or a 404 elsewhere.</returns>

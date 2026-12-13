@@ -1,4 +1,4 @@
-// This development preview keeps all edits in the DOM. No posts leave the page.
+// Posts in the development preview only change the sample discussion in this tab.
 const Preview = document.querySelector('.talk-preview');
 const Directory = Preview.querySelector('.directory');
 const Conversations = Preview.querySelector('.conversations');
@@ -6,9 +6,9 @@ const Designs = [...Preview.querySelectorAll('.chooser a')];
 const EmptyMode = Preview.querySelector('.chooser button');
 const Filters = [...Preview.querySelectorAll('.filters button')];
 const Composer = Preview.querySelector('dialog');
-const Form = Composer.querySelector('form');
+const Form = Composer?.querySelector('form') ?? document.querySelector('#writing-form');
 const Quote = document.createElement('blockquote');
-Form.querySelector('h1').after(Quote);
+if (Composer) Form.querySelector('h1').after(Quote);
 const Subject = Form.elements.subject;
 const Message = Form.elements.message;
 const TopicTemplate = Conversations.querySelector('article').cloneNode(true);
@@ -97,6 +97,10 @@ Preview.addEventListener('click', e => {
 	} else if (Control.matches('.new-topic, .reply, .annotate')) {
 		Passage = Control.closest('.passage');
 		ReplyTarget = Control.matches('.reply') ? Control.closest('.response,article') : null;
+		if (!Composer) {
+			Form.dispatchEvent(new CustomEvent('write', { detail: { Control, ReplyTarget } }));
+			return;
+		}
 		Quote.hidden = !Passage;
 		Quote.textContent = Passage?.querySelector('mark').textContent ?? '';
 		const Name = ReplyTarget?.querySelector('strong').textContent;
@@ -168,12 +172,15 @@ function AddReply() {
 	return Reply;
 }
 
-Form.querySelector('[type=button]').addEventListener('click', () => Composer.close());
-Form.addEventListener('input', e => e.target.setCustomValidity(e.target.value.trim() ? '' : 'Enter some text.'));
-Form.addEventListener('submit', e => {
-	e.preventDefault();
+function PostSample(Markup) {
 	const Post = ReplyTarget ? AddReply() : AddTopic();
-	Composer.close();
+	if (Markup) {
+		const Body = Post.querySelector('p');
+		const Result = document.createElement('div');
+		Result.className = 'rendered';
+		Result.replaceChildren(Markup);
+		Body.replaceWith(Result);
+	}
 	const Url = new URL(location.href);
 	Url.searchParams.delete('unanswered');
 	Url.hash = Post.closest('article').id;
@@ -181,6 +188,18 @@ Form.addEventListener('submit', e => {
 	Post.tabIndex = -1;
 	Post.focus({ preventScroll: true });
 	Post.scrollIntoView({ block: 'nearest' });
-});
+}
+
+if (Composer) {
+	Form.querySelector('[type=button]').addEventListener('click', () => Composer.close());
+	Form.addEventListener('input', e => e.target.setCustomValidity(e.target.value.trim() ? '' : 'Enter some text.'));
+	Form.addEventListener('submit', e => {
+		e.preventDefault();
+		Composer.close();
+		PostSample();
+	});
+} else {
+	Form.addEventListener('sample-post', e => PostSample(e.detail));
+}
 
 Render();
