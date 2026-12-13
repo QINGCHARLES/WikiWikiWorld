@@ -1,6 +1,6 @@
 # Notifications for Magazedia
 
-12 December 2026 · Phase 1 is live. See [production verification and rollback](release-notifications-2026-12-12.md). [Phase 2](#2-add-public-mentions) is implemented in development.
+13 December 2026 · [Phase 1 replies](release-notifications-2026-12-12.md) and [Phase 2 mentions](release-talk-mentions-2026-12-13.md) are live.
 
 Give contributors a private inbox at `/@{Username}/notifications`. Start with replies to real discussions. A reader should be able to see who replied, read enough to recognize the conversation, jump to the exact post, and quiet a busy thread in a few seconds.
 
