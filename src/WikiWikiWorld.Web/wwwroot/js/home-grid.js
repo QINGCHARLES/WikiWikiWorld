@@ -13,19 +13,23 @@ const DownloadsToggle = document.querySelector(".home-downloads-toggle");
 
 /**
  * Keeps one grid's last row full. Shows every card, then, while another batch exists, hides the cards of the last row
- * when it is incomplete; the first row always stays, so a small first batch never shows nothing. Returns a function
- * that stops watching the grid, for when the grid is replaced.
+ * when it is incomplete; the first row always stays, so a small first batch never shows nothing. While another batch
+ * exists, the last visible row is also marked (data-row-preview) for the half-row fade, unless it is the only row, which,
+ * like a single row of an issue's mats, is not faded. Returns a function that stops watching the grid, for when the
+ * grid is replaced.
  */
 function WatchGrid(Grid) {
 	function TrimLastRow() {
 		const Cards = [...Grid.querySelectorAll(":scope > .cover-item")];
-		for (const Card of Cards) Card.removeAttribute("data-row-overflow");
-		if (!Grid.querySelector(":scope > #home-more") || Cards.length === 0) return;
-
+		const HasMore = Grid.querySelector(":scope > #home-more") !== null;
 		const Columns = getComputedStyle(Grid).gridTemplateColumns.split(" ").filter(Boolean).length;
-		const Overflow = Cards.length % Columns;
-		if (Overflow === 0 || Cards.length < Columns) return;
-		for (const Card of Cards.slice(-Overflow)) Card.setAttribute("data-row-overflow", "");
+		const Overflow = HasMore && Cards.length > Columns ? Cards.length % Columns : 0;
+		const VisibleCount = Cards.length - Overflow;
+		const Fades = HasMore && Columns > 0 && VisibleCount > Columns;
+		for (const [Index, Card] of Cards.entries()) {
+			Card.toggleAttribute("data-row-overflow", Index >= VisibleCount);
+			Card.toggleAttribute("data-row-preview", Fades && Index >= VisibleCount - Columns && Index < VisibleCount);
+		}
 	}
 
 	TrimLastRow();
