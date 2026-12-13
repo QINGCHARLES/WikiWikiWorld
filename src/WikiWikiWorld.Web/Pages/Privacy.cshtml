@@ -8,6 +8,10 @@
     bool IsEnglishPage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
 }
 
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/static.css" />
+}
+
 <div class="static-page" lang="@(IsEnglishPage ? null : "en")" dir="@(IsEnglishPage ? null : "ltr")">
     <h1 lang="@(IsEnglishPage ? null : CultureInfo.CurrentUICulture.Name)" dir="@(IsEnglishPage ? null : "auto")">@ViewData["Title"]</h1>
     @if (!IsEnglishPage)

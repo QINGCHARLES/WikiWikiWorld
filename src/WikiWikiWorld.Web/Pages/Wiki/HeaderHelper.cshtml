@@ -37,6 +37,10 @@
 	bool IsEnglishPage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
 	string ScriptText = System.Text.Json.JsonSerializer.Serialize(IsEnglishPage ? [] : ScriptStrings.ToDictionary(Text => Text.Name, Text => Text.Value));
 }
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/header-helper.css" />
+}
 @* Computed keys below; l10n: "Crop.X", "Crop.Y", "Crop.Width", "Crop.Height", "Device.Phone", "Device.Tablet", "Device.Desktop" *@
 <h1>@L["Header helper"]</h1>
 <p>@L["Frame a picture for {0}. Check how it looks on different screens, then download your header.", Model.SiteName]</p>

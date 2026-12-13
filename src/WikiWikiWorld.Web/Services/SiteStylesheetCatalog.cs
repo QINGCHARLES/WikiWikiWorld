@@ -5,6 +5,13 @@ namespace WikiWikiWorld.Web.Services;
 /// <summary>
 /// Captures shared stylesheets and optional per-site overrides once during application startup.
 /// </summary>
+/// <remarks>
+/// Every listed file blocks the first paint of every page, so the list holds only what many pages use: core,
+/// layout, components and the article content styles, which any rendered article markup needs. A stylesheet
+/// that one page or one group of pages uses is linked from those pages' <c>PageHead</c> sections instead
+/// (pages/home.css from Index.cshtml, pages/profile.css from the profile pages, and so on); those files have no
+/// per-site override discovery.
+/// </remarks>
 public sealed class SiteStylesheetCatalog
 {
 	private static readonly string[] RelativePaths =
@@ -34,17 +41,8 @@ public sealed class SiteStylesheetCatalog
 		"components/matted-covers.css",
 		"components/issue-navigation.css",
 		"components/issue-pages.css",
-		"pages/home.css",
 		"pages/article.css",
-		"pages/search.css",
-		"pages/static.css",
-		"pages/talk.css",
 		"pages/account.css",
-		"pages/profile.css",
-		"pages/languages.css",
-		"pages/firehose.css",
-		"pages/sitemap.css",
-		"pages/header-helper.css",
 	];
 
 	private readonly IReadOnlyList<string> SharedPaths = Array.AsReadOnly(RelativePaths.Select(Path => $"~/css/{Path}").ToArray());

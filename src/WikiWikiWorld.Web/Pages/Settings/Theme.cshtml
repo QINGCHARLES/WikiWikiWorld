@@ -5,6 +5,10 @@
 	string Current = (ViewData["PreferredTheme"] as string) ?? "system";
 }
 
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/profile.css" />
+}
+
 <div class="profile">
 	@if (Model.Header is { } ProfileHeader)
 	{

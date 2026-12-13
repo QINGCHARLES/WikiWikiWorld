@@ -10,6 +10,10 @@
 	static string Initial(string Name) => Name.Length > 0 ? Name[..1] : "?";
 	bool IsViewer(string Name) => string.Equals(Name, Model.ViewerName, StringComparison.OrdinalIgnoreCase);
 }
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/profile.css" />
+}
 <div class="profile profile-narrow">
 	<header class="message-head">
 		<a class="message-back" href="/@@@Model.ViewerName/messages"><span aria-hidden="true">@L["Arrow.Back"]</span> @L["Messages"]</a>

@@ -4,6 +4,10 @@
     ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Q) ? L["Search"] : L["Search: {0}", Model.Q];
 }
 
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/search.css" />
+}
+
 <h1>@L["Search"]</h1>
 
 @if (string.IsNullOrWhiteSpace(Model.Q))

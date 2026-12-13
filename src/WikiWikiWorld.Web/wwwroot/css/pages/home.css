@@ -434,18 +434,10 @@
    laid against the mat (the card, its containing block; the frame stays unpositioned) and never takes the
    pointer, so it cannot keep this card hovered or swallow a click meant for the card it covers.
    Light comes from above: a bottom leaf casts its shadow below; a top leaf's cast shadow falls under the mat, so
-   only a soft edge shows along its top. Neither has a shadow at the sides. Neither marks the join, so the leaf reads as one piece with the mat. */
+   only a soft edge shows along its top. Neither has a shadow at the sides. Neither marks the join, so the leaf reads as one piece with the mat.
+   Raising the card, and the slide's length (--label-slide), are in components/matted-covers.css, which article
+   grids share. */
 .cover-item {
-    --label-slide: 0.3s;
-
-    /* Raised while its leaf is out, and until the leaf has slid back, so the leaf passes over the neighbours. */
-    transition: z-index 0s linear var(--label-slide);
-
-    &:is(:hover, :focus-visible) {
-        z-index: 2;
-        transition-delay: 0s;
-    }
-
     & .cover-title {
         container-type: inline-size;
         z-index: 0;
@@ -526,13 +518,6 @@
 
 .cover-item.cover-item[data-label-placing][data-label-edge="top"] .cover-title {
     translate: 0 100%;
-}
-
-/* Reduced motion: the label appears and disappears in place instead of sliding. */
-@media (prefers-reduced-motion: reduce) {
-    .cover-item {
-        --label-slide: 0s;
-    }
 }
 
 /* With hover, the sliding label replaces the inscription on the mat's bottom margin, which only touch screens show

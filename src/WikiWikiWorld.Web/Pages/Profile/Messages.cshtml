@@ -7,6 +7,10 @@
 	string FolderPath = IsSentFolder ? $"{BasePath}/sent" : BasePath;
 	DateTimeOffset Now = DateTimeOffset.UtcNow;
 }
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/profile.css" />
+}
 <div class="profile">
 	<partial name="_ProfileHeader" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(Model.Header, ProfileTab.Messages)" />
 	<div class="profile-stack">
