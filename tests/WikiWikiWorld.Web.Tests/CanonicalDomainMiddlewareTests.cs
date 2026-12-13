@@ -14,8 +14,7 @@ using Xunit;
 namespace WikiWikiWorld.Web.Tests;
 
 /// <summary>
-/// Verifies that <see cref="CanonicalDomainMiddleware"/> redirects hosts that are not configured sites
-/// without resolving the request-scoped, site-aware database context.
+/// Checks host redirects before site-aware database access and site-specific rewrites before routing.
 /// </summary>
 public sealed class CanonicalDomainMiddlewareTests : IDisposable
 {
@@ -65,6 +64,42 @@ public sealed class CanonicalDomainMiddlewareTests : IDisposable
 	public void Dispose()
 	{
 		Connection.Dispose();
+	}
+
+	/// <summary>
+	/// Checks the conventional favicon URL on the selector, language editions and an unrelated site.
+	/// </summary>
+	/// <param name="Host">The incoming site host.</param>
+	/// <param name="ExpectedPath">The asset path that routing should receive.</param>
+	/// <returns>A task that completes after the request reaches routing.</returns>
+	[Theory]
+	[InlineData("magazedia.com", "/images/magazedia/favicon.ico")]
+	[InlineData("en.magazedia.com", "/images/magazedia/favicon.ico")]
+	[InlineData("ja.magazedia.com", "/images/magazedia/favicon.ico")]
+	[InlineData("fanfare.wiki", "/favicon.ico")]
+	public async Task RootFaviconUsesTheCurrentSite(string Host, string ExpectedPath)
+	{
+		ServiceCollection Services = new();
+		Services.AddMemoryCache();
+		Services.AddSingleton(Options.Create(SiteConfig));
+		Services.AddSingleton(Options.Create(RedirectOptions));
+		Services.AddDbContext<WikiWikiWorldDbContext>(Builder => Builder.UseSqlite(Connection));
+		await using ServiceProvider Provider = Services.BuildServiceProvider();
+		await using WikiWikiWorldDbContext Database = new(Provider.GetRequiredService<DbContextOptions<WikiWikiWorldDbContext>>());
+		await Database.Database.EnsureCreatedAsync();
+
+		DefaultHttpContext Context = CreateHttpContext(Host, Provider);
+		Context.Request.Path = "/favicon.ico";
+		PathString RoutedPath = default;
+		CanonicalDomainMiddleware Middleware = CreateMiddleware(HttpContext =>
+		{
+			RoutedPath = HttpContext.Request.Path;
+			return Task.CompletedTask;
+		});
+
+		await Middleware.InvokeAsync(Context);
+
+		Assert.Equal(ExpectedPath, RoutedPath.Value);
 	}
 
 	/// <summary>
