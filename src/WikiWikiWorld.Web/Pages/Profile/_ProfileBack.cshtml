@@ -1,0 +1,5 @@
+@model ProfileHeader
+<a class="profile-link profile-back" href="@Model.ProfilePath">
+	<svg aria-hidden="true"><use href="@(Url.Asset("icons.svg"))#ChevronRight" /></svg>
+	<bdi>@Model.UserName</bdi>
+</a>

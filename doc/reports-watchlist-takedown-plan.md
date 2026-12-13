@@ -7,7 +7,7 @@ Written 2026-12-04. Nothing in this plan has been built or applied yet.
 | Feature | What a reader sees | What exists behind it |
 | --- | --- | --- |
 | **Report article** (article "⋯" menu) | A menu item | `href="#"` ([View.cshtml:245](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml)). No page, table or queue. |
-| **Watch article** (same menu) | A menu item | `href="#"` ([View.cshtml:227](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml)). The profile Watchlist tab and "Watchlist alerts" card are "Coming soon" placeholders. |
+| **Watch article** (same menu) | A menu item | `href="#"` ([View.cshtml:227](../src/WikiWikiWorld.Web/Pages/Article/View.cshtml)). |
 | **Notifications** (account menu) | Owner inbox at `/@user/notifications` | [Talk replies implemented in development](notifications-plan.md). Watching remains planned. |
 | **Copyright & DMCA** (footer, sitemap) | A link to `/dmca:` | The route is registered in `Program.cs`, but there is no `Dmca.cshtml`: 404. |
 | **Terms of Use** (footer, sitemap) | A link to `/terms:` | Same: route only, 404. |
@@ -340,11 +340,10 @@ written by other people since `DateLastSeen`.
   - no automatic retry;
   - without JavaScript, a plain POST and redirect.
   - Anonymous readers get a sign-in link.
-- **Watchlist:** `/@user/watchlist` replaces the "Coming soon" profile tab. It lists watched articles with their latest
+- **Watchlist:** `/@user/watchlist` lists watched articles with their latest
   change, marks those changed since last seen, and has "Mark all seen" and "Stop watching" actions. Owner only.
 - **Notifications:** integrate grouped changes into the [existing Talk inbox](notifications-plan.md#3-add-watching-without-flooding-the-inbox) at `/@user/notifications`.
   - Merge eligible watchlist changes and direct activity before paging, newest first.
-  - It replaces the owner-only "Watchlist alerts" card on the profile.
   - Count each changed watch once in the existing avatar indicator. Measure signed-in header cost.
 - **Bot filter:** a "Hide bot edits" filter (Bot role), because MaggieTheBot makes most edits.
 - **Auto-watch** (D8): watch pages you create.

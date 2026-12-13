@@ -494,8 +494,8 @@ nav.header .header-b a.button[href="/Account/Register"] {
     padding-inline: 0.3rem;
     box-sizing: border-box;
     border-radius: 9999px;
-    background: var(--color-danger-bright);
-    color: var(--color-white);
+    background: var(--color-brand-lime);
+    color: var(--color-brand-ink);
     font-size: 0.7rem;
     font-weight: 600;
     line-height: 1.15rem;
@@ -528,15 +528,28 @@ nav.header .header-b a.button[href="/Account/Register"] {
 .account-menu > .menu-content {
     box-sizing: border-box;
     min-inline-size: 0;
-    inline-size: min(19rem, calc(100vw - 2rem));
+    inline-size: min(16rem, calc(100vw - 2rem));
     padding-block: 0.5rem;
     max-block-size: calc(100dvh - 6rem);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
 
+.account-menu .avatar {
+    border: none;
+    box-shadow: none;
+}
+
+.account-menu .avatar > span {
+    background: #dbe9fc;
+    color: #223752;
+    font-family: var(--font-family-wide-grotesque);
+}
+
 .account-menu-profile {
     min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: 650;
 }
 
 .account-menu-profile small {
@@ -549,17 +562,16 @@ nav.header .header-b a.button[href="/Account/Register"] {
 
 /* .dropdown-menu raises specificity over navigation.css's generic dropdown button rule, which loads later. */
 .account-menu.dropdown-menu > .menu-content :is(a, form > button) {
-    min-block-size: 3.25rem;
+    min-block-size: 2.75rem;
     box-sizing: border-box;
-    padding: 0.8rem 1.15rem;
-    gap: 1rem;
-    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    gap: .75rem;
+    font-size: .94rem;
 }
 
 .account-menu > .menu-content :is(a, form > button) > svg {
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    margin-inline: 0.25rem;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
 }
 
 .account-menu .account-menu-avatar {
@@ -567,6 +579,7 @@ nav.header .header-b a.button[href="/Account/Register"] {
 }
 
 .account-menu-profile small {
+    font-weight: 400;
     color: var(--color-muted);
 }
 

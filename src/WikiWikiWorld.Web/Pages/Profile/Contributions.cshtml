@@ -1,6 +1,7 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.ContributionsModel
 @{
+	ViewData["WideContent"] = true;
 	ProfileHeader Header = Model.Header;
 	ProfileContributionPage Contributions = Model.Contributions;
 	ViewData["Title"] = L["{0} · Contributions", Header.UserName];
@@ -14,11 +15,10 @@
 }
 
 <div class="profile">
-	<partial name="_ProfileHeader" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(Header, ProfileTab.Contributions)" />
+	<partial name="_ProfileBack" model="Model.Header" />
+	<h1>@L["Contributions"]</h1>
 
 	<div class="profile-stack">
-		<partial name="_ProfileCalendar" model="Model.Calendar" />
-
 		<section class="profile-card" aria-labelledby="profile-history-title">
 			<header class="profile-card-head">
 				<h2 class="profile-card-title" id="profile-history-title">@L["Edit history"]</h2>
@@ -85,7 +85,3 @@
 		</section>
 	</div>
 </div>
-
-@section Scripts {
-	<script src="~/js/profile.js" defer></script>
-}

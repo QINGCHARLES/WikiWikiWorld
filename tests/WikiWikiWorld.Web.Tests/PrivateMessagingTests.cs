@@ -79,8 +79,8 @@ public sealed class PrivateMessagingTests : IDisposable
 		Assert.Single((await Messaging.GetFolderAsync(1, "en", First.Id, false, 1, default)).Items);
 		ProfileService Profiles = new(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList()));
 		ProfileHeader Header = (await Profiles.GetHeaderAsync(Sender.UserName!, new(new ClaimsIdentity()), 1, default))!;
-		Assert.Equal(0, Header.Stats.TalkPostCount);
-		Assert.Null(Header.LastActive);
+		ProfileOverview Overview = await Profiles.GetOverviewAsync(Header, default);
+		Assert.Empty(Overview.RecentActivity);
 	}
 
 	/// <summary>Members can reply; outsiders, unknown IDs and foreign scopes cannot read or write, even with unfiltered contexts.</summary>

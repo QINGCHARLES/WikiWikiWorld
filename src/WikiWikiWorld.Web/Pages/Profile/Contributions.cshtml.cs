@@ -1,10 +1,10 @@
 namespace WikiWikiWorld.Web.Pages.Profile;
 
 /// <summary>
-/// The contributions tab at <c>/@user/contributions</c>: the activity calendar and a paged, month-grouped list of the
+/// The contributions page at <c>/@user/contributions</c> shows a paged, month-grouped list of the
 /// user's revisions, newest first.
 /// </summary>
-/// <param name="ProfileService">Loads the profile header, calendar, and revisions.</param>
+/// <param name="ProfileService">Loads the profile header and revisions.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 public sealed class ContributionsModel(
 	ProfileService ProfileService,
@@ -33,17 +33,12 @@ public sealed class ContributionsModel(
 	public ProfileHeader Header { get; private set; } = null!;
 
 	/// <summary>
-	/// Gets the activity calendar; set by <see cref="OnGetAsync"/> before the page renders.
-	/// </summary>
-	public ProfileActivityCalendar Calendar { get; private set; } = null!;
-
-	/// <summary>
 	/// Gets the page of revisions being shown; set by <see cref="OnGetAsync"/> before the page renders.
 	/// </summary>
 	public ProfileContributionPage Contributions { get; private set; } = null!;
 
 	/// <summary>
-	/// Loads the profile header, calendar, and requested page of revisions.
+	/// Loads the profile header and requested page of revisions.
 	/// </summary>
 	/// <param name="CancellationToken">The request-aborted token.</param>
 	/// <returns>The page, or 404 when no user has the requested name.</returns>
@@ -56,7 +51,6 @@ public sealed class ContributionsModel(
 		}
 
 		Header = LoadedHeader;
-		Calendar = await ProfileService.GetCalendarAsync(Header.UserId, CancellationToken);
 		Contributions = await ProfileService.GetContributionsAsync(Header.UserId, PageNumber, PageSize, CancellationToken);
 
 		MetaDescription = $"Edit history of {Header.UserName}: {Header.Stats.EditCount.ToString("N0", CultureInfo.InvariantCulture)} edits across {Header.Stats.ArticlesEditedCount.ToString("N0", CultureInfo.InvariantCulture)} articles.";

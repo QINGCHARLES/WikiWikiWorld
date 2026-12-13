@@ -1,6 +1,7 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.BookmarksModel
 @{
+	ViewData["WideContent"] = true;
 	ViewData["Title"] = L["{0} · Bookmarks", Model.Header.UserName];
 	// Messages for bookmarks.js.
 	string ScriptText = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
@@ -20,7 +21,8 @@
 	<link rel="stylesheet" href="~/css/pages/profile.css" />
 }
 <div class="profile">
-	<partial name="_ProfileHeader" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(Model.Header, ProfileTab.Bookmarks)" />
+	<partial name="_ProfileBack" model="Model.Header" />
+	<h1>@(Model.Header.IsOwner ? L["Bookmarks"] : L["Public lists"])</h1>
 	<div id="bookmark-browser" class="profile-stack" data-ui-text="@ScriptText"
 		data-on:bookmark-load="@@get(evt.detail.url, {requestCancellation: evt.detail.controller, headers: {'X-Bookmark-Navigation': evt.detail.id}, filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0}).then(evt.detail.complete).catch(evt.detail.fail)">
 		<div id="bookmark-navigation-status" role="status" class="bookmark-navigation-status"></div>
@@ -28,6 +30,5 @@
 	</div>
 </div>
 @section Scripts {
-	<script src="~/js/profile.js" defer></script>
 	<script type="module" src="~/js/bookmarks.js"></script>
 }

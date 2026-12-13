@@ -46,8 +46,10 @@
   <data name="AccountMenu.Unread|zero" xml:space="preserve"><value>لا توجد إشعارات غير مقروءة</value></data>
   <data name="Actions" xml:space="preserve"><value>الإجراءات</value></data>
   <data name="Actions for notification from {0}" xml:space="preserve"><value>خيارات الإشعار من {0}</value></data>
+  <data name="All my contributions" xml:space="preserve"><value>كل مساهماتي</value></data>
   <data name="Mentions" xml:space="preserve"><value>الإشارات إليّ</value></data>
   <data name="Notify me when someone mentions me in a discussion in this edition." xml:space="preserve"><value>أشعرني عندما يشير إليّ أحدهم في نقاش في هذه النسخة.</value></data>
+  <data name="Public lists" xml:space="preserve"><value>القوائم العامة</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>إيقاف إشعارات الإشارات إليّ</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>تفعيل إشعارات الإشارات إليّ</value></data>
   <data name="No mentions yet." xml:space="preserve"><value>لم يُشِر إليك أحد بعد.</value></data>
@@ -195,18 +197,6 @@
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>بإرسال هذا الرابط، أقرّ بأنني أملك الحقوق القانونية أو استثناءً صالحًا من حقوق النشر لمشاركة المحتوى. وأدرك أن المحتوى المخالف لحقوق النشر سيُزال فورًا.</value></data>
   <data name="by {0}" xml:space="preserve"><value>بواسطة {0}</value></data>
   <data name="Byline" xml:space="preserve"><value>التوقيع</value></data>
-  <data name="Calendar.Days|few" xml:space="preserve"><value>{0} أيام</value></data>
-  <data name="Calendar.Days|many" xml:space="preserve"><value>{0} يومًا</value></data>
-  <data name="Calendar.Days|one" xml:space="preserve"><value>يوم واحد</value></data>
-  <data name="Calendar.Days|other" xml:space="preserve"><value>{0} يوم</value></data>
-  <data name="Calendar.Days|two" xml:space="preserve"><value>يومان</value></data>
-  <data name="Calendar.Days|zero" xml:space="preserve"><value>{0} يوم</value></data>
-  <data name="Calendar.Edits|few" xml:space="preserve"><value>{0} تعديلات</value></data>
-  <data name="Calendar.Edits|many" xml:space="preserve"><value>{0} تعديلًا</value></data>
-  <data name="Calendar.Edits|one" xml:space="preserve"><value>تعديل واحد</value></data>
-  <data name="Calendar.Edits|other" xml:space="preserve"><value>{0} تعديل</value></data>
-  <data name="Calendar.Edits|two" xml:space="preserve"><value>تعديلان</value></data>
-  <data name="Calendar.Edits|zero" xml:space="preserve"><value>{0} تعديل</value></data>
   <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
   <data name="Cancel upload" xml:space="preserve"><value>إلغاء الرفع</value></data>
   <data name="Canonical File Id" xml:space="preserve"><value>معرّف الملف الأساسي</value></data>
@@ -941,24 +931,6 @@
   <data name="Profile" xml:space="preserve"><value>الملف الشخصي</value></data>
   <data name="Profile article" xml:space="preserve"><value>مقالة الملف الشخصي</value></data>
   <data name="Profile sections" xml:space="preserve"><value>أقسام الملف الشخصي</value></data>
-  <data name="Profile.ArticlesEdited|few" xml:space="preserve"><value>{0} مقالات معدّلة</value></data>
-  <data name="Profile.ArticlesEdited|many" xml:space="preserve"><value>{0} مقالة معدّلة</value></data>
-  <data name="Profile.ArticlesEdited|one" xml:space="preserve"><value>مقالة واحدة معدّلة</value></data>
-  <data name="Profile.ArticlesEdited|other" xml:space="preserve"><value>{0} مقالة معدّلة</value></data>
-  <data name="Profile.ArticlesEdited|two" xml:space="preserve"><value>مقالتان معدّلتان</value></data>
-  <data name="Profile.ArticlesEdited|zero" xml:space="preserve"><value>{0} مقالة معدّلة</value></data>
-  <data name="Profile.BadgesToEarn|few" xml:space="preserve"><value>{0} لم تُكتسب بعد</value></data>
-  <data name="Profile.BadgesToEarn|many" xml:space="preserve"><value>{0} لم تُكتسب بعد</value></data>
-  <data name="Profile.BadgesToEarn|one" xml:space="preserve"><value>واحدة لم تُكتسب بعد</value></data>
-  <data name="Profile.BadgesToEarn|other" xml:space="preserve"><value>{0} لم تُكتسب بعد</value></data>
-  <data name="Profile.BadgesToEarn|two" xml:space="preserve"><value>اثنتان لم تُكتسبا بعد</value></data>
-  <data name="Profile.BadgesToEarn|zero" xml:space="preserve"><value>{0} لم تُكتسب بعد</value></data>
-  <data name="Profile.Categories|few" xml:space="preserve"><value>{0} تصنيفات</value></data>
-  <data name="Profile.Categories|many" xml:space="preserve"><value>{0} تصنيفًا</value></data>
-  <data name="Profile.Categories|one" xml:space="preserve"><value>تصنيف واحد</value></data>
-  <data name="Profile.Categories|other" xml:space="preserve"><value>{0} تصنيف</value></data>
-  <data name="Profile.Categories|two" xml:space="preserve"><value>تصنيفان</value></data>
-  <data name="Profile.Categories|zero" xml:space="preserve"><value>{0} تصنيف</value></data>
   <data name="Propose a domain" xml:space="preserve"><value>اقترح نطاقًا</value></data>
   <data name="Propose domain" xml:space="preserve"><value>اقتراح النطاق</value></data>
   <data name="Propose official sites you cite: magazine and publisher sites, libraries, archives, museums and government sites. Do not propose sites where anyone can publish, such as blogs, Medium, Substack or social networks. Trusting a domain also trusts all of its subdomains." xml:space="preserve"><value>اقترح المواقع الرسمية التي تستشهد بها: مواقع المجلات والناشرين والمكتبات والأرشيفات والمتاحف والمواقع الحكومية. لا تقترح مواقع يمكن لأي شخص النشر فيها، مثل المدونات أو Medium أو Substack أو الشبكات الاجتماعية. توثيق نطاق يوثّق أيضًا جميع نطاقاته الفرعية.</value></data>
@@ -1284,7 +1256,6 @@
   <data name="The {0} version is now “{1}”." xml:space="preserve"><value>النسخة {0} الآن هي «{1}».</value></data>
   <data name="Theme" xml:space="preserve"><value>المظهر</value></data>
   <data name="Theme saved." xml:space="preserve"><value>حُفظ المظهر.</value></data>
-  <data name="Theme settings" xml:space="preserve"><value>إعدادات المظهر</value></data>
   <data name="There are no older edits. {0}." xml:space="preserve"><value>لا توجد تعديلات أقدم. {0}.</value></data>
   <data name="There is no {0} article at “{1}”." xml:space="preserve"><value>لا توجد مقالة {0} على «{1}».</value></data>
   <data name="There is nothing at this address." xml:space="preserve"><value>لا يوجد شيء على هذا العنوان.</value></data>
@@ -1446,7 +1417,7 @@
   <data name="View Full Resolution" xml:space="preserve"><value>عرض بالدقة الكاملة</value></data>
   <data name="View full resolution for revision {0}" xml:space="preserve"><value>عرض النسخة {0} بالدقة الكاملة</value></data>
   <data name="View history" xml:space="preserve"><value>عرض السجل</value></data>
-  <data name="View My Profile" xml:space="preserve"><value>عرض ملفي الشخصي</value></data>
+  <data name="View my profile" xml:space="preserve"><value>عرض ملفي الشخصي</value></data>
   <data name="View revision ↗" xml:space="preserve"><value>عرض النسخة ↗</value></data>
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>

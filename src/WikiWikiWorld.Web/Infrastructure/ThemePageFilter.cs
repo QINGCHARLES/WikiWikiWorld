@@ -34,7 +34,7 @@ public sealed class ThemePageFilter : IAsyncPageFilter
 	}
 
 	/// <summary>
-	/// Resolves the user's preferred theme from cookies or profile.
+	/// Resolves the user's preferred theme from the device cookie, defaulting to the system appearance.
 	/// </summary>
 	/// <param name="HttpContext">The HTTP context containing request data.</param>
 	/// <returns>The preferred theme ("light", "dark", or "system").</returns>
@@ -43,11 +43,6 @@ public sealed class ThemePageFilter : IAsyncPageFilter
 		if (HttpContext.Request.Cookies.TryGetValue("theme", out string? CookieTheme) && IsValidTheme(CookieTheme))
 		{
 			return CookieTheme;
-		}
-
-		if (HttpContext.Items.TryGetValue("UserProfileTheme", out object? ProfileTheme) && ProfileTheme is string ProfileValue && IsValidTheme(ProfileValue))
-		{
-			return ProfileValue;
 		}
 
 		return "system";

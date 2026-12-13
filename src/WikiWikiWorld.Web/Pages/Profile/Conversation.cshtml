@@ -2,6 +2,7 @@
 @model WikiWikiWorld.Web.Pages.Profile.ConversationModel
 @inject IMarkdownPipelineFactory Markdown
 @{
+	ViewData["WideContent"] = true;
 	ViewData["Title"] = L["Private conversation"];
 	string ConversationPath = $"/message/{Model.ConversationId:D}";
 	string IconSpriteUrl = Url.Asset("icons.svg");

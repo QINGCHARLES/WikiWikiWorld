@@ -13,7 +13,7 @@
 	string RangeText = Entries.TotalCount == 0 ? L["No entries"].Value
 		: Entries.PageCount == 1 ? SharedResource.Plural("Bookmarks.Articles", Entries.TotalCount)
 		: L["Showing {0}–{1} of {2}", FirstNumber, FirstNumber + Entries.Items.Count - 1, Entries.TotalCount].Value;
-	string ProfilePath = $"/@{Uri.EscapeDataString(Model.Header.UserName)}";
+	string ProfilePath = Model.Header.ProfilePath;
 }
 <div id="bookmark-content" class="bookmark-layout" data-url="@Model.CurrentUrl"
 	data-navigation-id="@Context.Request.Headers["X-Bookmark-Navigation"]">
@@ -52,7 +52,6 @@
 	<section class="profile-card bookmark-main" aria-labelledby="bookmark-title">
 		<header class="bookmark-head">
 			<div class="bookmark-head-text">
-				<p class="profile-card-title">@L["Bookmarks"]</p>
 				<h2 class="bookmark-title" id="bookmark-title" tabindex="-1">@(List?.Name ?? L["Bookmarks"].Value)</h2>
 				@if (List is not null && IsOwner)
 				{

@@ -405,8 +405,6 @@ Builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Dmca", "dmca:");
     options.Conventions.AddPageRoute("/Privacy", "privacy-policy:");
     options.Conventions.AddPageRoute("/Terms", "terms:");
-    options.Conventions.AddPageRoute("/Settings/Theme", "settings/theme:");
-    options.Conventions.AddPageRoute("/Settings/Theme", "@{Username}/settings");
     options.Conventions.AddPageRoute("/Article/Firehose", "firehose:");
     options.Conventions.AddPageRoute("/Search", "search:");
     options.Conventions.AddPageRoute("/Info/Sitemap", "info:sitemap");

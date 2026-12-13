@@ -1,22 +1,14 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.ViewModel
 @{
+	ViewData["WideContent"] = true;
 	ProfileHeader Header = Model.Header;
-	ProfileOverview Overview = Model.Overview;
 	ViewData["Title"] = L["{0} · Profile", Header.UserName];
-	DateTimeOffset Now = DateTimeOffset.UtcNow;
-	List<ProfileBadge> EarnedBadges = [.. Overview.Badges.Where(b => b.IsEarned)];
-	List<ProfileBadge> LockedBadges = [.. Overview.Badges.Where(b => !b.IsEarned)];
-	string EditArticleUrl = Header.HasProfileArticle
+	string Icons = Url.Asset("icons.svg");
+	string EditUrl = Header.HasProfileArticle
 		? $"{Header.ArticlePath}/edit"
 		: $"/Article/CreateEdit?UrlSlug={Uri.EscapeDataString(Header.ArticlePath.TrimStart('/'))}";
-
-	string KindLabel(ProfileActivityKind Kind) => Kind switch
-	{
-		ProfileActivityKind.Created => L["Created"],
-		ProfileActivityKind.Discussed => L["Discussed"],
-		_ => L["Edited"]
-	};
+	DateTimeOffset Now = DateTimeOffset.UtcNow;
 }
 
 @section PageHead {
@@ -24,197 +16,96 @@
 }
 
 <div class="profile">
-	<partial name="_ProfileHeader" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(Header, ProfileTab.Overview)" />
-
-	<div class="profile-body">
-		<div class="profile-main">
-			<partial name="_ProfileCalendar" model="Overview.Calendar" />
-
-			<section class="profile-article-section" aria-labelledby="profile-article-title">
-				<header class="profile-section-head">
-					<h2 class="profile-section-title" id="profile-article-title">@L["Profile article"]</h2>
-					@if (Header.IsProfileArticleWritten)
-					{
-						<a class="profile-section-link" href="@Header.ArticlePath">@L["Open as article"] <span aria-hidden="true">@L["Arrow.Forward"]</span></a>
-					}
-				</header>
-
-				@if (Model.ProfileArticleHtml is not null)
-				{
-					if (Header.IsOwner)
-					{
-						<div class="profile-owner-note">
-							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
-								<path d="m15 5 4 4"></path>
-							</svg>
-							<p>@HL["This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio.", UiFormat.Strong(L["your profile article"]), new Microsoft.AspNetCore.Html.HtmlString("<code>{{Subtitle}}</code>"), new Microsoft.AspNetCore.Html.HtmlString("<code>{{ShortDescription}}</code>")]</p>
-							<a href="@EditArticleUrl" class="profile-owner-note-link" rel="nofollow">@L["Edit"]</a>
-						</div>
-					}
-
-					<article class="profile-article" data-ignore="true">
-						@Html.Raw(Model.ProfileArticleHtml)
-					</article>
-				}
-				else
-				{
-					<div class="profile-empty">
-						<span class="profile-empty-mark" aria-hidden="true">¶</span>
-						@if (Header.IsOwner)
-						{
-							<p class="profile-empty-title">@L["Write your profile article"]</p>
-							<p>@HL["Introduce yourself: your collection, the eras and titles you know best, and what you are working on. It uses the same wiki syntax as every article; add {0} for a masthead epigraph and {1} for a one-line bio.", new Microsoft.AspNetCore.Html.HtmlString("<code>{{Subtitle}}</code>"), new Microsoft.AspNetCore.Html.HtmlString("<code>{{ShortDescription}}</code>")]</p>
-							<a href="@EditArticleUrl" class="button profile-action-accent" rel="nofollow">@L["Start writing"]</a>
-						}
-						else
-						{
-							<p class="profile-empty-title">@L["No profile article yet"]</p>
-							<p>@L["{0} hasn't written a profile article. Their contributions tell the story so far.", Header.UserName]</p>
-						}
-					</div>
-				}
-			</section>
-		</div>
-
-		<div class="profile-aside">
-			<section class="profile-card profile-badges" aria-labelledby="profile-badges-title">
-				<header class="profile-card-head">
-					<h2 class="profile-card-title" id="profile-badges-title">@L["Badges"]</h2>
-					<p class="profile-card-note">@L["{0} of {1}", EarnedBadges.Count, Overview.Badges.Count]</p>
-				</header>
-
-				@if (EarnedBadges.Count > 0)
-				{
-					<ul class="profile-badge-grid">
-						@foreach (ProfileBadge Badge in EarnedBadges)
-						{
-							<li class="profile-badge" data-tier="@Badge.Tier.ToString().ToLowerInvariant()" title="@L[Badge.Description]">
-								<span class="profile-badge-medal" aria-hidden="true">@Badge.Glyph</span>
-								<span class="profile-badge-name">@L[Badge.Name]</span>
-								<span class="visually-hidden">@L[": {0}", L[Badge.Description]]</span>
-							</li>
-						}
-					</ul>
-				}
-				else
-				{
-					<p class="profile-card-empty">@L["No badges yet. The first arrives with the first edit."]</p>
-				}
-
-				@if (LockedBadges.Count > 0)
-				{
-					<details class="profile-badges-locked" open="@(EarnedBadges.Count == 0)">
-						<summary>
-							@SharedResource.Plural("Profile.BadgesToEarn", LockedBadges.Count)
-							<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-						</summary>
-						<ul class="profile-badge-grid">
-							@foreach (ProfileBadge Badge in LockedBadges)
-							{
-								<li class="profile-badge" data-locked="true" title="@L[Badge.Description]">
-									<span class="profile-badge-medal" aria-hidden="true">@Badge.Glyph</span>
-									<span class="profile-badge-name">@L[Badge.Name]</span>
-									<progress class="profile-badge-progress" max="@Badge.Target" value="@Math.Min(Badge.Progress, Badge.Target)" aria-label="@L["{0} progress: {1} of {2}", L[Badge.Name], Badge.Progress.ToString("N0", CultureInfo.CurrentCulture), Badge.Target.ToString("N0", CultureInfo.CurrentCulture)]"></progress>
-									<span class="profile-badge-count" aria-hidden="true">@Badge.Progress.ToString("N0", CultureInfo.CurrentCulture)/@Badge.Target.ToString("N0", CultureInfo.CurrentCulture)</span>
-									<span class="visually-hidden">@L[": {0}", L[Badge.Description]]</span>
-								</li>
-							}
-						</ul>
-					</details>
-				}
-			</section>
-
-			<section class="profile-card" aria-labelledby="profile-focus-title">
-				<header class="profile-card-head">
-					<h2 class="profile-card-title" id="profile-focus-title">@L["Focus areas"]</h2>
-					@if (Overview.CategoryCount > 0)
-					{
-						<p class="profile-card-note">@SharedResource.Plural("Profile.Categories", Overview.CategoryCount)</p>
-					}
-				</header>
-				@if (Overview.FocusAreas.Count > 0)
-				{
-					<ul class="profile-focus">
-						@for (int i = 0; i < Overview.FocusAreas.Count; i++)
-						{
-							ProfileFocusArea Area = Overview.FocusAreas[i];
-							<li>
-								<a class="profile-focus-pill" data-hue="@(i % 6)" href="/category:@Area.CategorySlug" title="@SharedResource.Plural("Profile.ArticlesEdited", Area.ArticleCount)">
-									@Area.Label
-									<span class="profile-focus-count">@Area.ArticleCount.ToString("N0", CultureInfo.CurrentCulture)</span>
-								</a>
-							</li>
-						}
-					</ul>
-				}
-				else
-				{
-					<p class="profile-card-empty">@(Header.IsOwner ? L["Categories appear here once the articles you edit are categorised."] : L["Categories appear here once the articles {0} edits are categorised.", Header.UserName])</p>
-				}
-			</section>
-
-			<section class="profile-card" aria-labelledby="profile-activity-title">
-				<header class="profile-card-head">
-					<h2 class="profile-card-title" id="profile-activity-title">@L["Recent activity"]</h2>
-				</header>
-				@if (Overview.RecentActivity.Count > 0)
-				{
-					<ol class="profile-activity">
-						@foreach (ProfileActivityItem Item in Overview.RecentActivity)
-						{
-							<li data-kind="@Item.Kind.ToString().ToLowerInvariant()">
-								<p class="profile-activity-line">
-									<span class="profile-activity-verb">@KindLabel(Item.Kind)</span>
-									<a href="@Item.Path">@Item.Title</a>
-								</p>
-								<p class="profile-activity-meta">
-									<time datetime="@Item.Date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@ProfileFormatting.ToRelativeTime(Item.Date, Now)</time>
-									@if (!string.IsNullOrWhiteSpace(Item.Summary))
-									{
-										<span class="profile-activity-summary">@(Item.Kind == ProfileActivityKind.Discussed ? L["on {0}", Item.Summary].Value : Item.Summary)</span>
-									}
-								</p>
-							</li>
-						}
-					</ol>
-					<a class="profile-card-link" href="/@@@Header.UserName/contributions">@L["All contributions"] <span aria-hidden="true">@L["Arrow.Forward"]</span></a>
-				}
-				else
-				{
-					<p class="profile-card-empty">@L["Nothing yet. Edits and talk posts will appear here."]</p>
-				}
-			</section>
-
-			@* Reputation has no storage or scoring yet: this card previews the planned module without inventing a number. *@
-			<section class="profile-card profile-preview" aria-labelledby="profile-reputation-title">
-				<header class="profile-card-head">
-					<h2 class="profile-card-title" id="profile-reputation-title">@L["Reputation"]</h2>
-					<p class="profile-soon">@L["Coming soon"]</p>
-				</header>
-				<svg class="profile-preview-spark" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">
-					<path d="M0 50 C 20 48, 30 44, 48 42 S 80 30, 100 34 S 130 22, 150 20 S 190 14, 205 9 S 230 6, 240 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"></path>
-				</svg>
-				<p class="profile-preview-copy">@L["Reputation will grow as readers cite, thank and review your work, and unlock moderation tools along the way."]</p>
-			</section>
-
-			@if (Header.IsOwner)
+	<header class="profile-identity">
+		<span class="avatar" aria-hidden="true">
+			@if (Header.AvatarPath is { } Avatar)
 			{
-				@* Owner-only preview of watchlist alerts, which need watchlists first. *@
-				<section class="profile-card profile-card-ink" aria-labelledby="profile-alerts-title">
-					<header class="profile-card-head">
-						<p class="profile-card-title">@L["Heads up"]</p>
-						<p class="profile-soon">@L["Preview"]</p>
-					</header>
-					<h2 class="profile-ink-title" id="profile-alerts-title">@L["Watchlist alerts"]</h2>
-					<p class="profile-ink-copy">@L["Watch the articles you care about and you'll hear here when they're edited, discussed or nominated for a feature."]</p>
-					<p class="profile-ink-cta">@L["Arriving with watchlists"]</p>
-				</section>
+				<img src="@Avatar" alt="" width="100" height="100" />
+			}
+			else
+			{
+				<span>@StringInfo.GetNextTextElement(Header.UserName)</span>
+			}
+		</span>
+		<div>
+			<h1><bdi>@Header.UserName</bdi></h1>
+			@if (Header.DateJoined is { } Joined)
+			{
+				<p><time datetime="@Joined.ToUniversalTime().ToString("yyyy-MM", CultureInfo.InvariantCulture)">@L["Joined {0}", UiFormat.Format(Joined, "MMMM yyyy", CultureInfo.CurrentCulture, "Y")]</time></p>
 			}
 		</div>
-	</div>
-</div>
+		@if (Header.IsOwner)
+		{
+			<a href="@EditUrl" class="profile-action-accent" rel="nofollow">
+				<svg aria-hidden="true"><use href="@Icons#Edit" /></svg>
+				@(Header.IsProfileArticleWritten ? L["Edit profile"] : L["Write your profile"])
+			</a>
+		}
+		else if (Header.IsViewerAuthenticated)
+		{
+			<a href="/@@@Header.UserName/message/new" class="profile-action-accent" rel="nofollow">
+				<svg aria-hidden="true"><use href="@Icons#Messages" /></svg>
+				@L["Message"]
+			</a>
+		}
+	</header>
 
-@section Scripts {
-	<script src="~/js/profile.js" defer></script>
-}
+	@if (!Header.IsOwner && Header.HasPublicBookmarkLists)
+	{
+		<a class="profile-link" href="/@@@Header.UserName/bookmarks">@L["Public lists"] <svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg></a>
+	}
+	@if (Header.Summary is not null)
+	{
+		<p class="profile-summary">@Header.Summary</p>
+	}
+	@if (Model.ProfileArticleHtml is not null)
+	{
+		<article class="profile-article" data-ignore="true">
+			@Html.Raw(Model.ProfileArticleHtml)
+		</article>
+	}
+
+	<section class="profile-activity" aria-labelledby="activity-title">
+		<header>
+			<h2 id="activity-title">@L["Recent activity"]</h2>
+			<a class="profile-link" href="/@@@Header.UserName/contributions">
+				@(Header.IsOwner ? L["All my contributions"] : L["All contributions"])
+				<svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>
+			</a>
+		</header>
+		@if (Model.Overview.RecentActivity.Count == 0)
+		{
+			<p class="profile-card-empty">@L["Nothing yet. Edits and talk posts will appear here."]</p>
+		}
+		else
+		{
+			<ol class="profile-list">
+				@foreach (ProfileActivityItem Item in Model.Overview.RecentActivity)
+				{
+					(string Symbol, string Label) = Item.Kind switch
+					{
+						ProfileActivityKind.Created => ("Add", L["Created"].Value),
+						ProfileActivityKind.Discussed => ("Discuss", L["Discussed"].Value),
+						_ => ("Edit", L["Edited"].Value)
+					};
+					<li>
+						<a href="@Item.Path">
+							<svg aria-hidden="true"><use href="@Icons#@Symbol" /></svg>
+							<span>
+								<strong><bdi>@Item.Title</bdi></strong>
+								<small>
+									@Label
+									@if (!string.IsNullOrWhiteSpace(Item.Summary))
+									{
+										<text> · </text><bdi>@Item.Summary</bdi>
+									}
+								</small>
+							</span>
+							<time datetime="@Item.Date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@ProfileFormatting.ToRelativeTime(Item.Date, Now)</time>
+						</a>
+					</li>
+				}
+			</ol>
+		}
+	</section>
+</div>

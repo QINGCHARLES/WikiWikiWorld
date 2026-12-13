@@ -24,7 +24,7 @@
 		: "?";
 	bool CanReviewDomains = await Permissions.HasPermissionAsync(User!, WikiWikiWorld.Web.Infrastructure.Permission.ReviewTrustedLinkDomains, Context.RequestAborted);
 	bool CanUseAdminTools = await Permissions.HasPermissionAsync(User!, WikiWikiWorld.Web.Infrastructure.Permission.UseAdminTools, Context.RequestAborted);
-	int PendingDomainCount = CanReviewDomains ? await TrustedDomains.CountPendingAsync(Context.RequestAborted) : 0;
+	int PendingDomainCount = CanUseAdminTools && CanReviewDomains ? await TrustedDomains.CountPendingAsync(Context.RequestAborted) : 0;
 	int Unread = CurrentUser is null || Model.SiteId <= 0 || string.IsNullOrEmpty(Model.Culture)
 		? 0 : await Notifications.CountUnreadAsync(new(CurrentUser.Id, SiteId, Model.Culture), Context.RequestAborted);
 	int Total = Unread + PendingDomainCount;
@@ -67,10 +67,10 @@
 					<span class="avatar-initials">@AvatarInitial</span>
 				}
 			</span>
-			<span class="account-menu-profile">@L["View My Profile"]<small>@UserName</small></span>
+			<span class="account-menu-profile">@UserName<small>@L["View my profile"]</small></span>
 		</a>
-		<a href="@($"/@{UserName}/contributions")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Contributions"></use></svg><span>@L["My Contributions"]</span></a>
-		<a href="@($"/@{UserName}/bookmarks")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Bookmarks"></use></svg><span>@L["My Bookmarks"]</span></a>
+		<hr />
+		<a href="@($"/@{UserName}/bookmarks")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Bookmarks"></use></svg><span>@L["Bookmarks"]</span></a>
 		<a href="@($"/@{UserName}/messages")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Messages"></use></svg><span>@L["Messages"]</span></a>
 		<a href="@($"/@{Uri.EscapeDataString(UserName)}/notifications")">
 			<svg width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Notifications"></use></svg>
@@ -81,6 +81,7 @@
 				<span class="visually-hidden">@UnreadLabel</span>
 			}
 		</a>
+		<hr />
 		@if (CanUseAdminTools)
 		{
 			<a asp-page="/Admin/Index">
@@ -91,21 +92,6 @@
 				}
 			</a>
 		}
-		else if (CanReviewDomains)
-		{
-			<a href="/Admin/TrustedDomains">
-				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Links"></use></svg><span>@L["Trusted domains"]</span>
-				@if (PendingDomainCount > 0)
-				{
-					<span class="account-menu-count">@PendingDomainCount<span class="visually-hidden"> @L["waiting"]</span></span>
-				}
-			</a>
-		}
-		else
-		{
-			<a href="/wiki:trusted-domains"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Links"></use></svg><span>@L["Trusted domains"]</span></a>
-		}
-		<hr />
 		<a href="@($"/@{Uri.EscapeDataString(UserName)}/settings")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Settings"></use></svg><span>@L["Settings"]</span></a>
 		<hr />
 		<form method="post" asp-page="/Account/Logout">

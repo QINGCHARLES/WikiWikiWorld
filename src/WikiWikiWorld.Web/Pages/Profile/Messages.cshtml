@@ -1,6 +1,7 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.MessagesModel
 @{
+	ViewData["WideContent"] = true;
 	ViewData["Title"] = L["{0} · Messages", Model.Header.UserName];
 	string BasePath = $"/@{Model.Header.UserName}/messages";
 	bool IsSentFolder = Model.Tab == "sent";
@@ -12,18 +13,16 @@
 	<link rel="stylesheet" href="~/css/pages/profile.css" />
 }
 <div class="profile">
-	<partial name="_ProfileHeader" model="new WikiWikiWorld.Web.Pages.Profile.ProfileHeaderView(Model.Header, ProfileTab.Messages)" />
+	<partial name="_ProfileBack" model="Model.Header" />
+	<h1>@L["Messages"]</h1>
 	<div class="profile-stack">
-		<section class="profile-card" aria-labelledby="messages-title">
-			<header class="profile-card-head profile-card-head-wrap">
-				<h2 id="messages-title" class="profile-card-title">@L["Private messages"]</h2>
-				<a href="/message/new" class="button profile-card-button profile-action-accent">@L["New conversation"]</a>
-			</header>
+		<section class="profile-card" aria-label="@L["Private messages"]">
 			<nav class="message-toolbar" aria-label="@L["Message folders"]">
 				<div class="profile-segments">
 					<a href="@BasePath" aria-current="@(IsSentFolder ? null : "page")">@L["Inbox"]</a>
 					<a href="@BasePath/sent" aria-current="@(IsSentFolder ? "page" : null)">@L["Started by you"]</a>
 				</div>
+				<a href="/message/new" class="profile-action-accent">@L["New conversation"]</a>
 			</nav>
 			@if (Model.Folder.Items.Count == 0)
 			{
@@ -64,6 +63,3 @@
 		</section>
 	</div>
 </div>
-@section Scripts {
-	<script src="~/js/profile.js" defer></script>
-}
