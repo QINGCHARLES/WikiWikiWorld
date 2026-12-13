@@ -68,6 +68,16 @@ body:has(.talk-page) { grid-template-rows: auto 1fr auto; }
 	.talk-mast {
 		margin-block-end: clamp(1.6rem, 6.25cqi, 3.75rem);
 		> div { min-inline-size: 0; }
+		.talk-back {
+			display: inline-grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-content: center;
+			align-items: start;
+			color: var(--secondary);
+			font-weight: 400;
+			text-wrap: balance;
+			svg { block-size: 1lh; }
+		}
 	}
 	.talk-art {
 		inline-size: min(33%, 13.75rem);
@@ -191,6 +201,7 @@ body:has(.talk-page) { grid-template-rows: auto 1fr auto; }
 		.talk-response .talk-response > details { margin-inline-start: 0; }
 	}
 	@container discussion (inline-size < 42rem) {
+		.talk-mast .talk-back { font-size: .85rem; }
 		.talk-title .talk-pin { display: flex; inline-size: fit-content; margin-block-end: .4rem; }
 		.talk-index li { align-items: start; gap: .85rem; }
 		.talk-index .talk-person { margin-block-start: 1.1rem; }
