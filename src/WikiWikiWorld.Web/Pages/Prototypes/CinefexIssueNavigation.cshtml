@@ -1,0 +1,18 @@
+@page "/prototypes/cinefex-issue-navigation"
+@inject IWebHostEnvironment HostEnvironment
+@{
+	Layout = null;
+	if (!HostEnvironment.IsDevelopment())
+	{
+		Response.StatusCode = StatusCodes.Status404NotFound;
+		return;
+	}
+
+	string PreviewPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(HostEnvironment.ContentRootPath, "../../.local/cinefex-issue-navigation.html"));
+	if (!System.IO.File.Exists(PreviewPath))
+	{
+		Response.StatusCode = StatusCodes.Status404NotFound;
+		return;
+	}
+}
+@Html.Raw(await System.IO.File.ReadAllTextAsync(PreviewPath, ViewContext.HttpContext.RequestAborted))

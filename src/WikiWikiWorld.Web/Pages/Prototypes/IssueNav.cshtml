@@ -1,0 +1,352 @@
+@page "/prototypes/issue-nav"
+@model WikiWikiWorld.Web.Pages.Prototypes.IssueNavModel
+@using System.Text.Json
+@{
+	ViewData["Title"] = $"Prototype: Issue Navigation — {Model.PlainTextTitle}";
+	string PayloadJson = JsonSerializer.Serialize(new
+	{
+		previous = Model.PreviousIssue,
+		current = Model.CurrentIssue,
+		next = Model.NextIssue,
+		edge = Model.NormalizedEdge
+	});
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/prototypes/issue-nav.css" asp-append-version="true" />
+}
+
+<figure>
+	@if (!string.IsNullOrWhiteSpace(Model.HeaderImage))
+	{
+		<img src="@Model.HeaderImage" srcset="@Model.HeaderImageSrcSet" sizes="@(Model.HeaderImageSrcSet is null ? null : "(max-width: 80rem) 100vw, 80rem")" alt="@Model.HeaderImageAltText" class="hero-image" data-focus="@Model.HeaderImageFocus" />
+	}
+</figure>
+
+<hgroup>
+	@if (!string.IsNullOrWhiteSpace(Model.EyebrowLabel))
+	{
+		<p class="eyebrow">@Model.EyebrowLabel</p>
+	}
+	<h1 class="display-title" style="@Model.DisplayTitleFitStyle" data-ignore="true">@Html.Raw(Model.DisplayTitleHtml)</h1>
+</hgroup>
+
+<article id="proto-article" data-ignore="true">
+	@Html.Raw(Model.ArticleRevisionHtml)
+</article>
+
+<nav class="proto-picker" aria-label="Prototype variants">
+	<span class="proto-picker-highlight" aria-hidden="true"></span>
+	<button class="proto-picker-item" data-active aria-current="true">Rail</button>
+	<button class="proto-picker-item">Folio</button>
+	<button class="proto-picker-item">Archive Mat</button>
+	<button class="proto-picker-item">Newsstand</button>
+	<span class="proto-picker-divider" aria-hidden="true"></span>
+	<button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+
+@section Scripts {
+	<script src="~/js/article-view.js" asp-append-version="true"></script>
+	<script>
+		(() => {
+			const data = @Html.Raw(PayloadJson);
+			const article = document.getElementById('proto-article');
+			const picker = document.querySelector('.proto-picker');
+			const highlight = picker.querySelector('.proto-picker-highlight');
+			const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+			const replay = picker.querySelector('.proto-picker-replay');
+
+			let current = 0;
+			let activeNode = null;
+
+			function esc(str) {
+				return String(str ?? '')
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;');
+			}
+
+			function imgAttrs(issue, sizes) {
+				const srcset = issue.CoverSrcSet ? ` srcset="${esc(issue.CoverSrcSet)}" sizes="${esc(sizes)}"` : '';
+				return `src="${esc(issue.CoverUrl)}"${srcset} alt="${esc(issue.CoverAlt)}"`;
+			}
+
+			function buildRail() {
+				const prevHtml = data.previous
+					? `<a class="proto-rail__card proto-rail__card--prev" href="/${esc(data.previous.Slug)}">
+							<span class="proto-rail__dir"><span class="proto-rail__arrow" aria-hidden="true">←</span> Previous</span>
+							<span class="proto-rail__cover-wrap"><img class="proto-rail__cover" ${imgAttrs(data.previous, '160px')} /></span>
+							<span class="proto-rail__meta">
+								<span class="proto-rail__num">${esc(data.previous.IssueLabel)}</span>
+								<span class="proto-rail__date">${esc(data.previous.DateLabel)}</span>
+							</span>
+						</a>`
+					: `<div class="proto-rail__empty" aria-label="First issue in series">
+							<span class="proto-rail__empty-mark">Start of run</span>
+							<span>First issue in series</span>
+						</div>`;
+
+				const nextHtml = data.next
+					? `<a class="proto-rail__card proto-rail__card--next" href="/${esc(data.next.Slug)}">
+							<span class="proto-rail__dir">Next <span class="proto-rail__arrow" aria-hidden="true">→</span></span>
+							<span class="proto-rail__cover-wrap"><img class="proto-rail__cover" ${imgAttrs(data.next, '160px')} /></span>
+							<span class="proto-rail__meta">
+								<span class="proto-rail__num">${esc(data.next.IssueLabel)}</span>
+								<span class="proto-rail__date">${esc(data.next.DateLabel)}</span>
+							</span>
+						</a>`
+					: `<div class="proto-rail__empty" aria-label="Latest issue in series">
+							<span class="proto-rail__empty-mark">End of run</span>
+							<span>Latest issue</span>
+						</div>`;
+
+				const el = document.createElement('aside');
+				el.className = 'proto-rail proto-nav-enter';
+				el.setAttribute('aria-label', 'Adjacent issues in series');
+				el.innerHTML = `
+					<p class="proto-rail__kicker">
+						<span>In this series</span>
+						<span class="proto-rail__series">${esc(data.current?.Publication ?? '')}</span>
+					</p>
+					<div class="proto-rail__grid">
+						${prevHtml}
+						${nextHtml}
+					</div>
+				`;
+				return el;
+			}
+
+			function buildFolio() {
+				const prevHtml = data.previous
+					? `<a class="proto-folio__link proto-folio__link--prev" href="/${esc(data.previous.Slug)}">
+							<span class="proto-folio__thumb"><img ${imgAttrs(data.previous, '120px')} /></span>
+							<span class="proto-folio__copy">
+								<span class="proto-folio__label"><span class="proto-folio__arrow" aria-hidden="true">←</span> Previous</span>
+								<span class="proto-folio__num">${esc(data.previous.IssueLabel)}</span>
+								<span class="proto-folio__date">${esc(data.previous.DateLabel)}</span>
+							</span>
+						</a>`
+					: `<div class="proto-folio__empty">
+							<span class="proto-folio__empty-kicker">Start of run</span>
+							<span>First issue in this series</span>
+						</div>`;
+
+				const nextHtml = data.next
+					? `<a class="proto-folio__link proto-folio__link--next" href="/${esc(data.next.Slug)}">
+							<span class="proto-folio__copy">
+								<span class="proto-folio__label">Next <span class="proto-folio__arrow" aria-hidden="true">→</span></span>
+								<span class="proto-folio__num">${esc(data.next.IssueLabel)}</span>
+								<span class="proto-folio__date">${esc(data.next.DateLabel)}</span>
+							</span>
+							<span class="proto-folio__thumb"><img ${imgAttrs(data.next, '120px')} /></span>
+						</a>`
+					: `<div class="proto-folio__empty proto-folio__empty--next">
+							<span class="proto-folio__empty-kicker">End of run</span>
+							<span>Latest issue in this series</span>
+						</div>`;
+
+				const el = document.createElement('nav');
+				el.className = 'proto-folio proto-nav-enter';
+				el.setAttribute('aria-label', 'Previous and next issues');
+				el.innerHTML = `
+					<div class="proto-folio__grid">
+						${prevHtml}
+						<span class="proto-folio__rule" aria-hidden="true"></span>
+						${nextHtml}
+					</div>
+				`;
+				return el;
+			}
+
+			function buildArchiveMat() {
+				const prevHtml = data.previous
+					? `<div class="proto-mat__slot proto-mat__slot--prev">
+							<span class="proto-mat__eyebrow">← Previous issue</span>
+							<a class="proto-mat__card" href="/${esc(data.previous.Slug)}">
+								<span class="proto-mat__frame"><img ${imgAttrs(data.previous, '320px')} /></span>
+								<p class="proto-mat__inscription">${esc(data.previous.IssueLabel)} · ${esc(data.previous.DateLabel)}</p>
+							</a>
+						</div>`
+					: `<div class="proto-mat__slot proto-mat__slot--prev">
+							<span class="proto-mat__eyebrow">Previous issue</span>
+							<div class="proto-mat__empty">
+								<span class="proto-mat__empty-title">Start of series</span>
+								<span class="proto-mat__empty-sub">This is the first issue.</span>
+							</div>
+						</div>`;
+
+				const nextHtml = data.next
+					? `<div class="proto-mat__slot proto-mat__slot--next">
+							<span class="proto-mat__eyebrow">Next issue →</span>
+							<a class="proto-mat__card" href="/${esc(data.next.Slug)}">
+								<span class="proto-mat__frame"><img ${imgAttrs(data.next, '320px')} /></span>
+								<p class="proto-mat__inscription">${esc(data.next.IssueLabel)} · ${esc(data.next.DateLabel)}</p>
+							</a>
+						</div>`
+					: `<div class="proto-mat__slot proto-mat__slot--next">
+							<span class="proto-mat__eyebrow">Next issue</span>
+							<div class="proto-mat__empty">
+								<span class="proto-mat__empty-title">Latest issue</span>
+								<span class="proto-mat__empty-sub">No newer issue recorded yet.</span>
+							</div>
+						</div>`;
+
+				const el = document.createElement('nav');
+				el.className = 'proto-mat proto-nav-enter';
+				el.setAttribute('aria-label', 'Previous and next issues');
+				el.innerHTML = `
+					<div class="proto-mat__header">
+						<h2 class="proto-mat__heading">Adjacent issues · ${esc(data.current?.Publication ?? '')}</h2>
+					</div>
+					<div class="proto-mat__grid">
+						${prevHtml}
+						${nextHtml}
+					</div>
+				`;
+				return el;
+			}
+
+			function buildNewsstand() {
+				const prevHtml = data.previous
+					? `<a class="proto-shelf__item proto-shelf__item--prev" href="/${esc(data.previous.Slug)}">
+							<span class="proto-shelf__stage"><img class="proto-shelf__cover" ${imgAttrs(data.previous, '260px')} /></span>
+							<span class="proto-shelf__ledge" aria-hidden="true"></span>
+							<span class="proto-shelf__dir">← Previous</span>
+							<span class="proto-shelf__num">${esc(data.previous.IssueLabel)}</span>
+							<span class="proto-shelf__date">${esc(data.previous.DateLabel)}</span>
+						</a>`
+					: `<div class="proto-shelf__empty">
+							<div class="proto-shelf__empty-frame">First issue in series</div>
+							<span class="proto-shelf__ledge" aria-hidden="true"></span>
+							<span class="proto-shelf__dir">Start of run</span>
+						</div>`;
+
+				const currHtml = data.current
+					? `<div class="proto-shelf__item proto-shelf__item--current" aria-current="page">
+							<span class="proto-shelf__stage"><img class="proto-shelf__cover" ${imgAttrs(data.current, '220px')} /></span>
+							<span class="proto-shelf__ledge" aria-hidden="true"></span>
+							<span class="proto-shelf__dir">Reading now</span>
+							<span class="proto-shelf__num">${esc(data.current.IssueLabel)}</span>
+							<span class="proto-shelf__date">${esc(data.current.DateLabel)}</span>
+						</div>`
+					: '';
+
+				const nextHtml = data.next
+					? `<a class="proto-shelf__item proto-shelf__item--next" href="/${esc(data.next.Slug)}">
+							<span class="proto-shelf__stage"><img class="proto-shelf__cover" ${imgAttrs(data.next, '260px')} /></span>
+							<span class="proto-shelf__ledge" aria-hidden="true"></span>
+							<span class="proto-shelf__dir">Next →</span>
+							<span class="proto-shelf__num">${esc(data.next.IssueLabel)}</span>
+							<span class="proto-shelf__date">${esc(data.next.DateLabel)}</span>
+						</a>`
+					: `<div class="proto-shelf__empty">
+							<div class="proto-shelf__empty-frame">Latest issue in series</div>
+							<span class="proto-shelf__ledge" aria-hidden="true"></span>
+							<span class="proto-shelf__dir">End of run</span>
+						</div>`;
+
+				const el = document.createElement('nav');
+				el.className = 'proto-shelf proto-nav-enter';
+				el.setAttribute('aria-label', 'Series shelf navigation');
+				el.innerHTML = `
+					<div class="proto-shelf__bar">
+						<h2 class="proto-shelf__title">Series run</h2>
+						<span class="proto-shelf__title proto-shelf__series">${esc(data.current?.Publication ?? '')}</span>
+					</div>
+					<div class="proto-shelf__trio">
+						${prevHtml}
+						${currHtml}
+						${nextHtml}
+					</div>
+				`;
+				return el;
+			}
+
+			const variants = [
+				{
+					build: buildRail,
+					place(node) {
+						const infobox = article.querySelector('aside.infobox');
+						if (infobox) infobox.after(node);
+						else article.prepend(node);
+					}
+				},
+				{
+					build: buildFolio,
+					place(node) {
+						const endMatter = article.querySelector('.footnotes, .citations, .article-categories');
+						if (endMatter) endMatter.before(node);
+						else article.append(node);
+					}
+				},
+				{
+					build: buildArchiveMat,
+					place(node) {
+						article.append(node);
+					}
+				},
+				{
+					build: buildNewsstand,
+					place(node) {
+						article.append(node);
+					}
+				}
+			];
+
+			function moveHighlight() {
+				const el = items[current];
+				highlight.style.width = el.offsetWidth + 'px';
+				highlight.style.transform = `translateX(${el.offsetLeft}px)`;
+			}
+
+			function mount(i, shouldScroll) {
+				if (activeNode) {
+					activeNode.remove();
+					activeNode = null;
+				}
+				requestAnimationFrame(() => {
+					const node = variants[i].build();
+					variants[i].place(node);
+					activeNode = node;
+					if (shouldScroll) {
+						node.scrollIntoView({ behavior: 'instant', block: 'center' });
+					}
+				});
+			}
+
+			function setActive(i, shouldScroll = true) {
+				if (i < 0 || i >= variants.length) return;
+				current = i;
+				items.forEach((el, j) => {
+					el.toggleAttribute('data-active', j === i);
+					if (j === i) el.setAttribute('aria-current', 'true');
+					else el.removeAttribute('aria-current');
+				});
+				moveHighlight();
+				const url = new URL(location);
+				url.searchParams.set('v', i + 1);
+				history.replaceState(null, '', url);
+				mount(i, shouldScroll);
+			}
+
+			items.forEach((el, i) => el.addEventListener('click', () => setActive(i, true)));
+			replay?.addEventListener('click', () => mount(current, false));
+			window.addEventListener('resize', moveHighlight);
+
+			document.addEventListener('keydown', (e) => {
+				if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+				if (e.metaKey || e.ctrlKey || e.altKey) return;
+				const num = parseInt(e.key, 10);
+				if (num >= 1 && num <= variants.length) setActive(num - 1, true);
+				else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length, true);
+				else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length, true);
+				else if (e.key === 'r' || e.key === 'R') mount(current, false);
+			});
+
+			const requested = parseInt(new URLSearchParams(location.search).get('v'), 10);
+			setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0, requested > 1);
+			requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+		})();
+	</script>
+}
