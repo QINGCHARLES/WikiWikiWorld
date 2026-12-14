@@ -839,6 +839,7 @@
   <data name="Propose official sites you cite: magazine and publisher sites, libraries, archives, museums and government sites. Do not propose sites where anyone can publish, such as blogs, Medium, Substack or social networks. Trusting a domain also trusts all of its subdomains." xml:space="preserve"><value>出典として引用する公式サイトを提案してください。雑誌や出版社のサイト、図書館、アーカイブ、博物館、政府のサイトなどです。ブログ、Medium、Substack、SNS など誰でも投稿できるサイトは提案しないでください。ドメインを信頼済みにすると、そのサブドメインもすべて信頼済みになります。</value></data>
   <data name="Proposed" xml:space="preserve"><value>提案日</value></data>
   <data name="Proposed by" xml:space="preserve"><value>提案者</value></data>
+  <data name="Provided by" xml:space="preserve"><value>提供者</value></data>
   <data name="Provided by {0}" xml:space="preserve"><value>提供：{0}</value></data>
   <data name="Public" xml:space="preserve"><value>公開</value></data>
   <data name="Public domain" xml:space="preserve"><value>パブリックドメイン</value></data>

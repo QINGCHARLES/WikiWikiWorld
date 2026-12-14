@@ -954,6 +954,7 @@
   <data name="Propose official sites you cite: magazine and publisher sites, libraries, archives, museums and government sites. Do not propose sites where anyone can publish, such as blogs, Medium, Substack or social networks. Trusting a domain also trusts all of its subdomains." xml:space="preserve"><value>اقترح المواقع الرسمية التي تستشهد بها: مواقع المجلات والناشرين والمكتبات والأرشيفات والمتاحف والمواقع الحكومية. لا تقترح مواقع يمكن لأي شخص النشر فيها، مثل المدونات أو Medium أو Substack أو الشبكات الاجتماعية. توثيق نطاق يوثّق أيضًا جميع نطاقاته الفرعية.</value></data>
   <data name="Proposed" xml:space="preserve"><value>تاريخ الاقتراح</value></data>
   <data name="Proposed by" xml:space="preserve"><value>اقترحه</value></data>
+  <data name="Provided by" xml:space="preserve"><value>المُقدِّم</value></data>
   <data name="Provided by {0}" xml:space="preserve"><value>قدّمها {0}</value></data>
   <data name="Public" xml:space="preserve"><value>عامة</value></data>
   <data name="Public domain" xml:space="preserve"><value>ملكية عامة</value></data>

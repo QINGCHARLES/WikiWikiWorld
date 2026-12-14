@@ -83,7 +83,11 @@ public record DownloadInput
 /// <param name="DateCreated">When the record was created.</param>
 /// <param name="DateDeleted">When it was deleted, if it was.</param>
 public sealed record DownloadListItem(long Id, string HashSha256, string Filename, long FileSizeBytes, string? StatusCode,
-	string? CopyrightCode, DateTimeOffset DateCreated, DateTimeOffset? DateDeleted);
+	string? CopyrightCode, DateTimeOffset DateCreated, DateTimeOffset? DateDeleted)
+{
+	/// <summary>Gets the credited account for the admin pane, without changing the API list response.</summary>
+	internal string? UploadedByUserName { get; init; }
+}
 
 /// <summary>One page of download records.</summary>
 /// <param name="Items">The records on this page, newest first.</param>
@@ -226,7 +230,7 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 			.Select(s => new DownloadLookup(s.Id, s.Status)).ToListAsync(CancellationToken)
 	};
 
-	/// <summary>Lists one page of this site's download records, newest first.</summary>
+	/// <summary>Lists one page of this site's downloads with their uploader names, newest first.</summary>
 	/// <param name="Search">Text to find in the filename or original filename, or the start of a hash.</param>
 	/// <param name="StatusId">Only records with this download status, when set.</param>
 	/// <param name="Deleted">List deleted records instead of active ones.</param>
@@ -258,7 +262,12 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 			.Select(d => new DownloadListItem(d.Id, d.HashSha256, d.Filename, d.FileSizeBytes,
 				Context.DownloadUrlStatuses.Where(s => s.Id == d.DownloadUrlStatusId).Select(s => s.Status).FirstOrDefault(),
 				Context.CopyrightStatuses.Where(s => s.Id == d.CopyrightStatusId).Select(s => s.Status).FirstOrDefault(),
-				d.DateCreated, d.DateDeleted))
+				d.DateCreated, d.DateDeleted)
+			{
+				// The deleted downloads view disables the soft-delete filter for the whole query.
+				UploadedByUserName = Context.Users.Where(u => u.Id == d.UploadedByUserId && u.DateDeleted == null)
+					.Select(u => u.UserName).FirstOrDefault()
+			})
 			.ToListAsync(CancellationToken);
 		return new DownloadPage(Items, Total);
 	}

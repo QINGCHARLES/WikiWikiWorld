@@ -67,6 +67,47 @@ public sealed class AdminTests
 		Assert.Equal(Count, (await Downloads.ListQueueAsync(7, 1, CancellationToken.None)).TotalCount);
 	}
 
+	/// <summary>Checks the pane credits the same uploader as the editor and keeps files visible after account deletion.</summary>
+	/// <param name="Deleted">Whether the file is in the deleted downloads view.</param>
+	/// <returns>A task that completes after checking both account states in SQLite.</returns>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task DownloadPaneMatchesEditorAttribution(bool Deleted)
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
+		await Connection.OpenAsync();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options, new Edition());
+		DateTimeOffset Now = DateTimeOffset.UtcNow;
+		await Context.Database.EnsureCreatedAsync();
+		User Uploader = new() { Id = Guid.NewGuid(), UserName = "Contributor", DateCreated = Now };
+		Context.Users.Add(Uploader);
+		Context.DownloadUrls.Add(new DownloadUrl
+		{
+			SiteId = 1,
+			HashSha256 = new string('a', 64),
+			Filename = "issue.pdf",
+			OriginalFilename = "issue.pdf",
+			MimeType = "application/pdf",
+			FileSizeBytes = 2048,
+			DownloadUrls = "https://example.test/issue.pdf",
+			UploadedByUserId = Uploader.Id,
+			DateCreated = Now,
+			DateDeleted = Deleted ? Now : null
+		});
+		await Context.SaveChangesAsync();
+
+		DownloadAdminService Downloads = new(Context);
+		DownloadListItem Item = Assert.Single((await Downloads.ListAsync(null, null, Deleted, 1, CancellationToken.None)).Items);
+		Assert.Equal(Uploader.UserName, Item.UploadedByUserName);
+		Assert.Equal(Item.UploadedByUserName, (await Downloads.GetAsync(Item.Id, CancellationToken.None))?.UploadedByUserName);
+
+		Uploader.DateDeleted = Now;
+		await Context.SaveChangesAsync();
+		Item = Assert.Single((await Downloads.ListAsync(null, null, Deleted, 1, CancellationToken.None)).Items);
+		Assert.Null(Item.UploadedByUserName);
+	}
+
 	/// <summary>Checks that filtering the directory by one role preserves the other roles in the selected account's details.</summary>
 	/// <returns>A task that completes after the SQLite directory query.</returns>
 	[Fact]

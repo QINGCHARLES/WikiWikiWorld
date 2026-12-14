@@ -103,6 +103,19 @@
 									<h2><a asp-page="/Admin/Downloads/Edit" asp-route-id="@Item.Id"><bdi>@Item.Filename</bdi></a></h2>
 								</div>
 								<dl class="admin-facts">
+									<div>
+										<dt>@L["Provided by"]</dt>
+										<dd>
+											@if (!string.IsNullOrWhiteSpace(Item.UploadedByUserName))
+											{
+												<a href="@($"/@{Uri.EscapeDataString(Item.UploadedByUserName)}")"><bdi>@Item.UploadedByUserName</bdi></a>
+											}
+											else
+											{
+												<text>—</text>
+											}
+										</dd>
+									</div>
 									<div><dt>@L["Size"]</dt><dd>@DownloadLabels.Size(Item.FileSizeBytes)</dd></div>
 									<div><dt>@L["Status"]</dt><dd>@State</dd></div>
 									<div><dt>@L["Copyright"]</dt><dd>@(DownloadLabels.Copyright(Item.CopyrightCode) is string CopyrightLabel ? L[CopyrightLabel] : "—")</dd></div>
