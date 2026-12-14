@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -17,6 +18,7 @@ namespace WikiWikiWorld.Web.Controllers.Api;
 /// <param name="SignInManager">The sign-in manager.</param>
 /// <param name="Configuration">The application configuration.</param>
 /// <param name="Environment">The host environment used to restrict development accounts.</param>
+/// <param name="AuthEventLog">Records refused sign-ins for abuse monitoring.</param>
 [Route("api/auth")]
 [ApiController]
 [Produces("application/json")]
@@ -24,7 +26,8 @@ public sealed class AuthApiController(
 	UserManager<User> UserManager,
 	SignInManager<User> SignInManager,
 	IConfiguration Configuration,
-	IWebHostEnvironment Environment) : ControllerBase
+	IWebHostEnvironment Environment,
+	AuthEventLog AuthEventLog) : ControllerBase
 {
 	/// <summary>
 	/// The claim carrying the account's Identity security stamp. The JWT bearer handler compares it with the
@@ -46,12 +49,17 @@ public sealed class AuthApiController(
 	/// </remarks>
 	/// <param name="Model">The login credentials and optional lifetime.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>A JWT token and its expiry on success; 400 for an invalid request; 401 on failure.</returns>
+	/// <returns>
+	/// A JWT token and its expiry on success; 400 for an invalid request; 401 on failure; 429 when this client has
+	/// made too many sign-in attempts (shared with the login page, see <see cref="AuthRateLimiting.SignInPolicy"/>).
+	/// </returns>
 	[HttpPost("token")]
+	[EnableRateLimiting(AuthRateLimiting.SignInPolicy)]
 	[Consumes("application/json")]
 	[ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+	[ProducesResponseType(typeof(string), StatusCodes.Status429TooManyRequests)]
 	public async Task<IActionResult> GetToken([FromBody] LoginModel Model, CancellationToken CancellationToken)
 	{
 		if (string.IsNullOrWhiteSpace(Model.Username) || string.IsNullOrWhiteSpace(Model.Password))
@@ -68,6 +76,10 @@ public sealed class AuthApiController(
 		if (TargetUser is null || TargetUser.IsDisabled
 			|| DevelopmentAccountPolicy.IsBlocked(Environment.EnvironmentName, TargetUser.UserName, TargetUser.Email))
 		{
+			AuthEventLog.SignInFailed("api/auth/token", HttpContext.Connection.RemoteIpAddress,
+				TargetUser is null ? SignInFailureReason.UnknownAccount
+				: TargetUser.IsDisabled ? SignInFailureReason.DisabledAccount
+				: SignInFailureReason.ReservedAccount);
 			return Unauthorized("Invalid credentials.");
 		}
 
@@ -76,6 +88,10 @@ public sealed class AuthApiController(
 
 		if (!Result.Succeeded)
 		{
+			AuthEventLog.SignInFailed("api/auth/token", HttpContext.Connection.RemoteIpAddress,
+				Result.IsLockedOut ? SignInFailureReason.LockedOut
+				: Result.IsNotAllowed ? SignInFailureReason.NotAllowed
+				: SignInFailureReason.WrongPassword);
 			return Unauthorized("Invalid credentials.");
 		}
 

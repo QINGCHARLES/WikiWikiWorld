@@ -1571,4 +1571,8 @@
   <data name="Issue pages" xml:space="preserve"><value>صفحات العدد</value></data>
   <data name="Title logo" xml:space="preserve"><value>شعار العنوان</value></data>
   <data name="Video" xml:space="preserve"><value>فيديو</value></data>
+  <data name="Too many attempts" xml:space="preserve"><value>محاولات كثيرة جدًا</value></data>
+  <data name="There have been too many attempts from your network. Please wait a while and try again." xml:space="preserve"><value>جرت محاولات كثيرة جدًا من شبكتك. يُرجى الانتظار قليلًا ثم المحاولة مرة أخرى.</value></data>
+  <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>تعذّر إنشاء حسابك. يُرجى المحاولة مرة أخرى.</value></data>
+  <data name="Leave this field empty" xml:space="preserve"><value>اترك هذا الحقل فارغًا</value></data>
 </root>

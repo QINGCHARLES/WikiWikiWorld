@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
@@ -13,11 +14,15 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="UserManager">The user manager.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Environment">The web host environment.</param>
+/// <param name="AuthEventLog">Records refused sign-ins for abuse monitoring.</param>
+/// <remarks>Sign-in POSTs share the <see cref="AuthRateLimiting.SignInPolicy"/> per-client limit with the API token endpoint.</remarks>
+[EnableRateLimiting(AuthRateLimiting.SignInPolicy)]
 public sealed class LoginModel(
 	SignInManager<User> SignInManager,
 	UserManager<User> UserManager,
 	SiteResolverService SiteResolverService,
-	IWebHostEnvironment Environment) : BasePageModel(SiteResolverService)
+	IWebHostEnvironment Environment,
+	AuthEventLog AuthEventLog) : BasePageModel(SiteResolverService)
 {
 	private readonly SignInManager<User> SignInManager = SignInManager;
 	private readonly UserManager<User> UserManager = UserManager;
@@ -60,6 +65,8 @@ public sealed class LoginModel(
 		User? TargetUser = await UserManager.FindByNameAsync(Input.UserName);
 		if (TargetUser is null || TargetUser.IsDisabled)
 		{
+			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress,
+				TargetUser is null ? SignInFailureReason.UnknownAccount : SignInFailureReason.DisabledAccount);
 			ModelState.AddModelError(string.Empty, SharedResource.Text("Invalid username or password."));
 			return Page();
 		}
@@ -67,6 +74,7 @@ public sealed class LoginModel(
 		// Restrict DevvyTheBot and its legacy aliases to Development.
 		if (DevelopmentAccountPolicy.IsBlocked(Environment.EnvironmentName, TargetUser.UserName, TargetUser.Email))
 		{
+			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.ReservedAccount);
 			ModelState.AddModelError(string.Empty, SharedResource.Text("Invalid username or password."));
 			return Page();
 		}
@@ -85,10 +93,13 @@ public sealed class LoginModel(
 		}
 		else if (Result.IsLockedOut)
 		{
+			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.LockedOut);
 			ModelState.AddModelError("", SharedResource.Text("Your account is locked out."));
 		}
 		else
 		{
+			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress,
+				Result.IsNotAllowed ? SignInFailureReason.NotAllowed : SignInFailureReason.WrongPassword);
 			ModelState.AddModelError("", SharedResource.Text("Invalid username or password."));
 		}
 

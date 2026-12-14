@@ -1,20 +1,28 @@
 @page
 @model WikiWikiWorld.Web.Pages.NotFoundModel
 @{
-	ViewData["Title"] = L["Page not found"];
-	Response.StatusCode = 404;
+	ViewData["Title"] = Model.IsTooManyRequests ? L["Too many attempts"] : L["Page not found"];
+	Response.StatusCode = Model.IsTooManyRequests ? StatusCodes.Status429TooManyRequests : StatusCodes.Status404NotFound;
 }
 
 <section class="not-found">
-	<h1>@L["Page not found"]</h1>
-	@if (Model.CreatableSlug is string Slug)
+	@if (Model.IsTooManyRequests)
 	{
-		<p>@HL["Nobody has written {0} yet.", UiFormat.Strong(Slug)]</p>
-		<p><a href="/@Slug/edit" class="button" data-button-variant="primary" rel="nofollow">@L["Create this page"]</a></p>
+		<h1>@L["Too many attempts"]</h1>
+		<p>@L["There have been too many attempts from your network. Please wait a while and try again."]</p>
 	}
 	else
 	{
-		<p>@L["There is nothing at this address."]</p>
+		<h1>@L["Page not found"]</h1>
+		@if (Model.CreatableSlug is string Slug)
+		{
+			<p>@HL["Nobody has written {0} yet.", UiFormat.Strong(Slug)]</p>
+			<p><a href="/@Slug/edit" class="button" data-button-variant="primary" rel="nofollow">@L["Create this page"]</a></p>
+		}
+		else
+		{
+			<p>@L["There is nothing at this address."]</p>
+		}
 	}
 </section>
 

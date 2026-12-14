@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
@@ -14,21 +16,63 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="ArticleRevisionService">The article revision service.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Environment">The host environment used to reserve development-only accounts.</param>
+/// <param name="DataProtectionProvider">Signs the time the form was served, for the minimum fill time check.</param>
+/// <param name="AuthEventLog">Records submissions refused by the bot checks.</param>
+/// <remarks>
+/// Two cheap bot checks run before any account is created: a hidden field people never fill in
+/// (<see cref="SignupNote"/>), and a signed issue time (<see cref="FormIssued"/>) that refuses forms sent back
+/// sooner than <see cref="MinimumFillTime"/> after they were served. Submissions are also limited per client by
+/// <see cref="AuthRateLimiting.RegisterPolicy"/>.
+/// </remarks>
+[EnableRateLimiting(AuthRateLimiting.RegisterPolicy)]
 public sealed class RegisterModel(
 	UserManager<User> UserManager,
 	SignInManager<User> SignInManager,
 	ArticleRevisionService ArticleRevisionService,
 	SiteResolverService SiteResolverService,
-	IWebHostEnvironment Environment) : BasePageModel(SiteResolverService)
+	IWebHostEnvironment Environment,
+	IDataProtectionProvider DataProtectionProvider,
+	AuthEventLog AuthEventLog) : BasePageModel(SiteResolverService)
 {
+	/// <summary>The shortest time a person plausibly needs to fill in the form after it is served.</summary>
+	public static readonly TimeSpan MinimumFillTime = TimeSpan.FromSeconds(3);
+
+	/// <summary>How long a served form stays valid before it must be reloaded.</summary>
+	public static readonly TimeSpan FormLifetime = TimeSpan.FromDays(1);
+
+	/// <summary>Data Protection purpose for the signed form issue time.</summary>
+	private const string FormIssuedPurpose = "WikiWikiWorld.Register.FormIssued";
+
 	private readonly UserManager<User> UserManager = UserManager;
 	private readonly SignInManager<User> SignInManager = SignInManager;
+	private readonly ITimeLimitedDataProtector FormIssuedProtector =
+		DataProtectionProvider.CreateProtector(FormIssuedPurpose).ToTimeLimitedDataProtector();
 
 	/// <summary>
 	/// Gets or sets the registration input model.
 	/// </summary>
 	[BindProperty]
 	public required RegisterInputModel Input { get; set; }
+
+	/// <summary>
+	/// Gets or sets the honeypot field. It is hidden from people and from assistive technology, so anything in it
+	/// came from a bot that fills in every field. Its name matches no browser or password-manager autofill
+	/// category, so a person's saved details never land in it.
+	/// </summary>
+	[BindProperty]
+	public string? SignupNote { get; set; }
+
+	/// <summary>Gets or sets the signed time the form was served, as issued by <see cref="IssueFormToken"/>.</summary>
+	[BindProperty]
+	public string? FormIssued { get; set; }
+
+	/// <summary>
+	/// Signs the current time for the form's hidden <c>FormIssued</c> field. Called while rendering, so every
+	/// render, including one after a refused submission, starts the fill-time clock again.
+	/// </summary>
+	/// <returns>The protected token, valid for <see cref="FormLifetime"/>.</returns>
+	public string IssueFormToken() =>
+		FormIssuedProtector.Protect(DateTimeOffset.UtcNow.UtcTicks.ToString(CultureInfo.InvariantCulture), FormLifetime);
 
 	/// <summary>
 	/// Handles the GET request to display the registration page.
@@ -46,6 +90,13 @@ public sealed class RegisterModel(
 	/// <returns>A redirect to the home page on success, or the page with errors on failure.</returns>
 	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
 	{
+		if (CheckBotSignals() is RegistrationRejectionReason BotReason)
+		{
+			AuthEventLog.RegistrationRejected(HttpContext.Connection.RemoteIpAddress, BotReason);
+			ModelState.AddModelError(string.Empty, SharedResource.Text("We couldn't create your account. Please try again."));
+			return Page();
+		}
+
 		if (!ModelState.IsValid)
 		{
 			return Page();
@@ -53,6 +104,7 @@ public sealed class RegisterModel(
 
 		if (DevelopmentAccountPolicy.IsBlocked(Environment.EnvironmentName, Input.UserName, Input.Email))
 		{
+			AuthEventLog.RegistrationRejected(HttpContext.Connection.RemoteIpAddress, RegistrationRejectionReason.ReservedAccount);
 			ModelState.AddModelError(string.Empty, SharedResource.Text("This username or email is unavailable."));
 			return Page();
 		}
@@ -76,6 +128,35 @@ public sealed class RegisterModel(
 		}
 
 		return Page();
+	}
+
+	/// <summary>
+	/// Checks the honeypot field and the signed issue time posted with the form.
+	/// </summary>
+	/// <returns>The reason to refuse the submission, or <see langword="null"/> when it looks like a person.</returns>
+	private RegistrationRejectionReason? CheckBotSignals()
+	{
+		if (!string.IsNullOrEmpty(SignupNote))
+			return RegistrationRejectionReason.Honeypot;
+
+		if (string.IsNullOrEmpty(FormIssued))
+			return RegistrationRejectionReason.MissingOrExpiredForm;
+
+		long IssuedTicks;
+		try
+		{
+			string Payload = FormIssuedProtector.Unprotect(FormIssued, out _);
+			if (!long.TryParse(Payload, NumberStyles.None, CultureInfo.InvariantCulture, out IssuedTicks))
+				return RegistrationRejectionReason.MissingOrExpiredForm;
+		}
+		catch (System.Security.Cryptography.CryptographicException)
+		{
+			// Tampered, signed by an unknown key, or past FormLifetime.
+			return RegistrationRejectionReason.MissingOrExpiredForm;
+		}
+
+		TimeSpan Elapsed = DateTimeOffset.UtcNow - new DateTimeOffset(IssuedTicks, TimeSpan.Zero);
+		return Elapsed < MinimumFillTime ? RegistrationRejectionReason.SubmittedTooFast : null;
 	}
 
 	/// <summary>

@@ -301,6 +301,14 @@ Builder.Services.ConfigureApplicationCookie(Options =>
     };
 });
 
+// Per-client limits on sign-in and registration POSTs; see AuthRateLimiting and doc/account-security-plan.md.
+Builder.Services.AddOptions<AuthRateLimitOptions>()
+	.Bind(Builder.Configuration.GetSection(AuthRateLimitOptions.SectionName))
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+Builder.Services.AddSingleton<AuthEventLog>();
+Builder.Services.AddAuthRateLimiting();
+
 // ✅ Add Authentication & Authorization Middleware with JWT and Cookies
 Builder.Services.AddAuthentication(options =>
 {
@@ -622,6 +630,9 @@ App.UseMiddleware<CanonicalDomainMiddleware>();
 App.UseMiddleware<UiCultureMiddleware>();
 
 App.UseRouting();
+
+// After routing, so each endpoint's [EnableRateLimiting] policy is known.
+App.UseRateLimiter();
 
 // After the canonical-host redirects: validating a sign-in cookie resolves the site-scoped DbContext,
 // which throws for redirect-source hosts such as en.localhost.
