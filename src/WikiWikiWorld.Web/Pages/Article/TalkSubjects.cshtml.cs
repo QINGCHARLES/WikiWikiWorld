@@ -63,6 +63,13 @@ public sealed class TalkSubjectsModel(
 	public string TalkPath => Article is null ? string.Empty : ArticleUrlHelper.BuildRelativePath(Article, "talk");
 
 	/// <summary>
+	/// Gets the absolute canonical URL of the talk list page, or <see langword="null"/> when the page has no indexable discussions.
+	/// </summary>
+	public string? CanonicalUrl => Subjects.Any(s => s.PostCount > 0) && !string.IsNullOrEmpty(TalkPath)
+		? $"{Request.Scheme}://{Request.Host}{TalkPath}"
+		: null;
+
+	/// <summary>
 	/// Handles the GET request to list discussion subjects.
 	/// </summary>
 	/// <param name="CancellationToken">A cancellation token.</param>
@@ -214,6 +221,7 @@ public sealed class TalkSubjectsModel(
 			.ToListAsync(CancellationToken);
 
 		Subjects = Rows;
+		AllowSearchEngineIndexingOfPage = Rows.Any(s => s.PostCount > 0) && Request.Query.Count == 0;
 
 		List<Guid> AuthorIds = [.. Rows.Select(r => r.CreatedByUserId).Distinct()];
 		if (AuthorIds.Count == 0)

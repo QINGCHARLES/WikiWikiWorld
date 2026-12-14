@@ -94,6 +94,13 @@ public sealed class TalkSubjectModel(
 		: ArticleUrlHelper.BuildRelativePath(Article, $"talk/{Subject.UrlSlug}");
 
 	/// <summary>
+	/// Gets the absolute canonical URL of this discussion thread, or <see langword="null"/> when it has no visible posts.
+	/// </summary>
+	public string? CanonicalUrl => PostTree.Count > 0 && !string.IsNullOrEmpty(SubjectPath)
+		? $"{Request.Scheme}://{Request.Host}{SubjectPath}"
+		: null;
+
+	/// <summary>
 	/// Displays a discussion and optionally targets a reply when navigating without JavaScript.
 	/// </summary>
 	/// <param name="ReplyTo">A post identifier from this thread, or null for a general reply.</param>
@@ -266,6 +273,7 @@ public sealed class TalkSubjectModel(
 		}
 
 		PostTree = Roots;
+		AllowSearchEngineIndexingOfPage = Roots.Count > 0 && Request.Query.Count == 0;
 
 		List<Guid> AuthorIds = [.. Posts.Select(P => P.CreatedByUserId).Append(Subject.CreatedByUserId).Distinct()];
 		UserByIdsSpec UserSpec = new(AuthorIds);

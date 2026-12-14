@@ -186,7 +186,7 @@ else if (Model.DisplayedRevision is not null)
 		@if (Model.CurrentRevision is not null)
 		{
 			<partial name="_Bookmark" model="Model.BookmarkControl" />
-			<a href="@Model.TalkPath" class="article-action-talk" rel="nofollow">
+			<a href="@Model.TalkPath" class="article-action-talk" rel="@(Model.ThreadCount > 0 ? null : "nofollow")">
 				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
 					<use href="@IconSpriteUrl#Discuss"></use>
 				</svg>

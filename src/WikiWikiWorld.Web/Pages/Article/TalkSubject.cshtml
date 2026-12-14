@@ -14,6 +14,10 @@
 }
 
 @section PageHead {
+	@if (!string.IsNullOrEmpty(Model.CanonicalUrl))
+	{
+		<link rel="canonical" href="@Model.CanonicalUrl" />
+	}
 	<link rel="stylesheet" href="~/css/pages/talk.css" />
 	@if (SignedIn)
 	{
@@ -75,7 +79,7 @@
 		@{
 			string ReplyUrl = $"{Model.SubjectPath}?compose=true#compose";
 		}
-		<a class="talk-action" href="@(SignedIn ? ReplyUrl : $"/Account/Login?returnurl={Uri.EscapeDataString(ReplyUrl)}")" data-compose="@L["Reply"]">
+		<a class="talk-action" href="@(SignedIn ? ReplyUrl : $"/Account/Login?returnurl={Uri.EscapeDataString(ReplyUrl)}")" rel="nofollow" data-compose="@L["Reply"]">
 			<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg>@L["Reply"]
 		</a>
 	</div>

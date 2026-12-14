@@ -17,6 +17,10 @@
 }
 
 @section PageHead {
+	@if (!string.IsNullOrEmpty(Model.CanonicalUrl))
+	{
+		<link rel="canonical" href="@Model.CanonicalUrl" />
+	}
 	<link rel="stylesheet" href="~/css/pages/talk.css" />
 	@if (SignedIn)
 	{
@@ -42,10 +46,10 @@
 		{
 			<nav aria-label="@L["Filter discussions"]">
 				<a href="@Model.TalkPath" aria-current="@(!Unanswered ? "page" : null)">@L["All topics"] <span>@Model.Subjects.Count</span></a>
-				<a href="@(Model.TalkPath)?filter=unanswered" aria-current="@(Unanswered ? "page" : null)">@L["Unanswered"] <span>@Model.UnansweredCount</span></a>
+				<a href="@(Model.TalkPath)?filter=unanswered" rel="nofollow" aria-current="@(Unanswered ? "page" : null)">@L["Unanswered"] <span>@Model.UnansweredCount</span></a>
 			</nav>
 		}
-		<a class="talk-primary" href="@NewTopicUrl" data-compose="@L["New topic"]">
+		<a class="talk-primary" href="@NewTopicUrl" rel="nofollow" data-compose="@L["New topic"]">
 			<svg aria-hidden="true"><use href="@Icons#Add" /></svg>
 			@(Empty ? L["Start the discussion"] : L["New topic"])
 		</a>
