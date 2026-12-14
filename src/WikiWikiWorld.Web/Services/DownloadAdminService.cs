@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Services;
@@ -72,7 +73,7 @@ public record DownloadInput
 	public long? DownloadUrlStatusId { get; init; }
 }
 
-/// <summary>A download record as listed on <c>/Admin/Downloads</c>.</summary>
+/// <summary>A download record as listed on <c>/wiki:admin/downloads</c>.</summary>
 /// <param name="Id">The record identifier.</param>
 /// <param name="HashSha256">The file hash articles cite.</param>
 /// <param name="Filename">The display filename.</param>
@@ -94,7 +95,11 @@ public sealed record DownloadPage(IReadOnlyList<DownloadListItem> Items, int Tot
 /// <param name="UrlSlug">The article's slug.</param>
 /// <param name="Type">The article type, for its path.</param>
 /// <param name="Title">The article title.</param>
-public sealed record DownloadUsage(string Culture, string UrlSlug, ArticleType Type, string Title);
+public sealed record DownloadUsage(string Culture, string UrlSlug, ArticleType Type, string Title)
+{
+	/// <summary>Gets the article's primary cover for the admin preview, when one is declared.</summary>
+	internal string? CoverSlug { get; init; }
+}
 
 /// <summary>A note an administrator left on a download record.</summary>
 /// <param name="UserName">The author's username, if the account still exists.</param>
@@ -178,7 +183,7 @@ public sealed record UploadQueuePage(IReadOnlyList<UploadQueueItem> Items, int T
 
 /// <summary>
 /// Manages download records (what <c>{{DownloadsBox &lt;hash&gt;}}</c> shows), their notes, and members' upload
-/// submissions, for <c>/Admin/Downloads</c> and <c>/Admin/UploadQueue</c>. Callers enforce
+/// submissions, for <c>/wiki:admin/downloads</c> and <c>/wiki:admin/upload-queue</c>. Callers enforce
 /// <c>Permission.ManageDownloads</c>.
 /// </summary>
 /// <remarks>
@@ -276,12 +281,18 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		Dictionary<string, List<DownloadUsage>> Usage = new(StringComparer.Ordinal);
 		foreach (var Article in Articles)
 		{
+			DownloadUsage Reference = new(Article.Culture, Article.UrlSlug, Article.Type, Article.Title)
+			{
+				CoverSlug = ArticleCoverReference.Extract(Article.Text)
+			};
 			foreach (Match Box in DownloadsBoxLine().Matches(Article.Text))
 			{
 				string Hash = Box.Groups["Hash"].Value.Trim().ToLowerInvariant();
 				if (!Usage.TryGetValue(Hash, out List<DownloadUsage>? Users)) Usage[Hash] = Users = [];
 				if (!Users.Any(u => u.Culture == Article.Culture && u.UrlSlug == Article.UrlSlug))
-					Users.Add(new DownloadUsage(Article.Culture, Article.UrlSlug, Article.Type, Article.Title));
+				{
+					Users.Add(Reference);
+				}
 			}
 		}
 		return Usage.ToDictionary(p => p.Key, p => (IReadOnlyList<DownloadUsage>)p.Value, StringComparer.Ordinal);
@@ -513,6 +524,37 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		await Context.PublicationUploadQueueStatuses.AsNoTracking().OrderBy(s => s.Id)
 			.Select(s => new DownloadLookup(s.Id, s.Code)).ToListAsync(CancellationToken);
 
+	/// <summary>Resolves thumbnails for the visible page, keeping cover slugs within their language edition.</summary>
+	/// <param name="Articles">Articles associated with the visible downloads or submissions.</param>
+	/// <param name="SiteId">The current site.</param>
+	/// <param name="Culture">The edition whose artwork is available in the current request.</param>
+	/// <param name="CancellationToken">Cancels the batched artwork lookup.</param>
+	/// <returns>Images by article, omitting cross-edition and missing covers so the UI can use a file icon.</returns>
+	internal async Task<IReadOnlyDictionary<DownloadUsage, CoverArticleLookup.Image>> GetCoversAsync(
+		IEnumerable<DownloadUsage> Articles, int SiteId, string Culture, CancellationToken CancellationToken)
+	{
+		Dictionary<DownloadUsage, string> Slugs = Articles.Where(a => a.Culture == Culture && a.CoverSlug is not null)
+			.Distinct().ToDictionary(a => a, a => SlugHelper.GenerateSlug(a.CoverSlug!));
+		Dictionary<string, CoverArticleLookup.Cover> Covers = await CoverArticleLookup.FindCoversAsync(
+			Context, SiteId, Culture, [with(StringComparer.OrdinalIgnoreCase), .. Slugs.Values], CancellationToken);
+		Dictionary<DownloadUsage, CoverArticleLookup.Image> Result = [];
+		foreach ((DownloadUsage Article, string Slug) in Slugs)
+		{
+			if (Covers.GetValueOrDefault(Slug)?.Image is CoverArticleLookup.Image Image)
+			{
+				Result.Add(Article, Image);
+			}
+		}
+		return Result;
+	}
+
+	/// <summary>Counts new submissions across every language of the current site without reading transfer details.</summary>
+	/// <param name="CancellationToken">Cancels the count if the request ends.</param>
+	/// <returns>Submissions still in the initial workflow state.</returns>
+	public Task<int> CountSubmittedAsync(CancellationToken CancellationToken) =>
+		Context.PublicationUploadQueue.IgnoreQueryFilters([WikiWikiWorldDbContext.CultureFilter])
+			.CountAsync(q => Context.PublicationUploadQueueStatuses.Any(s => s.Id == q.StatusId && s.Code == "SUBMITTED"), CancellationToken);
+
 	/// <summary>Lists one page of this site's submissions in one status, in every language, oldest first.</summary>
 	/// <param name="StatusId">The status to list.</param>
 	/// <param name="PageNumber">The 1-based page.</param>
@@ -553,7 +595,10 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		{
 			Article = await Context.ArticleRevisions.AsNoTracking().IgnoreQueryFilters([WikiWikiWorldDbContext.CultureFilter])
 				.Where(a => a.CanonicalArticleId == ArticleId && a.Culture == Row.Culture && a.IsCurrent)
-				.Select(a => new DownloadUsage(a.Culture, a.UrlSlug, a.Type, a.Title))
+				.Select(a => new DownloadUsage(a.Culture, a.UrlSlug, a.Type, a.Title)
+				{
+					CoverSlug = ArticleCoverReference.Extract(a.Text)
+				})
 				.FirstOrDefaultAsync(CancellationToken);
 		}
 

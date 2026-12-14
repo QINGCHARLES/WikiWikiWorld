@@ -1,4 +1,4 @@
-@page
+@page "/wiki:admin/users"
 @model WikiWikiWorld.Web.Pages.Admin.UsersModel
 @{
 	ViewData["Title"] = L["Users"];
@@ -65,90 +65,77 @@
 	{
 		<p class="admin-result-count" id="user-results">@L["Showing {0}–{1} of {2}", (Results.PageNumber - 1) * UserAdministrationService.PageSize + 1,
 			(Results.PageNumber - 1) * UserAdministrationService.PageSize + Results.Accounts.Count, Results.TotalCount]</p>
-		<div class="admin-table admin-user-table" role="region" aria-labelledby="user-results" tabindex="0">
-			<table role="table" aria-label="@L["Registered users"]">
-				<thead role="rowgroup">
-					<tr role="row">
-						<th scope="col" role="columnheader">@L["Username"]</th>
-						<th scope="col" role="columnheader" class="admin-user-desktop-detail">@L["Email"]</th>
-						<th scope="col" role="columnheader" class="admin-user-desktop-detail" aria-sort="@(Model.Oldest ? "ascending" : "descending")">@L["Registered"]</th>
-						<th scope="col" role="columnheader">@L["Status"]</th>
-						<th scope="col" role="columnheader">@L["Actions"]</th>
-					</tr>
-				</thead>
-				<tbody role="rowgroup">
-					@foreach (RegisteredUser Account in Results.Accounts)
-					{
-						string AccountName = Account.UserName ?? Account.Id.ToString();
-						string? AvatarUrl = Model.GetAvatarUrl(Account.ProfilePicGuid);
-						DateTime RegisteredUtc = Account.DateCreated.UtcDateTime;
-						<tr role="row">
-							<th scope="row" role="rowheader">
-								<span class="admin-account-name">
-									<span class="admin-account-avatar" aria-hidden="true">
-										@if (AvatarUrl is not null)
-										{
-											<img src="@AvatarUrl" width="36" height="36" alt="" loading="lazy" decoding="async" />
-										}
-										else
-										{
-											@(string.IsNullOrWhiteSpace(Account.UserName) ? "?" : StringInfo.GetNextTextElement(Account.UserName).ToUpperInvariant())
-										}
-									</span>
-									@if (Account.UserName is string UserName)
-									{
-										<a href="@($"/@{Uri.EscapeDataString(UserName)}/profile")"><bdi>@UserName</bdi></a>
-									}
-									else
-									{
-										<bdi>@AccountName</bdi>
-									}
-								</span>
-								<details class="admin-user-mobile-detail">
-									<summary>@L["Account details"]</summary>
-									<dl>
-										<dt>@L["Email"]</dt>
-										<dd><bdi>@(Account.Email ?? "—")</bdi></dd>
-										<dt>@L["Registered"]</dt>
-										<dd><time datetime="@RegisteredUtc.ToString("O", CultureInfo.InvariantCulture)">@RegisteredUtc.ToString("d", CultureInfo.CurrentCulture)</time></dd>
-									</dl>
-								</details>
-							</th>
-							<td role="cell" class="admin-user-desktop-detail"><bdi>@(Account.Email ?? "—")</bdi></td>
-							<td role="cell" class="admin-user-desktop-detail"><time datetime="@RegisteredUtc.ToString("O", CultureInfo.InvariantCulture)">@RegisteredUtc.ToString("d", CultureInfo.CurrentCulture)</time></td>
-							<td role="cell"><span class="admin-status" data-status="@(Account.IsDisabled ? "disabled" : "enabled")">@(Account.IsDisabled ? L["Disabled"] : L["Enabled"])</span></td>
-							<td role="cell">
-								@if (Account.Id == CurrentAccountId)
+		<div class="admin-inbox">
+			<div class="admin-list">
+				@foreach (RegisteredUser Account in Results.Accounts)
+				{
+					string AccountName = Account.UserName ?? Account.Id.ToString();
+					string? AvatarUrl = Model.GetAvatarUrl(Account.ProfilePicGuid);
+					DateTime RegisteredUtc = Account.DateCreated.UtcDateTime;
+					string Roles = Account.RoleNames.Count == 0 ? L["Member"].Value : string.Join(", ", Account.RoleNames);
+					string Access = Account.IsDisabled ? L["Disabled"] : L["Enabled"];
+					<details class="admin-record">
+						<summary>
+							<span class="admin-avatar" aria-hidden="true">
+								@if (AvatarUrl is not null)
 								{
-									<span class="admin-muted">@L["Your account"]</span>
+									<img src="@AvatarUrl" width="44" height="44" alt="" loading="lazy" decoding="async" />
 								}
 								else
 								{
-									<form method="post" asp-page="/Admin/Users" asp-route-search="@Model.Search"
-										asp-route-disabled="@Model.Disabled" asp-route-role="@Model.Role" asp-route-oldest="@Model.Oldest"
-										asp-route-pagenumber="@Results.PageNumber">
-										<input type="hidden" name="accountid" value="@Account.Id" />
-										@if (Account.IsDisabled)
-										{
-											<button type="submit" class="button" name="setdisabled" value="false"
-												aria-label="@L["Enable {0}", AccountName]">@L["Enable"]</button>
-										}
-										else
-										{
-											<details class="admin-confirm">
-												<summary aria-label="@L["Disable {0}", AccountName]">@L["Disable"]</summary>
-												<p>@L["This signs the user out and revokes their API tokens."]</p>
-												<button type="submit" class="button" data-button-variant="negative-quiet" name="setdisabled" value="true"
-													aria-label="@L["Confirm disabling {0}", AccountName]">@L["Confirm disable"]</button>
-											</details>
-										}
-									</form>
+									@(string.IsNullOrWhiteSpace(Account.UserName) ? "?" : StringInfo.GetNextTextElement(Account.UserName).ToUpperInvariant())
 								}
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+							</span>
+							<span><strong><bdi>@AccountName</bdi></strong><small>@Roles · @Access</small></span>
+						</summary>
+						<div class="admin-detail">
+							<p class="admin-label">@L["Account details"]</p>
+							<h2>
+								@if (Account.UserName is string UserName)
+								{
+									<a href="@($"/@{Uri.EscapeDataString(UserName)}/profile")"><bdi>@UserName</bdi></a>
+								}
+								else
+								{
+									<bdi>@AccountName</bdi>
+								}
+							</h2>
+							<dl class="admin-facts">
+								<div><dt>@L["Role"]</dt><dd>@Roles</dd></div>
+								<div><dt>@L["Account status"]</dt><dd>@Access</dd></div>
+								<div><dt>@L["Registered"]</dt><dd><time datetime="@RegisteredUtc.ToString("O", CultureInfo.InvariantCulture)">@RegisteredUtc.ToString("d", CultureInfo.CurrentCulture)</time></dd></div>
+								<div><dt>@L["Email"]</dt><dd><bdi>@(Account.Email ?? "—")</bdi></dd></div>
+							</dl>
+							@if (Account.Id == CurrentAccountId)
+							{
+								<span class="admin-muted">@L["Your account"]</span>
+							}
+							else
+							{
+								<form method="post" aria-label="@AccountName" asp-page="/Admin/Users" asp-route-search="@Model.Search"
+									asp-route-disabled="@Model.Disabled" asp-route-role="@Model.Role" asp-route-oldest="@Model.Oldest"
+									asp-route-pagenumber="@Results.PageNumber">
+									<input type="hidden" name="accountid" value="@Account.Id" />
+									@if (Account.IsDisabled)
+									{
+										<button type="submit" class="button" name="setdisabled" value="false"
+											aria-label="@L["Enable {0}", AccountName]">@L["Enable"]</button>
+									}
+									else
+									{
+										<details class="admin-confirm">
+											<summary aria-label="@L["Disable {0}", AccountName]">@L["Disable"]</summary>
+											<p>@L["This signs the user out and revokes their API tokens."]</p>
+											<button type="submit" class="button" data-button-variant="negative-quiet" name="setdisabled" value="true"
+												aria-label="@L["Confirm disabling {0}", AccountName]">@L["Confirm disable"]</button>
+										</details>
+									}
+								</form>
+							}
+						</div>
+					</details>
+				}
+			</div>
 		</div>
 
 		@if (Results.PageCount > 1)

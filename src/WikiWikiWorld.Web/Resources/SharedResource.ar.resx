@@ -46,10 +46,27 @@
   <data name="AccountMenu.Unread|zero" xml:space="preserve"><value>لا توجد إشعارات غير مقروءة</value></data>
   <data name="Actions" xml:space="preserve"><value>الإجراءات</value></data>
   <data name="Actions for notification from {0}" xml:space="preserve"><value>خيارات الإشعار من {0}</value></data>
+  <data name="Admin.Pending|few" xml:space="preserve"><value>{0} عناصر تحتاج إلى مراجعة</value></data>
+  <data name="Admin.Pending|many" xml:space="preserve"><value>{0} عنصرًا يحتاج إلى مراجعة</value></data>
+  <data name="Admin.Pending|one" xml:space="preserve"><value>عنصر واحد يحتاج إلى مراجعة</value></data>
+  <data name="Admin.Pending|other" xml:space="preserve"><value>{0} عنصر يحتاج إلى مراجعة</value></data>
+  <data name="Admin.Pending|two" xml:space="preserve"><value>عنصران يحتاجان إلى مراجعة</value></data>
+  <data name="Admin.Pending|zero" xml:space="preserve"><value>لا توجد عناصر تحتاج إلى مراجعة</value></data>
+  <data name="All caught up" xml:space="preserve"><value>لا توجد عناصر للمراجعة</value></data>
   <data name="All my contributions" xml:space="preserve"><value>كل مساهماتي</value></data>
+  <data name="All tools" xml:space="preserve"><value>كل الأدوات</value></data>
+  <data name="Check files submitted for download." xml:space="preserve"><value>تحقق من الملفات المقدمة للتنزيل.</value></data>
+  <data name="Edit the files available on articles." xml:space="preserve"><value>عدّل الملفات المتاحة في المقالات.</value></data>
+  <data name="Maintenance" xml:space="preserve"><value>الصيانة</value></data>
+  <data name="Manage" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="Member" xml:space="preserve"><value>عضو</value></data>
   <data name="Mentions" xml:space="preserve"><value>الإشارات إليّ</value></data>
+  <data name="Move older images into revision folders." xml:space="preserve"><value>انقل الصور القديمة إلى مجلدات المراجعات.</value></data>
+  <data name="No recent decisions." xml:space="preserve"><value>لا توجد قرارات حديثة.</value></data>
   <data name="Notify me when someone mentions me in a discussion in this edition." xml:space="preserve"><value>أشعرني عندما يشير إليّ أحدهم في نقاش في هذه النسخة.</value></data>
+  <data name="Point a domain to a specific article." xml:space="preserve"><value>وجّه نطاقًا إلى مقالة محددة.</value></data>
   <data name="Public lists" xml:space="preserve"><value>القوائم العامة</value></data>
+  <data name="Review sites proposed by contributors." xml:space="preserve"><value>راجع المواقع التي اقترحها المساهمون.</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>إيقاف إشعارات الإشارات إليّ</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>تفعيل إشعارات الإشارات إليّ</value></data>
   <data name="No mentions yet." xml:space="preserve"><value>لم يُشِر إليك أحد بعد.</value></data>

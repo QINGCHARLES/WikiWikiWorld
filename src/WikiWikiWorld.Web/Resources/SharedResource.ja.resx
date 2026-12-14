@@ -36,10 +36,22 @@
   <data name="AccountMenu.Unread|other" xml:space="preserve"><value>未読の通知 {0} 件</value></data>
   <data name="Actions" xml:space="preserve"><value>操作</value></data>
   <data name="Actions for notification from {0}" xml:space="preserve"><value>{0} さんからの通知の操作</value></data>
+  <data name="Admin.Pending|other" xml:space="preserve"><value>要確認の項目は{0}件です</value></data>
+  <data name="All caught up" xml:space="preserve"><value>すべて確認済みです</value></data>
   <data name="All my contributions" xml:space="preserve"><value>自分の投稿一覧</value></data>
+  <data name="All tools" xml:space="preserve"><value>すべてのツール</value></data>
+  <data name="Check files submitted for download." xml:space="preserve"><value>ダウンロード用に提出されたファイルを確認します。</value></data>
+  <data name="Edit the files available on articles." xml:space="preserve"><value>記事で配布するファイルを編集します。</value></data>
+  <data name="Maintenance" xml:space="preserve"><value>メンテナンス</value></data>
+  <data name="Manage" xml:space="preserve"><value>管理</value></data>
+  <data name="Member" xml:space="preserve"><value>メンバー</value></data>
   <data name="Mentions" xml:space="preserve"><value>メンション</value></data>
+  <data name="Move older images into revision folders." xml:space="preserve"><value>古い画像を版ごとのフォルダーに移動します。</value></data>
+  <data name="No recent decisions." xml:space="preserve"><value>最近の判断はありません。</value></data>
   <data name="Notify me when someone mentions me in a discussion in this edition." xml:space="preserve"><value>この言語版の議論でメンションされたときに通知します。</value></data>
+  <data name="Point a domain to a specific article." xml:space="preserve"><value>ドメインの転送先に記事を指定します。</value></data>
   <data name="Public lists" xml:space="preserve"><value>公開リスト</value></data>
+  <data name="Review sites proposed by contributors." xml:space="preserve"><value>投稿者が提案したサイトを確認します。</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>メンション通知をオフにする</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>メンション通知をオンにする</value></data>
   <data name="No mentions yet." xml:space="preserve"><value>まだメンションはありません。</value></data>

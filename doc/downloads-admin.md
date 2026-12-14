@@ -4,7 +4,7 @@ Administrators manage the files that `{{DownloadsBox <hash>}}` offers in article
 at `/wiki:upload`. Both pages need the `ManageDownloads` permission, which only the Administrator role holds
 (`AppRoles.Grants`); anyone else gets the not-found page, as with the other admin tools.
 
-## `/Admin/Downloads`
+## `/wiki:admin/downloads`
 
 - Lists the site's download records (`DownloadUrls`), newest first, 50 per page, with search by filename or the start
   of a hash, a status filter, and a switch to deleted records. Each row shows the articles that cite the hash, in every
@@ -12,7 +12,7 @@ at `/wiki:upload`. Both pages need the `ManageDownloads` permission, which only 
 - **Hashes with no download** (first page of the unfiltered list): hashes that current articles cite but no active record
   has, so those boxes say "Download file not available." It also catches malformed boxes such as the old
   `{{DownloadsBox Hash=…|Description=…}}` form.
-- `/Admin/Downloads/Edit` creates a record; `?id=` edits one. The hash is entered once (64 hexadecimal digits, stored
+- `/wiki:admin/downloads/Edit` creates a record; `?id=` edits one. The hash is entered once (64 hexadecimal digits, stored
   lowercase) and is read-only afterwards, because articles cite it: a different file is a new record. The address must
   be an absolute http or https URL. Quality is 1 to 5; "Complete issue" and "Needs OCR" can be left unknown.
   `FilenameChanged` and `NeedsRedeployment` are never changed here.
@@ -22,7 +22,7 @@ at `/wiki:upload`. Both pages need the `ManageDownloads` permission, which only 
 - Delete sets `DateDeleted`, so the box says the file is not available from the next page rendered. Restore undoes it,
   unless another active record has taken the hash meanwhile; that is refused with a message.
 
-## `/Admin/UploadQueue`
+## `/wiki:admin/upload-queue`
 
 - Shows `PublicationUploadQueue` one status at a time (Submitted, Downloaded, Being checked, Rejected, Accepted,
   Posted), oldest first, for every language of the site, with a count on each status.
@@ -127,7 +127,7 @@ would have queried `CopyrightStatuses` and `DownloadUrlStatuses`, which do not e
 Development, 2026-12-01, signed in as DevvyTheBot (Administrator) and with that role briefly removed:
 
 - Anonymous requests to all three pages redirect to sign-in; a signed-in account without the role gets 404, like
-  `/Admin/Users`.
+  `/wiki:admin/users`.
 - Create refuses an existing hash (entered in uppercase), a `javascript:` address and missing fields, keeping what was
   typed; a valid record saves and the hash becomes read-only. Edit, note (with line breaks), delete and restore work;
   restoring after another record took the hash is refused.

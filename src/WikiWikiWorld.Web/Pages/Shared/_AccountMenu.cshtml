@@ -84,7 +84,7 @@
 		<hr />
 		@if (CanUseAdminTools)
 		{
-			<a asp-page="/Admin/Index">
+			<a href="/wiki:admin">
 				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Lock"></use></svg><span>@L["Admin"]</span>
 				@if (PendingDomainCount > 0)
 				{

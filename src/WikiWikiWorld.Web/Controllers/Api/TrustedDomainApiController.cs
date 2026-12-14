@@ -6,7 +6,7 @@ namespace WikiWikiWorld.Web.Controllers.Api;
 
 /// <summary>
 /// Lets API clients, such as the article-writing bot, see the trusted link domains and propose new ones. Proposals wait
-/// for an administrator's review at <c>/Admin/TrustedDomains</c>, exactly like proposals made at <c>/wiki:trusted-domains</c>.
+/// for an administrator's review at <c>/wiki:admin/trusted-domains</c>, exactly like proposals made at <c>/wiki:trusted-domains</c>.
 /// Trust is global across sites.
 /// </summary>
 /// <param name="TrustedDomains">Proposes and lists trusted domains.</param>

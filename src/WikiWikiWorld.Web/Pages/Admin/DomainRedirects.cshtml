@@ -1,7 +1,5 @@
-@page
+@page "/wiki:admin/domain-redirects"
 @using WikiWikiWorld.Web.Configuration
-@using WikiWikiWorld.Web.Helpers
-@using WikiWikiWorld.Web.Services
 @model WikiWikiWorld.Web.Pages.Admin.DomainRedirectsModel
 @{
 	ViewData["Title"] = L["Domain Redirects"];
@@ -33,102 +31,29 @@
 		<p class="admin-notice" role="alert">@Model.ErrorMessage</p>
 	}
 
-	<section class="admin-panel">
-		<h2>@L["Add Domain Redirect"]</h2>
-		<form method="post" asp-page-handler="Create" id="create-redirect-form" class="admin-redirect-form" data-ui-text="@ScriptText">
-			<div class="admin-redirect-fields">
-				<div>
-					<label asp-for="InputDomain">@L["Incoming Domain (e.g. oldmag.com)"]</label>
-					<input asp-for="InputDomain" id="InputDomain" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="incoming-domain-help" />
-					<small id="incoming-domain-help">@L["Enter bare domain or host without http://"]</small>
-				</div>
-
-				<div>
-					<label asp-for="InputSiteId">@L["Target Site"]</label>
-					<select asp-for="InputSiteId" id="InputSiteId">
-						@foreach (SiteInfo Site in Model.Sites)
-						{
-							<option value="@Site.SiteId">@L["{0} (ID: {1})", Site.SiteName, Site.SiteId]</option>
-						}
-					</select>
-				</div>
-
-				<div>
-					<label asp-for="InputCulture">@L["Target Culture"]</label>
-					<select asp-for="InputCulture" id="InputCulture">
-						@if (Model.Sites.Count > 0)
-						{
-							SiteInfo InitialSite = Model.Sites.FirstOrDefault(Site => Site.SiteId == Model.InputSiteId) ?? Model.Sites[0];
-							List<string> InitialCultures = DomainRedirectsModel.GetCulturesForSite(InitialSite);
-							foreach (string CultureCode in InitialCultures)
-							{
-								<option value="@CultureCode" selected="@(CultureCode == Model.InputCulture ? "selected" : null)">@CultureCode</option>
-							}
-						}
-						else
-						{
-							<option value="en">en</option>
-						}
-					</select>
-				</div>
-			</div>
-
-			<div>
-				
-				<input type="hidden" asp-for="InputCanonicalArticleId" id="InputCanonicalArticleId" />
-				<input type="hidden" asp-for="SelectedArticleTitle" id="SelectedArticleTitle" />
-
-				<div id="selected-article-display" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "flex" : "none")">
-					<div>
-						<strong>@L["Selected:"]</strong> <span id="selected-article-text">@Model.SelectedArticleTitle</span>
-						<br /><small><code id="selected-article-guid">@Model.InputCanonicalArticleId</code></small>
-					</div>
-					<button type="button" class="button" id="clear-article-btn" data-button-variant="quiet">@L["Change"]</button>
-				</div>
-
-				<div id="article-search-container" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "none" : "block");">
-					<label for="article-search-input">@L["Target Article"]</label>
-					<input type="search" id="article-search-input" placeholder="@L["Search for target article by title or slug..."]" autocomplete="off" />
-					<div id="article-picker-status" role="status"></div>
-					<button type="button" id="retry-cultures" class="button" style="display: none;">@L["Retry loading cultures"]</button>
-					<div id="search-spinner" style="display: none;">@L["Searching..."]</div>
-					<div id="article-results-list" style="display: none;"></div>
-				</div>
-			</div>
-
-			<button type="submit" class="button" id="submit-btn" data-button-variant="primary">@L["Add Domain Redirect"]</button>
-		</form>
-	</section>
-
-	<section class="admin-panel">
-		<h2 id="admin-redirects-title">@L["Configured Domain Redirects ({0})", Model.Redirects.Count]</h2>
-
-		@if (Model.Redirects.Count == 0)
-		{
-			<p class="admin-empty">@L["No domain redirects configured yet."]</p>
-		}
-		else
-		{
-			<div class="admin-table" role="region" aria-labelledby="admin-redirects-title" tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col">@L["Domain"]</th>
-							<th scope="col">@L["Site"]</th>
-							<th scope="col">@L["Culture"]</th>
-							<th scope="col">@L["Target Article"]</th>
-							<th scope="col">@L["Created"]</th>
-							<th scope="col">@L["Actions"]</th>
-						</tr>
-					</thead>
-					<tbody>
-						@foreach (ArticleDomainRedirectAdminDto Item in Model.Redirects)
-						{
-							<tr>
-								<th scope="row"><code>@Item.Domain</code></th>
-								<td>@Item.SiteName</td>
-								<td>@Item.Culture</td>
-								<td>
+	<h2 class="admin-result-count">@L["Configured Domain Redirects ({0})", Model.Redirects.Count]</h2>
+	<div class="admin-inbox">
+		<div class="admin-list">
+			@if (Model.Redirects.Count == 0)
+			{
+				<p class="admin-empty">@L["No domain redirects configured yet."]</p>
+			}
+			@foreach (ArticleDomainRedirectAdminDto Item in Model.Redirects)
+			{
+				<details class="admin-record">
+					<summary>
+						<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Globe"></use></svg>
+						<span><strong><bdi>@Item.Domain</bdi></strong><small>@Item.Culture · @Item.ArticleTitle</small></span>
+					</summary>
+					<div class="admin-detail">
+						<p class="admin-label">@L["Domain"]</p>
+						<h2><bdi>@Item.Domain</bdi></h2>
+						<dl class="admin-facts">
+							<div><dt>@L["Site"]</dt><dd>@Item.SiteName</dd></div>
+							<div><dt>@L["Culture"]</dt><dd>@Item.Culture</dd></div>
+							<div>
+								<dt>@L["Target Article"]</dt>
+								<dd>
 									@if (!string.IsNullOrEmpty(Item.ArticleUrlSlug))
 									{
 										string Path = ArticleUrlHelper.BuildArticlePath(Item.ArticleUrlSlug, Item.ArticleType);
@@ -139,20 +64,91 @@
 									{
 										<span>@Item.ArticleTitle</span>
 									}
-								</td>
-								<td><small>@Item.DateCreated.ToString("yyyy-MM-dd HH:mm") UTC</small></td>
-								<td>
-									<form method="post" asp-page-handler="Delete" asp-route-id="@Item.Id" data-confirm="@L["Are you sure you want to delete the redirect for {0}?", Item.Domain]" onsubmit="return confirm(this.dataset.confirm);">
-										<button type="submit" class="button" data-button-variant="negative-quiet">@L["Delete"]</button>
-									</form>
-								</td>
-							</tr>
-						}
-					</tbody>
-				</table>
-			</div>
-		}
-	</section>
+								</dd>
+							</div>
+							<div><dt>@L["Created"]</dt><dd>@Item.DateCreated.ToString("yyyy-MM-dd HH:mm") UTC</dd></div>
+						</dl>
+						<form method="post" asp-page-handler="Delete" asp-route-id="@Item.Id" aria-label="@Item.Domain"
+							data-confirm="@L["Are you sure you want to delete the redirect for {0}?", Item.Domain]" onsubmit="return confirm(this.dataset.confirm);">
+							<button type="submit" class="button" data-button-variant="negative-quiet">@L["Delete"]</button>
+						</form>
+					</div>
+				</details>
+			}
+			<details class="admin-record" open="@(Model.ErrorMessage is not null || Model.Redirects.Count == 0)">
+				<summary>
+					<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Add"></use></svg>
+					<strong>@L["Add Domain Redirect"]</strong>
+				</summary>
+				<div class="admin-detail">
+					<h2>@L["Add Domain Redirect"]</h2>
+					<form method="post" asp-page-handler="Create" id="create-redirect-form" class="admin-redirect-form" data-ui-text="@ScriptText">
+						<div class="admin-redirect-fields">
+							<div>
+								<label asp-for="InputDomain">@L["Incoming Domain (e.g. oldmag.com)"]</label>
+								<input asp-for="InputDomain" id="InputDomain" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="incoming-domain-help" />
+								<small id="incoming-domain-help">@L["Enter bare domain or host without http://"]</small>
+							</div>
+
+							<div>
+								<label asp-for="InputSiteId">@L["Target Site"]</label>
+								<select asp-for="InputSiteId" id="InputSiteId">
+									@foreach (SiteInfo Site in Model.Sites)
+									{
+										<option value="@Site.SiteId">@L["{0} (ID: {1})", Site.SiteName, Site.SiteId]</option>
+									}
+								</select>
+							</div>
+
+							<div>
+								<label asp-for="InputCulture">@L["Target Culture"]</label>
+								<select asp-for="InputCulture" id="InputCulture">
+									@if (Model.Sites.Count > 0)
+									{
+										SiteInfo InitialSite = Model.Sites.FirstOrDefault(Site => Site.SiteId == Model.InputSiteId) ?? Model.Sites[0];
+										List<string> InitialCultures = DomainRedirectsModel.GetCulturesForSite(InitialSite);
+										foreach (string CultureCode in InitialCultures)
+										{
+											<option value="@CultureCode" selected="@(CultureCode == Model.InputCulture ? "selected" : null)">@CultureCode</option>
+										}
+									}
+									else
+									{
+										<option value="en">en</option>
+									}
+								</select>
+							</div>
+						</div>
+
+						<div>
+
+							<input type="hidden" asp-for="InputCanonicalArticleId" id="InputCanonicalArticleId" />
+							<input type="hidden" asp-for="SelectedArticleTitle" id="SelectedArticleTitle" />
+
+							<div id="selected-article-display" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "flex" : "none")">
+								<div>
+									<strong>@L["Selected:"]</strong> <span id="selected-article-text">@Model.SelectedArticleTitle</span>
+									<br /><small><code id="selected-article-guid">@Model.InputCanonicalArticleId</code></small>
+								</div>
+								<button type="button" class="button" id="clear-article-btn" data-button-variant="quiet">@L["Change"]</button>
+							</div>
+
+							<div id="article-search-container" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "none" : "block");">
+								<label for="article-search-input">@L["Target Article"]</label>
+								<input type="search" id="article-search-input" placeholder="@L["Search for target article by title or slug..."]" autocomplete="off" />
+								<div id="article-picker-status" role="status"></div>
+								<button type="button" id="retry-cultures" class="button" style="display: none;">@L["Retry loading cultures"]</button>
+								<div id="search-spinner" style="display: none;">@L["Searching..."]</div>
+								<div id="article-results-list" style="display: none;"></div>
+							</div>
+						</div>
+
+						<button type="submit" class="button" id="submit-btn" data-button-variant="primary">@L["Add Domain Redirect"]</button>
+					</form>
+				</div>
+			</details>
+		</div>
+	</div>
 </div>
 
 <script>

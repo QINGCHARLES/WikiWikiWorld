@@ -1,73 +1,67 @@
-@model bool
+@model BasePageModel
 @using WikiWikiWorld.Web.Infrastructure
 @using WikiWikiWorld.Web.Pages.Admin
 @inject PermissionService Permissions
-@inject TrustedLinkDomainService TrustedDomains
 @{
-	bool ShowDetails = Model;
+	WikiWikiWorld.Web.Pages.Admin.IndexModel? Overview = Model as WikiWikiWorld.Web.Pages.Admin.IndexModel;
 	bool CanUseAdminTools = await Permissions.HasPermissionAsync(User, Permission.UseAdminTools, Context.RequestAborted);
 	bool CanReviewDomains = await Permissions.HasPermissionAsync(User, Permission.ReviewTrustedLinkDomains, Context.RequestAborted);
 	bool CanManageDownloads = await Permissions.HasPermissionAsync(User, Permission.ManageDownloads, Context.RequestAborted);
-	string? CurrentPage = ViewContext.RouteData.Values["page"] as string;
-	string IconSpriteUrl = Url.Asset("icons.svg");
-	List<(string Page, string Icon, string Label, string Description)> Tools = [];
-	if (CanUseAdminTools)
-	{
-		Tools.Add(("/Admin/Users", "Users", L["Users"], L["Find accounts and manage sign-in access."]));
-	}
+	string Icons = Url.Asset("icons.svg");
+	List<(string Group, string Page, string Icon, string Label, string Description, int Count)> Tools = [];
 	if (CanReviewDomains)
 	{
-		Tools.Add(("/Admin/TrustedDomains", "Links", L["Trusted domains"], L["Review link-domain proposals and update trusted domains."]));
+		Tools.Add((L["Review"], "/wiki:admin/trusted-domains", "Links", L["Trusted domains"], L["Review sites proposed by contributors."], Overview?.PendingDomains ?? 0));
 	}
 	if (CanManageDownloads)
 	{
-		Tools.Add(("/Admin/Downloads/Index", "Download", L["Downloads"], L["Add and edit the files that articles offer for download."]));
-		Tools.Add(("/Admin/UploadQueue", "Upload", L["Upload queue"], L["Review files members offered for download."]));
+		Tools.Add((L["Review"], "/wiki:admin/upload-queue", "Upload", L["Upload queue"], L["Check files submitted for download."], Overview?.SubmittedUploads ?? 0));
 	}
 	if (CanUseAdminTools)
 	{
-		Tools.Add(("/Admin/DomainRedirects", "Globe", L["Domain Redirects"], L["Forward alternate domains to specific articles."]));
+		Tools.Add((L["Manage"], "/wiki:admin/users", "Users", L["Users"], L["Find accounts and manage sign-in access."], 0));
+	}
+	if (CanManageDownloads)
+	{
+		Tools.Add((L["Manage"], "/wiki:admin/downloads", "Download", L["Downloads"], L["Edit the files available on articles."], 0));
+	}
+	if (CanUseAdminTools)
+	{
+		Tools.Add((L["Maintenance"], "/wiki:admin/domain-redirects", "Globe", L["Domain Redirects"], L["Point a domain to a specific article."], 0));
 		if (MigrateFilesModel.CanOperate(User.Identity?.Name))
 		{
-			Tools.Add(("/Admin/MigrateFiles", "Upload", L["File migration"], L["Scan and move legacy image files."]));
+			Tools.Add((L["Maintenance"], "/wiki:admin/file-migration", "Folder", L["File migration"], L["Move older images into revision folders."], 0));
 		}
 	}
-	int Pending = ShowDetails && CanReviewDomains ? await TrustedDomains.CountPendingAsync(Context.RequestAborted) : 0;
 }
-
-<ul class="@(ShowDetails ? "admin-tool-list" : "admin-nav-list")">
-	@if (!ShowDetails && CanUseAdminTools)
-	{
-		<li>
-			<a asp-page="/Admin/Index" aria-current="@(CurrentPage == "/Admin/Index" ? "page" : null)">
-				<svg width="19" height="19" aria-hidden="true"><use href="@IconSpriteUrl#Overview"></use></svg>
-				<span>@L["Overview"]</span>
-			</a>
-		</li>
-	}
-	@foreach ((string Page, string Icon, string Label, string Description) in Tools)
-	{
-		<li>
-			<a asp-page="@Page" aria-current="@(CurrentPage == Page || (Page == "/Admin/Downloads/Index" && CurrentPage?.StartsWith("/Admin/Downloads/", StringComparison.Ordinal) == true) ? "page" : null)">
-				<span class="admin-tool-icon">
-					<svg width="19" height="19" aria-hidden="true"><use href="@(IconSpriteUrl + "#" + Icon)"></use></svg>
-				</span>
-				<span class="admin-tool-label">
-					<span>@Label</span>
-					@if (ShowDetails)
+@foreach (var Group in Tools.GroupBy(t => t.Group))
+{
+	<div class="admin-group">
+		@if (Overview is not null)
+		{
+			<h2>@Group.Key</h2>
+		}
+		@foreach (var Tool in Group)
+		{
+			bool Current = Context.Request.Path.StartsWithSegments(Tool.Page);
+			<a href="@Tool.Page" aria-current="@(Current ? "page" : null)">
+				<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@(Icons + "#" + Tool.Icon)"></use></svg>
+				<span>
+					<strong>@Tool.Label</strong>
+					@if (Overview is not null)
 					{
-						<small>@Description</small>
+						<small>@Tool.Description</small>
 					}
 				</span>
-				@if (ShowDetails)
+				@if (Tool.Count > 0)
 				{
-					@if (Page == "/Admin/TrustedDomains" && Pending > 0)
-					{
-						<span class="admin-status" data-status="pending">@SharedResource.Plural("AccountMenu.PendingTrustedDomains", Pending)</span>
-					}
-					<svg width="16" height="16" class="admin-directional" aria-hidden="true"><use href="@IconSpriteUrl#ChevronRight"></use></svg>
+					<span class="admin-badge">@Tool.Count</span>
+				}
+				@if (Overview is not null)
+				{
+					<svg class="admin-forward" width="18" height="18" aria-hidden="true"><use href="@Icons#ChevronRight"></use></svg>
 				}
 			</a>
-		</li>
-	}
-</ul>
+		}
+	</div>
+}

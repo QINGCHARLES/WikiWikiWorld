@@ -195,7 +195,7 @@ Slashes get optional break points automatically. After saving, `GET` the article
 
 ## Trusted Domains API
 
-Base Path: `/api/trusted-domains`. Requires a Bearer token. Trust is global across sites. Links to a trusted domain, or to any of its subdomains, render without `nofollow`. A proposal waits until an administrator confirms or denies it at `/Admin/TrustedDomains`. Members can also propose at `/wiki:trusted-domains`. See [roles and trusted link domains](roles-and-trusted-domains.md).
+Base Path: `/api/trusted-domains`. Requires a Bearer token. Trust is global across sites. Links to a trusted domain, or to any of its subdomains, render without `nofollow`. A proposal waits until an administrator confirms or denies it at `/wiki:admin/trusted-domains`. Members can also propose at `/wiki:trusted-domains`. See [roles and trusted link domains](roles-and-trusted-domains.md).
 
 ### List Trusted Domains and Your Proposals
 - **Endpoint**: `GET /api/trusted-domains`

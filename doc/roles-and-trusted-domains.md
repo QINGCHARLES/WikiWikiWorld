@@ -16,10 +16,10 @@ permission. Moving a permission to another role is a one-line change there.
 | Permission | Gates |
 |---|---|
 | `PinTalkTopics` | Pin or unpin a topic from its public discussion thread. |
-| `UseAdminTools` | `/Admin`, `/Admin/Users`, `/Admin/DomainRedirects`, `/Admin/MigrateFiles` (MigrateFiles also keeps its single-operator check) |
+| `UseAdminTools` | `/wiki:admin`, `/wiki:admin/users`, `/wiki:admin/domain-redirects`, `/wiki:admin/file-migration` (MigrateFiles also keeps its single-operator check) |
 | `DeleteArticles` | The `/{slug}/delete` confirmation page and `DELETE /api/article/{slug}`, except an account's own `@user` page. The article menu and the editor show their delete controls only to accounts that may delete that article (`PermissionService.MayDeleteArticleAsync`). Those controls, and the confirmation page's own button, open one modal "Delete …?" dialog (`Pages/Article/_DeleteArticleDialog.cshtml`, `js/confirm-dialog.js`) with Cancel focused, which posts to `/{slug}/delete`; without JavaScript they fall back to the page. |
-| `ReviewTrustedLinkDomains` | `/Admin/TrustedDomains` (confirm, deny, withdraw), and the pending-count badge on the account menu |
-| `ManageDownloads` | `/Admin/Downloads` (download records, notes, delete and restore) and `/Admin/UploadQueue` (members' submissions, including their passwords); see [downloads-admin.md](downloads-admin.md) |
+| `ReviewTrustedLinkDomains` | `/wiki:admin/trusted-domains` (confirm, deny, withdraw), and the pending-count badge on the account menu |
+| `ManageDownloads` | `/wiki:admin/downloads` (download records, notes, delete and restore) and `/wiki:admin/upload-queue` (members' submissions, including their passwords); see [downloads-admin.md](downloads-admin.md) |
 
 Permissions are checked against the database on every request (`PermissionService`, cached once per request). A role
 change applies to the account's next request, for cookie and API-token sign-ins alike. Tokens carry no role claims. A
@@ -58,7 +58,7 @@ the same approval as any other production change.
 ## Account administration
 
 Administrators can open **Admin** in the account menu on any site and select **Users** from the overview
-or sidebar. The directory starts with the
+or the **All tools** menu. The directory starts with the
 newest registrations and can filter by username fragment, access status, and role. Administrators can
 disable other accounts and enable them again. Disabling preserves the account, roles, and contributions.
 It blocks new sign-ins and invalidates existing browser sessions and API tokens on the next request.
@@ -140,7 +140,7 @@ applied through the [maintenance runner](database-maintenance.md). The change is
 1. Apply the SQL **before** deploying this release. The release loads the trusted list at startup and will not start
    without the table.
 2. Deploy the release.
-3. Grant Administrator to the operator account with `grant-role`. Until then nobody can open `/Admin/*`, and only
+3. Grant Administrator to the operator account with `grant-role`. Until then nobody can open `/wiki:admin/*`, and only
    owners can delete their own user pages.
 
 `Create.sql` contains the same objects, so fresh databases match.

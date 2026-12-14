@@ -1,4 +1,4 @@
-@page
+@page "/wiki:admin/downloads/edit"
 @model WikiWikiWorld.Web.Pages.Admin.Downloads.EditModel
 @{
 	ViewData["Title"] = Model.IsNew ? L["Add download"] : L["Edit download"];
@@ -23,7 +23,7 @@
 	}
 </header>
 
-<div class="admin-stack">
+<div class="admin-stack admin-editor">
 	@if (!string.IsNullOrEmpty(Model.SuccessMessage))
 	{
 		<div class="admin-notice" role="status">@Model.SuccessMessage</div>
@@ -54,7 +54,7 @@
 		</section>
 	}
 
-	<section class="admin-panel admin-panel-padded" aria-labelledby="details-title">
+	<section class="admin-panel admin-panel-padded admin-editor-fields" aria-labelledby="details-title">
 		<h2 id="details-title">@L["Details"]</h2>
 		<form method="post" asp-page-handler="Save" asp-route-id="@Model.Id" asp-route-fromqueue="@Model.FromQueueId" class="admin-download-form">
 			<div class="admin-field-wide">
@@ -157,56 +157,58 @@
 
 	@if (Record is not null)
 	{
-		<section class="admin-panel admin-panel-padded" aria-labelledby="used-by-title">
-			<h2 id="used-by-title">@L["Used by ({0})", Model.UsedBy.Count]</h2>
-			@if (Model.UsedBy.Count == 0)
-			{
-				<p class="admin-muted">@L["No current article cites this download yet."]</p>
-			}
-			else
-			{
-				<partial name="_DownloadUsageList" model="Model.UsedBy" />
-			}
-		</section>
-
-		<section class="admin-panel admin-panel-padded" aria-labelledby="notes-title">
-			<h2 id="notes-title">@L["Notes ({0})", Model.Detail!.Notes.Count]</h2>
-			<form method="post" asp-page-handler="Note" asp-route-id="@Model.Id" class="admin-note-form">
-				<label for="NoteText">@L["Add a note"]</label>
-				<textarea id="NoteText" name="NoteText" rows="3" required maxlength="@DownloadAdminService.MaxNoteLength">@Model.NoteText</textarea>
-				<div class="admin-actions"><button type="submit" class="button">@L["Add note"]</button></div>
-			</form>
-			@if (Model.Detail.Notes.Count > 0)
-			{
-				<ol class="admin-note-list" role="list">
-					@foreach (DownloadNoteView Note in Model.Detail.Notes)
-					{
-						<li>
-							<p>@DownloadLabels.WithLineBreaks(Note.Text)</p>
-							<small>@(Note.UserName ?? "—") · @When(Note.DateCreated)</small>
-						</li>
-					}
-				</ol>
-			}
-		</section>
-
-		<section class="admin-panel admin-panel-padded" aria-labelledby="delete-title">
-			<h2 id="delete-title">@(IsDeleted ? L["Restore"] : L["Delete"])</h2>
-			<form method="post" asp-page-handler="@(IsDeleted ? "Restore" : "Delete")" asp-route-id="@Model.Id">
-				@if (IsDeleted)
+		<div class="admin-stack">
+			<section class="admin-panel admin-panel-padded" aria-labelledby="used-by-title">
+				<h2 id="used-by-title">@L["Used by ({0})", Model.UsedBy.Count]</h2>
+				@if (Model.UsedBy.Count == 0)
 				{
-					<p>@L["Restoring makes the download available in articles again."]</p>
-					<button type="submit" class="button">@L["Restore download"]</button>
+					<p class="admin-muted">@L["No current article cites this download yet."]</p>
 				}
 				else
 				{
-					<details class="admin-confirm">
-						<summary>@L["Delete download"]</summary>
-						<p>@L["Articles citing it will say the file is not available. You can restore it later."]</p>
-						<button type="submit" class="button" data-button-variant="negative-quiet">@L["Confirm delete"]</button>
-					</details>
+					<partial name="_DownloadUsageList" model="Model.UsedBy" />
 				}
-			</form>
-		</section>
+			</section>
+
+			<section class="admin-panel admin-panel-padded" aria-labelledby="notes-title">
+				<h2 id="notes-title">@L["Notes ({0})", Model.Detail!.Notes.Count]</h2>
+				<form method="post" asp-page-handler="Note" asp-route-id="@Model.Id" class="admin-note-form">
+					<label for="NoteText">@L["Add a note"]</label>
+					<textarea id="NoteText" name="NoteText" rows="3" required maxlength="@DownloadAdminService.MaxNoteLength">@Model.NoteText</textarea>
+					<div class="admin-actions"><button type="submit" class="button">@L["Add note"]</button></div>
+				</form>
+				@if (Model.Detail.Notes.Count > 0)
+				{
+					<ol class="admin-note-list" role="list">
+						@foreach (DownloadNoteView Note in Model.Detail.Notes)
+						{
+							<li>
+								<p>@DownloadLabels.WithLineBreaks(Note.Text)</p>
+								<small>@(Note.UserName ?? "—") · @When(Note.DateCreated)</small>
+							</li>
+						}
+					</ol>
+				}
+			</section>
+
+			<section class="admin-panel admin-panel-padded" aria-labelledby="delete-title">
+				<h2 id="delete-title">@(IsDeleted ? L["Restore"] : L["Delete"])</h2>
+				<form method="post" asp-page-handler="@(IsDeleted ? "Restore" : "Delete")" asp-route-id="@Model.Id">
+					@if (IsDeleted)
+					{
+						<p>@L["Restoring makes the download available in articles again."]</p>
+						<button type="submit" class="button">@L["Restore download"]</button>
+					}
+					else
+					{
+						<details class="admin-confirm">
+							<summary>@L["Delete download"]</summary>
+							<p>@L["Articles citing it will say the file is not available. You can restore it later."]</p>
+							<button type="submit" class="button" data-button-variant="negative-quiet">@L["Confirm delete"]</button>
+						</details>
+					}
+				</form>
+			</section>
+		</div>
 	}
 </div>

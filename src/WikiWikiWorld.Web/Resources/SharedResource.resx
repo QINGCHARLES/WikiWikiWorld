@@ -8,6 +8,8 @@
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>{0} trusted-domain proposals waiting</value></data>
   <data name="AccountMenu.Unread|one" xml:space="preserve"><value>{0} unread notification</value></data>
   <data name="AccountMenu.Unread|other" xml:space="preserve"><value>{0} unread notifications</value></data>
+  <data name="Admin.Pending|one" xml:space="preserve"><value>1 item needs review</value></data>
+  <data name="Admin.Pending|other" xml:space="preserve"><value>{0} items need review</value></data>
   <data name="Arrow.Back" xml:space="preserve"><value>←</value></data>
   <data name="Arrow.Forward" xml:space="preserve"><value>→</value></data>
   <data name="ArticleKind.Article" xml:space="preserve"><value>an article</value></data>

@@ -1,15 +1,22 @@
-@page
+@page "/wiki:admin"
 @model WikiWikiWorld.Web.Pages.Admin.IndexModel
 @{
-	ViewData["Title"] = L["Overview"];
+	ViewData["Title"] = L["Admin"];
+	int Pending = Model.PendingDomains + Model.SubmittedUploads;
 }
-
-<header class="admin-heading">
-	<h1>@L["Overview"]</h1>
-	<p>@L["Manage accounts and site operations across the wiki network."]</p>
+<header class="admin-intro">
+	<div>
+		<h1>@L["Admin"]</h1>
+		<p>@(Pending == 0 ? L["All caught up"].Value : SharedResource.Plural("Admin.Pending", Pending))<span>.</span></p>
+	</div>
+	@if (Model.Covers.Count > 0)
+	{
+		<div class="admin-covers" aria-hidden="true">
+			@foreach (var Cover in Model.Covers)
+			{
+				<img src="@Cover.Url" srcset="@Cover.SrcSet" sizes="92px" width="@Cover.WidthPixels" height="@Cover.HeightPixels" alt="" />
+			}
+		</div>
+	}
 </header>
-
-<section class="admin-panel admin-tools" aria-labelledby="admin-tools-title">
-	<h2 id="admin-tools-title">@L["Tools"]</h2>
-	<partial name="_AdminToolLinks" model="true" />
-</section>
+<partial name="_AdminToolLinks" model="Model" />

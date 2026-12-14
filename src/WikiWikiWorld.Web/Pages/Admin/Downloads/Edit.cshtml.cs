@@ -5,7 +5,7 @@ using WikiWikiWorld.Web.Infrastructure;
 namespace WikiWikiWorld.Web.Pages.Admin.Downloads;
 
 /// <summary>
-/// Creates or edits one download record (<c>/Admin/Downloads/Edit</c>): <c>?id=</c> edits a record, deleted or not;
+/// Creates or edits one download record (<c>/wiki:admin/downloads/Edit</c>): <c>?id=</c> edits a record, deleted or not;
 /// without it the page creates one, optionally prefilled from a member's submission with <c>?fromqueue=</c>. The page also
 /// lists the articles citing the record, its notes, and deletes or restores it.
 /// </summary>

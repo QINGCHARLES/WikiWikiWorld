@@ -4,7 +4,7 @@ using WikiWikiWorld.Web.Infrastructure;
 namespace WikiWikiWorld.Web.Pages.Admin;
 
 /// <summary>
-/// The administrators' review queue for trusted link domains (<c>/Admin/TrustedDomains</c>): confirm or deny pending
+/// The administrators' review queue for trusted link domains (<c>/wiki:admin/trusted-domains</c>): confirm or deny pending
 /// proposals, withdraw trust from a domain, and see recent decisions. Each action applies to link rendering immediately.
 /// </summary>
 /// <param name="SiteResolverService">The site resolver service.</param>
@@ -27,6 +27,10 @@ public sealed class TrustedDomainsModel(
 	/// </summary>
 	[TempData]
 	public string? ErrorMessage { get; set; }
+
+	/// <summary>Gets or sets the selected list so a withdrawal returns to the trusted domains.</summary>
+	[BindProperty(SupportsGet = true, Name = "view")]
+	public string? SelectedList { get; set; }
 
 	/// <summary>
 	/// Gets the current page of proposals waiting for review, oldest first.
@@ -54,7 +58,7 @@ public sealed class TrustedDomainsModel(
 	public IReadOnlyList<TrustedLinkDomainView> History { get; private set; } = [];
 
 	/// <summary>
-	/// Loads the queue, the trusted list and recent decisions.
+	/// Loads the selected list and the counts shown on the review tabs.
 	/// </summary>
 	/// <param name="CancellationToken">The request cancellation token.</param>
 	/// <returns>The page.</returns>
@@ -64,9 +68,15 @@ public sealed class TrustedDomainsModel(
 		PendingCount = await TrustedDomains.CountPendingAsync(CancellationToken);
 		PageCount = Math.Max(1, (int)Math.Ceiling((double)PendingCount / PageSize));
 		PageNumber = Math.Clamp(PageNumber, 1, PageCount);
-		Pending = await TrustedDomains.GetPendingAsync((PageNumber - 1) * PageSize, PageSize, CancellationToken);
 		Trusted = await TrustedDomains.GetTrustedAsync(CancellationToken);
-		History = await TrustedDomains.GetHistoryAsync(CancellationToken);
+		if (SelectedList == "history")
+		{
+			History = await TrustedDomains.GetHistoryAsync(CancellationToken);
+		}
+		else if (SelectedList != "trusted")
+		{
+			Pending = await TrustedDomains.GetPendingAsync((PageNumber - 1) * PageSize, PageSize, CancellationToken);
+		}
 		return Page();
 	}
 
@@ -161,7 +171,7 @@ public sealed class TrustedDomainsModel(
 		ActAsync((UserId, Token) => TrustedDomains.RevokeAsync(Id, UserId, Note, Token), "{0} is no longer trusted. Its links are nofollow again.", CancellationToken);
 
 	/// <summary>
-	/// Runs one review action as the signed-in administrator, stores the outcome message, and redirects (post/redirect/get).
+	/// Runs one review action as the signed-in administrator, stores the outcome message, and returns to the originating list.
 	/// </summary>
 	/// <param name="Action">The service call, given the administrator's id and the cancellation token.</param>
 	/// <param name="SuccessFormat">The English success message with <c>{0}</c> for the domain; translated here.</param>
@@ -184,6 +194,7 @@ public sealed class TrustedDomainsModel(
 				throw new InvalidOperationException("The review action returned no outcome.");
 		}
 
+		if (SelectedList == "trusted") return RedirectToPage(new { view = "trusted" });
 		return RedirectToPage(new { pagenumber = PageNumber > 1 ? (int?)PageNumber : null });
 	}
 }

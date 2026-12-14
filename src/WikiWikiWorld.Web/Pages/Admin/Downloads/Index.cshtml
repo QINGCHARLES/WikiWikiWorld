@@ -1,4 +1,4 @@
-@page
+@page "/wiki:admin/downloads"
 @model WikiWikiWorld.Web.Pages.Admin.Downloads.IndexModel
 @{
 	ViewData["Title"] = L["Downloads"];
@@ -47,8 +47,8 @@
 
 	@if (Model.Unmatched.Count > 0)
 	{
-		<section class="admin-panel" aria-labelledby="unmatched-title">
-			<h2 id="unmatched-title">@L["Hashes with no download ({0})", Model.Unmatched.Count]</h2>
+		<details class="admin-guidance">
+			<summary>@L["Hashes with no download ({0})", Model.Unmatched.Count]</summary>
 			<p class="admin-panel-intro">@L["These articles cite a hash that no active download has, so their box says the file is not available."]</p>
 			<ul class="admin-unmatched-list" role="list">
 				@foreach (KeyValuePair<string, IReadOnlyList<DownloadUsage>> Entry in Model.Unmatched)
@@ -59,7 +59,7 @@
 					</li>
 				}
 			</ul>
-		</section>
+		</details>
 	}
 
 	<section class="admin-panel" aria-labelledby="downloads-title">
@@ -70,45 +70,61 @@
 		}
 		else
 		{
-			<div class="admin-table" role="region" aria-labelledby="downloads-title" tabindex="0">
-				<table class="admin-download-table">
-					<thead>
-						<tr>
-							<th scope="col">@L["File"]</th>
-							<th scope="col">@L["Size"]</th>
-							<th scope="col">@L["Status"]</th>
-							<th scope="col">@L["Copyright"]</th>
-							<th scope="col">@L["Used by"]</th>
-							<th scope="col">@(Model.ShowDeleted ? L["Deleted"] : L["Created"])</th>
-						</tr>
-					</thead>
-					<tbody>
-						@foreach (DownloadListItem Item in Model.Items)
-						{
-							IReadOnlyList<DownloadUsage> UsedBy = Model.Usage.TryGetValue(Item.HashSha256, out IReadOnlyList<DownloadUsage>? Found) ? Found : [];
-							<tr>
-								<th scope="row">
-									<a asp-page="/Admin/Downloads/Edit" asp-route-id="@Item.Id"><bdi>@Item.Filename</bdi></a>
-									<small><code dir="ltr" title="@Item.HashSha256">@Item.HashSha256[..12]…</code></small>
-								</th>
-								<td>@DownloadLabels.Size(Item.FileSizeBytes)</td>
-								<td>@(DownloadLabels.Status(Item.StatusCode) is string StatusLabel ? L[StatusLabel] : "—")</td>
-								<td>@(DownloadLabels.Copyright(Item.CopyrightCode) is string CopyrightLabel ? L[CopyrightLabel] : "—")</td>
-								<td>
-									@if (UsedBy.Count == 0)
+			<div class="admin-inbox">
+				<div class="admin-list">
+					@foreach (DownloadListItem Item in Model.Items)
+					{
+						IReadOnlyList<DownloadUsage> UsedBy = Model.Usage.GetValueOrDefault(Item.HashSha256) ?? [];
+						var Cover = UsedBy.Select(a => Model.Covers.GetValueOrDefault(a)).FirstOrDefault(c => c is not null);
+						string State = DownloadLabels.Status(Item.StatusCode) is string StatusLabel ? L[StatusLabel] : "—";
+						<details class="admin-record">
+							<summary>
+								@if (Cover is not null)
+								{
+									<img src="@Cover.Url" srcset="@Cover.SrcSet" sizes="100px" width="@Cover.WidthPixels" height="@Cover.HeightPixels" loading="lazy" alt="" />
+								}
+								else
+								{
+									<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Download"></use></svg>
+								}
+								<span><strong><bdi>@Item.Filename</bdi></strong><small>@DownloadLabels.Size(Item.FileSizeBytes) · @State</small></span>
+							</summary>
+							<div class="admin-detail">
+								<p class="admin-label">@L["File"]</p>
+								<div class="admin-issue">
+									@if (Cover is not null)
 									{
-										<span class="admin-muted">@L["Not used"]</span>
+										<img src="@Cover.Url" srcset="@Cover.SrcSet" sizes="110px" width="@Cover.WidthPixels" height="@Cover.HeightPixels" loading="lazy" alt="" />
 									}
-									else
-									{
-										<partial name="_DownloadUsageList" model="UsedBy" />
-									}
-								</td>
-								<td>@When(Item.DateDeleted ?? Item.DateCreated)</td>
-							</tr>
-						}
-					</tbody>
-				</table>
+									<h2><a asp-page="/Admin/Downloads/Edit" asp-route-id="@Item.Id"><bdi>@Item.Filename</bdi></a></h2>
+								</div>
+								<dl class="admin-facts">
+									<div><dt>@L["Size"]</dt><dd>@DownloadLabels.Size(Item.FileSizeBytes)</dd></div>
+									<div><dt>@L["Status"]</dt><dd>@State</dd></div>
+									<div><dt>@L["Copyright"]</dt><dd>@(DownloadLabels.Copyright(Item.CopyrightCode) is string CopyrightLabel ? L[CopyrightLabel] : "—")</dd></div>
+									<div><dt>@(Model.ShowDeleted ? L["Deleted"] : L["Created"])</dt><dd>@When(Item.DateDeleted ?? Item.DateCreated)</dd></div>
+									<div><dt>@L["SHA-256 hash"]</dt><dd><code dir="ltr">@Item.HashSha256</code></dd></div>
+									<div>
+										<dt>@L["Used by"]</dt>
+										<dd>
+											@if (UsedBy.Count == 0)
+											{
+												@L["Not used"]
+											}
+											else
+											{
+												<partial name="_DownloadUsageList" model="UsedBy" />
+											}
+										</dd>
+									</div>
+								</dl>
+								<div class="admin-actions">
+									<a class="button" data-button-variant="primary" asp-page="/Admin/Downloads/Edit" asp-route-id="@Item.Id">@L["Edit download"]</a>
+								</div>
+							</div>
+						</details>
+					}
+				</div>
 			</div>
 		}
 

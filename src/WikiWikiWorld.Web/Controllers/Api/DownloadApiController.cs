@@ -10,7 +10,7 @@ namespace WikiWikiWorld.Web.Controllers.Api;
 
 /// <summary>
 /// Lets an administrator's API client manage the download records <c>{{DownloadsBox &lt;hash&gt;}}</c> shows, as
-/// <c>/Admin/Downloads</c> does. A record's hash never changes, because articles cite it: to replace a file, create a
+/// <c>/wiki:admin/downloads</c> does. A record's hash never changes, because articles cite it: to replace a file, create a
 /// record with the new hash, point the articles' boxes at it through <c>PUT api/article/{slug}</c>, then delete the old one.
 /// </summary>
 /// <param name="SiteResolverService">Resolves the site a new record belongs to.</param>

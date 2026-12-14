@@ -1,5 +1,4 @@
-@page
-@using WikiWikiWorld.Web.Services
+@page "/wiki:admin/file-migration"
 @model WikiWikiWorld.Web.Pages.Admin.MigrateFilesModel
 @{
 	ViewData["Title"] = L["File migration"];
@@ -79,39 +78,29 @@
 			</form>
 		}
 
-		<div class="admin-table" role="region" aria-labelledby="admin-migrate-results" tabindex="0">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">@L["Site"]</th>
-						<th scope="col">@L["Status"]</th>
-						<th scope="col">@L["Source"]</th>
-						<th scope="col">@L["Target"]</th>
-						<th scope="col">@L["Revisions"]</th>
-						<th scope="col">@L["Note"]</th>
-					</tr>
-				</thead>
-				<tbody>
-					@foreach (FileMigrationItem Item in Model.Report.Items)
-					{
-						string Status = Item.Status switch
-						{
-							FileMigrationStatus.Moved => "enabled",
-							FileMigrationStatus.Failed => "disabled",
-							FileMigrationStatus.OrphanNoDbMatch => "pending",
-							_ => string.Empty
-						};
-						<tr>
-							<td>@Item.SiteId</td>
-							<td><span class="admin-status" data-status="@Status">@Item.Status</span></td>
-							<td><code>@Item.SourceRelativePath</code></td>
-							<td>@(Item.TargetRelativePath is null ? "—" : Item.TargetRelativePath)</td>
-							<td>@Item.RevisionCount</td>
-							<td>@Item.Note</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+		<div class="admin-inbox">
+			<div class="admin-list">
+				@foreach (FileMigrationItem Item in Model.Report.Items)
+				{
+					<details class="admin-record">
+						<summary>
+							<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Folder"></use></svg>
+							<span><strong><bdi>@System.IO.Path.GetFileName(Item.SourceRelativePath)</bdi></strong><small>@L["Site"] @Item.SiteId · @Item.Status</small></span>
+						</summary>
+						<div class="admin-detail">
+							<p class="admin-label">@Item.Status</p>
+							<h2>@System.IO.Path.GetFileName(Item.SourceRelativePath)</h2>
+							<dl class="admin-facts">
+								<div><dt>@L["Site"]</dt><dd>@Item.SiteId</dd></div>
+								<div><dt>@L["Source"]</dt><dd><code>@Item.SourceRelativePath</code></dd></div>
+								<div><dt>@L["Target"]</dt><dd>@(Item.TargetRelativePath ?? "—")</dd></div>
+								<div><dt>@L["Revisions"]</dt><dd>@Item.RevisionCount</dd></div>
+								<div><dt>@L["Note"]</dt><dd>@Item.Note</dd></div>
+							</dl>
+						</div>
+					</details>
+				}
+			</div>
 		</div>
 	}
 </section>

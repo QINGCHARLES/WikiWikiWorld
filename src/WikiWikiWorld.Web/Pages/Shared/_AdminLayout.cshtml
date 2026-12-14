@@ -4,45 +4,44 @@
 	Model.AllowSearchEngineIndexingOfPage = false;
 	ViewData["WideContent"] = true;
 	ViewData["IsAdminWorkspace"] = true;
+	bool Overview = Model is WikiWikiWorld.Web.Pages.Admin.IndexModel;
+	string Icons = Url.Asset("icons.svg");
 }
 
 @section PageHead {
-	<style>
-@@font-face {
-	font-family: Archivo;
-	src: url('@Url.Asset("fonts/ArchivoVariable-Latin.woff2")') format("woff2");
-	font-weight: 100 900;
-	font-display: swap;
-}
-
-@@font-face {
-	font-family: "Lyon Display";
-	src: url('@Url.Asset("fonts/LyonDisplayWeb-Black.woff2")') format("woff2");
-	font-weight: 900;
-	font-display: swap;
-}
-	</style>
 	<link rel="stylesheet" href="~/css/pages/admin.css" />
 	@await RenderSectionAsync("PageHead", required: false)
 }
 
 @section Scripts {
+	@if (!Overview)
+	{
+		<script defer src="~/js/admin.js"></script>
+	}
 	@await RenderSectionAsync("Scripts", required: false)
 }
 
-<div class="admin-layout">
-	<a href="#admin-content" class="admin-skip">@L["Skip to content"]</a>
-	<aside class="admin-sidebar">
-		<nav class="admin-desktop-navigation" aria-label="@L["Admin navigation"]">
-			<partial name="_AdminToolLinks" model="false" />
+<div class="admin-layout @(Overview ? "admin-overview" : null)">
+	@if (!Overview)
+	{
+		<a class="admin-skip" href="#admin-content">@L["Skip to content"]</a>
+		<nav class="admin-navigation" aria-label="@L["Admin navigation"]">
+			<a href="/wiki:admin">
+				<svg width="16" height="16" aria-hidden="true"><use href="@Icons#ChevronRight"></use></svg>
+				@L["Admin"]
+			</a>
+			<button type="button" popovertarget="admin-tools">
+				@L["All tools"]
+				<svg width="16" height="16" aria-hidden="true"><use href="@Icons#ChevronDown"></use></svg>
+			</button>
+			<div id="admin-tools" popover>
+				<partial name="_AdminToolLinks" model="Model" />
+			</div>
 		</nav>
-		<details class="admin-mobile-navigation">
-			<summary>@L["Admin sections"]</summary>
-			<nav aria-label="@L["Admin navigation"]">
-				<partial name="_AdminToolLinks" model="false" />
-			</nav>
-		</details>
-	</aside>
+		<dialog class="admin-sheet" closedby="any" aria-label="@ViewData["Title"]">
+			<form method="dialog"><button type="submit" class="button" autofocus>@L["Close"]</button></form>
+		</dialog>
+	}
 	<div id="admin-content" tabindex="-1">
 		@RenderBody()
 	</div>

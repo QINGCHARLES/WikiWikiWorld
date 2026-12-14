@@ -12,7 +12,7 @@ public static class ArticleUrlHelper
 	/// </summary>
 	private static readonly HashSet<string> RestrictedSlugs = new(StringComparer.OrdinalIgnoreCase)
 	{
-		"admin",
+		"wiki:admin",
 		"api",
 		"openapi",
 		"wiki:api-docs",

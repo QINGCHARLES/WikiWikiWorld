@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Pages.Admin;
 
 /// <summary>
-/// The review queue for members' upload submissions from <c>/wiki:upload</c> (<c>/Admin/UploadQueue</c>), in every language of
+/// The review queue for members' upload submissions from <c>/wiki:upload</c> (<c>/wiki:admin/upload-queue</c>), in every language of
 /// the site, one status at a time: move a submission through the workflow, keep reviewer notes, give a reason when
 /// rejecting, and open the download form prefilled from it.
 /// </summary>
@@ -35,6 +36,10 @@ public sealed class UploadQueueModel(SiteResolverService SiteResolverService, Do
 	/// <summary>Gets the page of submissions.</summary>
 	public UploadQueuePage Queue { get; private set; } = new([], 0, new Dictionary<long, int>());
 
+	/// <summary>Gets current-edition covers for the visible rows that reference an illustrated article.</summary>
+	internal IReadOnlyDictionary<DownloadUsage, CoverArticleLookup.Image> Covers { get; private set; } =
+		new Dictionary<DownloadUsage, CoverArticleLookup.Image>();
+
 	/// <summary>Gets the number of pages in the listed status.</summary>
 	public int PageCount { get; private set; } = 1;
 
@@ -54,6 +59,8 @@ public sealed class UploadQueueModel(SiteResolverService SiteResolverService, Do
 			PageNumber = Math.Clamp(PageNumber, 1, PageCount);
 			Queue = await Downloads.ListQueueAsync(StatusId.Value, PageNumber, CancellationToken);
 		}
+		Covers = await Downloads.GetCoversAsync(Queue.Items.Select(i => i.Article).OfType<DownloadUsage>(),
+			SiteId, Culture, CancellationToken);
 		return Page();
 	}
 

@@ -10,7 +10,7 @@ namespace WikiWikiWorld.Web.Infrastructure;
 /// </summary>
 public enum Permission
 {
-	/// <summary>Manage user accounts, domain redirects, and file migration under <c>/Admin</c>.</summary>
+	/// <summary>Manage user accounts, domain redirects, and file migration under <c>/wiki:admin</c>.</summary>
 	UseAdminTools,
 
 	/// <summary>Delete any article. Owners may still delete their own <c>@user</c> page without this.</summary>
@@ -21,7 +21,7 @@ public enum Permission
 
 	/// <summary>
 	/// Create, edit, delete and annotate download records (what <c>{{DownloadsBox}}</c> shows) and review members' upload
-	/// submissions, including their transfer passwords, under <c>/Admin/Downloads</c> and <c>/Admin/UploadQueue</c>.
+	/// submissions, including their transfer passwords, under <c>/wiki:admin/downloads</c> and <c>/wiki:admin/upload-queue</c>.
 	/// </summary>
 	ManageDownloads,
 

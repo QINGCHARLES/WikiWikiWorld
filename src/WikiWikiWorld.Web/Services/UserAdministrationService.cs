@@ -13,7 +13,7 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 	/// <summary>Gets the number of accounts shown on each directory page.</summary>
 	public const int PageSize = 50;
 
-	/// <summary>Loads a page of accounts with stable ordering, including accounts with disabled access.</summary>
+	/// <summary>Loads a page of accounts with their assigned roles and access state in stable registration order.</summary>
 	/// <param name="Search">An optional username fragment.</param>
 	/// <param name="IsDisabled">The optional account access status to match.</param>
 	/// <param name="RoleId">An optional role to match.</param>
@@ -53,7 +53,10 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 			.Skip((PageNumber - 1) * PageSize)
 			.Take(PageSize)
 			.Select(Account => new RegisteredUser(Account.Id, Account.UserName, Account.Email, Account.DateCreated,
-				Account.IsDisabled, Account.ProfilePicGuid))
+				Account.IsDisabled, Account.ProfilePicGuid,
+				Context.UserRoles.Where(Link => Link.UserId == Account.Id)
+					.Join(Context.Roles.Where(Role => Role.Name != null), Link => Link.RoleId, Role => Role.Id, (Link, Role) => Role.Name!)
+					.OrderBy(Name => Name).ToList()))
 			.ToListAsync(CancellationToken);
 
 		List<RegisteredUserRole> Roles = await Context.Roles.AsNoTracking().Where(Role => Role.Name != null)
@@ -99,8 +102,9 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 /// <param name="DateCreated">The recorded registration instant.</param>
 /// <param name="IsDisabled">Whether access has been disabled by an administrator.</param>
 /// <param name="ProfilePicGuid">The portrait identifier, if the account has uploaded a photo.</param>
+/// <param name="RoleNames">Assigned global roles in name order, empty for ordinary members.</param>
 public sealed record RegisteredUser(Guid Id, string? UserName, string? Email, DateTimeOffset DateCreated,
-	bool IsDisabled, Guid? ProfilePicGuid);
+	bool IsDisabled, Guid? ProfilePicGuid, IReadOnlyList<string> RoleNames);
 
 /// <summary>Provides a role choice for filtering the administrator directory.</summary>
 /// <param name="Id">The role identifier.</param>

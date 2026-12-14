@@ -224,7 +224,7 @@ For each item named in a notice:
   - The suppression must apply wherever revisions are shown: view, history, source, the API, search, the sitemap,
     share previews, the cover grid, the carousel and the home grid.
   - If the current revision is affected, an editor rewrites the article or it is deleted.
-- **Download link:** the existing delete on `/Admin/Downloads` already works (it sets `DateDeleted`).
+- **Download link:** the existing delete on `/wiki:admin/downloads` already works (it sets `DateDeleted`).
 - **Every item:** record who acted, when, and what was moved, in the notice record.
 
 ### Data (manual SQL, per [database maintenance](database-maintenance.md))
@@ -244,7 +244,7 @@ For each item named in a notice:
 
 ### Screens
 
-- **`/Admin/Copyright`** (Administrator only, under a new `HandleCopyrightNotices` permission):
+- **`/wiki:admin/copyright`** (Administrator only, under a new `HandleCopyrightNotices` permission):
   - log a notice received by email or post, with a checklist of the six elements;
   - pick the targets by URL;
   - take down, restore, and record a counter-notice;
@@ -254,7 +254,7 @@ For each item named in a notice:
   so replies to claimants go from the agent mailbox by hand.
 - **Repeat infringers:** each upheld notice counts against the responsible account. The admin screen shows that
   account's count. Reaching the D4 threshold prompts an administrator to disable the account, using the existing
-  disable on `/Admin/Users`.
+  disable on `/wiki:admin/users`.
   - Bot accounts (MaggieTheBot) act for the operator, so strikes against them call for fixing the prompt or
     workflow, not disabling the account.
 - **Runbook:** `doc/copyright-takedown-runbook.md`, step by step. It covers:
@@ -309,7 +309,7 @@ optional, so build it after the admin screen.
   - date and status (Open, Actioned, Dismissed);
   - reviewer, review date and reviewer notes.
 - **Queue:**
-  - `/Admin/Reports`, under a new `ReviewContentReports` permission granted to Moderator (a role that exists but holds
+  - `/wiki:admin/reports`, under a new `ReviewContentReports` permission granted to Moderator (a role that exists but holds
     no permissions yet) and Administrator;
   - a pending count on the account menu;
   - actions: open the article, edit, delete (for those allowed), dismiss, mark actioned.

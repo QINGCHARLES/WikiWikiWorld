@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Pages.Admin.Downloads;
 
 /// <summary>
-/// The list of this site's download records (<c>/Admin/Downloads</c>): what each <c>{{DownloadsBox &lt;hash&gt;}}</c>
+/// The list of this site's download records (<c>/wiki:admin/downloads</c>): what each <c>{{DownloadsBox &lt;hash&gt;}}</c>
 /// shows, with search, a status filter, deleted records, and which articles cite each one.
 /// </summary>
 /// <param name="SiteResolverService">The site resolver service.</param>
@@ -37,6 +38,10 @@ public sealed class IndexModel(SiteResolverService SiteResolverService, Download
 
 	/// <summary>Gets the number of matching records across all pages.</summary>
 	public int TotalCount { get; private set; }
+
+	/// <summary>Gets current-edition covers for the visible rows that reference an illustrated article.</summary>
+	internal IReadOnlyDictionary<DownloadUsage, CoverArticleLookup.Image> Covers { get; private set; } =
+		new Dictionary<DownloadUsage, CoverArticleLookup.Image>();
 
 	/// <summary>Gets the number of pages.</summary>
 	public int PageCount { get; private set; } = 1;
@@ -77,6 +82,8 @@ public sealed class IndexModel(SiteResolverService SiteResolverService, Download
 			HashSet<string> Known = await Downloads.GetActiveHashesAsync(CancellationToken);
 			Unmatched = [.. Usage.Where(p => !Known.Contains(p.Key)).OrderBy(p => p.Key, StringComparer.Ordinal)];
 		}
+		Covers = await Downloads.GetCoversAsync(Items.SelectMany(i => Usage.GetValueOrDefault(i.HashSha256) ?? []),
+			SiteId, Culture, CancellationToken);
 		return Page();
 	}
 }
