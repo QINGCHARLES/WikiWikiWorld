@@ -1,5 +1,6 @@
 using Markdig;
 using Markdig.Syntax;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using System.Text.RegularExpressions;
 using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
@@ -31,6 +32,28 @@ namespace WikiWikiWorld.Web.Services;
 /// </remarks>
 public static partial class ArticleSaveWarnings
 {
+	/// <summary>Temporary messages from the editor for the next view of the saved page.</summary>
+	public const string SaveWarningsTempDataKey = "SaveWarnings";
+
+	/// <summary>Identifies which current article or profile may display the messages.</summary>
+	public const string SaveWarningsSlugTempDataKey = "SaveWarningsSlug";
+
+	/// <summary>Consumes pending editor warnings once, including when the reader navigated elsewhere.</summary>
+	/// <param name="TempData">The current browser's temporary page data.</param>
+	/// <param name="CurrentSlug">The displayed slug, or null for a dated revision.</param>
+	/// <returns>Messages only when viewing the page that was just saved.</returns>
+	public static IReadOnlyList<string> Consume(ITempDataDictionary? TempData, string? CurrentSlug)
+	{
+		if (TempData is null || !TempData.ContainsKey(SaveWarningsTempDataKey))
+			return [];
+
+		string? SavedSlug = TempData[SaveWarningsSlugTempDataKey] as string;
+		return TempData[SaveWarningsTempDataKey] is string[] Warnings
+			&& !string.IsNullOrWhiteSpace(SavedSlug)
+			&& SavedSlug.Equals(CurrentSlug, StringComparison.OrdinalIgnoreCase)
+			? Warnings : [];
+	}
+
 	/// <summary>Directives whose payloads may legitimately hold web addresses.</summary>
 	private static readonly string[] AddressDirectiveMarkers = ["{{Citation ", "{{Source ", "{{YouTube "];
 

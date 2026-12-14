@@ -64,7 +64,7 @@
 			Model.Authors.TryGetValue(Row.CreatedByUserId, out User? Author);
 			string Name = Author?.UserName ?? L["Unknown"].Value;
 			<li>
-				<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}/profile")" title="@Name" aria-label="@Name">
+				<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}")" title="@Name" aria-label="@Name">
 					<partial name="_TalkAvatar" model="(Author?.Id, Name, Author?.ProfilePicGuid, Model.SiteId)" />
 				</a>
 				<a class="talk-topic" href="@($"{Model.TalkPath}/{Row.UrlSlug}")">

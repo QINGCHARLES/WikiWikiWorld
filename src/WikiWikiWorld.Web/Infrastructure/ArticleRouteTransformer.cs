@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Routing;
 namespace WikiWikiWorld.Web.Infrastructure;
 
 /// <summary>
-/// Routes otherwise-unmatched request paths into the article page space: article views,
+/// Routes otherwise-unmatched paths to contributor profiles, article views,
 /// per-article actions expressed as URL suffixes (/edit, /history, /delete, /talk, /revision, /revision/{timestamp}/source, /links, /uses, /languages),
 /// and the 404: namespace. Registered as a dynamic catch-all, so every conventional page,
 /// controller, and static file route takes precedence automatically.
@@ -49,6 +49,15 @@ public sealed class ArticleRouteTransformer : DynamicRouteValueTransformer
 		if (Slug.Length == 0 || Slug.StartsWith("sitefiles/", StringComparison.OrdinalIgnoreCase))
 		{
 			return NoMatch();
+		}
+
+		// Registered account pages take precedence. Only reads of the profile itself bypass the article
+		// handlers, so revision links, editing and bookmark forms keep working at their existing URLs.
+		if (Slug.StartsWith('@') && (HttpMethods.IsGet(HttpContext.Request.Method) || HttpMethods.IsHead(HttpContext.Request.Method)))
+		{
+			string ProfileSlug = TryStripSuffix(Slug, "/profile", out string? LegacySlug) ? LegacySlug! : Slug;
+			if (ProfileSlug.Length > 1 && !ProfileSlug.Contains('/'))
+				return Page("/Profile/View", new RouteValueDictionary { ["Username"] = ProfileSlug[1..] });
 		}
 
 		// "create:" lives here rather than as a page route convention: CreateEdit is also the

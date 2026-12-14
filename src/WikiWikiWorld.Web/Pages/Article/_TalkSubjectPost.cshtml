@@ -15,7 +15,7 @@
 
 <article class="@(Opening ? "talk-opening" : "talk-response")" id="post-@Node.Id">
 	<header>
-		<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}/profile")">
+		<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}")">
 			<partial name="_TalkAvatar" model="(Author?.Id, Name, Author?.ProfilePicGuid, Thread.SiteId)" />
 			<bdi>@Name</bdi>
 		</a>

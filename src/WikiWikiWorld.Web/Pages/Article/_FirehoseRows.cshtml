@@ -17,7 +17,7 @@
 					<div class="fh-entry-bottom">
 						@if (Contributor?.UserName is not null)
 						{
-							<a class="fh-person" href="@($"/@{Uri.EscapeDataString(Name)}/profile")">
+							<a class="fh-person" href="@($"/@{Uri.EscapeDataString(Name)}")">
 								@if (Contributor.Portrait is Guid Portrait) { <img src="/sitefiles/@Model.SiteId/profilepics/@(Portrait).png" width="20" height="20" alt="" loading="lazy" /> }
 								else { <span class="fh-initial" aria-hidden="true">@Name[..1].ToUpperInvariant()</span> }
 								@Name

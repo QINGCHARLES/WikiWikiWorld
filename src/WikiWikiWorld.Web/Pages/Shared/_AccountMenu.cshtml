@@ -14,7 +14,7 @@
 	{
 		SiteId = 1;
 	}
-	string ProfileUrl = $"/@{UserName}/profile";
+	string ProfileUrl = $"/@{Uri.EscapeDataString(UserName)}";
 	string? ProfilePicGuid = CurrentUser?.ProfilePicGuid?.ToString();
 	string? AvatarPath = !string.IsNullOrWhiteSpace(ProfilePicGuid)
 		? Url.Content($"~/sitefiles/{SiteId}/profilepics/{ProfilePicGuid}.png")

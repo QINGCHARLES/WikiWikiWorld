@@ -4,7 +4,7 @@
 	ViewData["WideContent"] = true;
 	ViewData["Title"] = Model.HasPresetRecipient ? L["Message to {0}", Model.RecipientDisplayName ?? string.Empty] : L["New conversation"];
 	string IconSpriteUrl = Url.Asset("icons.svg");
-	string CancelUrl = Model.HasPresetRecipient ? $"/@{Model.Recipient}/profile" : $"/@{User.Identity?.Name}/messages";
+	string CancelUrl = Model.HasPresetRecipient ? $"/@{Uri.EscapeDataString(Model.Recipient!)}" : $"/@{User.Identity?.Name}/messages";
 }
 
 @section PageHead {

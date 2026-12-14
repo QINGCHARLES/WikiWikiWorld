@@ -234,10 +234,10 @@ public sealed class NotificationTests : IDisposable
 			""";
 		Assert.Empty(await Mentions.RecipientsAsync(new() { Text = Excluded, CreatedByUserId = Guid.NewGuid() }, default));
 		IReadOnlyList<string> Html = await Mentions.RenderAsync([Excluded, "**@aDa** (@Sam), @unknown, @Ada. <script>alert(1)</script>"], default);
-		Assert.DoesNotContain("/@Sam/profile", Html[0]);
-		Assert.DoesNotContain("href=\"/@Ada/profile\"", Html[0]);
-		Assert.Contains("<strong><a href=\"/@Ada/profile\">@aDa</a></strong>", Html[1]);
-		Assert.Contains("(<a href=\"/@Sam/profile\">@Sam</a>), @unknown, <a href=\"/@Ada/profile\">@Ada</a>.", Html[1]);
+		Assert.DoesNotContain("href=\"/@Sam\"", Html[0]);
+		Assert.DoesNotContain("href=\"/@Ada\"", Html[0]);
+		Assert.Contains("<strong><a href=\"/@Ada\">@aDa</a></strong>", Html[1]);
+		Assert.Contains("(<a href=\"/@Sam\">@Sam</a>), @unknown, <a href=\"/@Ada\">@Ada</a>.", Html[1]);
 		Assert.DoesNotContain("<script>", Html[1]);
 		Assert.Empty(await Context.Notifications.ToListAsync());
 	}

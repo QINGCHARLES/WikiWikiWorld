@@ -50,8 +50,8 @@ Scope: owned C#, Razor, JavaScript, relevant CSS, models, mappings, schema defin
 ### D06. User home-page provisioning
 
 - **State:** account absent; account exists without an article; placeholder article exists; authored article exists; provisioning failed.
-- **Transitions:** registration attempts best-effort creation; article view retries on demand. Private messaging no longer provisions articles. Profile code distinguishes a placeholder from authored content by comparing the text with `GetDefaultUserArticleText`.
-- **Owners:** [ArticleRevisionService.cs](../src/WikiWikiWorld.Web/Services/ArticleRevisionService.cs), [Register.cshtml.cs](../src/WikiWikiWorld.Web/Pages/Account/Register.cshtml.cs), [ProfileService.cs](../src/WikiWikiWorld.Web/Services/ProfileService.cs).
+- **Transitions:** Registration attempts best-effort creation. The public profile at `/@username` retries on demand. Private messaging no longer provisions articles. Profile code distinguishes a placeholder from authored content by comparing the text with `GetDefaultUserArticleText`.
+- **Owners:** [ArticleRevisionService.cs](../src/WikiWikiWorld.Web/Services/ArticleRevisionService.cs), [Register.cshtml.cs](../src/WikiWikiWorld.Web/Pages/Account/Register.cshtml.cs), [View.cshtml.cs](../src/WikiWikiWorld.Web/Pages/Profile/View.cshtml.cs), [ProfileService.cs](../src/WikiWikiWorld.Web/Services/ProfileService.cs).
 - **Boundary:** login intentionally no longer provisions the page. A profile's “written” state is inferred from content, not stored explicitly.
 
 ### D07. Translation-group topology and merge confirmation

@@ -106,7 +106,7 @@ public sealed partial class TalkMentions(WikiWikiWorldDbContext Context, IMarkdo
 			{
 				if (!Accounts.TryGetValue(Normalizer.NormalizeName(Match.Name)!, out var Account)) continue;
 				if (Match.Start > Offset) Literal.InsertBefore(new LiteralInline(Text[Offset..Match.Start]));
-				LinkInline Link = new() { Url = $"/@{Uri.EscapeDataString(Account.Name)}/profile" };
+				LinkInline Link = new() { Url = $"/@{Uri.EscapeDataString(Account.Name)}" };
 				Link.AppendChild(new LiteralInline("@" + Match.Name));
 				Literal.InsertBefore(Link);
 				Offset = Match.Start + 1 + Match.Name.Length;

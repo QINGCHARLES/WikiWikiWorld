@@ -185,16 +185,6 @@ public sealed class ViewModel(
     public string? RedirectedFromTitle { get; private set; }
 
     /// <summary>
-    /// TempData key storing the save warnings (infobox problems, email addresses, raw YouTube addresses) found when the editor last saved, shown once on the saved article.
-    /// </summary>
-    public const string SaveWarningsTempDataKey = "SaveWarnings";
-
-    /// <summary>
-    /// TempData key storing the slug the save warnings belong to, so they show only on that article.
-    /// </summary>
-    public const string SaveWarningsSlugTempDataKey = "SaveWarningsSlug";
-
-    /// <summary>
     /// Gets the save warnings from the save that led here; empty unless this viewer just saved this article.
     /// </summary>
     public IReadOnlyList<string> SaveWarnings { get; private set; } = [];
@@ -276,6 +266,7 @@ public sealed class ViewModel(
 
     /// <summary>
     /// Loads the requested revision and resolves its current article by identity even after a rename.
+    /// Direct requests for a user article without a revision go to its public profile.
     /// Uses the saved title for metadata and the optional display title for the formatted heading.
     /// Builds the head for a current Magazedia publication or issue.
     /// </summary>
@@ -291,6 +282,9 @@ public sealed class ViewModel(
         RequestedUrlSlug = UrlSlug;
         string LookupUrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
         UrlSlug = LookupUrlSlug;
+
+		if (ArticleRevisionService.IsUserPageSlug(UrlSlug) && !UrlSlug.Contains('/') && string.IsNullOrWhiteSpace(Revision))
+			return LocalRedirectPermanent($"/@{Uri.EscapeDataString(UrlSlug[1..])}");
 
         ArticleRevision? SpecificRevision = null;
 
@@ -328,63 +322,19 @@ public sealed class ViewModel(
             return RedirectPermanent(CanonicalPath);
         }
 
-        if (DisplayedRevision is null)
-        {
-            // A missing @page for a real user is auto-created on first view (best-effort, any visitor)
-            // and then rendered, so user pages exist as soon as anyone looks at them. A username with no
-            // account, or a non-@ slug, still 404s.
-            if (UrlSlug.StartsWith('@'))
-            {
-                string TargetUsername = UrlSlug[1..];
-                User? TargetUser = await UserManager.FindByNameAsync(TargetUsername);
+		if (DisplayedRevision is null)
+		{
+			// The old slug can be reused, so a rename redirect must remain temporary.
+			if (string.IsNullOrWhiteSpace(Revision) && await FindRenamedArticleAsync(UrlSlug, CancellationToken) is { } RenamedArticle)
+				return Redirect(ArticleUrlHelper.BuildArticlePath(RenamedArticle));
 
-                if (TargetUser is null)
-                {
-                    return NotFound();
-                }
+			if (!string.IsNullOrWhiteSpace(Revision) || await BuildAutomaticCategoryPageAsync(UrlSlug, CancellationToken) is not { } AutomaticPage)
+				return NotFound();
 
-                ArticleRevision? EnsuredArticle = await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, TargetUser, CancellationToken);
-
-                if (EnsuredArticle is not null)
-                {
-                    // Render the freshly created (or concurrently created) page; fall through to the pipeline below.
-                    CurrentRevision = EnsuredArticle;
-                    DisplayedRevision = EnsuredArticle;
-                    IsViewingCurrentRevision = true;
-                }
-                else
-                {
-                    // Creation failed (e.g. a transient error). Preserve prior behavior: send the owner to the
-                    // editor to create their home page; everyone else gets a 404.
-                    User? CurrentUser = await UserManager.GetUserAsync(User);
-                    if (CurrentUser is not null && CurrentUser.Id == TargetUser.Id)
-                    {
-                        return Redirect($"/Article/CreateEdit?urlslug={Uri.EscapeDataString(UrlSlug)}");
-                    }
-
-                    return NotFound();
-                }
-            }
-            else
-            {
-                // Temporary, not permanent: browsers cache a 301 indefinitely, and a later article may reuse the old slug.
-                if (string.IsNullOrWhiteSpace(Revision) && await FindRenamedArticleAsync(UrlSlug, CancellationToken) is { } RenamedArticle)
-                {
-                    return Redirect(ArticleUrlHelper.BuildArticlePath(RenamedArticle));
-                }
-
-                if (string.IsNullOrWhiteSpace(Revision) && await BuildAutomaticCategoryPageAsync(UrlSlug, CancellationToken) is { } AutomaticPage)
-                {
-                    DisplayedRevision = AutomaticPage;
-                    IsAutomaticCategoryPage = true;
-                    IsViewingCurrentRevision = true;
-                }
-                else
-                {
-                    return NotFound();
-                }
-            }
-        }
+			DisplayedRevision = AutomaticPage;
+			IsAutomaticCategoryPage = true;
+			IsViewingCurrentRevision = true;
+		}
 
         if (string.IsNullOrWhiteSpace(Revision)
             && DisplayedRevision.Type == ArticleType.Redirect
@@ -416,7 +366,7 @@ public sealed class ViewModel(
         }
 
         ConsumeRedirectNotice(DisplayedRevision);
-        ConsumeSaveWarnings(DisplayedRevision);
+		SaveWarnings = ArticleSaveWarnings.Consume(TempData, string.IsNullOrWhiteSpace(Revision) ? DisplayedRevision.UrlSlug : null);
 
         // Fetch recent authors (username and profile pic GUID) for this article.
         DateTimeOffset? MaxRevisionDate = IsViewingCurrentRevision ? null : DisplayedRevision.DateCreated;
@@ -858,29 +808,6 @@ public sealed class ViewModel(
         RedirectedFromTitle = FromTitle;
     }
 
-    /// <summary>
-    /// Reads and consumes the save warnings left by the editor's save, exposing them only when the displayed
-    /// revision is the current revision of the article that was saved.
-    /// </summary>
-    /// <param name="Displayed">The revision currently being rendered.</param>
-    private void ConsumeSaveWarnings(ArticleRevision Displayed)
-    {
-        if (TempData is null || !TempData.ContainsKey(SaveWarningsTempDataKey))
-        {
-            return;
-        }
-
-        string? SavedSlug = TempData[SaveWarningsSlugTempDataKey] as string;
-        if (TempData[SaveWarningsTempDataKey] is not string[] Warnings
-            || !string.IsNullOrWhiteSpace(Revision)
-            || string.IsNullOrWhiteSpace(SavedSlug)
-            || !SavedSlug.Equals(Displayed.UrlSlug, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        SaveWarnings = Warnings;
-    }
 }
 
 /// <summary>

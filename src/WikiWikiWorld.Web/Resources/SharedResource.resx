@@ -55,6 +55,7 @@
   <data name="Firehose.OnThisPage|other" xml:space="preserve"><value>{0} on this page</value></data>
   <data name="Firehose.RecentChanges" xml:space="preserve"><value>Recent changes</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>← Back to Article</value></data>
+  <data name="History.BackToProfile" xml:space="preserve"><value>← Back to profile</value></data>
   <data name="History.Revisions|one" xml:space="preserve"><value>{0} revision</value></data>
   <data name="History.Revisions|other" xml:space="preserve"><value>{0} revisions</value></data>
   <data name="Home.IssueCount|one" xml:space="preserve"><value>{0} issue</value></data>

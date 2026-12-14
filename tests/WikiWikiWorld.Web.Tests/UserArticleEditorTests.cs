@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -13,10 +14,12 @@ using System.Security.Claims;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Pages.Article;
 using WikiWikiWorld.Web.Services;
 using Xunit;
+using ProfilePage = WikiWikiWorld.Web.Pages.Profile.ViewModel;
 
 namespace WikiWikiWorld.Web.Tests;
 
@@ -102,7 +105,7 @@ public sealed class UserArticleEditorTests : IDisposable
 		Assert.Equal(ArticleType.User, Page.SelectedType);
 		Assert.Equal("My display title", Page.DisplayTitle);
 		Page.ArticleText = "My corrected draft";
-		Assert.IsType<RedirectResult>(await Page.OnPostAsync(default));
+		Assert.Equal("/@Owner", Assert.IsType<RedirectResult>(await Page.OnPostAsync(default)).Url);
 		ArticleRevision Created = await Context.ArticleRevisions.AsNoTracking().SingleAsync();
 		Assert.Equal(ArticleType.User, Created.Type);
 		Assert.Equal("@Owner", Created.UrlSlug);
@@ -170,7 +173,7 @@ public sealed class UserArticleEditorTests : IDisposable
 		Assert.True(Page.IsEditMode);
 		Assert.Equal("Edited draft", Page.ArticleText);
 		Page.Title = "Changed title";
-		Assert.IsType<RedirectResult>(await Page.OnPostAsync(default));
+		Assert.Equal($"/{Slug}", Assert.IsType<RedirectResult>(await Page.OnPostAsync(default)).Url);
 		Assert.Equal(2, await Context.ArticleRevisions.CountAsync());
 		Assert.Equal("Edited draft", (await Context.ArticleRevisions.SingleAsync(r => r.IsCurrent)).Text);
 	}
@@ -204,21 +207,90 @@ public sealed class UserArticleEditorTests : IDisposable
 		Assert.False(Directory.Exists(StorageRoot));
 	}
 
+	/// <summary>Only profile reads use the byline. The article editor, history, snapshots and bookmark posts keep their endpoints.</summary>
+	/// <param name="Method">Request verb sent to the article router.</param>
+	/// <param name="Slug">Path without the leading slash.</param>
+	/// <param name="Page">Expected Razor endpoint.</param>
+	/// <returns>Completion after checking the route and identity.</returns>
+	[Theory]
+	[InlineData("GET", "@Owner", "/Profile/View")]
+	[InlineData("HEAD", "@Owner/profile", "/Profile/View")]
+	[InlineData("GET", "@Owner/edit", "/Article/CreateEdit")]
+	[InlineData("GET", "@Owner/history", "/Article/History")]
+	[InlineData("GET", "@Owner/revision/20261213010203", "/Article/View")]
+	[InlineData("POST", "@Owner", "/Article/View")]
+	public async Task ProfileRoutesPreserveArticleActions(string Method, string Slug, string Page)
+	{
+		DefaultHttpContext Http = CreateHttpContext();
+		Http.Request.Method = Method;
+		RouteValueDictionary Values = await new ArticleRouteTransformer().TransformAsync(Http,
+			new RouteValueDictionary { [ArticleRouteTransformer.SlugRouteValueName] = Slug });
+		Assert.Equal(Page, Values["page"]);
+		if (Page == "/Profile/View")
+			Assert.Equal("Owner", Values["Username"]);
+		else
+			Assert.Equal("@Owner", Values["UrlSlug"]);
+	}
+
+	/// <summary>Old and differently cased addresses lead straight to the registered username without creating an article.</summary>
+	/// <param name="Path">The noncanonical address to resolve.</param>
+	/// <returns>Completion after checking the permanent redirect.</returns>
+	[Theory]
+	[InlineData("/@owner/profile")]
+	[InlineData("/@owner")]
+	public async Task ProfileRedirectUsesRegisteredSpelling(string Path)
+	{
+		ProfilePage Viewer = CreateProfile(Path);
+		Viewer.Username = "owner";
+		Viewer.Request.QueryString = new("?from=test");
+		LocalRedirectResult Result = Assert.IsType<LocalRedirectResult>(await Viewer.OnGetAsync(default));
+		Assert.True(Result.Permanent);
+		Assert.Equal("/@Owner?from=test", Result.Url);
+		Assert.Empty(Context.ArticleRevisions);
+	}
+
+	/// <summary>The first visit provisions a hidden placeholder. An edit returns to that same profile with the new text.</summary>
+	/// <returns>Completion after saving and rendering against SQLite.</returns>
+	[Fact]
+	public async Task EditedUserPageReturnsToProfile()
+	{
+		ProfilePage First = CreateProfile("/@Owner");
+		Assert.IsType<PageResult>(await First.OnGetAsync(default));
+		Assert.True(First.Header.HasProfileArticle);
+		Assert.Null(First.ProfileArticleHtml);
+		CreateEditModel Editor = CreateEditor("@Owner");
+		Assert.IsType<PageResult>(await Editor.OnGetAsync());
+		Editor.ArticleText = "A **new** profile.";
+		RedirectResult Saved = Assert.IsType<RedirectResult>(await Editor.OnPostAsync(default));
+		Assert.Equal("/@Owner", Saved.Url);
+		ProfilePage Updated = CreateProfile(Saved.Url);
+		Assert.IsType<PageResult>(await Updated.OnGetAsync(default));
+		Assert.Equal(Saved.Url, Updated.Header.ProfilePath);
+		Assert.Contains("<strong>new</strong>", Updated.ProfileArticleHtml);
+		Assert.Equal(2, await Context.ArticleRevisions.CountAsync());
+	}
+
+	/// <summary>Builds a profile request for the owner with real article rendering and provisioning.</summary>
+	/// <param name="Path">Address used for canonicalization.</param>
+	/// <returns>The initialized contributor page.</returns>
+	private ProfilePage CreateProfile(string Path)
+	{
+		DefaultHttpContext Http = CreateHttpContext();
+		Http.Request.Path = Path;
+		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
+		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
+		ProfilePage Viewer = new(new(Context, Users, Pipeline), Users, new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
+			new ArticleRenderer(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog), Resolver) { Username = "Owner" };
+		InitializePage(Viewer, Http);
+		return Viewer;
+	}
+
 	/// <summary>A failed best-effort viewer save redirects to an owner form that can actually create the page afterward.</summary>
 	/// <returns>A task that completes when the scenario's workflow assertions finish.</returns>
 	[Fact]
 	public async Task ViewerProvisioningFailureLeadsToUsableOwnerFallback()
 	{
-		DefaultHttpContext Http = CreateHttpContext();
-		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, new());
-		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
-		ViewModel Viewer = new(Context, Resolver, Users,
-			new ArticleRenderer(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog), Revisions, new(Context),
-			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context),
-				new(Options.Create(new FileStorageOptions { SiteFilesPath = StorageRoot }), NullLogger<PublicationShareImageCache>.Instance)), Pipeline)
-		{ UrlSlug = "@Owner" };
-		InitializePage(Viewer, Http);
+		ProfilePage Viewer = CreateProfile("/@Owner");
 		EventHandler<SavingChangesEventArgs> FailProvisioning = (_, _) => throw new InvalidOperationException("Simulated provisioning save failure.");
 		Context.SavingChanges += FailProvisioning;
 		RedirectResult Redirect;

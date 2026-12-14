@@ -426,7 +426,6 @@ Builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Wiki/Upload", "wiki:upload");
     options.Conventions.AddPageRoute("/Wiki/TrustedDomains", "wiki:trusted-domains");
     options.Conventions.AddPageRoute("/Wiki/PurgeRevision", "wiki:purge-revision");
-    options.Conventions.AddPageRoute("/Profile/View", "@{Username}/profile");
     options.Conventions.AddPageRoute("/Profile/Contributions", "@{Username}/contributions");
     options.Conventions.AddPageRoute("/Profile/Messages", "@{Username}/messages/{Tab?}");
     options.Conventions.AddPageRoute("/Profile/Notifications", "@{Username}/notifications");

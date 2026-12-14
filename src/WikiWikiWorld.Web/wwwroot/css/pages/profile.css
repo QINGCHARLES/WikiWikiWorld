@@ -87,7 +87,9 @@ body:has(main > .profile) { grid-template-rows: auto 1fr auto; }
 	}
 
 	& > div { flex: 1 1 auto; min-inline-size: 0; max-inline-size: calc(100% - var(--portrait-size) - var(--identity-gap)); }
-	& p { margin: .4rem 0 0; color: var(--profile-quiet); font-size: .9rem; }
+	& p { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin: .4rem 0 0; color: var(--profile-quiet); font-size: .9rem; }
+	& p a { color: inherit; text-underline-offset: .18em; }
+	& p a:hover { color: var(--profile-ink); }
 }
 
 .profile .profile-action-accent {

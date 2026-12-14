@@ -16,7 +16,7 @@
 <article>
 	<div class="history-container">
 		<div class="history-header">
-			<a href="@Model.CanonicalArticlePath" class="back-link">@L["History.BackToArticle"]</a>
+			<a href="@Model.CanonicalArticlePath" class="back-link">@(Model.ArticleRevisions.FirstOrDefault()?.Type == ArticleType.User ? L["History.BackToProfile"] : L["History.BackToArticle"])</a>
 			<h2 class="article-title">@Model.ArticleTitle</h2>
 			<p class="revision-count">@SharedResource.Plural("History.Revisions", Model.ArticleRevisions.Count)</p>
 		</div>
@@ -39,7 +39,7 @@
 					<li class="revision-item @(IsFirstRow ? "current" : "")">
 						@if (Username is not null)
 						{
-							<a class="avatar" href="/@@Username" title="@Username">
+							<a class="avatar" href="/@@@Username" title="@Username">
 								@if (ProfilePic is not null)
 								{
 									<img src="/sitefiles/@(Model.SiteId)/profilepics/@(ProfilePic).png" alt="@Username" />

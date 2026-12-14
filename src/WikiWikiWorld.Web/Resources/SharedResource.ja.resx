@@ -505,6 +505,7 @@
   <data name="Hide notification from {0}" xml:space="preserve"><value>{0} さんからの通知を非表示にする</value></data>
   <data name="History" xml:space="preserve"><value>歴史</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>← 記事に戻る</value></data>
+  <data name="History.BackToProfile" xml:space="preserve"><value>← プロフィールに戻る</value></data>
   <data name="History.Revisions|other" xml:space="preserve"><value>{0}件の版</value></data>
   <data name="Hobbies &amp; Crafts" xml:space="preserve"><value>趣味・クラフト</value></data>
   <data name="Home" xml:space="preserve"><value>ホーム</value></data>

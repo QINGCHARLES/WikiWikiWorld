@@ -93,7 +93,7 @@
 							<h2>
 								@if (Account.UserName is string UserName)
 								{
-									<a href="@($"/@{Uri.EscapeDataString(UserName)}/profile")"><bdi>@UserName</bdi></a>
+									<a href="@($"/@{Uri.EscapeDataString(UserName)}")"><bdi>@UserName</bdi></a>
 								}
 								else
 								{

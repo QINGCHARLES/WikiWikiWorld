@@ -344,8 +344,8 @@ public sealed class CreateEditModel(
         ];
         if (Problems.Count > 0)
         {
-            TempData[ViewModel.SaveWarningsTempDataKey] = Problems.ToArray();
-            TempData[ViewModel.SaveWarningsSlugTempDataKey] = UrlSlug;
+            TempData[ArticleSaveWarnings.SaveWarningsTempDataKey] = Problems.ToArray();
+            TempData[ArticleSaveWarnings.SaveWarningsSlugTempDataKey] = UrlSlug;
         }
         return Redirect(ArticleUrlHelper.BuildArticlePath(UrlSlug!, SelectedType));
     }

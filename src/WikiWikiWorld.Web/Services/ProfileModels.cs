@@ -61,14 +61,9 @@ public sealed record class ProfileHeader
 	public bool HasPublicBookmarkLists { get; init; }
 
 	/// <summary>
-	/// Gets the profile URL path for this user, <c>/@UserName/profile</c>.
+	/// Gets the canonical path shared by the profile and its underlying user article.
 	/// </summary>
-	public string ProfilePath => $"/@{UserName}/profile";
-
-	/// <summary>
-	/// Gets the URL path of the user's profile article, <c>/@UserName</c>.
-	/// </summary>
-	public string ArticlePath => $"/@{UserName}";
+	public string ProfilePath => $"/@{UserName}";
 }
 
 /// <summary>

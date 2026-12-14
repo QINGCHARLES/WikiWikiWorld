@@ -17,7 +17,7 @@
 	private static Microsoft.AspNetCore.Html.IHtmlContent Person(string? UserName) => UserName is null
 		? new Microsoft.AspNetCore.Html.HtmlString("—")
 		: new Microsoft.AspNetCore.Html.HtmlString(
-			$"<a href=\"/@{Uri.EscapeDataString(UserName)}/profile\">{System.Net.WebUtility.HtmlEncode(UserName)}</a>");
+			$"<a href=\"/@{Uri.EscapeDataString(UserName)}\">{System.Net.WebUtility.HtmlEncode(UserName)}</a>");
 }
 
 <header class="admin-heading">

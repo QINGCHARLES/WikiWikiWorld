@@ -6,8 +6,8 @@
 	ViewData["Title"] = L["{0} · Profile", Header.UserName];
 	string Icons = Url.Asset("icons.svg");
 	string EditUrl = Header.HasProfileArticle
-		? $"{Header.ArticlePath}/edit"
-		: $"/Article/CreateEdit?UrlSlug={Uri.EscapeDataString(Header.ArticlePath.TrimStart('/'))}";
+		? $"{Header.ProfilePath}/edit"
+		: $"/Article/CreateEdit?UrlSlug={Uri.EscapeDataString(Header.ProfilePath.TrimStart('/'))}";
 	DateTimeOffset Now = DateTimeOffset.UtcNow;
 }
 
@@ -29,9 +29,18 @@
 		</span>
 		<div>
 			<h1><bdi>@Header.UserName</bdi></h1>
-			@if (Header.DateJoined is { } Joined)
+			@if (Header.DateJoined is not null || Header.HasProfileArticle)
 			{
-				<p><time datetime="@Joined.ToUniversalTime().ToString("yyyy-MM", CultureInfo.InvariantCulture)">@L["Joined {0}", UiFormat.Format(Joined, "MMMM yyyy", CultureInfo.CurrentCulture, "Y")]</time></p>
+				<p>
+					@if (Header.DateJoined is { } Joined)
+					{
+						<time datetime="@Joined.ToUniversalTime().ToString("yyyy-MM", CultureInfo.InvariantCulture)">@L["Joined {0}", UiFormat.Format(Joined, "MMMM yyyy", CultureInfo.CurrentCulture, "Y")]</time>
+					}
+					@if (Header.HasProfileArticle)
+					{
+						<a href="@(Header.ProfilePath)/history" rel="nofollow">@L["History"]</a>
+					}
+				</p>
 			}
 		</div>
 		@if (Header.IsOwner)
@@ -50,6 +59,18 @@
 		}
 	</header>
 
+	@if (Model.SaveWarnings.Count > 0)
+	{
+		<div class="revision-notice save-warnings" role="status">
+			<strong>@L["Saved, but the article needs attention."]</strong> @L["Only you see this message."]
+			<ul>
+				@foreach (string Warning in Model.SaveWarnings)
+				{
+					<li>@Warning</li>
+				}
+			</ul>
+		</div>
+	}
 	@if (!Header.IsOwner && Header.HasPublicBookmarkLists)
 	{
 		<a class="profile-link" href="/@@@Header.UserName/bookmarks">@L["Public lists"] <svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg></a>

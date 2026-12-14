@@ -585,6 +585,7 @@
   <data name="Hide notification from {0}" xml:space="preserve"><value>إخفاء الإشعار من {0}</value></data>
   <data name="History" xml:space="preserve"><value>التاريخ</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
+  <data name="History.BackToProfile" xml:space="preserve"><value>→ العودة إلى الملف الشخصي</value></data>
   <data name="History.Revisions|few" xml:space="preserve"><value>{0} نسخ</value></data>
   <data name="History.Revisions|many" xml:space="preserve"><value>{0} نسخة</value></data>
   <data name="History.Revisions|one" xml:space="preserve"><value>نسخة واحدة</value></data>
