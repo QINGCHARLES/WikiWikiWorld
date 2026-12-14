@@ -100,6 +100,16 @@ function CreateHarness({
 		{
 			return Matches(Status, Selector) ? Status : null;
 		},
+		querySelectorAll(Selector)
+		{
+			const Match = this.querySelector(Selector);
+			return Match ? [Match] : [];
+		},
+		getElementById()
+		{
+			// This fixture has no file panel or other elements with IDs.
+			return null;
+		},
 		createElement(Tag)
 		{
 			return new DomElement(Tag);
@@ -125,15 +135,16 @@ function CreateHarness({
 		}
 		: {};
 
-	const Window = {
-		location: { href: PageUrl },
+	const Window = Object.assign(new EventTarget(), {
+		location: new URL(PageUrl),
 		history: {
 			replaceState(_State, _Title, Url)
 			{
+				Window.location.href = new URL(Url, Window.location.href).href;
 				ReplacedUrls.push(Url);
 			}
 		}
-	};
+	});
 
 	Vm.runInNewContext(Script, {
 		document: Document,
