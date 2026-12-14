@@ -49,14 +49,9 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 		IOrderedQueryable<User> Ordered = OldestFirst
 			? Query.OrderBy(Account => Account.DateCreated).ThenBy(Account => Account.Id)
 			: Query.OrderByDescending(Account => Account.DateCreated).ThenByDescending(Account => Account.Id);
-		List<RegisteredUser> Accounts = await Ordered
+		List<RegisteredUser> Accounts = await WithRoles(Ordered
 			.Skip((PageNumber - 1) * PageSize)
-			.Take(PageSize)
-			.Select(Account => new RegisteredUser(Account.Id, Account.UserName, Account.Email, Account.DateCreated,
-				Account.IsDisabled, Account.ProfilePicGuid,
-				Context.UserRoles.Where(Link => Link.UserId == Account.Id)
-					.Join(Context.Roles.Where(Role => Role.Name != null), Link => Link.RoleId, Role => Role.Id, (Link, Role) => Role.Name!)
-					.OrderBy(Name => Name).ToList()))
+			.Take(PageSize))
 			.ToListAsync(CancellationToken);
 
 		List<RegisteredUserRole> Roles = await Context.Roles.AsNoTracking().Where(Role => Role.Name != null)
@@ -66,6 +61,23 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 
 		return new(Accounts, Roles, TotalCount, PageNumber, PageCount);
 	}
+
+	/// <summary>Retrieves the current account details when an access change moves it outside the displayed page.</summary>
+	/// <param name="AccountId">The account selected in the directory.</param>
+	/// <param name="CancellationToken">Cancels the lookup if the administrator navigates away.</param>
+	/// <returns>The account, or null if it is no longer available.</returns>
+	public Task<RegisteredUser?> FindAccountAsync(Guid AccountId, CancellationToken CancellationToken) =>
+		WithRoles(Context.Users.Where(a => a.Id == AccountId)).SingleOrDefaultAsync(CancellationToken);
+
+	/// <summary>Projects only the directory fields and active role names for the requested accounts.</summary>
+	/// <param name="Accounts">The filtered account query, already paged for list results.</param>
+	/// <returns>A query that supplies the same fields for list entries and individual selections.</returns>
+	private IQueryable<RegisteredUser> WithRoles(IQueryable<User> Accounts) =>
+		Accounts.Select(Account => new RegisteredUser(Account.Id, Account.UserName, Account.Email, Account.DateCreated,
+			Account.IsDisabled, Account.ProfilePicGuid,
+			Context.UserRoles.Where(Link => Link.UserId == Account.Id)
+				.Join(Context.Roles.Where(Role => Role.Name != null), Link => Link.RoleId, Role => Role.Id, (Link, Role) => Role.Name!)
+				.OrderBy(Name => Name).ToList()));
 
 	/// <summary>Changes account access and rotates its security stamp as part of the same write.</summary>
 	/// <param name="AccountId">The registered account to update.</param>

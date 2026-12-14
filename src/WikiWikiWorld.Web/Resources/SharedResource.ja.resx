@@ -1393,4 +1393,6 @@
   <data name="There have been too many attempts from your network. Please wait a while and try again." xml:space="preserve"><value>お使いのネットワークからの試行が多すぎます。しばらく待ってからもう一度お試しください。</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>アカウントを作成できませんでした。もう一度お試しください。</value></data>
   <data name="Leave this field empty" xml:space="preserve"><value>この欄は空のままにしてください</value></data>
+  <data name="Could not update this view. Reload to check the result before trying again." xml:space="preserve"><value>表示を更新できませんでした。再試行する前にページを再読み込みし、結果を確認してください。</value></data>
+  <data name="This account is outside the current results." xml:space="preserve"><value>このアカウントは現在の検索結果に含まれていません。</value></data>
 </root>

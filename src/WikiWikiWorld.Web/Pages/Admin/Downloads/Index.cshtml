@@ -24,12 +24,13 @@
 	}
 
 	<form method="get" class="admin-panel admin-filters" role="search" aria-label="@L["Find downloads"]">
-		<div class="admin-search-field">
+		<div class="md3-field md3-filled md3-has-icon-start admin-search-field">
+			<svg class="md-icon-leading" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Search"></use></svg>
+			<input placeholder=" " id="download-search" type="search" name="q" value="@Model.Search" autocomplete="off" spellcheck="false" />
 			<label for="download-search">@L["Filename or hash"]</label>
-			<input id="download-search" type="search" name="q" value="@Model.Search" autocomplete="off" spellcheck="false" />
+			<span class="md-line"></span>
 		</div>
-		<div>
-			<label for="download-status">@L["Status"]</label>
+		<div class="md3-field md3-filled">
 			<select id="download-status" name="status">
 				<option value="">@L["Any status"]</option>
 				@foreach (DownloadLookup Status in Model.Statuses)
@@ -37,10 +38,13 @@
 					<option value="@Status.Id" selected="@(Model.StatusId == Status.Id)">@L[DownloadLabels.Status(Status.Code)!]</option>
 				}
 			</select>
+			<label for="download-status">@L["Status"]</label>
+			<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+			<span class="md-line"></span>
 		</div>
-		<label class="admin-checkbox"><input type="checkbox" name="deleted" value="true" checked="@Model.ShowDeleted" /> @L["Deleted downloads"]</label>
+		<label class="CheckboxOption"><input type="checkbox" name="deleted" value="true" checked="@Model.ShowDeleted" /> @L["Deleted downloads"]</label>
 		<div class="admin-actions">
-			<button type="submit" class="button">@L["Search"]</button>
+			<button type="submit" class="button" data-button-variant="ghost">@L["Search"]</button>
 			<a class="button" data-button-variant="primary" asp-page="/Admin/Downloads/Edit">@L["Add download"]</a>
 		</div>
 	</form>
@@ -133,13 +137,13 @@
 			<nav class="admin-pagination" aria-label="@L["Download pages"]">
 				@if (Model.PageNumber > 1)
 				{
-					<a class="button" asp-page="/Admin/Downloads/Index" asp-route-q="@Model.Search" asp-route-status="@Model.StatusId"
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/Downloads/Index" asp-route-q="@Model.Search" asp-route-status="@Model.StatusId"
 						asp-route-deleted="@(Model.ShowDeleted ? "true" : null)" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
 				}
 				<span>@L["Page {0} of {1}", Model.PageNumber, Model.PageCount]</span>
 				@if (Model.PageNumber < Model.PageCount)
 				{
-					<a class="button" asp-page="/Admin/Downloads/Index" asp-route-q="@Model.Search" asp-route-status="@Model.StatusId"
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/Downloads/Index" asp-route-q="@Model.Search" asp-route-status="@Model.StatusId"
 						asp-route-deleted="@(Model.ShowDeleted ? "true" : null)" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
 				}
 			</nav>

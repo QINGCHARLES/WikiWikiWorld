@@ -79,6 +79,13 @@ public sealed class DomainRedirectsModel(
 	[BindProperty]
 	public string? SelectedArticleTitle { get; set; }
 
+	/// <summary>Gets or sets the query for the server-rendered article picker.</summary>
+	[BindProperty]
+	public string? ArticleSearch { get; set; }
+
+	/// <summary>Gets the available targets for a search submitted without JavaScript.</summary>
+	public IReadOnlyList<ArticleLookupItemDto> ArticleChoices { get; private set; } = [];
+
 	/// <summary>
 	/// Loads the domain redirects list.
 	/// </summary>
@@ -100,6 +107,24 @@ public sealed class DomainRedirectsModel(
 		}
 
 		return Page();
+	}
+
+	/// <summary>Refreshes the target cultures and article choices without changing any redirects.</summary>
+	/// <param name="CancellationToken">The request cancellation token.</param>
+	/// <returns>The redirect form with matches for the chosen site and culture.</returns>
+	public async Task<IActionResult> OnPostFindArticleAsync(CancellationToken CancellationToken)
+	{
+		if (Sites.FirstOrDefault(s => s.SiteId == InputSiteId) is SiteInfo Site)
+		{
+			if (!GetCulturesForSite(Site).Contains(InputCulture, StringComparer.OrdinalIgnoreCase))
+			{
+				InputCulture = GetDefaultCultureForSite(Site);
+				ModelState.Remove(nameof(InputCulture));
+			}
+			ArticleChoices = await DomainRedirectService.SearchArticlesAsync(InputSiteId, InputCulture, ArticleSearch ?? "", CancellationToken);
+		}
+		if (ArticleChoices.Count == 0) ErrorMessage ??= SharedResource.Text("No matching articles found.");
+		return await OnGetAsync(CancellationToken);
 	}
 
 	/// <summary>
@@ -128,6 +153,9 @@ public sealed class DomainRedirectsModel(
 		if (!Success)
 		{
 			ErrorMessage = Error;
+			if (ArticleSearch is not null && SelectedArticleTitle is null)
+				return await OnPostFindArticleAsync(CancellationToken);
+
 			Redirects = await DomainRedirectService.GetActiveRedirectsAsync(CancellationToken);
 			return Page();
 		}

@@ -75,7 +75,7 @@
 					</div>
 				</details>
 			}
-			<details class="admin-record" open="@(Model.ErrorMessage is not null || Model.Redirects.Count == 0)">
+			<details class="admin-record" open="@(Model.ErrorMessage is not null || Model.ArticleChoices.Count > 0 || Model.Redirects.Count == 0)">
 				<summary>
 					<svg class="admin-icon" width="20" height="20" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Add"></use></svg>
 					<strong>@L["Add Domain Redirect"]</strong>
@@ -85,23 +85,27 @@
 					<form method="post" asp-page-handler="Create" id="create-redirect-form" class="admin-redirect-form" data-ui-text="@ScriptText">
 						<div class="admin-redirect-fields">
 							<div>
-								<label asp-for="InputDomain">@L["Incoming Domain (e.g. oldmag.com)"]</label>
-								<input asp-for="InputDomain" id="InputDomain" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="incoming-domain-help" />
+								<div class="md3-field md3-filled">
+									<input placeholder=" " asp-for="InputDomain" id="InputDomain" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="incoming-domain-help" />
+									<label asp-for="InputDomain">@L["Incoming Domain (e.g. oldmag.com)"]</label>
+									<span class="md-line"></span>
+								</div>
 								<small id="incoming-domain-help">@L["Enter bare domain or host without http://"]</small>
 							</div>
 
-							<div>
-								<label asp-for="InputSiteId">@L["Target Site"]</label>
+							<div class="md3-field md3-filled">
 								<select asp-for="InputSiteId" id="InputSiteId">
 									@foreach (SiteInfo Site in Model.Sites)
 									{
 										<option value="@Site.SiteId">@L["{0} (ID: {1})", Site.SiteName, Site.SiteId]</option>
 									}
 								</select>
+								<label asp-for="InputSiteId">@L["Target Site"]</label>
+								<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+								<span class="md-line"></span>
 							</div>
 
-							<div>
-								<label asp-for="InputCulture">@L["Target Culture"]</label>
+							<div class="md3-field md3-filled">
 								<select asp-for="InputCulture" id="InputCulture">
 									@if (Model.Sites.Count > 0)
 									{
@@ -117,27 +121,51 @@
 										<option value="en">en</option>
 									}
 								</select>
+								<label asp-for="InputCulture">@L["Target Culture"]</label>
+								<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+								<span class="md-line"></span>
 							</div>
 						</div>
 
 						<div>
 
-							<input type="hidden" asp-for="InputCanonicalArticleId" id="InputCanonicalArticleId" />
+							<input type="hidden" asp-for="InputCanonicalArticleId" id="InputCanonicalArticleId" disabled />
 							<input type="hidden" asp-for="SelectedArticleTitle" id="SelectedArticleTitle" />
 
-							<div id="selected-article-display" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "flex" : "none")">
+							<div id="selected-article-display" style="display: @(Model.SelectedArticleTitle is not null ? "flex" : "none")">
 								<div>
 									<strong>@L["Selected:"]</strong> <span id="selected-article-text">@Model.SelectedArticleTitle</span>
 									<br /><small><code id="selected-article-guid">@Model.InputCanonicalArticleId</code></small>
 								</div>
-								<button type="button" class="button" id="clear-article-btn" data-button-variant="quiet">@L["Change"]</button>
+								<button type="button" class="button" id="clear-article-btn" data-button-variant="naked">@L["Change"]</button>
 							</div>
 
-							<div id="article-search-container" style="display: @(Model.InputCanonicalArticleId != Guid.Empty ? "none" : "block");">
-								<label for="article-search-input">@L["Target Article"]</label>
-								<input type="search" id="article-search-input" placeholder="@L["Search for target article by title or slug..."]" autocomplete="off" />
+							<div id="article-search-container" style="display: @(Model.SelectedArticleTitle is not null ? "none" : "block");">
+								<div class="md3-field md3-filled md3-has-icon-start">
+									<svg class="md-icon-leading" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Search"></use></svg>
+									<input type="search" id="article-search-input" name="ArticleSearch" value="@Model.ArticleSearch" placeholder="@L["Search for target article by title or slug..."]" autocomplete="off" />
+									<label for="article-search-input">@L["Target Article"]</label>
+									<span class="md-line"></span>
+								</div>
+								<noscript>
+									<button type="submit" asp-page-handler="FindArticle" formnovalidate class="button" data-button-variant="ghost">@L["Search"]</button>
+									@if (Model.ArticleChoices.Count > 0)
+									{
+										<div class="md3-field md3-filled">
+											<select name="InputCanonicalArticleId" id="article-choice" required>
+												@foreach (ArticleLookupItemDto Article in Model.ArticleChoices)
+												{
+													<option value="@Article.CanonicalArticleId" selected="@(Article.CanonicalArticleId == Model.InputCanonicalArticleId)">@Article.Title (@Article.UrlSlug)</option>
+												}
+											</select>
+											<label for="article-choice">@L["Target Article"]</label>
+											<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+											<span class="md-line"></span>
+										</div>
+									}
+								</noscript>
 								<div id="article-picker-status" role="status"></div>
-								<button type="button" id="retry-cultures" class="button" style="display: none;">@L["Retry loading cultures"]</button>
+								<button type="button" id="retry-cultures" class="button" data-button-variant="ghost" style="display: none;">@L["Retry loading cultures"]</button>
 								<div id="search-spinner" style="display: none;">@L["Searching..."]</div>
 								<div id="article-results-list" style="display: none;"></div>
 							</div>
@@ -152,7 +180,7 @@
 </div>
 
 <script>
-	document.addEventListener("DOMContentLoaded", function ()
+	(function ()
 	{
 		const SiteSelect = document.getElementById("InputSiteId");
 		const CultureSelect = document.getElementById("InputCulture");
@@ -169,6 +197,7 @@
 		const Status = document.getElementById("article-picker-status");
 		const RetryCultures = document.getElementById("retry-cultures");
 		if (!SiteSelect || !CultureSelect || !SearchInput) return;
+		CanonicalIdInput.disabled = false;
 		const UiText = JSON.parse(document.getElementById("create-redirect-form")?.dataset.uiText || "{}");
 		let CultureRequest = null;
 		let SearchRequest = null;
@@ -319,5 +348,5 @@
 				}
 			}, 300);
 		});
-	});
+	})();
 </script>

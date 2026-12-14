@@ -121,22 +121,30 @@
 								</small>
 								<form method="post" aria-label="@Submission" asp-page-handler="Review" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber > 1 ? Model.PageNumber : null)">
 									<input type="hidden" name="Id" value="@Item.Id" />
-									<label for="@Prefix-status">@L["Status"]</label>
-									<select class="admin-review-status" id="@Prefix-status" name="NewStatusId">
-										@foreach (DownloadLookup Status in Model.Statuses)
-										{
-											<option data-rejected="@(Status.Code == "REJECTED" ? "true" : null)" value="@Status.Id" selected="@(Status.Id == Item.StatusId)">@L[DownloadLabels.QueueStatus(Status.Code)!]</option>
-										}
-									</select>
-									<label for="@Prefix-notes">@L["Reviewer notes (not shown to the member)"]</label>
-									<textarea id="@Prefix-notes" name="ReviewerNotes" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Item.ReviewerNotes</textarea>
-									<div>
+									<div class="md3-field md3-filled">
+										<select class="admin-review-status" id="@Prefix-status" name="NewStatusId">
+											@foreach (DownloadLookup Status in Model.Statuses)
+											{
+												<option data-rejected="@(Status.Code == "REJECTED" ? "true" : null)" value="@Status.Id" selected="@(Status.Id == Item.StatusId)">@L[DownloadLabels.QueueStatus(Status.Code)!]</option>
+											}
+										</select>
+										<label for="@Prefix-status">@L["Status"]</label>
+										<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+										<span class="md-line"></span>
+									</div>
+									<div class="md3-field md3-filled">
+										<textarea placeholder=" " id="@Prefix-notes" name="ReviewerNotes" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Item.ReviewerNotes</textarea>
+										<label for="@Prefix-notes">@L["Reviewer notes (not shown to the member)"]</label>
+										<span class="md-line"></span>
+									</div>
+									<div class="md3-field md3-filled">
+										<textarea placeholder=" " id="@Prefix-reason" name="RejectionReason" rows="2" maxlength="@DownloadAdminService.MaxNoteLength">@Item.RejectionReason</textarea>
 										<label for="@Prefix-reason">@L["Reason for rejecting (required to reject)"]</label>
-										<textarea id="@Prefix-reason" name="RejectionReason" rows="2" maxlength="@DownloadAdminService.MaxNoteLength">@Item.RejectionReason</textarea>
+										<span class="md-line"></span>
 									</div>
 									<div class="admin-actions">
 										<button type="submit" class="button" data-button-variant="primary">@L["Save review"]</button>
-										<a class="button" asp-page="/Admin/Downloads/Edit" asp-route-fromqueue="@Item.Id">@L["Add as download"]</a>
+										<a class="button" data-button-variant="ghost" asp-page="/Admin/Downloads/Edit" asp-route-fromqueue="@Item.Id">@L["Add as download"]</a>
 									</div>
 								</form>
 							</div>
@@ -151,12 +159,12 @@
 			<nav class="admin-pagination" aria-label="@L["Submission pages"]">
 				@if (Model.PageNumber > 1)
 				{
-					<a class="button" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
 				}
 				<span>@L["Page {0} of {1}", Model.PageNumber, Model.PageCount]</span>
 				@if (Model.PageNumber < Model.PageCount)
 				{
-					<a class="button" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/UploadQueue" asp-route-status="@Model.StatusId" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
 				}
 			</nav>
 		}

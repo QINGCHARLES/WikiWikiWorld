@@ -1,6 +1,16 @@
 @model BasePageModel
 @{
-	Layout = "~/Pages/Shared/_Layout.cshtml";
+	bool Fragment = Context.Request.Headers["Datastar-Request"] == "true";
+	Layout = Fragment ? null : "~/Pages/Shared/_Layout.cshtml";
+	Context.Response.Headers.Vary = "Datastar-Request";
+	Context.Response.Headers.CacheControl = "no-store";
+	if (Fragment)
+	{
+		// The enhanced inbox moves each form out of its disclosure. Rebuild that structure from fresh Razor markup.
+		Context.Response.Headers["Datastar-Mode"] = "replace";
+	}
+	string PageUrl = Context.Request.Path + QueryString.Create(Context.Request.Query.Where(q => q.Key is not ("datastar" or "handler")));
+	string PageTitle = $"{ViewData["Title"]} • {(string.IsNullOrWhiteSpace(Model.SiteName) ? "Magazedia" : Model.SiteName)}";
 	Model.AllowSearchEngineIndexingOfPage = false;
 	ViewData["WideContent"] = true;
 	ViewData["IsAdminWorkspace"] = true;
@@ -14,14 +24,19 @@
 }
 
 @section Scripts {
-	@if (!Overview)
-	{
-		<script defer src="~/js/admin.js"></script>
-	}
+	<script type="module" src="~/js/admin.js"></script>
 	@await RenderSectionAsync("Scripts", required: false)
 }
 
-<div class="admin-layout @(Overview ? "admin-overview" : null)">
+@if (Fragment)
+{
+	<partial name="_AccountMenu" model="Model" />
+}
+<div id="admin-workspace" class="admin-layout @(Overview ? "admin-overview" : null)"
+	data-url="@PageUrl" data-page-title="@PageTitle"
+	data-error-message="@L["Could not update this view. Reload to check the result before trying again."]"
+	data-on:admin-load="evt.preventDefault(); @@get(evt.detail.url, evt.detail.options).then(evt.detail.complete).catch(evt.detail.fail)"
+	data-on:admin-save="evt.preventDefault(); @@post(evt.detail.url, evt.detail.options).then(evt.detail.complete).catch(evt.detail.fail)">
 	@if (!Overview)
 	{
 		<a class="admin-skip" href="#admin-content">@L["Skip to content"]</a>
@@ -39,7 +54,7 @@
 			</div>
 		</nav>
 		<dialog class="admin-sheet" closedby="any" aria-label="@ViewData["Title"]">
-			<form method="dialog"><button type="submit" class="button" autofocus>@L["Close"]</button></form>
+			<form method="dialog"><button type="submit" class="button" data-button-variant="ghost" autofocus>@L["Close"]</button></form>
 		</dialog>
 	}
 	<div id="admin-content" tabindex="-1">

@@ -38,6 +38,13 @@ public sealed class UsersModel(UserAdministrationService UserAdministration, Sit
 	[BindProperty(SupportsGet = true)]
 	public int PageNumber { get; set; } = 1;
 
+	/// <summary>Gets or sets the account to reopen after an access change.</summary>
+	[BindProperty(SupportsGet = true, Name = "selected")]
+	public Guid? SelectedAccountId { get; set; }
+
+	/// <summary>Gets the selected account separately when it no longer matches the filter or current page.</summary>
+	public RegisteredUser? OutsideResults { get; private set; }
+
 	/// <summary>Gets the account results for the current request.</summary>
 	public RegisteredUsersPage Results { get; private set; } = new([], [], 0, 1, 1);
 
@@ -72,16 +79,20 @@ public sealed class UsersModel(UserAdministrationService UserAdministration, Sit
 	[TempData]
 	public string? ErrorMessage { get; set; }
 
-	/// <summary>Loads the current page of registered accounts.</summary>
+	/// <summary>Loads the filtered directory and retains the selection even if the status filter excludes it.</summary>
 	/// <param name="CancellationToken">The request cancellation token.</param>
 	/// <returns>A task that completes when the directory is ready to render.</returns>
 	public async Task OnGetAsync(CancellationToken CancellationToken)
 	{
 		AllowSearchEngineIndexingOfPage = false;
 		Results = await UserAdministration.FindUsersAsync(Search, Disabled, Role, Oldest, PageNumber, CancellationToken);
+		if (SelectedAccountId is Guid Selected && !Results.Accounts.Any(a => a.Id == Selected))
+		{
+			OutsideResults = await UserAdministration.FindAccountAsync(Selected, CancellationToken);
+		}
 	}
 
-	/// <summary>Applies an explicit enable or disable request and returns to the current filters.</summary>
+	/// <summary>Applies an explicit enable or disable request and returns to that account with the current filters.</summary>
 	/// <param name="AccountId">The account to change.</param>
 	/// <param name="SetDisabled">The desired access state.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
@@ -112,6 +123,7 @@ public sealed class UsersModel(UserAdministrationService UserAdministration, Sit
 
 		return RedirectToPage(new
 		{
+			selected = AccountId,
 			search = Search,
 			disabled = Disabled,
 			role = Role,

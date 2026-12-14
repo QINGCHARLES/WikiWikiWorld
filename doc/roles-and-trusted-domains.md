@@ -58,9 +58,12 @@ the same approval as any other production change.
 ## Account administration
 
 Administrators can open **Admin** in the account menu on any site and select **Users** from the overview
-or the **All tools** menu. The directory starts with the
-newest registrations and can filter by username fragment, access status, and role. Administrators can
-disable other accounts and enable them again. Disabling preserves the account, roles, and contributions.
+or the **All tools** menu. The directory lists the newest registrations first, labels each account
+**Enabled** or **Disabled**, and supports filtering by username fragment, access status, and role.
+Changing access keeps the account open. If the account leaves the filtered page, it appears above the
+results until the next search or page change. It does not count toward the filtered total.
+
+Disabling preserves the account, roles, and contributions.
 It blocks new sign-ins and invalidates existing browser sessions and API tokens on the next request.
 Re-enabled users sign in or request a new token. Temporary password lockouts retain their own schedule.
 

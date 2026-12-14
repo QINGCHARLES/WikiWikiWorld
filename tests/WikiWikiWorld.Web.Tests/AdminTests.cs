@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.Helpers;
+using WikiWikiWorld.Web.Pages.Admin;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -85,6 +90,47 @@ public sealed class AdminTests
 		RegisteredUser Account = Assert.Single(Results.Accounts);
 		Assert.Equal(UserId, Account.Id);
 		Assert.Equal(["Editor", "Reviewer"], Account.RoleNames);
+	}
+
+	/// <summary>Verifies an access change leaves the selected account available without altering filtered totals.</summary>
+	/// <returns>A task that completes after disabling and re-enabling the account in SQLite.</returns>
+	[Fact]
+	public async Task SelectedAccountRemainsAvailableOutsideStatusFilter()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
+		await Connection.OpenAsync();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		Guid Id = Guid.NewGuid();
+		Context.Users.Add(new User { Id = Id, UserName = "Editor", DateCreated = DateTimeOffset.UtcNow });
+		await Context.SaveChangesAsync();
+		UserAdministrationService Directory = new(Context, new UpperInvariantLookupNormalizer());
+
+		DefaultHttpContext Http = new();
+		IOptions<SiteConfiguration> Sites = Options.Create(new SiteConfiguration());
+		SiteResolverService Resolver = new(Sites, new HttpContextAccessor { HttpContext = Http });
+		UsersModel Page = new(Directory, Resolver, Options.Create(new FileStorageOptions()), Sites)
+		{
+			PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() },
+			Search = "Edit",
+			Oldest = true
+		};
+		foreach (bool Disabled in new[] { true, false })
+		{
+			Page.Disabled = !Disabled;
+			RedirectToPageResult Redirect = Assert.IsType<RedirectToPageResult>(await Page.OnPostAsync(Id, Disabled, CancellationToken.None));
+			Assert.NotNull(Redirect.RouteValues);
+			Assert.Equal(Page.Search, Redirect.RouteValues["search"]);
+			Assert.Equal(Page.Disabled, Redirect.RouteValues["disabled"]);
+			Assert.Equal(Page.Oldest, Redirect.RouteValues["oldest"]);
+			Page.SelectedAccountId = Assert.IsType<Guid>(Redirect.RouteValues["selected"]);
+			await Page.OnGetAsync(CancellationToken.None);
+			Assert.Empty(Page.Results.Accounts);
+			Assert.Equal(0, Page.Results.TotalCount);
+			Assert.NotNull(Page.OutsideResults);
+			Assert.Equal(Id, Page.OutsideResults.Id);
+			Assert.Equal(Disabled, Page.OutsideResults.IsDisabled);
+		}
 	}
 
 	/// <summary>Applies the same query filters as an English request on site one.</summary>

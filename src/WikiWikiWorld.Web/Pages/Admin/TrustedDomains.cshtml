@@ -68,7 +68,7 @@
 		{
 			<form id="confirm-selected-domains" class="admin-actions" aria-label="@L["Waiting for review ({0})", Model.PendingCount]"
 				method="post" asp-page-handler="ConfirmSelected" asp-route-pagenumber="@Model.PageNumber">
-				<button type="submit" class="button">@L["Confirm selected"]</button>
+				<button type="submit" class="button" data-button-variant="ghost">@L["Confirm selected"]</button>
 				<button type="submit" class="button" data-button-variant="negative-quiet" asp-page-handler="DenySelected"
 					asp-route-pagenumber="@Model.PageNumber">@L["Deny selected"]</button>
 			</form>
@@ -83,7 +83,7 @@
 					<div class="admin-choice">
 						@if (Pending)
 						{
-							<label>
+							<label class="CheckboxOption">
 								<input type="checkbox" name="selectedids" value="@Entry.Id" form="confirm-selected-domains" />
 								<span class="admin-visually-hidden">@L["Select {0}", Entry.Domain]</span>
 							</label>
@@ -121,8 +121,11 @@
 								{
 									<form method="post" asp-page-handler="Confirm" asp-route-pagenumber="@Model.PageNumber" aria-label="@Entry.Domain">
 										<input type="hidden" name="Id" value="@Entry.Id" />
-										<label for="@NoteId">@L["Note to the proposer (optional)"]</label>
-										<textarea id="@NoteId" name="Note" rows="3" maxlength="@TrustedLinkDomainService.MaxNoteLength"></textarea>
+										<div class="md3-field md3-filled">
+											<textarea placeholder=" " id="@NoteId" name="Note" rows="3" maxlength="@TrustedLinkDomainService.MaxNoteLength"></textarea>
+											<label for="@NoteId">@L["Note to the proposer (optional)"]</label>
+											<span class="md-line"></span>
+										</div>
 										<div class="admin-actions">
 											<button type="submit" class="button" data-button-variant="primary">@L["Confirm"]</button>
 											<button type="submit" class="button" data-button-variant="negative-quiet" asp-page-handler="Deny"
@@ -136,8 +139,11 @@
 										data-confirm="@L["Stop trusting {0}? Its links will be nofollow again on every page.", Entry.Domain]"
 										onsubmit="return confirm(this.dataset.confirm);">
 										<input type="hidden" name="Id" value="@Entry.Id" />
-										<label for="@NoteId">@L["Reason for withdrawing {0} (optional)", Entry.Domain]</label>
-										<input type="text" id="@NoteId" name="Note" maxlength="@TrustedLinkDomainService.MaxNoteLength" />
+										<div class="md3-field md3-filled">
+											<textarea placeholder=" " id="@NoteId" name="Note" rows="2" maxlength="@TrustedLinkDomainService.MaxNoteLength"></textarea>
+											<label for="@NoteId">@L["Reason for withdrawing {0} (optional)", Entry.Domain]</label>
+											<span class="md-line"></span>
+										</div>
 										<button type="submit" class="button" data-button-variant="negative-quiet">@L["Withdraw trust"]</button>
 									</form>
 								}
@@ -153,12 +159,12 @@
 		<nav class="admin-pagination" aria-label="@L["Pending proposal pages"]">
 			@if (Model.PageNumber > 1)
 			{
-				<a class="button" asp-page="/Admin/TrustedDomains" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
+				<a class="button" data-button-variant="ghost" asp-page="/Admin/TrustedDomains" asp-route-pagenumber="@(Model.PageNumber - 1)">@L["Previous"]</a>
 			}
 			<span>@L["Page {0} of {1}", Model.PageNumber, Model.PageCount]</span>
 			@if (Model.PageNumber < Model.PageCount)
 			{
-				<a class="button" asp-page="/Admin/TrustedDomains" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
+				<a class="button" data-button-variant="ghost" asp-page="/Admin/TrustedDomains" asp-route-pagenumber="@(Model.PageNumber + 1)">@L["Next"]</a>
 			}
 		</nav>
 	}

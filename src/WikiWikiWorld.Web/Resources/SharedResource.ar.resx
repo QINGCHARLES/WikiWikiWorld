@@ -1593,4 +1593,6 @@
   <data name="There have been too many attempts from your network. Please wait a while and try again." xml:space="preserve"><value>جرت محاولات كثيرة جدًا من شبكتك. يُرجى الانتظار قليلًا ثم المحاولة مرة أخرى.</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>تعذّر إنشاء حسابك. يُرجى المحاولة مرة أخرى.</value></data>
   <data name="Leave this field empty" xml:space="preserve"><value>اترك هذا الحقل فارغًا</value></data>
+  <data name="Could not update this view. Reload to check the result before trying again." xml:space="preserve"><value>تعذّر تحديث العرض. أعد تحميل الصفحة للتحقق من النتيجة قبل المحاولة مجددًا.</value></data>
+  <data name="This account is outside the current results." xml:space="preserve"><value>هذا الحساب خارج النتائج الحالية.</value></data>
 </root>

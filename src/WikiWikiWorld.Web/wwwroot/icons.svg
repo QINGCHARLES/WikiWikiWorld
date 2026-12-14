@@ -20,6 +20,9 @@
 	<symbol id="Check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M20 6 9 17l-5-5"></path>
 	</symbol>
+	<symbol id="Search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+		<circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" />
+	</symbol>
 	<symbol id="ChevronDown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 		<path d="m6 9 6 6 6-6"></path>
 	</symbol>

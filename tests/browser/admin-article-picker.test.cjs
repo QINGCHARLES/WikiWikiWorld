@@ -45,7 +45,6 @@ function CreateHarness() {
 	let TimerId = 0;
 	const Document = {
 		getElementById: Id => Elements[Id], createElement: Tag => new Element(Tag), createTextNode: Text => ({ textContent: Text }),
-		addEventListener: (Name, Handler) => { if (Name === 'DOMContentLoaded') Handler(); }
 	};
 	Vm.runInNewContext(Script, {
 		document: Document, AbortController, URLSearchParams,

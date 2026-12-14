@@ -13,6 +13,7 @@
     & > .md-line { z-index: 1; pointer-events: none; }
     
     & > input,
+    & > textarea,
     & > select {
         position: relative;
         z-index: 1;
@@ -31,12 +32,13 @@
         transition: padding-top var(--dur) var(--ease), padding-bottom var(--dur) var(--ease);
     }
 
-    & > input::placeholder { font-size: var(--step-0); opacity: 0; }
+    & > :is(input, textarea)::placeholder { font-size: var(--step-0); opacity: 0; }
+    & > input[type="search"]:focus::placeholder { opacity: 1; }
     & > select { appearance: none; cursor: pointer; padding-inline-end: 3rem; }
 
     & > .md-icon {
         position: absolute;
-        right: var(--gap);
+        inset-inline-end: var(--gap);
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
@@ -50,10 +52,11 @@
     
     & > label {
         position: absolute;
-        left: var(--gap);
+        inset-inline-start: var(--gap);
         top: 50%;
         transform: translateY(-50%);
-        transform-origin: left center;
+        inset-inline-end: var(--gap);
+        text-wrap: pretty;
         color: var(--md-on-surface-variant);
         line-height: 1;
         cursor: text;
@@ -63,11 +66,29 @@
         transition: color var(--dur) var(--ease), top var(--dur) var(--ease), font-size var(--dur) var(--ease), transform var(--dur) var(--ease), left var(--dur) var(--ease);
     }
     
-    &:is(:focus-within, :has(input:not(:placeholder-shown)), :has(select:valid)) {
+    &:has(> select) > label { inset-inline-end: 3rem; }
+
+    &:is(:focus-within, :has(input:not(:placeholder-shown)), :has(textarea:not(:placeholder-shown)), :has(select:valid)) {
         & > input, & > select { padding-top: var(--label-space); padding-bottom: .5rem; }
         & > label { font-size: var(--step--2); top: .5rem; transform: none; color: var(--md-on-surface-variant); }
     }
     
+    /* Reserve the label above the scrolling text, including wrapped translations. */
+    &:has(> textarea) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        & > textarea { grid-row: 2; padding-block: 0 .5rem; resize: vertical; }
+        & > label {
+            grid-row: 1;
+            position: static;
+            padding: .5rem var(--gap) .25rem;
+            min-block-size: var(--label-space);
+            line-height: 1.2;
+        }
+        &:not(:focus-within):has(textarea:placeholder-shown) > label { transform: translateY(.45rem); }
+    }
+
     &:focus-within > label { color: var(--md-primary); }
     &:focus-within > .md-icon { transform: translateY(-50%) rotate(180deg); color: var(--md-primary); }
     &:focus-within { z-index: 1; }
@@ -83,7 +104,7 @@
 
 .md-icon-leading {
     position: absolute;
-    left: var(--gap);
+    inset-inline-start: var(--gap);
     top: 50%;
     transform: translateY(-50%);
     z-index: 2;
@@ -96,12 +117,12 @@
     padding-inline-start: calc(var(--gap) * 1.5 + 24px);
 }
 .md3-field.md3-has-icon-start label {
-    left: calc(var(--gap) * 1.5 + 24px);
+    inset-inline-start: calc(var(--gap) * 1.5 + 24px);
 }
 
 .md-clear-btn {
     position: absolute;
-    right: .5rem;
+    inset-inline-end: .5rem;
     top: 50%;
     transform: translateY(-50%);
     background: transparent;
@@ -154,6 +175,45 @@
     &:hover .md-line { background: var(--md-on-surface-variant); }
     &:focus-within .md-line { block-size: var(--indicator-active); background: var(--md-primary); }
     &:has(:focus-visible)::after { border-end-start-radius: 0; border-end-end-radius: 0; }
+}
+
+/* Borderless checkbox option. Keep the native input as the focus and click target. */
+.CheckboxOption {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    color: var(--md-on-surface);
+    cursor: pointer;
+    & input {
+        margin: 0;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        flex: none;
+        cursor: inherit;
+    }
+    & input:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 3px; }
+    @media (forced-colors: none) {
+        & input {
+            appearance: none;
+            border: 2px solid var(--md-on-surface-variant);
+            border-radius: var(--shape-xs);
+            display: grid;
+            place-items: center;
+        }
+        &:hover input, & input:checked { border-color: var(--md-primary); }
+        & input:checked { background: var(--md-primary); }
+        & input:checked::after {
+            content: "";
+            width: .42rem;
+            height: .8rem;
+            border: solid var(--md-surface);
+            border-width: 0 .17rem .17rem 0;
+            transform: translateY(-.08rem) rotate(45deg);
+        }
+    }
 }
 
 fieldset.RadioGroup { 

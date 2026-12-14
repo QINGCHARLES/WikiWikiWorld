@@ -58,55 +58,74 @@
 		<h2 id="details-title">@L["Details"]</h2>
 		<form method="post" asp-page-handler="Save" asp-route-id="@Model.Id" asp-route-fromqueue="@Model.FromQueueId" class="admin-download-form">
 			<div class="admin-field-wide">
-				<label for="HashSha256">@L["SHA-256 hash"]</label>
 				@if (Model.IsNew)
 				{
-					<input id="HashSha256" name="HashSha256" value="@Model.HashSha256" required minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}"
-						autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="hash-help" />
+					<div class="md3-field md3-filled">
+						<input placeholder=" " id="HashSha256" name="HashSha256" value="@Model.HashSha256" required minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}"
+							autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="hash-help" />
+						<label for="HashSha256">@L["SHA-256 hash"]</label>
+						<span class="md-line"></span>
+					</div>
 					<small id="hash-help">@L["64 hexadecimal digits. Articles cite the download as {{DownloadsBox <hash>}}, so it cannot be changed later."]</small>
 				}
 				else
 				{
-					<input id="HashSha256" value="@Model.HashSha256" readonly dir="ltr" aria-describedby="hash-fixed-help" />
+					<div class="md3-field md3-filled">
+						<input placeholder=" " id="HashSha256" value="@Model.HashSha256" readonly dir="ltr" aria-describedby="hash-fixed-help" />
+						<label for="HashSha256">@L["SHA-256 hash"]</label>
+						<span class="md-line"></span>
+					</div>
 					<small id="hash-fixed-help">@L["Articles cite this hash, so it cannot be changed. Add a new download for a different file."]</small>
 					<p><code dir="ltr">{{DownloadsBox @Model.HashSha256}}</code></p>
 				}
 			</div>
 			<div>
-				<label for="Filename">@L["Filename"]</label>
-				<input id="Filename" name="Filename" value="@Model.Filename" required maxlength="@DownloadAdminService.MaxFieldLength" aria-describedby="filename-help" />
+				<div class="md3-field md3-filled">
+					<input placeholder=" " id="Filename" name="Filename" value="@Model.Filename" required maxlength="@DownloadAdminService.MaxFieldLength" aria-describedby="filename-help" />
+					<label for="Filename">@L["Filename"]</label>
+					<span class="md-line"></span>
+				</div>
 				<small id="filename-help">@L["Shown in the box, such as GQ Style (USA) - Summer 2017.pdf."]</small>
 			</div>
-			<div>
+			<div class="md3-field md3-filled">
+				<input placeholder=" " id="OriginalFilename" name="OriginalFilename" value="@Model.OriginalFilename" maxlength="@DownloadAdminService.MaxFieldLength" />
 				<label for="OriginalFilename">@L["Original filename (optional)"]</label>
-				<input id="OriginalFilename" name="OriginalFilename" value="@Model.OriginalFilename" maxlength="@DownloadAdminService.MaxFieldLength" />
+				<span class="md-line"></span>
 			</div>
-			<div>
+			<div class="md3-field md3-filled">
+				<input placeholder=" " id="MimeType" name="MimeType" value="@Model.MimeType" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" />
 				<label for="MimeType">@L["MIME type"]</label>
-				<input id="MimeType" name="MimeType" value="@Model.MimeType" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" />
+				<span class="md-line"></span>
 			</div>
-			<div>
+			<div class="md3-field md3-filled">
+				<input placeholder=" " id="FileSizeBytes" name="FileSizeBytes" type="number" min="1" step="1" value="@Model.FileSizeBytes" required inputmode="numeric" />
 				<label for="FileSizeBytes">@L["Size in bytes"]</label>
-				<input id="FileSizeBytes" name="FileSizeBytes" type="number" min="1" step="1" value="@Model.FileSizeBytes" required inputmode="numeric" />
+				<span class="md-line"></span>
 			</div>
 			<div class="admin-field-wide">
-				<label for="DownloadUrl">@L["Download address"]</label>
-				<input id="DownloadUrl" name="DownloadUrl" type="url" value="@Model.DownloadUrl" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" aria-describedby="address-help" />
+				<div class="md3-field md3-filled">
+					<input placeholder=" " id="DownloadUrl" name="DownloadUrl" type="url" value="@Model.DownloadUrl" required maxlength="@DownloadAdminService.MaxFieldLength" dir="ltr" spellcheck="false" aria-describedby="address-help" />
+					<label for="DownloadUrl">@L["Download address"]</label>
+					<span class="md-line"></span>
+				</div>
 				<small id="address-help">@L["The http or https address the Download button opens."]</small>
 			</div>
 			<div>
-				<label for="DownloadUrlStatusId">@L["Status"]</label>
-				<select id="DownloadUrlStatusId" name="DownloadUrlStatusId" aria-describedby="status-help">
-					<option value="">@L["Not set"]</option>
-					@foreach (DownloadLookup Status in Model.Lookups.Statuses)
-					{
-						<option value="@Status.Id" selected="@(Model.DownloadUrlStatusId == Status.Id)">@L[DownloadLabels.Status(Status.Code)!]</option>
-					}
-				</select>
+				<div class="md3-field md3-filled">
+					<select id="DownloadUrlStatusId" name="DownloadUrlStatusId" aria-describedby="status-help">
+						<option value="">@L["Not set"]</option>
+						@foreach (DownloadLookup Status in Model.Lookups.Statuses)
+						{
+							<option value="@Status.Id" selected="@(Model.DownloadUrlStatusId == Status.Id)">@L[DownloadLabels.Status(Status.Code)!]</option>
+						}
+					</select>
+					<label for="DownloadUrlStatusId">@L["Status"]</label>
+					<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+					<span class="md-line"></span>
+				</div>
 				<small id="status-help">@L["A Rejected download is not offered in articles."]</small>
 			</div>
-			<div>
-				<label for="CopyrightStatusId">@L["Copyright"]</label>
+			<div class="md3-field md3-filled">
 				<select id="CopyrightStatusId" name="CopyrightStatusId">
 					<option value="">@L["Not set"]</option>
 					@foreach (DownloadLookup Copyright in Model.Lookups.Copyrights)
@@ -114,9 +133,11 @@
 						<option value="@Copyright.Id" selected="@(Model.CopyrightStatusId == Copyright.Id)">@L[DownloadLabels.Copyright(Copyright.Code)!]</option>
 					}
 				</select>
+				<label for="CopyrightStatusId">@L["Copyright"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="Quality">@L["Quality"]</label>
+			<div class="md3-field md3-filled">
 				<select id="Quality" name="Quality">
 					<option value="">@L["Not assessed"]</option>
 					@for (int Level = 1; Level <= 5; Level++)
@@ -124,26 +145,34 @@
 						<option value="@Level" selected="@(Model.Quality == Level)">@L["{0} of 5", Level]</option>
 					}
 				</select>
+				<label for="Quality">@L["Quality"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="IsComplete">@L["Complete issue"]</label>
+			<div class="md3-field md3-filled">
 				<select id="IsComplete" name="IsComplete">
 					<option value="">@L["Not known"]</option>
 					<option value="true" selected="@(Model.IsComplete == "true")">@L["Yes"]</option>
 					<option value="false" selected="@(Model.IsComplete == "false")">@L["No"]</option>
 				</select>
+				<label for="IsComplete">@L["Complete issue"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="NeedsOcr">@L["Needs OCR"]</label>
+			<div class="md3-field md3-filled">
 				<select id="NeedsOcr" name="NeedsOcr">
 					<option value="">@L["Not known"]</option>
 					<option value="true" selected="@(Model.NeedsOcr == "true")">@L["Yes"]</option>
 					<option value="false" selected="@(Model.NeedsOcr == "false")">@L["No"]</option>
 				</select>
+				<label for="NeedsOcr">@L["Needs OCR"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div class="admin-field-wide">
+			<div class="md3-field md3-filled admin-field-wide">
+				<textarea placeholder=" " id="Description" name="Description" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Model.Description</textarea>
 				<label for="Description">@L["Description for administrators (optional)"]</label>
-				<textarea id="Description" name="Description" rows="3" maxlength="@DownloadAdminService.MaxNoteLength">@Model.Description</textarea>
+				<span class="md-line"></span>
 			</div>
 			<div class="admin-actions admin-field-wide">
 				<button type="submit" class="button" data-button-variant="primary">@(Model.IsNew ? L["Add download"] : L["Save Changes"])</button>
@@ -173,9 +202,12 @@
 			<section class="admin-panel admin-panel-padded" aria-labelledby="notes-title">
 				<h2 id="notes-title">@L["Notes ({0})", Model.Detail!.Notes.Count]</h2>
 				<form method="post" asp-page-handler="Note" asp-route-id="@Model.Id" class="admin-note-form">
-					<label for="NoteText">@L["Add a note"]</label>
-					<textarea id="NoteText" name="NoteText" rows="3" required maxlength="@DownloadAdminService.MaxNoteLength">@Model.NoteText</textarea>
-					<div class="admin-actions"><button type="submit" class="button">@L["Add note"]</button></div>
+					<div class="md3-field md3-filled">
+						<textarea placeholder=" " id="NoteText" name="NoteText" rows="3" required maxlength="@DownloadAdminService.MaxNoteLength">@Model.NoteText</textarea>
+						<label for="NoteText">@L["Add a note"]</label>
+						<span class="md-line"></span>
+					</div>
+					<div class="admin-actions"><button type="submit" class="button" data-button-variant="ghost">@L["Add note"]</button></div>
 				</form>
 				@if (Model.Detail.Notes.Count > 0)
 				{
@@ -197,12 +229,12 @@
 					@if (IsDeleted)
 					{
 						<p>@L["Restoring makes the download available in articles again."]</p>
-						<button type="submit" class="button">@L["Restore download"]</button>
+						<button type="submit" class="button" data-button-variant="ghost">@L["Restore download"]</button>
 					}
 					else
 					{
 						<details class="admin-confirm">
-							<summary>@L["Delete download"]</summary>
+							<summary class="button" data-button-variant="negative-quiet">@L["Delete download"]</summary>
 							<p>@L["Articles citing it will say the file is not available. You can restore it later."]</p>
 							<button type="submit" class="button" data-button-variant="negative-quiet">@L["Confirm delete"]</button>
 						</details>

@@ -4,6 +4,9 @@
 	ViewData["Title"] = L["Users"];
 	RegisteredUsersPage Results = Model.Results;
 	Guid? CurrentAccountId = Model.CurrentAccountId;
+	IEnumerable<RegisteredUser> Accounts = Model.OutsideResults is RegisteredUser Selected
+		? Results.Accounts.Prepend(Selected) : Results.Accounts;
+	bool HasSelection = Accounts.Any(a => a.Id == Model.SelectedAccountId);
 }
 <header class="admin-heading">
 	<h1>@L["Users"]</h1>
@@ -11,30 +14,29 @@
 </header>
 
 <section class="admin-panel admin-users" aria-label="@L["Registered users"]">
-	@if (Model.StatusMessage is string StatusMessage)
+	@if (!HasSelection && Model.ErrorMessage is string Error)
 	{
-		<p class="admin-notice" role="status">@StatusMessage</p>
-	}
-	@if (Model.ErrorMessage is string ErrorMessage)
-	{
-		<p class="admin-notice" role="alert">@ErrorMessage</p>
+		<p class="admin-notice" role="alert">@Error</p>
 	}
 	<search aria-label="@L["Find registered users"]">
 		<form method="get" asp-page="/Admin/Users" class="admin-filters">
-			<div class="admin-search-field">
+			<div class="md3-field md3-filled md3-has-icon-start admin-search-field">
+				<svg class="md-icon-leading" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#Search"></use></svg>
+				<input placeholder=" " type="search" id="search" name="search" value="@Model.Search" autocomplete="off" autocapitalize="none" spellcheck="false" />
 				<label for="search">@L["Search by username"]</label>
-				<input type="search" id="search" name="search" value="@Model.Search" autocomplete="off" autocapitalize="none" spellcheck="false" />
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="disabled">@L["Account status"]</label>
+			<div class="md3-field md3-filled">
 				<select id="disabled" name="disabled">
 					<option value="">@L["All statuses"]</option>
 					<option value="false" selected="@(Model.Disabled is false)">@L["Enabled"]</option>
 					<option value="true" selected="@(Model.Disabled is true)">@L["Disabled"]</option>
 				</select>
+				<label for="disabled">@L["Account status"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="role">@L["Role"]</label>
+			<div class="md3-field md3-filled">
 				<select id="role" name="role">
 					<option value="">@L["All roles"]</option>
 					@foreach (RegisteredUserRole Role in Results.Roles)
@@ -42,17 +44,22 @@
 						<option value="@Role.Id" selected="@(Role.Id == Model.Role)">@Role.Name</option>
 					}
 				</select>
+				<label for="role">@L["Role"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
-			<div>
-				<label for="oldest">@L["Sort by"]</label>
+			<div class="md3-field md3-filled">
 				<select id="oldest" name="oldest">
 					<option value="false" selected="@(!Model.Oldest)">@L["Newest registrations"]</option>
 					<option value="true" selected="@Model.Oldest">@L["Oldest registrations"]</option>
 				</select>
+				<label for="oldest">@L["Sort by"]</label>
+				<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+				<span class="md-line"></span>
 			</div>
 			<div class="admin-actions">
 				<button type="submit" class="button" data-button-variant="primary">@L["Search"]</button>
-				<a asp-page="/Admin/Users" class="button" data-button-variant="quiet">@L["Clear filters"]</a>
+				<a asp-page="/Admin/Users" class="button" data-button-variant="naked">@L["Clear filters"]</a>
 			</div>
 		</form>
 	</search>
@@ -65,17 +72,21 @@
 	{
 		<p class="admin-result-count" id="user-results">@L["Showing {0}–{1} of {2}", (Results.PageNumber - 1) * UserAdministrationService.PageSize + 1,
 			(Results.PageNumber - 1) * UserAdministrationService.PageSize + Results.Accounts.Count, Results.TotalCount]</p>
+	}
+	@if (Results.Accounts.Count > 0 || Model.OutsideResults is not null)
+	{
 		<div class="admin-inbox">
 			<div class="admin-list">
-				@foreach (RegisteredUser Account in Results.Accounts)
+				@foreach (RegisteredUser Account in Accounts)
 				{
 					string AccountName = Account.UserName ?? Account.Id.ToString();
 					string? AvatarUrl = Model.GetAvatarUrl(Account.ProfilePicGuid);
 					DateTime RegisteredUtc = Account.DateCreated.UtcDateTime;
 					string Roles = Account.RoleNames.Count == 0 ? L["Member"].Value : string.Join(", ", Account.RoleNames);
 					string Access = Account.IsDisabled ? L["Disabled"] : L["Enabled"];
-					<details class="admin-record">
-						<summary>
+					bool IsSelected = Account.Id == Model.SelectedAccountId;
+					<details class="admin-record" open="@IsSelected">
+						<summary autofocus="@IsSelected">
 							<span class="admin-avatar" aria-hidden="true">
 								@if (AvatarUrl is not null)
 								{
@@ -86,9 +97,22 @@
 									@(string.IsNullOrWhiteSpace(Account.UserName) ? "?" : StringInfo.GetNextTextElement(Account.UserName).ToUpperInvariant())
 								}
 							</span>
-							<span><strong><bdi>@AccountName</bdi></strong><small>@Roles · @Access</small></span>
+							<span><strong><bdi>@AccountName</bdi></strong><small>@Roles</small></span>
+							<span class="admin-access" data-disabled="@(Account.IsDisabled ? "true" : "false")">@Access</span>
 						</summary>
 						<div class="admin-detail">
+							@if (IsSelected && Model.StatusMessage is string Status)
+							{
+								<p class="admin-notice" role="status">@Status</p>
+							}
+							@if (IsSelected && Model.ErrorMessage is string Failure)
+							{
+								<p class="admin-notice" role="alert">@Failure</p>
+							}
+							@if (Account == Model.OutsideResults)
+							{
+								<p class="admin-muted">@L["This account is outside the current results."]</p>
+							}
 							<p class="admin-label">@L["Account details"]</p>
 							<h2>
 								@if (Account.UserName is string UserName)
@@ -116,17 +140,18 @@
 									asp-route-disabled="@Model.Disabled" asp-route-role="@Model.Role" asp-route-oldest="@Model.Oldest"
 									asp-route-pagenumber="@Results.PageNumber">
 									<input type="hidden" name="accountid" value="@Account.Id" />
+									<input type="hidden" name="setdisabled" value="@(Account.IsDisabled ? "false" : "true")" />
 									@if (Account.IsDisabled)
 									{
-										<button type="submit" class="button" name="setdisabled" value="false"
+										<button type="submit" class="button" data-button-variant="ghost"
 											aria-label="@L["Enable {0}", AccountName]">@L["Enable"]</button>
 									}
 									else
 									{
 										<details class="admin-confirm">
-											<summary aria-label="@L["Disable {0}", AccountName]">@L["Disable"]</summary>
+											<summary class="button" data-button-variant="negative-quiet" aria-label="@L["Disable {0}", AccountName]">@L["Disable"]</summary>
 											<p>@L["This signs the user out and revokes their API tokens."]</p>
-											<button type="submit" class="button" data-button-variant="negative-quiet" name="setdisabled" value="true"
+											<button type="submit" class="button" data-button-variant="negative-quiet"
 												aria-label="@L["Confirm disabling {0}", AccountName]">@L["Confirm disable"]</button>
 										</details>
 									}
@@ -143,13 +168,13 @@
 			<nav class="admin-pagination" aria-label="@L["User directory pages"]">
 				@if (Results.PageNumber > 1)
 				{
-					<a class="button" asp-page="/Admin/Users" asp-route-search="@Model.Search" asp-route-disabled="@Model.Disabled"
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/Users" asp-route-search="@Model.Search" asp-route-disabled="@Model.Disabled"
 						asp-route-role="@Model.Role" asp-route-oldest="@Model.Oldest" asp-route-pagenumber="@(Results.PageNumber - 1)">@L["Previous"]</a>
 				}
 				<span>@L["Page {0} of {1}", Results.PageNumber, Results.PageCount]</span>
 				@if (Results.PageNumber < Results.PageCount)
 				{
-					<a class="button" asp-page="/Admin/Users" asp-route-search="@Model.Search" asp-route-disabled="@Model.Disabled"
+					<a class="button" data-button-variant="ghost" asp-page="/Admin/Users" asp-route-search="@Model.Search" asp-route-disabled="@Model.Disabled"
 						asp-route-role="@Model.Role" asp-route-oldest="@Model.Oldest" asp-route-pagenumber="@(Results.PageNumber + 1)">@L["Next"]</a>
 				}
 			</nav>
