@@ -16,6 +16,14 @@ Production started commit `06daedb33acb14b22879e949c035894111300cf1` at 18:39:18
 | Release | `release-20261214T183536Z-06daedb33acb` and `latest` | `sha256:81483e4d5d2f5dcdc18916b6037fbb8487a54ffdd0fb9f9f648d2ea6f6d6fc84` |
 | Previous release | `rollback-before-release-20261214T183536Z-06daedb33acb` | `sha256:6c9e8f080cc34f26972a3c460fdc189017865fc58d0f0d151da413167666c01c` |
 
+## Download uploader
+
+This release also included commit `aa336f1acc0066e90f6210dad9795893cb113526`. The Downloads detail pane shows **Provided by** above the file size and links the credited username to its profile. An unavailable account appears as a dash. The API list response and database schema are unchanged.
+
+The uploader commit passed 631 .NET tests in a clean Release build, 32 browser script tests and 14 deployment tests. Local browser checks covered active and deleted downloads, unavailable accounts, Datastar updates and the mobile sheet. An authenticated production check confirmed the uploader and profile link in the detail pane. No production records were edited.
+
+The running Talk release contained all five uploader files unchanged, so the separate image `release-20261214T182740Z-aa336f1acc00` required no additional rollout. The rollback below reverts both changes.
+
 ## Rollback
 
 ```sh
