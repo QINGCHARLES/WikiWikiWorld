@@ -439,7 +439,7 @@ public sealed class ViewModel(
         }
         else
         {
-            AllowSearchEngineIndexingOfPage = DisplayedRevision?.Type != ArticleType.Redirect
+            AllowSearchEngineIndexingOfPage = DisplayedRevision?.Type is not (ArticleType.Redirect or ArticleType.File)
 				&& string.IsNullOrWhiteSpace(Revision);
         }
 

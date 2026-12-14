@@ -140,7 +140,8 @@ public sealed class SitemapTests
 		SitemapService Service = CreateService(Context, Cache, "https", "en.magazedia.com");
 
 		HtmlSitemapHub Hub = await Service.GetHtmlHubAsync(1, "en", "https", "en.magazedia.com", null);
-		Assert.Equal(212, Hub.TotalContentCount); // 208 articles + 1 category + 1 file + 1 info + 1 redirect
+		Assert.Equal(211, Hub.TotalContentCount); // 208 articles + 1 category + 1 info + 1 redirect (file and user excluded)
+		Assert.DoesNotContain(Hub.Sections, S => S.Section.Slug == "files");
 		Assert.Contains(Hub.CultureLinks, C => C.CultureCode == "ja" && C.Url == "https://ja.magazedia.com/info:sitemap");
 
 		SitemapHubSection RedirectsHub = Assert.Single(Hub.Sections, S => S.Section.Slug == "redirects");
@@ -179,12 +180,8 @@ public sealed class SitemapTests
 		Assert.NotNull(OtherBucket);
 		Assert.Equal(2, OtherBucket.TotalItems);
 
-		// File entry lists the canonical title, not its display title, and the /file: canonical path
-		HtmlSitemapSectionPage? FilesPage = await Service.GetHtmlSectionPageAsync(1, "en", "files", null, 1);
-		Assert.NotNull(FilesPage);
-		HtmlSitemapEntry FileEntry = Assert.Single(FilesPage.Entries);
-		Assert.Equal("Cover Scan", FileEntry.Title);
-		Assert.Equal("/file:cover-scan", FileEntry.Path);
+		// File pages are excluded from the HTML sitemap
+		Assert.Null(await Service.GetHtmlSectionPageAsync(1, "en", "files", null, 1));
 
 		// Redirects section appears in HTML sitemap
 		HtmlSitemapSectionPage? RedirectsPage = await Service.GetHtmlSectionPageAsync(1, "en", "redirects", null, 1);
@@ -220,6 +217,7 @@ public sealed class SitemapTests
 		}
 
 		Context.ArticleRevisions.Add(MakeRevision(AuthorId, "Cat 1", "cat-1", ArticleType.Category));
+		Context.ArticleRevisions.Add(MakeRevision(AuthorId, "Cover 1", "cover-1", ArticleType.File));
 		Context.ArticleRevisions.Add(MakeRevision(AuthorId, "Redirect 1", "redirect-1", ArticleType.Redirect));
 		Context.ArticleRevisions.Add(MakeRevision(AuthorId, "@User", "@user", ArticleType.User));
 		await Context.SaveChangesAsync();
@@ -232,6 +230,7 @@ public sealed class SitemapTests
 		List<string> SingleLocs = [.. SingleDoc.Descendants(SitemapNs + "loc").Select(E => E.Value)];
 		Assert.Contains("https://en.magazedia.com/info:sitemap", SingleLocs);
 		Assert.Contains("https://en.magazedia.com/title-7", SingleLocs);
+		Assert.DoesNotContain("https://en.magazedia.com/file:cover-1", SingleLocs);
 		Assert.DoesNotContain("https://en.magazedia.com/redirect-1", SingleLocs);
 		Assert.DoesNotContain("https://en.magazedia.com/@user", SingleLocs);
 
@@ -265,6 +264,7 @@ public sealed class SitemapTests
 
 		Assert.Equal(7, CollectedArticleLocs.Distinct().Count());
 		Assert.Null(await ChunkService.GenerateSectionSitemapAsync("articles", 4));
+		Assert.Null(await ChunkService.GenerateSectionSitemapAsync("files", 1));
 		Assert.Null(await ChunkService.GenerateSectionSitemapAsync("redirects", 1));
 		Assert.Null(await ChunkService.GenerateSectionSitemapAsync("unknown", 1));
 		Assert.NotNull(await ChunkService.GenerateStaticSitemapAsync());

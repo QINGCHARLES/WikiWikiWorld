@@ -177,13 +177,12 @@ public sealed class SitemapService : ISitemapService
 	private static readonly TimeSpan HtmlCacheDuration = TimeSpan.FromHours(1);
 
 	// Section titles, descriptions and link labels are English translation keys; pages show them through L[...].
-	// l10n: "Articles", "Encyclopedia articles and publication entries", "Categories", "Topic and index category pages", "Files", "Uploaded images, covers, and media pages", "Info Pages", "Reference, guide, and policy pages", "Redirects", "Redirect pages pointing to canonical articles"
+	// l10n: "Articles", "Encyclopedia articles and publication entries", "Categories", "Topic and index category pages", "Info Pages", "Reference, guide, and policy pages", "Redirects", "Redirect pages pointing to canonical articles"
 	// l10n: "Home", "HTML Sitemap", "Search", "Recent Changes", "Copyright & DMCA", "Terms of Use", "Privacy Policy", "Other"
 	private static readonly IReadOnlyList<SitemapSectionInfo> OrderedSections =
 	[
 		new("articles", "Articles", "Encyclopedia articles and publication entries", ArticleType.Article),
 		new("categories", "Categories", "Topic and index category pages", ArticleType.Category),
-		new("files", "Files", "Uploaded images, covers, and media pages", ArticleType.File),
 		new("info", "Info Pages", "Reference, guide, and policy pages", ArticleType.Info),
 		new("redirects", "Redirects", "Redirect pages pointing to canonical articles", ArticleType.Redirect, IncludeInXml: false)
 	];
@@ -590,7 +589,7 @@ public sealed class SitemapService : ISitemapService
 	{
 		IQueryable<ArticleRevision> Query = Context.ArticleRevisions
 			.AsNoTracking()
-			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type != ArticleType.User);
+			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type != ArticleType.User && r.Type != ArticleType.File);
 
 		if (!IncludeNonXmlSections)
 		{
@@ -679,7 +678,7 @@ public sealed class SitemapService : ISitemapService
 	}
 
 	/// <summary>
-	/// Builds a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current non-user articles.
+	/// Builds a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current indexable articles (excluding user, file, and redirect pages).
 	/// </summary>
 	/// <param name="SiteId">The site ID.</param>
 	/// <param name="Culture">The culture code.</param>
@@ -694,6 +693,7 @@ public sealed class SitemapService : ISitemapService
 				&& r.Culture == Culture
 				&& r.IsCurrent
 				&& r.Type != ArticleType.User
+				&& r.Type != ArticleType.File
 				&& r.Type != ArticleType.Redirect)
 			.OrderBy(r => r.Id)
 			.Select(r => new XmlArticleProjection(r.UrlSlug, r.Type, r.DateCreated))

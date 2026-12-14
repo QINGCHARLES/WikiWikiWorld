@@ -266,6 +266,27 @@ public sealed class RedirectTests : IDisposable
 	}
 
 	/// <summary>
+	/// Verifies file articles emit noindex while ordinary articles remain indexable.
+	/// </summary>
+	/// <returns>A task that completes when indexing assertions finish.</returns>
+	[Fact]
+	public async Task FileArticleDisablesSearchEngineIndexing()
+	{
+		await SeedArticleAsync("sample-article", "Sample Article", ArticleType.Article, "Article body.");
+		await SeedArticleAsync("sample-cover", "Sample Cover", ArticleType.File, "{{Source Example|https://example.test}}");
+
+		StubTempDataProvider TempDataStore = new();
+
+		ViewModel ArticleViewer = CreateViewer("sample-article", TempDataStore);
+		Assert.IsType<PageResult>(await ArticleViewer.OnGetAsync(default));
+		Assert.True(ArticleViewer.AllowSearchEngineIndexingOfPage);
+
+		ViewModel FileViewer = CreateViewer("file:sample-cover", TempDataStore);
+		Assert.IsType<PageResult>(await FileViewer.OnGetAsync(default));
+		Assert.False(FileViewer.AllowSearchEngineIndexingOfPage);
+	}
+
+	/// <summary>
 	/// Verifies create/edit workflow validation rejects missing directives, self-redirects, chains, and file uploads.
 	/// </summary>
 	/// <returns>A task that completes when validation assertions finish.</returns>

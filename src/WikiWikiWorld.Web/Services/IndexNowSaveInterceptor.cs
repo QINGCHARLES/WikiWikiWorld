@@ -18,7 +18,7 @@ namespace WikiWikiWorld.Web.Services;
 /// <para>
 /// A URL counts as changed when a current revision is added (a new page, an edit or a new slug), or when a saved
 /// revision stops or starts being current or is deleted or restored. A rename therefore sends both its old and its
-/// new address. User pages are left out, as they are of the XML sitemap.
+/// new address. User and file pages are left out, as they are of the XML sitemap.
 /// </para>
 /// <para>
 /// Article saves run inside explicit transactions, and <see cref="SavedChanges"/> fires before those commit. URLs
@@ -124,7 +124,7 @@ public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOption
 		List<Uri> Urls = [];
 		foreach (EntityEntry<ArticleRevision> Entry in Context.ChangeTracker.Entries<ArticleRevision>())
 		{
-			if (Entry.Entity.Type != ArticleType.User && ChangesPublicPage(Entry) && BuildUrl(Entry.Entity) is { } Url)
+			if (Entry.Entity.Type is not (ArticleType.User or ArticleType.File) && ChangesPublicPage(Entry) && BuildUrl(Entry.Entity) is { } Url)
 				Urls.Add(Url);
 		}
 
