@@ -1,6 +1,6 @@
 # Sign-up abuse, email verification and password reset: plan
 
-Drafted 2026-12-13. **Phase 1 built 2026-12-13 (not deployed)**; see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–6 are not started.
+Drafted 2026-12-13. **Phase 1 deployed 2026-12-13** ([release note](release-auth-rate-limits-2026-12-13.md)); see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–6 are not started.
 
 ## Goal
 
