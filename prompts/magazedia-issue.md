@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 31, 12 December 2026 (the front cover is PDF page 1; never choose a cover page from its text; section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 32, 14 December 2026 (a copy that is plainly a fragment of the issue is used for its covers only; section 1, Fragmentary copies). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -38,6 +38,20 @@ In this mode:
 - End the article with `{{Stub}}`, as the last line after the Citations marker, unless the user asks otherwise. Here the label marks an article that a later full-scan pass should expand.
 - In the Notes for the editor, say that the article was written in this mode and what material would allow a full article.
 
+### Fragmentary copies
+
+Many scans in circulation are not the issue but a fragment of it: the cover and the one article, or the two or three features, that the person scanning it cared about. When the supplied copy is clearly and obviously such a fragment, use only its covers and write the article in cover-and-listing mode, as if the interior pages had not been supplied. Do not summarize, quote, cite or transcribe anything from the surviving interior pages, including a surviving contents page, and do not ask the user first.
+
+Judge this from the page map, after viewing every page. A copy is a fragment when most of the issue is plainly missing, for example:
+
+- the printed page numbers jump over long runs, such as the cover, pages 23 to 30 and the back cover;
+- the copy holds well under half of the pages that the issue's own numbering, contents page or stated page count shows it had, such as 30 pages of an 80-page issue;
+- only the covers and one to three features survive, and most features the cover lines or contents page promise are absent.
+
+A copy is not a fragment because a few pages, an advertisement section, an insert or a damaged page are missing, or because the issue itself is short. A 16-page fanzine with continuous numbering is complete. Those copies follow the critical input exception below. When it is a close call, the copy is not a fragment.
+
+In the Notes for the editor, say that the copy was a fragment, giving the page count of the copy and the evidence of the issue's real size in one line, so that it is not offered as the issue's download.
+
 ### Single uploads and batches
 
 If the user provides the issue in one submission and does not say more pages are coming, begin examining the available files. Do not ask for an upload-completion message unnecessarily.
@@ -46,7 +60,7 @@ If the user says the images are arriving in batches, wait until they say **ALL P
 
 ### Critical input exception
 
-When a rare or damaged copy has missing, cropped or illegible pages, continue with the identifiable issue and the evidence available. A contents listing can establish a feature’s title and byline even if its ending is missing. Narrow the account to those supported facts or omit the feature. Report a limitation privately in Notes for the editor only when it affects a specific editorial decision or follow-up.
+When a rare or damaged copy has some missing, cropped or illegible pages, but is not a fragment (Fragmentary copies, above), continue with the identifiable issue and the evidence available. A contents listing can establish a feature’s title and byline even if its ending is missing. Narrow the account to those supported facts or omit the feature. Report a limitation privately in Notes for the editor only when it affects a specific editorial decision or follow-up.
 
 Ask for help when the issue cannot be identified, mixed issues cannot be separated, a technical failure prevents inspection of substantial supplied material, or missing evidence prevents an explicitly requested deliverable. For an ordinary issue article, if a contents listing cannot be transcribed reliably in full (required titles, group names, boundaries, order or representable text), omit the whole IssueContents block and continue. Unreadable optional credits, descriptions or page labels may be omitted individually. If the user expressly requested a complete transcription, identify the precise item or page needed outside the article.
 
@@ -712,7 +726,7 @@ Apply this step only when publishing or finishing an interrupted publish. Draft-
 Use these items, together with the common items (section 12):
 
 - **Title and slug:** the article title and URL slug you chose under section 2. If they differ from the user's request or the issue's special title, say why in one sentence.
-- **Mode:** whether the article was written from full page images or in cover-and-listing mode, and, for the latter, what material would allow a full article.
+- **Mode:** whether the article was written from full page images or in cover-and-listing mode, and, for the latter, what material would allow a full article. If the supplied copy was a fragment, say so with its page count and the evidence of the issue's real size (section 1, Fragmentary copies).
 - **Files:** the cover File articles you uploaded or reused, by slug; any slug that already held a different image; and proposed titles and slugs, under section 2's patterns, for covers you could not extract.
 - **Issue navigation:** say which directions were linked and flag any plausible neighbors you left out because their sequence or article could not be confirmed.
 - **Publication grid:** link to the publication and say whether the issue tile was added, replaced a placeholder, or was already present. If the update is pending, give the reason.

@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 8, 11 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 9, 14 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -32,7 +32,7 @@ Before reading the issue, open the front cover and one interior page with photog
 ## 4. Identify the issue and check the articles it touches
 
 1. View the front and back covers, any spine or gatefold, every contents page, the masthead, colophon or imprint, and any editor's letter. Cross-check the user's metadata against them (issue prompt, section 2, "Establish identity").
-2. Stop and ask before drafting when the critical input exception applies (issue prompt, section 1). Keep `.local/issue-work/<run-id>/` so you need not render again after the user replies. Do not stop for optional details that are merely absent (same section).
+2. If the copy is plainly a fragment of the issue, such as the cover and one or two articles from an 80-page magazine, use only its covers and write the article in cover-and-listing mode, without stopping to ask (issue prompt, section 1, Fragmentary copies). Otherwise, stop and ask before drafting when the critical input exception applies (issue prompt, section 1). Keep `.local/issue-work/<run-id>/` so you need not render again after the user replies. Do not stop for optional details that are merely absent (same section).
 3. `GET` the publication's article: `python scripts/wiki_api.py request <prod|dev> GET api/article/<publication-slug>`. If the result is a redirect, follow it to the current publication article. Record its slug for the grid update in step 8.9, then take these five things from it:
    - its exact `Title`, which begins the issue title (issue prompt, section 2);
    - its `DisplayTitle`, which supplies the publication name, edition lines, and any candidate logo (issue prompt, section 2, "Logo");
