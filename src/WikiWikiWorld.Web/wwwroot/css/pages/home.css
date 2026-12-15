@@ -529,15 +529,27 @@
     }
 }
 
-/* Home - results while a category pill's grid loads (home-grid.js). */
-#home-results[aria-busy="true"] {
-    opacity: 0.5;
-    transition: opacity 0.2s ease 0.15s;
-}
+/* Only the covers crossfade. Keep the browser's paired plus-lighter fades and avoid
+   stretching the snapshots when the two categories have different numbers of rows. */
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        view-transition-name: none;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-    #home-results[aria-busy="true"] {
-        transition: none;
+    .home-cover-grid {
+        view-transition-name: covers;
+    }
+
+    ::view-transition-group(covers) {
+        animation-name: none;
+        animation-duration: 150ms;
+    }
+
+    ::view-transition-old(covers),
+    ::view-transition-new(covers) {
+        animation-duration: inherit;
+        animation-timing-function: ease-in-out;
+        height: auto;
     }
 }
 

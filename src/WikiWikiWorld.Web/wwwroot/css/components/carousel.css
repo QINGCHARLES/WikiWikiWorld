@@ -57,38 +57,39 @@
     align-items: center;
     justify-content: center;
     color: var(--color-white);
-    background: transparent;
-    border: none;
+    background: rgb(0 0 0 / 32%);
+    backdrop-filter: blur(6px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
     padding: 0;
     cursor: pointer;
-    opacity: 0.7;
     transition: opacity 0.3s;
     z-index: 10;
 }
 
-.carousel .slide .nav:hover {
-    opacity: 1;
+.carousel .slide .nav:is(:hover, :focus-visible) {
+    background: rgb(0 0 0 / 60%);
 }
 
 /* Mouse and trackpad devices: keep the arrows out of the way until the carousel is hovered or a
    keyboard user tabs into it. Touch-first devices report hover: none / pointer: coarse and keep
    the arrows visible; they can also swipe. Opacity (not display) keeps the buttons focusable. */
 @media (hover: hover) and (pointer: fine) {
-    .carousel .slide .nav {
+    .carousel:not(:hover, :has(:focus-visible)) .slide .nav {
         opacity: 0;
     }
+}
 
-    .carousel:is(:hover, :has(:focus-visible)) .slide .nav {
-        opacity: 0.7;
-    }
-
-    .carousel .slide .nav:is(:hover, :focus-visible) {
-        opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+    .carousel .slide .nav {
+        transition: none;
     }
 }
 
 .carousel .slide .nav svg {
-    stroke: currentColor;
+    mix-blend-mode: plus-lighter;
+    scale: 1.45;
 }
 
 .carousel .slide .nav.prev {

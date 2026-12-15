@@ -116,6 +116,28 @@ function RevealCurrentPill() {
 
 let Loading = null;
 
+/** Decode the incoming covers in view before the fade, without waiting indefinitely for a slow image. */
+async function PrepareVisibleCovers(Grid, Incoming) {
+	const Layout = getComputedStyle(Grid);
+	const Columns = Layout.gridTemplateColumns.split(" ").length;
+	const RowHeightPx = Grid.querySelector(".cover-item").offsetHeight + parseFloat(Layout.rowGap);
+	const TopPx = Grid.getBoundingClientRect().top;
+	const FirstRow = Math.max(0, Math.floor(-TopPx / RowHeightPx));
+	const EndRow = Math.ceil((innerHeight - TopPx) / RowHeightPx);
+	if (EndRow <= FirstRow) return;
+
+	// The parsed response is detached. Let the live document choose the same responsive source as the grid.
+	const Covers = [...Incoming.querySelectorAll(".cover-item img")].slice(FirstRow * Columns, EndRow * Columns);
+	const Ready = Covers.map(Cover => {
+		const Picture = new Image();
+		Picture.sizes = Cover.sizes;
+		Picture.srcset = Cover.srcset;
+		Picture.src = Cover.src;
+		return Picture.decode();
+	});
+	await Promise.race([Promise.allSettled(Ready), new Promise(Resolve => setTimeout(Resolve, 1200))]);
+}
+
 /**
  * Loads the home page at an address and swaps in its results. A failed request falls back to loading the page
  * normally, so the reader always gets there.
@@ -131,9 +153,21 @@ async function ShowResults(Url) {
 		const Page = new DOMParser().parseFromString(await Response.text(), "text/html");
 		const NewResults = Page.getElementById("home-results");
 		if (!NewResults) throw new Error("No #home-results in the response");
-		Results.replaceChildren(...NewResults.childNodes);
-		SyncFilterControls(Url);
-		WatchResults();
+		function SwapResults() {
+			if (Controller.signal.aborted) return;
+			Results.replaceChildren(...NewResults.childNodes);
+			SyncFilterControls(Url);
+			WatchResults();
+		}
+		const Grid = Results.querySelector(".home-cover-grid");
+		if (document.startViewTransition && Grid?.querySelector(".cover-item") && NewResults.querySelector(".home-cover-grid")
+			&& matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+			await PrepareVisibleCovers(Grid, NewResults);
+			if (Controller.signal.aborted) return;
+			await document.startViewTransition(SwapResults).updateCallbackDone;
+		} else {
+			SwapResults();
+		}
 	} catch (Error) {
 		if (Error.name === "AbortError") return;
 		console.warn("Home filter: loading the page instead", { Url: Url.href, Error });
