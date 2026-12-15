@@ -88,9 +88,16 @@ tar -czf "$SNAPSHOT/letsencrypt.tar.gz" -C /etc letsencrypt
 cp "$DEPLOY/update.sh" "$DEPLOY/backup_wiki.sh" "$RCLONE_CONFIG" "$SNAPSHOT/"
 crontab -l > "$SNAPSHOT/crontab.txt"
 
-# Freeze the list after SQLite backup so new uploads cannot extend a long tar traversal.
-# A removed or modified input still fails tar and prevents publication.
-(cd "$DATA" && find sitefiles -print0) > "$WORK/files"
+# List only durable inputs before tar starts. Match cache names under revision directories,
+# never whole extensions: .avif can be an original and _staging/*.tmp can be a committed upload.
+# Video posters are generated at upload time and must survive a restore.
+(
+	cd "$DATA"
+	ImageDir='sitefiles/[0-9]+/images/[[:xdigit:]-]{36}'
+	CacheTemp='\.(display|share)-[[:xdigit:]]{32}\.tmp'
+	CacheCopy='[0-9]+\.[^./]+\.(w[0-9]+\.avif|(cover|header(-(top|center|bottom))?)-social-v[0-9]+\.jpg)'
+	find sitefiles -regextype posix-extended ! -regex "$ImageDir/($CacheTemp|$CacheCopy)" -print0
+) > "$WORK/files"
 STAGE=streaming
 PENDING="$NAME.$(uuidgen).partial"
 # FD 3 feeds rclone. The synchronous checksum pipeline makes pipefail cover every writer.

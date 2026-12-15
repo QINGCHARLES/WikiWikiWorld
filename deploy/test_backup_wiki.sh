@@ -75,14 +75,42 @@ Fault=corrupt ExpectFailure verification
 Fault=rename ExpectFailure publication
 rm bin/rclone
 grep -q '^X-Api-Key: test' headers
+
+# Simulate cache writers finishing after enumeration. A disappearing original must
+# still abort the stream, while cache churn must not affect the restored tree.
+export Images=data/sitefiles/2/images/eeb49a7f-cb50-4064-ad96-bd3a39073455
+mkdir -p "$Images" data/sitefiles/2/images/_staging/v2
+echo staged > data/sitefiles/2/images/_staging/v2/inflight.jpg.tmp
+echo avif > "$Images/12.avif"
+echo video > "$Images/13.mp4"
+echo poster > "$Images/13.mp4.poster.jpg"
+echo original > "$Images/14.jpg"
+echo unrelated > data/sitefiles/2/14.jpg.w640.avif
+cat > bin/tar <<'EOF'
+#!/bin/bash
+if [[ $2 == - ]]; then
+	rm -- "$Images/$Vanish"
+fi
+exec /usr/bin/tar "$@"
+EOF
+chmod +x bin/tar
+Vanish=14.jpg ExpectFailure streaming
+echo original > "$Images/14.jpg"
+cp -a data/sitefiles expected
+Temp=.display-2b84d636b2eb434194e4d1750bb43512.tmp
+touch "$Images/$Temp" "$Images/.share-0123456789abcdef0123456789abcdef.tmp" \
+	"$Images/12.avif.w640.avif" "$Images/14.jpg.cover-social-v3.jpg" \
+	"$Images/14.jpg.header-center-social-v3.jpg" "$Images/14.jpg.header-social-v1.jpg"
+export Vanish=$Temp
 bash backup_wiki.sh
+rm bin/tar
 test ! -e "backups/$New"
 test ! -e "drive/$Old"
 test -s drive/unrelated
 test -s "backups/$Old"
 mkdir restore
 tar -xzf "drive/$New" -C restore
-diff -r --no-dereference data/sitefiles "restore/$Prefix/data/sitefiles"
+diff -r --no-dereference expected "restore/$Prefix/data/sitefiles"
 test "$(sqlite3 "restore/$Prefix/data/app.db" 'select Id from Items')" = 42
 for File in certs/key.pem letsencrypt.tar.gz crontab.txt backup_wiki.sh rclone.conf; do
 	test -f "restore/$Prefix/$File"

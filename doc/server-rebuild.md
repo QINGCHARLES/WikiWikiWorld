@@ -395,8 +395,12 @@ Verified run on 2026-08-29 produced a 64 MB archive containing `data/app.db`,
 Previously the file copy was a whitelist of `sitefiles/1/profilepics` and
 `sitefiles/1/images`. That lost nothing at the time — only site 1 existed — but
 `SiteConfiguration` already defines **SiteId 2 (Fanfare)** and **SiteId 3 (CRTR)**, whose
-first upload would have landed outside the backup silently. The script now copies the
-whole `sitefiles` tree.
+first upload would have landed outside the backup silently. The script includes every
+site and skips generated display sizes, social cards and their transient work files in
+image revision directories. A cache write finished during the December 15 UTC backup
+and its vanished temporary path caused tar to reject that run. Originals (including AVIF),
+upload staging files and video posters remain covered. Display sizes and social cards
+regenerate on demand after restore. Expect extra CPU use until those caches warm up.
 
 ### Retention and upload failures
 
