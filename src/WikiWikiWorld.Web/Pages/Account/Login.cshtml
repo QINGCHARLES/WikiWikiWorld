@@ -15,6 +15,17 @@
 		<input type="hidden" asp-for="ReturnUrl" />
 
 		<div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
+		@if (Model.Notice is not null)
+		{
+			<p class="auth-notice" role="status">@Model.Notice</p>
+		}
+		@if (Model.NeedsVerification)
+		{
+			<div class="auth-alert" role="alert">
+				<p>@L["Verify your email address first. Use the link or code in the email we sent."]</p>
+				<p><a asp-page="/Account/VerifyEmail">@L["Enter the code or send a new email"]</a></p>
+			</div>
+		}
 
 		<div class="auth-field">
 			<div class="md3-field md3-filled">
@@ -34,10 +45,13 @@
 			<span asp-validation-for="Input.Password"></span>
 		</div>
 
-		<label class="auth-check">
-			<input asp-for="Input.RememberMe" />
-			<span>@Html.DisplayNameFor(m => m.Input.RememberMe)</span>
-		</label>
+		<div class="auth-row">
+			<label class="auth-check">
+				<input asp-for="Input.RememberMe" />
+				<span>@Html.DisplayNameFor(m => m.Input.RememberMe)</span>
+			</label>
+			<a asp-page="/Account/ForgotPassword">@L["Forgot password?"]</a>
+		</div>
 
 		<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Log In"]</button>
 	</form>

@@ -50,7 +50,8 @@ public sealed class AuthApiController(
 	/// <param name="Model">The login credentials and optional lifetime.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
 	/// <returns>
-	/// A JWT token and its expiry on success; 400 for an invalid request; 401 on failure; 429 when this client has
+	/// A JWT token and its expiry on success; 400 for an invalid request; 401 on failure; 403 for the right password on
+	/// an account whose email address is not verified yet; 429 when this client has
 	/// made too many sign-in attempts (shared with the login page, see <see cref="AuthRateLimiting.SignInPolicy"/>).
 	/// </returns>
 	[HttpPost("token")]
@@ -59,6 +60,7 @@ public sealed class AuthApiController(
 	[ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+	[ProducesResponseType(typeof(string), StatusCodes.Status403Forbidden)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status429TooManyRequests)]
 	public async Task<IActionResult> GetToken([FromBody] LoginModel Model, CancellationToken CancellationToken)
 	{
@@ -85,6 +87,13 @@ public sealed class AuthApiController(
 
 		Microsoft.AspNetCore.Identity.SignInResult Result = await SignInManager.CheckPasswordSignInAsync(
 			TargetUser, Model.Password, lockoutOnFailure: true);
+
+		if (Result.IsNotAllowed && !TargetUser.EmailConfirmed && await UserManager.CheckPasswordAsync(TargetUser, Model.Password))
+		{
+			// Identity refuses unverified accounts before checking the password; only reveal the reason to someone who knows it.
+			AuthEventLog.SignInFailed("api/auth/token", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.NotAllowed);
+			return StatusCode(StatusCodes.Status403Forbidden, "Verify the account's email address before requesting a token.");
+		}
 
 		if (!Result.Succeeded)
 		{

@@ -15,6 +15,7 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Environment">The web host environment.</param>
 /// <param name="AuthEventLog">Records refused sign-ins for abuse monitoring.</param>
+/// <param name="AccountFlowTokens">Remembers an unverified account so the check-your-email page can resend to it.</param>
 /// <remarks>Sign-in POSTs share the <see cref="AuthRateLimiting.SignInPolicy"/> per-client limit with the API token endpoint.</remarks>
 [EnableRateLimiting(AuthRateLimiting.SignInPolicy)]
 public sealed class LoginModel(
@@ -22,7 +23,8 @@ public sealed class LoginModel(
 	UserManager<User> UserManager,
 	SiteResolverService SiteResolverService,
 	IWebHostEnvironment Environment,
-	AuthEventLog AuthEventLog) : BasePageModel(SiteResolverService)
+	AuthEventLog AuthEventLog,
+	AccountFlowTokens AccountFlowTokens) : BasePageModel(SiteResolverService)
 {
 	private readonly SignInManager<User> SignInManager = SignInManager;
 	private readonly UserManager<User> UserManager = UserManager;
@@ -39,6 +41,12 @@ public sealed class LoginModel(
 	[BindProperty(SupportsGet = true)]
 	public string? ReturnUrl { get; set; }
 
+	/// <summary>Gets a one-off notice from the previous page, such as "Your password was changed".</summary>
+	public string? Notice { get; private set; }
+
+	/// <summary>Gets a value indicating whether the right password was given for an account that isn't verified yet.</summary>
+	public bool NeedsVerification { get; private set; }
+
 	/// <summary>
 	/// Handles the GET request to display the login page.
 	/// </summary>
@@ -46,6 +54,7 @@ public sealed class LoginModel(
 	public void OnGet(string? ReturnUrl = null)
 	{
 		this.ReturnUrl = ReturnUrl;
+		Notice = TempData[AccountFlow.LoginNoticeKey] as string;
 		ViewData["SiteId"] = SiteId;
 		ViewData["Culture"] = Culture;
 	}
@@ -95,6 +104,14 @@ public sealed class LoginModel(
 		{
 			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.LockedOut);
 			ModelState.AddModelError("", SharedResource.Text("Your account is locked out."));
+		}
+		else if (Result.IsNotAllowed && !TargetUser.EmailConfirmed && await UserManager.CheckPasswordAsync(TargetUser, Input.Password))
+		{
+			// Identity refuses unverified accounts before it checks the password, so check it here: only someone who
+			// knows the password learns the account is unverified, and gets the way to finish.
+			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.NotAllowed);
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(TargetUser.Id, EmailVerificationPurpose.Verify));
+			NeedsVerification = true;
 		}
 		else
 		{

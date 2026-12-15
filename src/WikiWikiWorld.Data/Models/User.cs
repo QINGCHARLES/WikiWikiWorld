@@ -26,4 +26,10 @@ public sealed class User : IdentityUser<Guid>
     /// Gets or sets the date and time when this user was deleted, if applicable.
     /// </summary>
     public DateTimeOffset? DateDeleted { get; set; }
+
+	/// <summary>
+	/// Gets or sets when the account passed the one-off captcha, or <see langword="null"/> if it never has.
+	/// Accounts created before verification existed were marked at that release.
+	/// </summary>
+	public DateTimeOffset? DateHumanChecked { get; set; }
 }

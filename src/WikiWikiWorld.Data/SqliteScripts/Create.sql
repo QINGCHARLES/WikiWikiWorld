@@ -19,11 +19,32 @@ CREATE TABLE Users (
     ProfilePicGuid TEXT NULL,
     DateCreated TEXT NOT NULL,
     DateDeleted TEXT NULL,
-    IsDisabled INTEGER NOT NULL DEFAULT 0 CHECK (IsDisabled IN (0, 1))
+    IsDisabled INTEGER NOT NULL DEFAULT 0 CHECK (IsDisabled IN (0, 1)),
+    DateHumanChecked TEXT NULL
 );
 
 CREATE UNIQUE INDEX IX_Users_NormalizedUserName ON Users (NormalizedUserName);
 CREATE INDEX IX_Users_NormalizedEmail ON Users (NormalizedEmail);
+
+-- Verification and password-reset emails. Only hashes of the link token and code are stored.
+CREATE TABLE EmailVerifications (
+    Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    UserId TEXT NOT NULL REFERENCES Users (Id) ON DELETE CASCADE,
+    Purpose TEXT NOT NULL CHECK (Purpose IN ('Verify', 'Reset')),
+    NormalizedEmail TEXT NOT NULL,
+    LinkTokenHash TEXT NOT NULL,
+    CodeHash TEXT NOT NULL,
+    CodeSalt TEXT NOT NULL,
+    DateCreated TEXT NOT NULL,
+    DateLinkExpires TEXT NOT NULL,
+    DateCodeExpires TEXT NOT NULL,
+    FailedCodeAttempts INTEGER NOT NULL DEFAULT 0,
+    DateConsumed TEXT NULL
+);
+
+CREATE UNIQUE INDEX UX_EmailVerifications_LinkTokenHash ON EmailVerifications (LinkTokenHash);
+CREATE INDEX IX_EmailVerifications_User_Purpose ON EmailVerifications (UserId, Purpose);
+CREATE INDEX IX_EmailVerifications_Email_Created ON EmailVerifications (NormalizedEmail, DateCreated);
 
 CREATE TABLE Roles (
     Id TEXT NOT NULL CONSTRAINT PK_Roles PRIMARY KEY,

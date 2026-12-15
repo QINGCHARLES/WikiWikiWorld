@@ -12,14 +12,16 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// Page model for the registration page, handling new user creation.
 /// </summary>
 /// <param name="UserManager">The user manager.</param>
-/// <param name="SignInManager">The sign-in manager.</param>
-/// <param name="ArticleRevisionService">The article revision service.</param>
+/// <param name="AccountEmailService">Sends the verification email.</param>
+/// <param name="AccountFlowTokens">Remembers the new account in this browser so the code page knows it.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Environment">The host environment used to reserve development-only accounts.</param>
 /// <param name="DataProtectionProvider">Signs the time the form was served, for the minimum fill time check.</param>
 /// <param name="AuthEventLog">Records submissions refused by the bot checks.</param>
 /// <remarks>
-/// Two cheap bot checks run before any account is created: a hidden field people never fill in
+/// A new account starts unverified and is not signed in. It gets one email with a link and a code; either leads to
+/// the one-off captcha on <see cref="ConfirmEmailModel"/>, which verifies the account, signs the person in and
+/// creates their @page. Two cheap bot checks run before any account is created: a hidden field people never fill in
 /// (<see cref="SignupNote"/>), and a signed issue time (<see cref="FormIssued"/>) that refuses forms sent back
 /// sooner than <see cref="MinimumFillTime"/> after they were served. Submissions are also limited per client by
 /// <see cref="AuthRateLimiting.RegisterPolicy"/>.
@@ -27,8 +29,8 @@ namespace WikiWikiWorld.Web.Pages.Account;
 [EnableRateLimiting(AuthRateLimiting.RegisterPolicy)]
 public sealed class RegisterModel(
 	UserManager<User> UserManager,
-	SignInManager<User> SignInManager,
-	ArticleRevisionService ArticleRevisionService,
+	AccountEmailService AccountEmailService,
+	AccountFlowTokens AccountFlowTokens,
 	SiteResolverService SiteResolverService,
 	IWebHostEnvironment Environment,
 	IDataProtectionProvider DataProtectionProvider,
@@ -44,7 +46,6 @@ public sealed class RegisterModel(
 	private const string FormIssuedPurpose = "WikiWikiWorld.Register.FormIssued";
 
 	private readonly UserManager<User> UserManager = UserManager;
-	private readonly SignInManager<User> SignInManager = SignInManager;
 	private readonly ITimeLimitedDataProtector FormIssuedProtector =
 		DataProtectionProvider.CreateProtector(FormIssuedPurpose).ToTimeLimitedDataProtector();
 
@@ -87,7 +88,7 @@ public sealed class RegisterModel(
 	/// Registers a new user, refusing the reserved development account outside Development.
 	/// </summary>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>A redirect to the home page on success, or the page with errors on failure.</returns>
+	/// <returns>A redirect to the check-your-email page on success, or the page with errors on failure.</returns>
 	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
 	{
 		if (CheckBotSignals() is RegistrationRejectionReason BotReason)
@@ -114,12 +115,13 @@ public sealed class RegisterModel(
 
 		if (Result.Succeeded)
 		{
-			// Best-effort: ensure the user's @page (their home page) exists. A failure here must never block
-			// registration — the page is recreated on demand when its public article is viewed.
-			await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, NewUser, CancellationToken);
-
-			await SignInManager.SignInAsync(NewUser, isPersistent: false);
-			return RedirectToPage("/Index");
+			EmailSendStatus Status = await AccountEmailService.SendAsync(NewUser, EmailVerificationPurpose.Verify, SiteName,
+				Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", new { token = Token }),
+				CancellationToken);
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(NewUser.Id, EmailVerificationPurpose.Verify));
+			if (Status != EmailSendStatus.Sent)
+				TempData[AccountFlow.SendStatusKey] = Status.ToString();
+			return RedirectToPage("/Account/VerifyEmail");
 		}
 
 		foreach (IdentityError Error in Result.Errors)

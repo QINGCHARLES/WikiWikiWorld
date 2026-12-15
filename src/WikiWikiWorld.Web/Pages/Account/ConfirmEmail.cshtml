@@ -1,0 +1,39 @@
+@page
+@model WikiWikiWorld.Web.Pages.Account.ConfirmEmailModel
+@{
+	ViewData["Title"] = Model.IsUsable ? L["One last check"] : L["Check your email"];
+}
+
+<section class="auth" aria-labelledby="AuthTitle">
+	<header class="auth-header">
+		@if (Model.IsUsable)
+		{
+			<p class="auth-eyebrow">@L["Email address confirmed"]</p>
+			<h1 id="AuthTitle">@L["One last check"]</h1>
+			<p class="auth-lede">@L["Show us you're a person, and your account is ready."]</p>
+		}
+		else
+		{
+			<h1 id="AuthTitle">@L["Check your email"]</h1>
+		}
+	</header>
+
+	@if (Model.IsUsable)
+	{
+		<form class="auth-card" method="post">
+			<div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
+			<input type="hidden" name="token" value="@Model.Token" />
+			<input type="hidden" name="ticket" value="@Model.Ticket" />
+			<partial name="_Turnstile" />
+			<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Continue"]</button>
+		</form>
+	}
+	else
+	{
+		<div class="auth-card">
+			<p class="auth-alert" role="alert">@L["This link has expired or has already been used."]</p>
+			<p>@L["If you've already finished signing up, log in. Otherwise log in and we'll offer to send a new email."]</p>
+			<a class="button auth-submit" data-button-variant="primary" asp-page="/Account/Login">@L["Log In"]</a>
+		</div>
+	}
+</section>

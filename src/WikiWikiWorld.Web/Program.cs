@@ -273,6 +273,8 @@ Builder.Services.Configure<IdentityOptions>(options =>
     // User settings
     options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedAccount = false;
+    // New accounts must verify their address (and pass the one-off captcha) before signing in or getting API tokens.
+    options.SignIn.RequireConfirmedEmail = true;
 });
 
 // Check access and the security stamp on each request so a disabled account loses its existing session immediately.
@@ -308,6 +310,29 @@ Builder.Services.AddOptions<AuthRateLimitOptions>()
 	.ValidateOnStart();
 Builder.Services.AddSingleton<AuthEventLog>();
 Builder.Services.AddAuthRateLimiting();
+
+// Account emails (verification, password reset) and the one-off captcha; see doc/account-security-plan.md.
+Builder.Services.AddOptions<EmailOptions>()
+	.Bind(Builder.Configuration.GetSection(EmailOptions.SectionName))
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+Builder.Services.AddOptions<TurnstileOptions>()
+	.Bind(Builder.Configuration.GetSection(TurnstileOptions.SectionName))
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+Builder.Services.AddHttpClient(TransactionalEmailService.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(15))
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
+Builder.Services.AddHttpClient(TurnstileVerifier.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(10))
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
+Builder.Services.AddSingleton(Services =>
+{
+	EmailOptions EmailSettings = Services.GetRequiredService<IOptions<EmailOptions>>().Value;
+	string DropFolder = Path.IsPathRooted(EmailSettings.DropFolder) ? EmailSettings.DropFolder : Path.Combine(DataPath, EmailSettings.DropFolder);
+	return ActivatorUtilities.CreateInstance<TransactionalEmailService>(Services, DropFolder);
+});
+Builder.Services.AddSingleton<TurnstileVerifier>();
+Builder.Services.AddSingleton<AccountFlowTokens>();
+Builder.Services.AddScoped<AccountEmailService>();
 
 // ✅ Add Authentication & Authorization Middleware with JWT and Cookies
 Builder.Services.AddAuthentication(options =>
@@ -410,6 +435,11 @@ Builder.Services.AddRazorPages(options =>
     // Vanity URL routes (previously IIS-style rewrite rules)
     options.Conventions.AddPageRoute("/Account/Login", "login:");
     options.Conventions.AddPageRoute("/Account/Register", "register:");
+    options.Conventions.AddPageRoute("/Account/VerifyEmail", "verify-email:");
+    options.Conventions.AddPageRoute("/Account/ConfirmEmail", "confirm-email:");
+    options.Conventions.AddPageRoute("/Account/ResendVerification", "resend-verification:");
+    options.Conventions.AddPageRoute("/Account/ForgotPassword", "forgot-password:");
+    options.Conventions.AddPageRoute("/Account/ResetPassword", "reset-password:");
     options.Conventions.AddPageRoute("/Dmca", "dmca:");
     options.Conventions.AddPageRoute("/Privacy", "privacy-policy:");
     options.Conventions.AddPageRoute("/Terms", "terms:");
@@ -645,7 +675,7 @@ App.Use(async (Context, Next) =>
     {
         if (!Context.Response.Headers.ContainsKey(HeaderNames.ContentSecurityPolicy))
         {
-            Context.Response.Headers[HeaderNames.ContentSecurityPolicy] = "frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com";
+            Context.Response.Headers[HeaderNames.ContentSecurityPolicy] = $"frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com {TurnstileOptions.Origin}";
         }
         Context.Response.Headers[HeaderNames.XFrameOptions] = "DENY";
         return Task.CompletedTask;

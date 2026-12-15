@@ -1,0 +1,8 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<WikiWikiWorld.Web.Configuration.TurnstileOptions> TurnstileSettings
+@* Cloudflare Turnstile, the one-off captcha. The widget posts its token as cf-turnstile-response; TurnstileVerifier checks it. *@
+<div class="auth-captcha">
+	<div class="cf-turnstile" data-sitekey="@TurnstileSettings.Value.SiteKey" data-language="@System.Globalization.CultureInfo.CurrentUICulture.Name" data-size="flexible"></div>
+	<noscript><p class="auth-hint">@L["This check needs JavaScript. Please turn it on for this site."]</p></noscript>
+</div>
+<script src="@WikiWikiWorld.Web.Configuration.TurnstileOptions.ScriptUrl" async defer></script>

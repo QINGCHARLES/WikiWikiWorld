@@ -1,0 +1,93 @@
+@page
+@model WikiWikiWorld.Web.Pages.Account.VerifyEmailModel
+@{
+	ViewData["Title"] = L["Check your email"];
+	bool IsPending = Model.PendingEmail is not null;
+}
+
+<section class="auth" aria-labelledby="AuthTitle">
+	<header class="auth-header">
+		<p class="auth-eyebrow">@L["Almost there"]</p>
+		<h1 id="AuthTitle">@L["Check your email"]</h1>
+		@if (IsPending)
+		{
+			<p class="auth-lede">@HL["We've sent an email to {0} with a link and a 6-digit code.", Model.PendingEmail!]</p>
+		}
+		else
+		{
+			<p class="auth-lede">@L["Enter the code from your email, with your username or email address."]</p>
+		}
+	</header>
+
+	@if (Model.AlreadyVerified)
+	{
+		<div class="auth-card">
+			<p class="auth-notice" role="status">@L["Your email address is already verified."]</p>
+			<a class="button auth-submit" data-button-variant="primary" asp-page="/Account/Login">@L["Log In"]</a>
+		</div>
+	}
+	else
+	{
+		<form class="auth-card" method="post">
+			<div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
+			@if (Model.SendStatus is EmailSendStatus Status)
+			{
+				<p class="auth-notice" role="status">@WikiWikiWorld.Web.Pages.Account.AccountFlow.Describe(Status)</p>
+			}
+
+			@if (!IsPending)
+			{
+				<div class="auth-field">
+					<div class="md3-field md3-filled">
+						<input id="Identifier" name="Identifier" value="@Model.Identifier" placeholder=" " autocomplete="username" autocapitalize="none" spellcheck="false" required />
+						<label for="Identifier">@L["Username or email"]</label>
+						<span class="md-line"></span>
+					</div>
+				</div>
+			}
+
+			<div class="auth-field">
+				<div class="md3-field md3-filled">
+					<input id="Code" name="Code" class="auth-code" placeholder=" " inputmode="numeric" autocomplete="one-time-code" maxlength="9" required dir="ltr" aria-describedby="CodeHint" />
+					<label for="Code">@L["6-digit code"]</label>
+					<span class="md-line"></span>
+				</div>
+				<p id="CodeHint" class="auth-hint">@L["The link in the email works too, on any device."]</p>
+			</div>
+
+			<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Continue"]</button>
+		</form>
+
+		@if (IsPending)
+		{
+			<div class="auth-more">
+				<form method="post" asp-page="/Account/ResendVerification">
+					<p>@L["Nothing arrived? Check your spam folder, or ask for another email."]</p>
+					<button type="submit" class="button" data-button-variant="ghost">@L["Send a new email"]</button>
+				</form>
+
+				<details open="@(Model.AddressError is not null)">
+					<summary>@L["Wrong address?"]</summary>
+					@if (Model.AddressError is not null)
+					{
+						<p class="auth-alert" role="alert">@Model.AddressError</p>
+					}
+					<form method="post" asp-page="/Account/ResendVerification">
+						<div class="auth-field">
+							<div class="md3-field md3-filled">
+								<input id="NewEmail" name="NewEmail" type="email" placeholder=" " autocomplete="email" autocapitalize="none" spellcheck="false" required />
+								<label for="NewEmail">@L["Correct email address"]</label>
+								<span class="md-line"></span>
+							</div>
+						</div>
+						<button type="submit" class="button" data-button-variant="ghost">@L["Use this address"]</button>
+					</form>
+				</details>
+			</div>
+		}
+		else
+		{
+			<p class="auth-switch">@L["Need a new email?"] <a asp-page="/Account/Login">@L["Log in and we'll offer to send one."]</a></p>
+		}
+	}
+</section>

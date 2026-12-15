@@ -124,6 +124,74 @@
     }
 }
 
+/* A neutral, non-error message such as "We've sent a new email" */
+.auth-notice {
+    margin: 0;
+    padding: var(--space-xs) var(--space-s);
+    border-inline-start: 4px solid var(--color-hyperlinks);
+    border-radius: 0.375rem;
+    background: var(--uchu-gray-1);
+    font-size: var(--step--1);
+}
+
+.auth-alert p {
+    margin: 0;
+
+    & + p {
+        margin-block-start: var(--space-3xs);
+    }
+}
+
+/* The six-digit code: wide letter spacing, digits always left to right */
+.auth-code {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3em;
+}
+
+.auth-captcha {
+    min-block-size: 65px;
+}
+
+/* "Remember me" and "Forgot password?" share a line */
+.auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+}
+
+/* Resend and "Wrong address?" under the code card */
+.auth-more {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-start: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+
+    & form {
+        display: grid;
+        gap: var(--space-xs);
+        justify-items: start;
+    }
+
+    & p {
+        margin: 0;
+    }
+
+    & summary {
+        cursor: pointer;
+        color: var(--color-hyperlinks);
+        font-weight: 600;
+    }
+
+    & details[open] > form {
+        margin-block-start: var(--space-xs);
+        justify-items: stretch;
+    }
+}
+
 .auth-check {
     display: inline-flex;
     align-items: center;

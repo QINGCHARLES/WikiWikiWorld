@@ -24,6 +24,19 @@ public enum SignInFailureReason
 	NotAllowed
 }
 
+/// <summary>Why an entered verification or password-reset code was not accepted.</summary>
+public enum CodeRejectionReason
+{
+	/// <summary>No usable email is waiting: none was sent, it was used, a newer one replaced it, or its code expired.</summary>
+	NoneWaiting,
+
+	/// <summary>The code did not match.</summary>
+	WrongCode,
+
+	/// <summary>The code did not match and that was the last allowed try, so the email can no longer be used.</summary>
+	TooManyAttempts,
+}
+
 /// <summary>Why a registration form submission was refused before any account was created.</summary>
 public enum RegistrationRejectionReason
 {
@@ -64,6 +77,20 @@ public sealed partial class AuthEventLog(ILogger<AuthEventLog> Logger)
 	public void RegistrationRejected(IPAddress? ClientAddress, RegistrationRejectionReason Reason) =>
 		LogRegistrationRejected(Logger, Describe(ClientAddress), Reason);
 
+	/// <summary>Records an entered code that was not accepted.</summary>
+	/// <param name="Purpose">What the code was for: Verify or Reset.</param>
+	/// <param name="ClientAddress">The remote address of the request, if known.</param>
+	/// <param name="Reason">Why the code was not accepted.</param>
+	public void CodeRejected(string Purpose, IPAddress? ClientAddress, CodeRejectionReason Reason) =>
+		LogCodeRejected(Logger, Purpose, Describe(ClientAddress), Reason);
+
+	/// <summary>Records a captcha that was failed or could not be checked.</summary>
+	/// <param name="Endpoint">The page that asked for the captcha.</param>
+	/// <param name="ClientAddress">The remote address of the request, if known.</param>
+	/// <param name="Outcome">The verifier's outcome, such as Failed or Unavailable.</param>
+	public void CaptchaFailed(string Endpoint, IPAddress? ClientAddress, string Outcome) =>
+		LogCaptchaFailed(Logger, Endpoint, Describe(ClientAddress), Outcome);
+
 	/// <summary>Records a request turned away by an auth rate limit.</summary>
 	/// <param name="Policy">The rate-limit policy that refused the request.</param>
 	/// <param name="Path">The request path.</param>
@@ -101,4 +128,20 @@ public sealed partial class AuthEventLog(ILogger<AuthEventLog> Logger)
 	/// <param name="ClientAddress">The formatted client address.</param>
 	[LoggerMessage(EventId = 7003, Level = LogLevel.Warning, Message = "Auth rate limit {Policy} hit at {Path} from {ClientAddress}")]
 	private static partial void LogRateLimited(ILogger Logger, string Policy, string Path, string ClientAddress);
+
+	/// <summary>Writes event 7004.</summary>
+	/// <param name="Logger">The logger.</param>
+	/// <param name="Purpose">What the code was for.</param>
+	/// <param name="ClientAddress">The formatted client address.</param>
+	/// <param name="Reason">Why the code was not accepted.</param>
+	[LoggerMessage(EventId = 7004, Level = LogLevel.Information, Message = "Auth {Purpose} code refused from {ClientAddress}: {Reason}")]
+	private static partial void LogCodeRejected(ILogger Logger, string Purpose, string ClientAddress, CodeRejectionReason Reason);
+
+	/// <summary>Writes event 7005.</summary>
+	/// <param name="Logger">The logger.</param>
+	/// <param name="Endpoint">The page that asked for the captcha.</param>
+	/// <param name="ClientAddress">The formatted client address.</param>
+	/// <param name="Outcome">The verifier's outcome.</param>
+	[LoggerMessage(EventId = 7005, Level = LogLevel.Information, Message = "Auth captcha not passed at {Endpoint} from {ClientAddress}: {Outcome}")]
+	private static partial void LogCaptchaFailed(ILogger Logger, string Endpoint, string ClientAddress, string Outcome);
 }

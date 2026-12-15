@@ -7,7 +7,7 @@ using WikiWikiWorld.Web.Configuration;
 namespace WikiWikiWorld.Web.Infrastructure;
 
 /// <summary>
-/// Per-client rate limits for sign-in and registration, using ASP.NET Core's built-in rate limiter.
+/// Per-client rate limits for sign-in, registration and the account email pages, using ASP.NET Core's built-in rate limiter.
 /// Apply a policy with <c>[EnableRateLimiting(AuthRateLimiting.SignInPolicy)]</c>; only POST requests count.
 /// </summary>
 public static class AuthRateLimiting
@@ -18,7 +18,13 @@ public static class AuthRateLimiting
 	/// <summary>Policy for the registration form.</summary>
 	public const string RegisterPolicy = "Register";
 
-	/// <summary>Registers the rate limiter with the sign-in and registration policies and the 429 response.</summary>
+	/// <summary>Policy for pages that take a verification or password-reset code.</summary>
+	public const string CodePolicy = "Code";
+
+	/// <summary>Policy for pages that send an account email: resend, correct the address, and forgot password.</summary>
+	public const string AccountEmailPolicy = "AccountEmail";
+
+	/// <summary>Registers the rate limiter with the account policies and the 429 response.</summary>
 	/// <param name="Services">The service collection.</param>
 	/// <returns>The same service collection.</returns>
 	public static IServiceCollection AddAuthRateLimiting(this IServiceCollection Services) =>
@@ -31,6 +37,10 @@ public static class AuthRateLimiting
 					CreateWindow(Limits.SignInAttemptsPerHour, TimeSpan.FromHours(1)))));
 			Options.AddPolicy(RegisterPolicy, Context => CreatePartition(Context, static Limits =>
 				CreateWindow(Limits.RegistrationAttemptsPerHour, TimeSpan.FromHours(1))));
+			Options.AddPolicy(CodePolicy, Context => CreatePartition(Context, static Limits =>
+				CreateWindow(Limits.CodeAttemptsPer15Minutes, TimeSpan.FromMinutes(15))));
+			Options.AddPolicy(AccountEmailPolicy, Context => CreatePartition(Context, static Limits =>
+				CreateWindow(Limits.AccountEmailRequestsPerHour, TimeSpan.FromHours(1))));
 			Options.OnRejected = OnRejectedAsync;
 		});
 

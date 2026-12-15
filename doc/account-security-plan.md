@@ -1,6 +1,6 @@
 # Sign-up abuse, email verification and password reset: plan
 
-Drafted 2026-12-13. **Phase 1 deployed 2026-12-13** ([release note](release-auth-rate-limits-2026-12-13.md)); see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–6 are not started.
+Drafted 2026-12-13. **Phase 1 deployed 2026-12-13** ([release note](release-auth-rate-limits-2026-12-13.md)); see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–4 are **built and tested in development, not committed or deployed** (2026-12-14); see [what was built and what the release needs](#phases-24-as-built). Phases 5–6 are not started.
 
 ## Goal
 
@@ -125,6 +125,27 @@ Done in development on 2026-12-13, with these differences from the steps below: 
    - clears any lockout;
    - sends a "Your password was changed" notice to the address.
 6. Disabled accounts (`IsDisabled`) get no reset email.
+
+### Phases 2–4 as built
+
+Built 2026-12-14 and checked end to end in development (Files delivery, Turnstile test keys). Where it differs from the plan above:
+
+- **One rate limit for every email-sending form** (`AccountEmail`, 5 an hour per client): Resend, Wrong address and Forgot password share it, instead of separate resend and forgot limits. Code entry, the captcha page and the reset form share a second one (`Code`, 10 per 15 minutes).
+- **Codes are hashed with SHA-256 and a random per-row salt**, not HMAC with a server key. The 5-try limit per code and the code-entry rate limit are what protect a 6-digit code; a server key would only matter if the database leaked within the code's 15 minutes.
+- **No site or culture is stored.** Links use the host of the request that sent them, so they go back to the site and language the person was on.
+- **The "Wrong address?" fix skips the 60-second cooldown** so the first email to the corrected address goes at once. The per-address caps still apply.
+- **A leftover verification link stops working once the account is verified** (by another link, a code, or a password reset), so it can never sign anyone in later.
+- **A password reset on an account never checked by a person shows the captcha** on the "Choose a new password" form. That closes the gap where a bot signs up, ignores the verification email, and uses Forgot password to get in without the check.
+- **Not done yet:** the Verified column and filter on `Admin/Users` (another session is editing that page), and a webhook for bounces.
+
+**What the release needs, in order:**
+
+1. **D1:** the Postmark server token in `/home/deploy/secrets/wikiwikiworld.env` as `Email__ApiKey`, and the sending domain verified in Postmark (DKIM and Return-Path DNS records). Change `Email:FromAddress` in `appsettings.Production.json` if the address differs.
+2. **D2:** a Turnstile widget covering every production hostname (check Cloudflare's per-widget hostname limit against every site and language host), with `Turnstile__SiteKey` and `Turnstile__SecretKey` in the same secrets file. **The new image refuses to start without them** (options are validated at startup); this is deliberate, so a missing key shows up at deploy rather than as a broken sign-up page.
+3. **Schema:** `AddEmailVerifications.sql` through `deploy/db-update.sh`, with `CheckEmailVerificationsBefore.sql` and `VerifyEmailVerifications.sql`. The table and column are unused by the running image, so this can go first.
+4. **D3:** review the current account list, then run `MarkExistingAccountsVerified.sql` (check with `VerifyExistingAccountsVerified.sql`) **just before** starting the new image, and note the time in the release record.
+5. The Postmark request has only been tested against the file sink. Postmark's test server token accepts a request without delivering it; use it once to check the payload before the real token goes in.
+6. Deploy the image, then sign up a test account on production, verify it by link and by code, reset its password, and delete it.
 
 ### Phase 5: account settings and clean-up (after Phase 3)
 

@@ -172,6 +172,11 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	/// </summary>
 	public DbSet<TrustedLinkDomain> TrustedLinkDomains { get; set; } = null!;
 
+	/// <summary>
+	/// Gets or sets the verification and password-reset emails sent to accounts. Global: accounts are shared by every site.
+	/// </summary>
+	public DbSet<EmailVerification> EmailVerifications { get; set; } = null!;
+
 	/// <inheritdoc/>
 	protected override void OnModelCreating(ModelBuilder Builder)
 	{
@@ -444,6 +449,17 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasIndex(e => e.Domain).IsUnique().HasFilter("Status IN (0, 1)").HasDatabaseName("UX_TrustedLinkDomains_Domain_Open");
 			b.HasIndex(e => new { e.Status, e.DateProposed });
 			b.HasIndex(e => e.ProposedByUserId);
+		});
+
+		Builder.Entity<EmailVerification>(b =>
+		{
+			b.ToTable("EmailVerifications");
+			b.HasKey(e => e.Id);
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+			b.Property(e => e.Purpose).HasConversion<string>();
+			b.HasIndex(e => e.LinkTokenHash).IsUnique().HasDatabaseName("UX_EmailVerifications_LinkTokenHash");
+			b.HasIndex(e => new { e.UserId, e.Purpose }).HasDatabaseName("IX_EmailVerifications_User_Purpose");
+			b.HasIndex(e => new { e.NormalizedEmail, e.DateCreated }).HasDatabaseName("IX_EmailVerifications_Email_Created");
 		});
 
 		// SQLite does not support DateTimeOffset natively in ORDER BY, so we convert to string
