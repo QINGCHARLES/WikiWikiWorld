@@ -1,0 +1,92 @@
+/* The standalone Magazedia selector loads this after the shared selector styles. */
+body {
+    min-block-size: 100svh;
+    gap: clamp(1.5rem, 4svh, 3.5rem);
+    padding: 1.5rem 1rem;
+    background: radial-gradient(ellipse at 50% 44%, #153655, #0b182a 52%, #060c16);
+}
+
+h1 {
+    margin: 0;
+    inline-size: min(85vw, 52svh, 30rem);
+}
+
+h1 img, .cover-globe > img, .cover-globe canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+.cover-globe {
+    position: relative;
+    inline-size: min(88vw, 62svh, 40rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 1.5rem 2.5rem -1rem #0009, 0 0 4rem #439beb30;
+
+    & button[data-map] {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        border-radius: inherit;
+        background: transparent;
+        cursor: grab;
+        touch-action: pan-y;
+        user-select: none;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    & .rotation-toggle {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        inline-size: 2.75rem;
+        aspect-ratio: 1;
+        border: 1px solid #fff4;
+        border-radius: 50%;
+        background: #0b182a;
+        color: white;
+        cursor: pointer;
+
+        & svg {
+            display: block;
+            margin: auto;
+        }
+
+        &[aria-pressed="true"] .play, &[aria-pressed="false"] .pause {
+            display: none;
+        }
+
+        &:hover {
+            border-color: #ddff52;
+        }
+    }
+}
+
+.languages {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.625rem;
+
+    & a {
+        padding: 0.65rem clamp(1rem, 3vw, 2rem);
+        font-size: clamp(1rem, 3.5vw, 1.2rem);
+        line-height: 1.5;
+        border-radius: 2rem;
+        background: #ffffff08;
+        transition: background-color 150ms, border-color 150ms;
+    }
+
+    & a:hover {
+        background: #ddff5214;
+        border-color: #ddff52;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid #ddff52;
+    outline-offset: 5px;
+}
