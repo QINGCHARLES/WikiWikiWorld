@@ -8,8 +8,8 @@ document.addEventListener("click", Event => {
 	const NewTab = Opener?.matches("a") && (Event.button !== 0 || Event.ctrlKey || Event.metaKey || Event.shiftKey || Event.altKey);
 	if (Dialog && typeof Dialog.showModal === "function" && !NewTab) {
 		Event.preventDefault();
-		// The article menu is a <details>; close it so it does not stay open behind the dialog.
-		Opener.closest("details[open]")?.removeAttribute("open");
+		// Close the article dropdown, but leave inline sections open so Escape can restore focus to the link.
+		Opener.closest("details.dropdown-menu[open]")?.removeAttribute("open");
 		Dialog.showModal();
 		return;
 	}

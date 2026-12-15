@@ -1,7 +1,3 @@
-.article-form .form-grid:not(:has(#SelectedType option[value="File"]:checked)) > #file-upload-section {
-	display: none;
-}
-
 .dither-upload {
 	--dither-mat: var(--color-surface-alt);
 	--dither-ink: var(--color-foreground);

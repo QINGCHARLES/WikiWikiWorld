@@ -603,11 +603,9 @@ section.talk-subjects {
 
 aside.publication-upload-cta {
     margin: 1.25rem 0;
-    padding: 0.75rem 1rem;
-    border: 1px dashed var(--color-border-subtle);
-    border-radius: 0.5rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 4px solid var(--color-primary);
     font-size: var(--step--1);
-    background: var(--color-surface-stone);
 }
 
 aside.publication-upload-cta p {

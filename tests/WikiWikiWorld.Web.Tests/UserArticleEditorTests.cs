@@ -14,6 +14,7 @@ using System.Security.Claims;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Pages.Article;
@@ -189,6 +190,40 @@ public sealed class UserArticleEditorTests : IDisposable
 		Assert.Equal("/file:picture/edit", Redirect.Url);
 	}
 
+	/// <summary>A rejected rename keeps the saved title, address and file preview separate from the draft.</summary>
+	/// <returns>A task that completes after checking the independently bound POST request.</returns>
+	[Fact]
+	public async Task RejectedFileRenameKeepsSavedIdentityAndDraft()
+	{
+		FileRevision Image = new()
+		{
+			CanonicalFileId = Guid.NewGuid(), IsCurrent = true, Type = FileType.Image2D,
+			Filename = "picture.png", MimeType = "image/png", RevisionReason = "Original upload",
+			SourceAndRevisionReasonCulture = "en", CreatedByUserId = Owner.Id, DateCreated = DateTimeOffset.UtcNow
+		};
+		Context.FileRevisions.Add(Image);
+		await AddArticleAsync("picture", ArticleType.File, Image.CanonicalFileId);
+		CreateEditModel Page = CreateEditor("settings");
+		Page.OriginalUrlSlug = "picture";
+		Page.SelectedType = ArticleType.Article;
+		Page.Title = "Proposed title";
+		Page.ArticleText = "Draft description";
+		Page.EditSummary = "Rename";
+
+		Assert.IsType<PageResult>(await Page.OnPostAsync(default));
+		Assert.NotEmpty(Page.ErrorMessage);
+		Assert.NotNull(Page.SavedArticle);
+		Assert.Equal("/file:picture", ArticleUrlHelper.BuildArticlePath(Page.SavedArticle));
+		Assert.Equal("Existing title", Page.SavedArticle.Title);
+		Assert.Equal(Image.Id, Page.ExistingFileRevision?.Id);
+		Assert.Equal($"/sitefiles/1/images/{Image.CanonicalFileId}/{Image.Id}.png", Page.ExistingFileImageUrl);
+		Assert.Equal("settings", Page.UrlSlug);
+		Assert.Equal(ArticleType.Article, Page.SelectedType);
+		Assert.Equal("Proposed title", Page.Title);
+		Assert.Equal("Draft description", Page.ArticleText);
+		Assert.Equal("Rename", Page.EditSummary);
+	}
+
 	/// <summary>An attachment cannot change the forced User namespace when submitting the new fallback form.</summary>
 	/// <returns>A task that completes when the scenario's workflow assertions finish.</returns>
 	[Fact]
@@ -314,12 +349,13 @@ public sealed class UserArticleEditorTests : IDisposable
 	/// <summary>Persists an existing current article for normal edit and canonical-route regression coverage.</summary>
 	/// <param name="Slug">The stored bare slug.</param>
 	/// <param name="Type">The stored article namespace.</param>
+	/// <param name="CanonicalFileId">The attached file whose current revision the editor should display, if any.</param>
 	/// <returns>A task completing after the article is saved.</returns>
-	private async Task AddArticleAsync(string Slug, ArticleType Type)
+	private async Task AddArticleAsync(string Slug, ArticleType Type, Guid? CanonicalFileId = null)
 	{
 		Context.ArticleRevisions.Add(new()
 		{
-			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Existing title", UrlSlug = Slug,
+			CanonicalArticleId = Guid.NewGuid(), CanonicalFileId = CanonicalFileId, SiteId = 1, Culture = "en", Title = "Existing title", UrlSlug = Slug,
 			Type = Type, Text = "Existing text", IsCurrent = true, RevisionReason = "Seeded", CreatedByUserId = Owner.Id,
 			DateCreated = DateTimeOffset.UtcNow
 		});
