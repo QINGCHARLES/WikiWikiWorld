@@ -114,7 +114,8 @@
             border-color: var(--uchu-yin-8);
             background: var(--uchu-yin-8);
             color: var(--color-brand-lime);
-            font-weight: 700;
+            /* Emphasize the label without changing its width and recentering the row. */
+            -webkit-text-stroke: 0.025em;
         }
     }
 }
