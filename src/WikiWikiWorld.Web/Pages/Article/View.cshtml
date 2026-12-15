@@ -6,6 +6,10 @@
 	ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.PlainTextTitle) ? Model.BrowserTitle : L["Article Not Found"];
 }
 @section PageHead {
+	@if (Model.ShareCard is null && !string.IsNullOrEmpty(Model.CanonicalUrl))
+	{
+		<link rel="canonical" href="@Model.CanonicalUrl" />
+	}
 	@* The signed-in bookmark menu's note dialog shares the profile's bookmark editor styles. *@
 	@if (Model.BookmarkControl.IsSignedIn)
 	{

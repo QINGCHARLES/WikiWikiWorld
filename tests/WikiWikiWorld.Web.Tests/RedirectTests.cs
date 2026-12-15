@@ -287,6 +287,40 @@ public sealed class RedirectTests : IDisposable
 	}
 
 	/// <summary>
+	/// Verifies category pages 301-redirect explicit page 1 query strings and emit canonical URLs for page 1 and paginated pages.
+	/// </summary>
+	/// <returns>A task that completes when category canonical assertions finish.</returns>
+	[Fact]
+	public async Task CategoryPageRedirectsPageOneAndEmitsCanonicalUrl()
+	{
+		await SeedArticleAsync("category:fashion", "Fashion", ArticleType.Category, "{{CategoryMembers}}");
+
+		StubTempDataProvider TempDataStore = new();
+
+		// 1) Explicit ?CategoryPage=1 -> 301 permanent redirect to clean /category:fashion
+		ViewModel PageOneQueryViewer = CreateViewer("category:fashion", TempDataStore);
+		PageOneQueryViewer.PageContext.HttpContext.Request.QueryString = new("?CategoryPage=1");
+		PageOneQueryViewer.CategoryPage = 1;
+		RedirectResult PageOneRedirect = Assert.IsType<RedirectResult>(await PageOneQueryViewer.OnGetAsync(default));
+		Assert.True(PageOneRedirect.Permanent);
+		Assert.Equal("/category:fashion", PageOneRedirect.Url);
+
+		// 2) Clean page 1 -> self-referencing canonical without query string
+		ViewModel CleanViewer = CreateViewer("category:fashion", TempDataStore);
+		Assert.IsType<PageResult>(await CleanViewer.OnGetAsync(default));
+		Assert.True(CleanViewer.AllowSearchEngineIndexingOfPage);
+		Assert.Equal("https://en.example.test/category:fashion", CleanViewer.CanonicalUrl);
+
+		// 3) Page 2 (even with legacy mixed-case query) -> lowercase canonical URL
+		ViewModel PageTwoViewer = CreateViewer("category:fashion", TempDataStore);
+		PageTwoViewer.PageContext.HttpContext.Request.QueryString = new("?CategoryPage=2");
+		PageTwoViewer.CategoryPage = 2;
+		Assert.IsType<PageResult>(await PageTwoViewer.OnGetAsync(default));
+		Assert.True(PageTwoViewer.AllowSearchEngineIndexingOfPage);
+		Assert.Equal("https://en.example.test/category:fashion?categorypage=2", PageTwoViewer.CanonicalUrl);
+	}
+
+	/// <summary>
 	/// Verifies create/edit workflow validation rejects missing directives, self-redirects, chains, and file uploads.
 	/// </summary>
 	/// <returns>A task that completes when validation assertions finish.</returns>

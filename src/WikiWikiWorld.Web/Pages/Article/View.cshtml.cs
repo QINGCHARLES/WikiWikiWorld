@@ -89,6 +89,12 @@ public sealed class ViewModel(
 	[BindProperty(SupportsGet = true)]
 	public int CategoryPage { get; set; } = 1;
 
+	/// <summary>
+	/// Gets the absolute canonical URL for indexable non-article pages (such as categories and info pages)
+	/// that do not emit a share preview card, or <see langword="null"/> otherwise.
+	/// </summary>
+	public string? CanonicalUrl { get; private set; }
+
     /// <summary>
     /// Gets or sets the revision currently being displayed (could be current or history).
     /// </summary>
@@ -322,6 +328,15 @@ public sealed class ViewModel(
             return RedirectPermanent(CanonicalPath);
         }
 
+        if (DisplayedRevision is not null
+            && DisplayedRevision.Type == ArticleType.Category
+            && string.IsNullOrWhiteSpace(Revision)
+            && Request.Query.ContainsKey("CategoryPage")
+            && CategoryPage <= 1)
+        {
+            return RedirectPermanent(ArticleUrlHelper.BuildArticlePath(DisplayedRevision));
+        }
+
 		if (DisplayedRevision is null)
 		{
 			// The old slug can be reused, so a rename redirect must remain temporary.
@@ -447,6 +462,16 @@ public sealed class ViewModel(
 			}
 			if (SiteId == 1)
 				LanguageAlternates = await PublicationHeadBuilder.GetAlternatesAsync(RevisionToRender, Site, Request, CancellationToken);
+		}
+		else if (AllowSearchEngineIndexingOfPage && ShareCard is null)
+		{
+			string CanonicalPath = ArticleUrlHelper.BuildArticlePath(RevisionToRender);
+			if (RevisionToRender.Type == ArticleType.Category && CategoryPage > 1)
+			{
+				CanonicalPath = $"{CanonicalPath}?categorypage={CategoryPage.ToString(CultureInfo.InvariantCulture)}";
+			}
+
+			CanonicalUrl = $"{Request.Scheme}://{Request.Host}{CanonicalPath}";
 		}
         EyebrowLabel = RenderedArticle.EyebrowLabel;
         Eyebrow = RenderedArticle.Eyebrow;

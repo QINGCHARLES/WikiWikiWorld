@@ -70,14 +70,15 @@ public sealed class CategoryMembersTests
 		Assert.Contains("&lt;script&gt;", First);
 		Assert.DoesNotContain("<script>", First);
 		Assert.Contains("href=\"/file:cover\"", First);
-		Assert.Contains("CategoryPage=2", First);
+		Assert.Contains("href=\"/category:fashion?categorypage=2\"", First);
 		Assert.Equal(100, First.Split("<li>").Length - 1);
 		string Last = (await Renderer.RenderAsync(Category, 1, "en", "/edit", CancellationToken.None, int.MaxValue)).Html;
 		Assert.Equal(2, Last.Split("<li>").Length - 1);
 		Assert.Contains("Page 2 of 2", Last);
 		Assert.Contains("Title 100", Last);
 		Assert.DoesNotContain(">Next<", Last);
-		Assert.Contains("CategoryPage=1", Last);
+		Assert.Contains("href=\"/category:fashion\">Previous</a>", Last);
+		Assert.DoesNotContain("categorypage=1", Last, StringComparison.OrdinalIgnoreCase);
 		Assert.Equal(First, (await Renderer.RenderAsync(Category, 1, "en", "/edit", CancellationToken.None, -1)).Html);
 		await Context.ArticleCategoryMemberships.ExecuteDeleteAsync();
 		Assert.Contains("No articles are currently listed", (await Renderer.RenderAsync(Category, 1, "en", "/edit", CancellationToken.None)).Html);

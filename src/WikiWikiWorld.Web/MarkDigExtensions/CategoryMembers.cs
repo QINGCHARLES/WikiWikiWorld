@@ -377,7 +377,7 @@ public sealed class CategoryMembersRenderer : HtmlObjectRenderer<CategoryMembers
 		Renderer.WriteLine("</div>");
 	}
 
-	/// <summary>Writes a navigation link with an invariant page number and escaped URL.</summary>
+	/// <summary>Writes a navigation link with a clean page-1 URL or lowercase query parameter for later pages.</summary>
 	/// <param name="Renderer">HTML writer.</param>
 	/// <param name="Path">Canonical category path.</param>
 	/// <param name="Page">Destination page number.</param>
@@ -385,7 +385,8 @@ public sealed class CategoryMembersRenderer : HtmlObjectRenderer<CategoryMembers
 	private static void WritePageLink(HtmlRenderer Renderer, string Path, int Page, string Label)
 	{
 		Renderer.Write("<a href=\"");
-		Renderer.WriteEscapeUrl(Path + "?CategoryPage=" + Page.ToString(CultureInfo.InvariantCulture));
+		string Url = Page <= 1 ? Path : Path + "?categorypage=" + Page.ToString(CultureInfo.InvariantCulture);
+		Renderer.WriteEscapeUrl(Url);
 		Renderer.Write("\">");
 		Renderer.WriteEscape(Label);
 		Renderer.Write("</a>");
