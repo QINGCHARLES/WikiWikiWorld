@@ -113,6 +113,9 @@ public sealed class CreateEditModel(
 	/// <summary>Gets whether an existing revision was loaded or submitted for editing; a prefilled creation slug alone is not an edit.</summary>
 	public bool IsEditMode => !string.IsNullOrWhiteSpace(OriginalUrlSlug);
 
+	/// <summary>Provides the saved identity for the heading and navigation independently of unsaved title, slug and type changes.</summary>
+	public ArticleRevision? SavedArticle { get; private set; }
+
     /// <summary>
     /// Gets a value indicating whether the current article can be reverted to a previous revision.
     /// </summary>
@@ -187,7 +190,7 @@ public sealed class CreateEditModel(
 		DisplayTitle = CurrentArticle.DisplayTitle ?? string.Empty;
 		ArticleText = CurrentArticle.Text;
 		SelectedType = CurrentArticle.Type;
-		await PopulateEditStateAsync(CurrentArticle.UrlSlug, CancellationToken);
+		await PopulateEditStateAsync(CurrentArticle, CancellationToken);
 		return Page();
 	}
 
@@ -238,13 +241,25 @@ public sealed class CreateEditModel(
 	/// <summary>Tracks whether the image revision already committed before a later step reported an error.</summary>
 	private bool UploadRevisionCommitted { get; set; }
 
-	/// <summary>Saves the article and returns JSON when the image uploader requests it, so the editor can retain the draft on failure.</summary>
+	/// <summary>Saves the draft, restoring the published article context on a failed form post. Enhanced uploads receive JSON instead.</summary>
 	/// <param name="CancellationToken">Cancels the revision or file workflow.</param>
 	/// <returns>The ordinary form result, or the saved URL or error for an enhanced upload.</returns>
 	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
 	{
 		IActionResult Result = await SaveArticleAsync(CancellationToken);
-		if (UploadedFile is not { Length: > 0 } || Request.Headers.Accept != "application/json") return Result;
+		if (UploadedFile is not { Length: > 0 } || Request.Headers.Accept != "application/json")
+		{
+			if (Result is PageResult && IsEditMode)
+			{
+				ArticleRevisionsBySlugSpec Spec = new(OriginalUrlSlug, IsCurrent: true);
+				ArticleRevision? Saved = await Context.ArticleRevisions.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+				if (Saved is not null)
+				{
+					await PopulateEditStateAsync(Saved, CancellationToken);
+				}
+			}
+			return Result;
+		}
 
 		return Result switch
 		{
@@ -298,14 +313,12 @@ public sealed class CreateEditModel(
 		if (IsNewSlug && ArticleUrlHelper.ContainsUrlBreakingCharacter(UrlSlug))
 		{
 			ErrorMessage = SharedResource.Text("A URL slug cannot contain ?, # or %, because they break web addresses.");
-			if (IsEditMode) await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
 			return Page();
 		}
 		EditSummary = EditSummary?.Trim();
 		if (EditSummary?.Length > MaxEditSummaryLength)
 		{
 			ErrorMessage = SharedResource.Format("The edit summary can be at most {0} characters.", MaxEditSummaryLength);
-			if (IsEditMode) await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
 			return Page();
 		}
 
@@ -555,13 +568,11 @@ public sealed class CreateEditModel(
             catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind is ArticleRevisionWorkflowFailureKind.Conflict or ArticleRevisionWorkflowFailureKind.Invalid)
             {
                 ErrorMessage = Ex.Message;
-                await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
                 return Page();
             }
             catch (Exception Ex)
             {
                 ErrorMessage = SharedResource.Format("Error updating article: {0}", Ex.Message);
-                await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
                 return Page();
             }
         }
@@ -569,14 +580,12 @@ public sealed class CreateEditModel(
         if (SelectedType == ArticleType.Redirect)
         {
             ErrorMessage = SharedResource.Text("Redirect pages cannot have an attached file.");
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
 
         if (!FileUploadStorageService.CanStageUpload(UploadedFile, out string ValidationError))
         {
             ErrorMessage = ValidationError;
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
 
@@ -596,7 +605,6 @@ public sealed class CreateEditModel(
         if (ArticleRevisionService.IsUserPageSlug(CurrentArticle.UrlSlug))
         {
             ErrorMessage = SharedResource.Text("User home pages cannot have an attached file.");
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
 
@@ -612,7 +620,6 @@ public sealed class CreateEditModel(
         {
             await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
             ErrorMessage = SharedResource.Format("Error uploading file: {0}", Ex.Message);
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
 
@@ -724,7 +731,6 @@ public sealed class CreateEditModel(
                 catch (Exception Ex)
                 {
                     ErrorMessage = SharedResource.Format("Image revision was created, but the uploaded file is awaiting filesystem recovery: {0}", Ex.Message);
-                    await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
                     return Page();
                 }
             }
@@ -735,54 +741,40 @@ public sealed class CreateEditModel(
         {
             await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
             ErrorMessage = Ex.Message;
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
         catch (Exception Ex)
         {
             await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
             ErrorMessage = SharedResource.Format("Error updating article: {0}", Ex.Message);
-            await PopulateEditStateAsync(OriginalUrlSlug, CancellationToken);
             return Page();
         }
     }
 
-    /// <summary>
-    /// Populates state needed when rendering the edit form, such as revert availability and existing file details.
-    /// </summary>
-    /// <param name="LookupUrlSlug">The URL slug used to find the current article.</param>
-    /// <param name="CancellationToken">The cancellation token.</param>
-    private async Task PopulateEditStateAsync(string LookupUrlSlug, CancellationToken CancellationToken)
-    {
-        ArticleRevisionsBySlugSpec Spec = new(LookupUrlSlug, IsCurrent: true);
-        ArticleRevision? CurrentArticle = await Context.ArticleRevisions
-            .AsNoTracking()
-            .WithSpecification(Spec)
-            .FirstOrDefaultAsync(CancellationToken);
+	/// <summary>Loads the revision actions and file preview without replacing any submitted fields.</summary>
+	/// <param name="CurrentArticle">The current revision at the original address.</param>
+	/// <param name="CancellationToken">Cancels the history and file lookups.</param>
+	/// <returns>A task that completes when the saved article context is ready for display.</returns>
+	private async Task PopulateEditStateAsync(ArticleRevision CurrentArticle, CancellationToken CancellationToken)
+	{
+		SavedArticle = CurrentArticle;
+		CanRevert = await Context.ArticleRevisions
+			.Where(x => x.CanonicalArticleId == CurrentArticle.CanonicalArticleId && !x.IsCurrent)
+			.AnyAsync(CancellationToken);
 
-        if (CurrentArticle is null)
-        {
-            CanRevert = false;
-            return;
-        }
+		if (CurrentArticle.CanonicalFileId.HasValue)
+		{
+			ExistingFileRevision = await Context.FileRevisions
+				.AsNoTracking()
+				.Where(f => f.CanonicalFileId == CurrentArticle.CanonicalFileId.Value && f.IsCurrent == true)
+				.FirstOrDefaultAsync(CancellationToken);
 
-        CanRevert = await Context.ArticleRevisions
-            .Where(x => x.CanonicalArticleId == CurrentArticle.CanonicalArticleId && !x.IsCurrent)
-            .AnyAsync(CancellationToken);
-
-        if (CurrentArticle.CanonicalFileId.HasValue)
-        {
-            ExistingFileRevision = await Context.FileRevisions
-                .AsNoTracking()
-                .Where(f => f.CanonicalFileId == CurrentArticle.CanonicalFileId.Value && f.IsCurrent == true)
-                .FirstOrDefaultAsync(CancellationToken);
-
-            if (ExistingFileRevision is not null)
-            {
-                ExistingFileImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, ExistingFileRevision.CanonicalFileId, ExistingFileRevision.Id, ExistingFileRevision.Filename);
-            }
-        }
-    }
+			if (ExistingFileRevision is not null)
+			{
+				ExistingFileImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, ExistingFileRevision.CanonicalFileId, ExistingFileRevision.Id, ExistingFileRevision.Filename);
+			}
+		}
+	}
 
     /// <summary>
     /// Chooses the reason stored on the new article revision: the editor's trimmed summary, or the save path's fixed

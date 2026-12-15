@@ -28,7 +28,8 @@
 	 data-transfer="@L["{0} of {1}"]"
 	 data-rate="@L["{0}/s"]"
 	 data-eta="@L["{0} s left"]">
-	<input type="file" asp-for="UploadedFile" class="form-file" data-file-input="true"
+	<label asp-for="UploadedFile" id="UploadedFileLabel">@(Model.HasExistingFile ? L["Replace file"] : L["Image or video"])</label>
+	<input type="file" asp-for="UploadedFile" data-file-input="true"
 		   accept="@Accept" aria-describedby="UploadedFileHelp" />
 	<div data-upload-ui="true" hidden>
 		<div class="dither-upload__zone" data-zone="true">
@@ -65,18 +66,18 @@
 		</div>
 		<p class="dither-upload__status" data-status="true" role="status" tabindex="-1">&#8203;</p>
 	</div>
-	<span class="form-help" id="UploadedFileHelp">
-		@if (CanChooseImage)
-		{
-			@L["Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB."]
-		}
-		@if (CanChooseVideo)
-		{
-			@L["MP4 with H.264 video and optional AAC audio, up to {0:N0} bytes.", Model.MaxVideoUploadSizeBytes]
-		}
-		@if (Model.HasExistingFile)
-		{
-			@L["The previous version stays in the file history."]
-		}
-	</span>
 </div>
+<small id="UploadedFileHelp">
+	@if (CanChooseImage)
+	{
+		<span>@L["Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB."]</span>
+	}
+	@if (CanChooseVideo)
+	{
+		<span>@L["MP4 with H.264 video and optional AAC audio, up to {0:N0} bytes.", Model.MaxVideoUploadSizeBytes]</span>
+	}
+	@if (Model.HasExistingFile)
+	{
+		<span>@L["The previous version stays in the file history."]</span>
+	}
+</small>

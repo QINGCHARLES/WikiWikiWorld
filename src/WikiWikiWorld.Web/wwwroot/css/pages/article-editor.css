@@ -1,0 +1,289 @@
+/* Keep the article's wide measure, with its source and details on the same baseline. */
+.article-editor {
+	container: editor / inline-size;
+	inline-size: min(var(--content-max-width), 100% - 2 * var(--grid-gutter));
+	margin: clamp(.5rem, 1.5vw, 1.5rem) auto var(--grid-gutter);
+	font: 1rem/1.4 var(--font-family-san-serif);
+	overflow-wrap: anywhere;
+
+	> header { margin-block-end: clamp(.9rem, 2.4cqi, 1.75rem); }
+	.editor-mode {
+		display: flex;
+		gap: .55rem;
+		align-items: center;
+		font: 750 .78rem/1.3 var(--font-family-wide-grotesque);
+		letter-spacing: .12em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+
+		svg {
+			inline-size: 1.7rem;
+			block-size: 1.7rem;
+			padding: .32rem;
+			border-radius: 50%;
+			background: var(--color-primary);
+			color: var(--color-brand-ink);
+		}
+	}
+	h1 {
+		margin: .45rem 0 0;
+		font: 700 clamp(2rem, 5.6cqi, 3.5rem)/1.06 'Lyon Custom Headings', Georgia, serif;
+		text-align: start;
+		text-transform: none;
+		letter-spacing: -.025em;
+		filter: none;
+	}
+	[role="alert"] {
+		margin-block-start: 1rem;
+		padding: .8rem 1rem;
+		color: var(--color-danger-text);
+		background: var(--color-danger-surface);
+		border-inline-start: .25rem solid var(--color-danger-border);
+	}
+	:is(.article-form, .manage-article) :focus-visible {
+		outline: 3px solid var(--color-info-link);
+		outline-offset: 3px;
+	}
+	:is(.actions, .manage-article, summary) svg {
+		flex: none;
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: .4rem;
+		min-block-size: 2.75rem;
+		inline-size: fit-content;
+		list-style: none;
+		color: var(--color-muted);
+		font-size: .875rem;
+		font-weight: 550;
+		cursor: pointer;
+
+		&::-webkit-details-marker { display: none; }
+		&:hover { color: var(--color-title); }
+	}
+	details[open] > summary svg:last-child { rotate: 180deg; }
+	:is(.actions, .manage-article) :is(a.button, button) {
+		--button-border-width: 1px;
+		--button-gap: .4rem;
+		min-block-size: 2.75rem;
+		font: 650 .9375rem/1.25 var(--font-family-san-serif);
+		letter-spacing: normal;
+		justify-content: center;
+	}
+}
+
+.article-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) clamp(17rem, 29%, 21rem);
+	gap: 1.25rem clamp(1.25rem, 3.5cqi, 2.75rem);
+	align-items: start;
+
+	> *, .address > *, #file-upload-section > * { min-inline-size: 0; }
+	label {
+		display: block;
+		font-size: .9rem;
+		line-height: 1.35;
+		font-weight: 650;
+	}
+	label span, small {
+		font: 400 .8125rem/1.4 var(--font-family-san-serif);
+		color: var(--color-muted);
+	}
+	small { display: block; margin-block-start: .35rem; }
+	:is(input[type="text"], select, textarea) {
+		display: block;
+		inline-size: 100%;
+		min-block-size: 2.75rem;
+		padding: .5rem .7rem;
+		margin-block-start: .3rem;
+		background: var(--color-background);
+		color: inherit;
+		border: 1px solid var(--color-paper-border-strong);
+		border-radius: .35rem;
+		line-height: 1.45;
+	}
+	textarea { resize: vertical; font-family: ui-monospace, Consolas, monospace; }
+	::placeholder { opacity: 1; color: var(--color-muted); }
+
+	/* The file viewer owns this panel's ink, paper edge and Carbon theme. */
+	.file-details-card {
+		grid-area: 1 / 2;
+		display: grid;
+		gap: .9rem;
+		padding: clamp(.875rem, 2cqi, 1.35rem);
+		--color-muted: rgb(var(--color-white-rgb) / .8);
+		color-scheme: dark;
+
+		h2 {
+			margin: 0;
+			padding-block-end: .8rem;
+			border-block-end: 1px solid var(--details-rule);
+			font-size: 1rem;
+			letter-spacing: normal;
+		}
+		:is(input, select, textarea) {
+			color: var(--color-white);
+			background: rgb(var(--color-white-rgb) / .055);
+			border-color: rgb(var(--color-white-rgb) / .35);
+			&:focus-visible { outline-color: var(--color-primary); }
+		}
+		option { color: CanvasText; background: Canvas; }
+	}
+	.address {
+		display: grid;
+		gap: .9rem;
+		small { grid-column: 1 / -1; margin-block-start: -.55rem; }
+	}
+	.writing { grid-area: 1 / 1; }
+	.writing-tools {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		column-gap: .6rem;
+
+		label {
+			display: flex;
+			align-items: center;
+			gap: .3rem;
+			min-block-size: 2.75rem;
+			font-size: clamp(1rem, 2cqi, 1.17rem);
+		}
+		summary { margin-inline-start: auto; }
+		details[open] { flex: 1 1 18rem; }
+		details > div {
+			display: grid;
+			gap: .5rem;
+			padding: .875rem;
+			background: var(--color-paper-alt);
+			font-size: .9rem;
+		}
+		code { display: inline-block; max-inline-size: 100%; white-space: normal; direction: ltr; unicode-bidi: isolate; }
+	}
+	.writing > textarea {
+		padding: clamp(.875rem, 2.4cqi, 1.65rem);
+		border-radius: 0;
+		background: var(--color-paper);
+		line-height: 1.6;
+		block-size: clamp(22rem, 50svh, 40rem);
+	}
+
+	.save-row {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: start;
+		flex-wrap: wrap;
+		gap: .85rem 2rem;
+		border-block-start: 1px solid var(--color-paper-border-action);
+		padding-block-start: 1rem;
+
+		> div:first-child { flex: 1 1 19rem; min-inline-size: 0; }
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: .5rem;
+			justify-content: end;
+			margin-inline-start: auto;
+			padding-block-start: 1.5rem;
+		}
+	}
+}
+
+.article-form:not(:has(option[value="File"]:checked)) #file-upload-section { display: none; }
+.article-form:has(option[value="File"]:checked) .writing > textarea { block-size: 15rem; }
+
+#file-upload-section {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: .5rem .85rem;
+	margin-block-end: .65rem;
+	scroll-margin-block-start: 5rem;
+
+	> small { flex: 1 1 100%; margin: 0; }
+	> small span + span { margin-inline-start: .25em; }
+	.current-file {
+		display: flex;
+		align-items: center;
+		flex: 1 1 11rem;
+		gap: .8rem;
+		padding: 1rem;
+		background: var(--color-paper-well);
+		color: var(--color-foreground);
+		text-decoration: none;
+		font-weight: 600;
+		&:hover bdi { text-decoration: underline; }
+		img {
+			inline-size: clamp(3rem, 9cqi, 5rem);
+			block-size: 6.25rem;
+			flex: none;
+			object-fit: contain;
+			background: color-mix(in srgb, var(--color-paper-well) 35%, var(--color-white));
+			padding: .25rem;
+			filter: drop-shadow(0 .3rem .55rem rgb(0 0 0 / .12));
+		}
+		strong {
+			display: block;
+			text-transform: uppercase;
+			font-size: .75rem;
+			letter-spacing: .07em;
+			color: var(--color-muted);
+		}
+		small { display: flex; gap: .2rem .65rem; flex-wrap: wrap; }
+	}
+	.dither-upload { flex: 1 1 10rem; max-inline-size: none; }
+	.dither-upload label { margin-block-end: .4rem; }
+	.dither-upload:has(input:not([hidden]), [data-meta]:not([hidden])) { flex-basis: 18rem; }
+	.dither-upload__zone { aspect-ratio: auto; min-block-size: 7rem; }
+	.dither-upload [data-browse] { padding: .25rem; border-radius: var(--dither-radius); }
+	.dither-upload__prompt { padding: .3rem .5rem; }
+	.dither-upload__meta { grid-template-columns: minmax(0, 1fr); }
+	.dither-upload__status { font-family: inherit; }
+	input[type="file"] { max-inline-size: 100%; }
+}
+
+.manage-article {
+	margin-block-start: .75rem;
+	> :is(div, form) {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: .65rem 1rem;
+		padding-block: .85rem;
+		border-block-start: 1px solid var(--color-paper-border);
+		font-size: .9rem;
+
+		span { flex: 1 1 20rem; }
+	}
+}
+
+@container editor (width < 46rem) {
+	.article-form {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 1rem;
+
+		.file-details-card, .writing { grid-area: auto; }
+		.file-details-card { gap: .5rem; }
+		.address {
+			gap: .5rem;
+			small { margin-block-start: -.2rem; text-align: end; }
+		}
+		.save-row .actions { padding-block-start: 0; }
+	}
+	#file-upload-section {
+		gap: .4rem .65rem;
+		.current-file { padding: .5rem; gap: .5rem; font-size: .9rem; }
+		.current-file img { block-size: 4.5rem; }
+		.current-file small { display: grid; gap: 0; }
+		.dither-upload__zone { min-block-size: 5rem; }
+		.dither-upload__prompt { font-size: .8125rem; }
+		.dither-upload__prompt svg { display: none; }
+	}
+}
+
+@container editor (20rem <= width < 46rem) {
+	.article-form .address { grid-template-columns: minmax(7.5rem, 2fr) minmax(0, 3fr); }
+}
