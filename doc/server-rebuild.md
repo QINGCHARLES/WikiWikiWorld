@@ -39,8 +39,8 @@ The two root-only actions from that pass are complete, and so is a third, cappin
 **2026-12-07** — backups shrunk to fit the disk. Uploaded covers grew each nightly archive
 from about 100 MB to about 1 GB in a week, and 28 local copies would have filled the disk.
 `backup_wiki.sh` is now versioned as [`deploy/backup_wiki.sh`](../deploy/backup_wiki.sh);
-see [§5](#retention-and-upload-failures-2026-12-07). The previous script is kept on the box as
-`/home/deploy/backup_wiki.sh.before-retention-7d-20261207`.
+see [§5](#retention-and-upload-failures). The previous script is kept on the box as
+`/home/deploy/backup_wiki.sh.before-streaming-20261215`.
 
 ---
 
@@ -383,9 +383,9 @@ dotnet list package --vulnerable --include-transitive
 | Item | Method | Notes |
 | --- | --- | --- |
 | `app.db` | `sqlite3 .backup` | Online backup, safe against the live WAL writer |
-| `sitefiles/` | `cp -r`, whole tree | Covers future SiteIds automatically |
-| `/opt/wiki/certs` | `cp -r`, conditional | Captured since the move to root |
-| `/etc/letsencrypt` | `tar`, conditional | Captured since the move to root: accounts, `live/`, `archive/`, renewal config |
+| `sitefiles/` | GNU tar reads the live tree directly | Covers future SiteIds automatically |
+| `/opt/wiki/certs` | `cp -r`, required | Captured since the move to root |
+| `/etc/letsencrypt` | `tar`, required | Captured since the move to root: accounts, `live/`, `archive/`, renewal config |
 | `update.sh`, `backup_wiki.sh` | `cp` | So a rebuilt host has its own scripts |
 | `rclone.conf`, `crontab -l` | `cp` / redirect | So a rebuilt host can reach the backups and restore its schedule |
 
@@ -398,42 +398,38 @@ Previously the file copy was a whitelist of `sitefiles/1/profilepics` and
 first upload would have landed outside the backup silently. The script now copies the
 whole `sitefiles` tree.
 
-### Retention and upload failures (2026-12-07)
+### Retention and upload failures
 
-The source is [`deploy/backup_wiki.sh`](../deploy/backup_wiki.sh); install it as
-`/home/deploy/backup_wiki.sh`, owned `deploy:deploy`, mode `750`.
+Install [deploy/backup_wiki.sh](../deploy/backup_wiki.sh) as
+`/home/deploy/backup_wiki.sh`, owner `deploy:deploy`, mode `750`. The December 15 UTC
+update keeps the root cron entry and archive layout. Run `bash deploy/test_backup_wiki.sh`
+on Linux with SQLite, GNU tar, uuidgen and rclone to exercise a disposable local remote and restore.
 
-| Setting | Value | Why |
-| --- | --- | --- |
-| Local retention | 7 days (was 28) | Each archive holds the whole `sitefiles` tree, about 1 GB by December 2026. 28 copies would not fit on the 38 GB disk, which also holds the live database. |
-| Drive retention | 60 days | Unchanged |
-| Drive upload pieces | `--drive-chunk-size 64M` (rclone default 8M) | About 12 requests per 1 GB archive instead of about 120 |
+- Run manually with `sudo /home/deploy/backup_wiki.sh`. A directory lock excludes other
+  runs through upload and cleanup. A second invocation in the same minute cannot overwrite an archive.
+- Leave historical local archives untouched. New archives stream to Drive with no local
+  archive copy. Budget for SQLite plus its WAL, 64 MiB for recovery files and the file list,
+  and 2 GiB for live writes. Other processes can still consume the reserve.
+- After the online SQLite backup and quick check, capture a NUL-delimited list of site files.
+  GNU tar reads that list without recursively scanning directories again. Uploads arriving
+  after enumeration wait until the next run. File contents and SQLite are not an atomic
+  snapshot. If tar reports a changed or removed input, retry after writes settle.
+- The private work directory is removed on ordinary failure or handled interruption.
+  After an unclean shutdown, inspect leftover `.wiki-work.*` directories with no job running.
+- `rclone rcat` sends the compressed stream in 64 MiB chunks to a unique `.partial` name.
+  The script hashes the same stream, checks the Drive MD5 before and after renaming, then
+  expires matching archives older than 60 days only in the backup folder itself.
+  A failed stream requires a fresh run. Check the log for any leftover partial object.
+  To restore, download a verified archive from `gdrive:ServerBackups/Magazedia`.
+- Failures go to the cron log, the journal (`journalctl -t wiki-backup`) and the existing
+  LogWeb error channel when configured. The alert includes only the filename and stage.
+  Check the cron log for delivery failures. No credentials belong in the log.
 
-**Shared Google quota.** `rclone.conf` has no `client_id`, so rclone uses its built-in
-Google client, whose per-minute request quota is shared with every other rclone user.
-When it runs out, Drive answers `Error 403: Quota exceeded … 'Requests per minute' …
-project_number:202264815644` (`rateLimitExceeded`). This hit on 2026-11-28 (a cleanup
-delete; retried fine), 2026-12-06 (all three attempts failed, so that archive never
-reached Drive) and 2026-12-07 (the second attempt succeeded). Giving rclone its own Google
-OAuth client is the lasting fix and is still to do.
-
-**When the upload fails** the script logs
-`UPLOAD FAILED <time>: <archive> is only on this server.`, still rotates the local
-archives so the disk cannot fill, skips the Drive cleanup so a run of failures never ages
-out the last good copies there, and exits with status 1. Check for failures with:
-
-```bash
-grep -E 'UPLOAD FAILED|WITH ERRORS' /home/deploy/wiki_backup.log
-```
-
-Applied 2026-12-07: the 21 local archives older than 7 days (2026-11-09 to 2026-11-29,
-2.1 GB) were checked present on Drive at the same byte size and then deleted, leaving 8
-local archives (4.1 GB) and 20 GB free.
-
-**Still growing.** The archive grows with `sitefiles` (9,068 of 9,393 files arrived from
-2026-11-29 to 2026-12-07). The planned next step is to take `sitefiles` out of the nightly
-archive and copy it incrementally to its own Drive folder with `rclone copy`, after rclone
-has its own client ID, because the first run uploads every file.
+On December 14, 2026 UTC, `gdrive` switched from rclone's rate-limited shared client
+to a desktop OAuth client in the Magazedia Google Cloud project. Verified token refresh,
+upload, readback, deletion of the probe and the December 14 archive checksum. Use the
+current server configuration when restoring from an older archive. The previous config
+is `/home/deploy/.config/rclone/rclone.conf.before-magazedia-20261214` (mode 600).
 
 ### Why the job runs as root
 
@@ -445,10 +441,7 @@ The certbot state matters more than the deployed PEMs: without the account keys,
 `archive/` and renewal config, a rebuilt host can serve a restored certificate but has
 **no renewal lineage**, so nothing renews and HTTPS lapses ~90 days later.
 
-The script runs correctly as either user — it sets `RCLONE_CONFIG` explicitly so root
-finds the deploy user's remote, chowns the finished archive back to `deploy`, and
-degrades with a visible `NOTE:` rather than aborting if something is unreadable. Those
-notes are the pass/fail signal: their absence means everything was captured.
+The job requires root and fails if required TLS files cannot be captured. It uses the deploy user's rclone configuration. Limit access to the Drive folder because archives include credentials and TLS keys.
 
 **Verified 2026-08-29** on an archive produced by the root-run job:
 
@@ -573,12 +566,16 @@ crontab -u deploy -l | grep backup_wiki || echo "deploy: clean"; crontab -l | gr
 ```
 
 ```bash
-/home/deploy/backup_wiki.sh && tar -tzf "$(ls -t /home/deploy/backups/wiki_backup_*.tar.gz | head -1)" | grep -E 'certs/|letsencrypt'
+export RCLONE_CONFIG=/home/deploy/.config/rclone/rclone.conf
+remote=gdrive:ServerBackups/Magazedia
+set -o pipefail
+/home/deploy/backup_wiki.sh &&
+  latest=$(rclone lsf "$remote" --files-only --include 'wiki_backup_*.tar.gz' | sort | tail -1) &&
+  test -n "$latest" && rclone cat "$remote/$latest" | tar -tzf - | grep -E 'certs/|letsencrypt'
 ```
 
-Expect `certs/cert.pem`, `certs/key.pem` and `letsencrypt.tar.gz`, and **no `NOTE:`
-lines** in the run output. Those notes are the script telling you it silently skipped
-something; their absence is the pass condition.
+Expect `certs/cert.pem`, `certs/key.pem` and `letsencrypt.tar.gz` in the listing.
+Check for `Backup process complete` in the run output to confirm upload verification and rotation.
 
 > After the move, the `crontab.txt` captured inside each archive is **root's** crontab,
 > not `deploy`'s. A rebuild must reinstall the schedule with `sudo crontab -e`, not
@@ -618,7 +615,7 @@ echo | openssl s_client -connect magazedia.com:443 -servername magazedia.com 2>/
 ```
 
 ```bash
-ssh magazedia 'crontab -l | grep -v "^#"; tail -20 /home/deploy/wiki_backup.log; tar -tzf "$(ls -t /home/deploy/backups/wiki_backup_*.tar.gz | head -1)" | head -20'
+ssh magazedia 'tail -20 /home/deploy/wiki_backup.log; rclone lsf gdrive:ServerBackups/Magazedia --files-only --include "wiki_backup_*.tar.gz" | sort | tail -5'
 ```
 
 ### Clearing the orphaned archives

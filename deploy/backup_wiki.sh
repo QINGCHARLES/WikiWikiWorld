@@ -1,109 +1,118 @@
 #!/bin/bash
 set -euo pipefail
+umask 077
+export LC_ALL=C
 
-# --- CONFIGURATION ---
-BACKUP_DIR="/home/deploy/backups"
-TIMESTAMP=$(date +"%Y-%m-%d_%H-%M")
-BACKUP_FILENAME="wiki_backup_$TIMESTAMP.tar.gz"
-# Local archives are a convenience copy; Drive keeps 60 days. Each archive holds the whole
-# sitefiles tree (about 1 GB by December 2026), so 28 days no longer fits on the 38 GB disk.
-RETENTION_DAYS=7
-CLOUD_RETENTION="60d"
-CLOUD_DEST="gdrive:ServerBackups/Magazedia"
-# Upload in 64 MiB pieces rather than rclone's default 8 MiB: about 12 requests for a 1 GB
-# archive instead of about 120. Without a client_id of its own, rclone shares Google's
-# per-minute request quota with every other rclone user, and fewer requests means fewer
-# chances to hit it. rclone buffers one piece in memory per transfer.
-DRIVE_CHUNK_SIZE="64M"
+DEPLOY=/home/deploy
+BACKUPS=$DEPLOY/backups
+DATA=/opt/wiki/data
+REMOTE=gdrive:ServerBackups/Magazedia
+export RCLONE_CONFIG=$DEPLOY/.config/rclone/rclone.conf
+STAMP=$(date -u +%Y-%m-%d_%H-%M)
+PREFIX=snapshot_$STAMP
+NAME=wiki_backup_$STAMP.tar.gz
+WORK=
+PENDING=
+STAGE=startup
 
-# The rclone remote is configured under the deploy user. Name it explicitly so this
-# script behaves identically whether run as deploy or from the root crontab (root's
-# rclone would otherwise look in /root/.config and find no remote).
-export RCLONE_CONFIG="${RCLONE_CONFIG:-/home/deploy/.config/rclone/rclone.conf}"
+# Keep diagnostics in cron's log and report only the stage and archive name to LogWeb.
+Alert() {
+	local Message="Magazedia backup $NAME failed during $STAGE"
+	echo "$Message" >&2
+	logger -p user.err -t wiki-backup -- "$Message" || :
+	# Keep the credential out of both the command line and the backup.
+	local Secrets=$DEPLOY/secrets/wikiwikiworld.env
+	if [[ -r $Secrets ]] && grep -q '^LogWeb__ApiKey=.' "$Secrets"; then
+		sed -n 's/^LogWeb__ApiKey=/X-Api-Key: /p' "$Secrets" |
+			curl -fsS --max-time 10 -H @- -H 'Content-Type: application/json' \
+				--data "{\"source\":\"WikiWikiWorld\",\"severity\":\"Error\",\"environment\":\"Production\",\"message\":\"$Message\"}" \
+				https://log.iloverats.lol/api/logevent >/dev/null || echo "LogWeb delivery failed" >&2
+	fi
+}
 
-mkdir -p "$BACKUP_DIR"
+Finish() {
+	local Status=$?
+	trap - EXIT
+	if [[ -n $WORK ]]; then
+		rm -rf -- "$WORK" || Status=1
+	fi
+	if [[ -n $PENDING ]]; then
+		timeout 120 rclone deletefile "$REMOTE/$PENDING" || echo "Check Drive for leftover $PENDING" >&2
+	fi
+	if (( Status != 0 )); then Alert; fi
+	exit "$Status"
+}
+trap Finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
-echo "Starting backup: $BACKUP_FILENAME"
+mkdir -p "$BACKUPS"
+exec 9<"$BACKUPS"
+STAGE=locking
+flock -n 9 || { echo "A backup is already running"; exit 1; }
+echo "Starting backup: $NAME"
 
-SNAPSHOT_DIR="$BACKUP_DIR/snapshot_$TIMESTAMP"
-mkdir -p "$SNAPSHOT_DIR/data"
+# Require exactly one matching Drive object. A listing failure is fatal even before upload.
+DriveHash() {
+	timeout 120 rclone md5sum "$REMOTE" --max-depth 1 --include "$1" --low-level-retries 3 |
+		awk -v Name="$1" '$2 == Name { print $1 }'
+}
 
-# Remove the working snapshot however this script exits, including on error.
-trap 'rm -rf "$SNAPSHOT_DIR"' EXIT
-
-# 1. Site files.
-#    Copy the whole sitefiles tree rather than a whitelist of subdirectories, so that
-#    new sites (SiteId 2 = Fanfare, 3 = CRTR) and any new subdirectory type are covered
-#    automatically instead of being silently omitted.
-echo "Copying sitefiles..."
-cp -r /opt/wiki/data/sitefiles "$SNAPSHOT_DIR/data/sitefiles"
-
-# 2. Database.
-#    SQLite online backup, safe against the live WAL-mode writer. A plain cp can capture
-#    a torn page or miss commits still sitting in the -wal file.
-echo "Backing up database..."
-sqlite3 /opt/wiki/data/app.db ".backup '$SNAPSHOT_DIR/data/app.db'"
-
-# 3. Deployed certificates.
-#    Restored first on a rebuild so HTTPS comes straight back without calling Let's
-#    Encrypt, which rate-limits issuance. Reissuing is the fallback, not the default.
-#
-#    key.pem is mode 0600 owned by UID 1654, so it is unreadable by the deploy user.
-#    Copy what is readable and say plainly when the key was missed, rather than aborting
-#    the whole backup over it.
-if cp -r /opt/wiki/certs "$SNAPSHOT_DIR/certs" 2>/dev/null; then
-	echo "Copied deployed certificates."
-else
-	rm -rf "$SNAPSHOT_DIR/certs"
-	echo "NOTE: /opt/wiki/certs not fully readable as $(id -un) - certificates NOT backed up."
-	echo "      key.pem is 0600 owned by UID 1654. Run this script from the root crontab."
+STAGE=preflight
+(( EUID == 0 )) || { echo "Run with sudo to capture TLS and root's schedule"; exit 1; }
+[[ -s $DATA/app.db && -d $DATA/sitefiles ]]
+Existing=$(DriveHash "$NAME")
+[[ -z $Existing ]] || { echo "Archive already exists on Drive"; exit 1; }
+# Only the SQLite snapshot and small recovery files need disk space.
+DatabaseBytes=$(stat -c %s "$DATA/app.db")
+if [[ -f $DATA/app.db-wal ]]; then
+	DatabaseBytes=$((DatabaseBytes + $(stat -c %s "$DATA/app.db-wal")))
 fi
-
-# 4. certbot state (accounts, archive, renewal config).
-#    Without this a rebuilt host can serve a restored certificate but has no renewal
-#    lineage, so nothing renews and HTTPS lapses ~90 days later. Root-only.
-if [ -r /etc/letsencrypt/archive ]; then
-	echo "Copying certbot state..."
-	tar -czf "$SNAPSHOT_DIR/letsencrypt.tar.gz" -C /etc letsencrypt
-else
-	echo "NOTE: /etc/letsencrypt not readable as $(id -un) - certbot renewal state NOT backed up."
-	echo "      Run this script from the root crontab to include it."
-fi
-
-# 5. The scripts and schedule needed to rebuild the host.
-cp /home/deploy/update.sh "$SNAPSHOT_DIR/update.sh"
-cp /home/deploy/backup_wiki.sh "$SNAPSHOT_DIR/backup_wiki.sh"
-cp /home/deploy/.config/rclone/rclone.conf "$SNAPSHOT_DIR/rclone.conf" 2>/dev/null || true
-crontab -l > "$SNAPSHOT_DIR/crontab.txt" 2>/dev/null || true
-
-# 6. Compress. Keep archives owned by deploy even when run as root, so rotation and
-#    manual retrieval work the same either way.
-tar -czf "$BACKUP_DIR/$BACKUP_FILENAME" -C "$BACKUP_DIR" "snapshot_$TIMESTAMP"
-chown deploy:deploy "$BACKUP_DIR/$BACKUP_FILENAME" 2>/dev/null || true
-chmod 600 "$BACKUP_DIR/$BACKUP_FILENAME"
-
-# 7. Upload to Google Drive.
-#    A failed upload must not stop local rotation: the archives are large enough that
-#    skipping it for a few days would fill the disk the live database is on.
-echo "Uploading to Google Drive ($CLOUD_DEST)..."
-UPLOAD_OK=true
-if ! rclone copy --drive-chunk-size "$DRIVE_CHUNK_SIZE" "$BACKUP_DIR/$BACKUP_FILENAME" "$CLOUD_DEST"; then
-	UPLOAD_OK=false
-	echo "UPLOAD FAILED $(date -u +"%Y-%m-%dT%H:%M:%SZ"): $BACKUP_FILENAME is only on this server."
-fi
-
-# 8. Local rotation.
-find "$BACKUP_DIR" -name "wiki_backup_*.tar.gz" -mtime +$RETENTION_DAYS -delete
-
-# 9. Cloud rotation.
-#    Skipped after a failed upload, so a long run of failures never ages out the last
-#    good copies on Drive.
-if [ "$UPLOAD_OK" = true ]; then
-	echo "Cleaning up old Google Drive backups..."
-	rclone delete --min-age $CLOUD_RETENTION "$CLOUD_DEST" --include "wiki_backup_*.tar.gz"
-	echo "Backup process complete!"
-else
-	echo "Skipped Google Drive cleanup because the upload failed."
-	echo "Backup process finished WITH ERRORS."
+RequiredBytes=$((DatabaseBytes + 2 * 1024 * 1024 * 1024 + 67108864))
+AvailableBytes=$(df -B1 --output=avail "$BACKUPS" | tail -1)
+if (( AvailableBytes < RequiredBytes )); then
+	echo "Insufficient space: $AvailableBytes bytes free, $RequiredBytes required"
 	exit 1
 fi
+
+STAGE=snapshot
+WORK=$(mktemp -d "$BACKUPS/.wiki-work.XXXXXXXX")
+SNAPSHOT=$WORK/$PREFIX
+mkdir -p "$SNAPSHOT/data"
+sqlite3 -readonly "$DATA/app.db" ".backup '$SNAPSHOT/data/app.db'"
+[[ $(sqlite3 -readonly "$SNAPSHOT/data/app.db" 'PRAGMA quick_check;') == ok ]]
+cp -r /opt/wiki/certs "$SNAPSHOT/certs"
+[[ -s $SNAPSHOT/certs/key.pem && -s $SNAPSHOT/certs/cert.pem ]]
+tar -czf "$SNAPSHOT/letsencrypt.tar.gz" -C /etc letsencrypt
+cp "$DEPLOY/update.sh" "$DEPLOY/backup_wiki.sh" "$RCLONE_CONFIG" "$SNAPSHOT/"
+crontab -l > "$SNAPSHOT/crontab.txt"
+
+# Freeze the list after SQLite backup so new uploads cannot extend a long tar traversal.
+# A removed or modified input still fails tar and prevents publication.
+(cd "$DATA" && find sitefiles -print0) > "$WORK/files"
+STAGE=streaming
+PENDING="$NAME.$(uuidgen).partial"
+# FD 3 feeds rclone. The synchronous checksum pipeline makes pipefail cover every writer.
+{
+	tar -czf - --transform="flags=rh;s,^sitefiles,$PREFIX/data/sitefiles," \
+		-C "$WORK" "$PREFIX" -C "$DATA" --no-recursion --null -T "$WORK/files" |
+		tee /dev/fd/3 | md5sum > "$WORK/checksum"
+} 3>&1 | rclone rcat "$REMOTE/$PENDING" --drive-chunk-size 64M --stats 1m --stats-log-level NOTICE --max-duration 2h
+
+STAGE=verification
+read -r Digest _ < "$WORK/checksum"
+[[ $Digest =~ ^[0-9a-f]{32}$ ]]
+Uploaded=$(DriveHash "$PENDING")
+[[ $Uploaded == "$Digest" ]] || { echo "Drive checksum mismatch or missing upload"; exit 1; }
+
+STAGE=publication
+rclone moveto --immutable "$REMOTE/$PENDING" "$REMOTE/$NAME"
+PENDING=
+Published=$(DriveHash "$NAME")
+[[ $Published == "$Digest" ]] || { echo "Published checksum mismatch"; exit 1; }
+echo "Verified $NAME MD5 $Digest"
+
+STAGE=rotation
+rclone delete --max-depth 1 --min-age 60d "$REMOTE" --include 'wiki_backup_*.tar.gz'
+echo "Backup process complete: $NAME"
