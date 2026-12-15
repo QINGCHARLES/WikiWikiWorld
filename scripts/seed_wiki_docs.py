@@ -439,11 +439,11 @@ Other values are ignored and the default applies.
 ## Example
 
 ```markdown
-{{HeaderImage file:byte-volume-1-issue-1-september-1975-cover}}
+{{HeaderImage file:header-for-gq-style-usa-summer-2016}}
 {{Eyebrow MAGAZINEISSUE}}
-{{Subtitle Volume 1, Issue 1}}
+{{Subtitle Summer 2016}}
 
-# BYTE - September 1975
+# GQ Style (USA)
 ```
 
 ---
