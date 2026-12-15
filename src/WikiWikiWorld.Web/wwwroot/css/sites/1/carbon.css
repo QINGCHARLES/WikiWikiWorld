@@ -168,6 +168,7 @@ body:has(.hero-image) > header {
     background: var(--color-surface);
     border-color: var(--color-border);
 }
+aside.publication-upload-cta,
 article > aside:is(.infobox, .downloads-box, .cover-carousel, .issue-credits), .file-details-card {
     background: var(--color-surface);
     color: var(--color-foreground);
@@ -182,6 +183,7 @@ article > aside.issue-credits {
     --credits-quiet: var(--color-muted);
     --credits-separator: var(--color-primary);
 }
+aside.publication-upload-cta a,
 article > aside.infobox dt, article .citation-ref a,
 article :is(p, li, dd) a:not(.button, .cover-item) { color: var(--color-hyperlinks); }
 article > aside.downloads-box a.button { box-shadow: none; }

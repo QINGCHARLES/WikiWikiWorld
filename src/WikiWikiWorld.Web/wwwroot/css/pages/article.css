@@ -283,7 +283,8 @@ article > figure.video-embed
     margin-block-end: 1rem;
 }
 
-/* Shared dark card shell for the downloads box, cover carousel and issue infobox (matches issue-credits.css). */
+/* Shared card shell for issue details, covers, downloads and the upload prompt. */
+aside.publication-upload-cta,
 article > aside:is(.downloads-box, .cover-carousel, .infobox) {
     box-sizing: border-box;
     padding: 1.3rem 1.4rem;
@@ -602,18 +603,23 @@ section.talk-subjects {
 }
 
 aside.publication-upload-cta {
-    margin: 1.25rem 0;
-    padding-inline-start: 1rem;
-    border-inline-start: 4px solid var(--color-primary);
-    font-size: var(--step--1);
+    margin-block-start: 1.25rem;
+    padding-block: 0.75rem;
+    font-family: var(--font-family-san-serif);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
 }
 
 aside.publication-upload-cta p {
     margin: 0;
+    font: inherit;
 }
 
 aside.publication-upload-cta a {
-    font-weight: 600;
+    font: inherit;
+    color: var(--color-primary);
     margin-inline-start: 0.25rem;
 }
 
