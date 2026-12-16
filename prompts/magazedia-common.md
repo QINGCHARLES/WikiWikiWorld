@@ -130,6 +130,10 @@ Give each sentence a real actor as its subject and state the sourced fact. Apply
 - **Named actors in the timeline:** a Description names who did what (“Publisher X acquired *Title*”), not “Acquired by new owner.”
 - **No catalogue data in prose:** write as a journalist would, not as a library record reads. ISSNs, ISBNs, barcodes (EAN, UPC), OCLC and LCCN numbers, postal-registration numbers, and price or distribution codes go in the infobox, or nowhere; never in the lead, and never as “published … under ISSN ….” Name a company as the press and readers name it, which usually means without a legal-form suffix such as Limited, Ltd, LLC, Inc., GmbH, or K.K.: “Traplet Publications,” not “Traplet Publications Limited.” Keep a suffix only when it is part of the familiar name (“Time Inc.,” “Future plc”) or when two companies in the article differ only by it (“This Old House Ventures, Inc.” and “This Old House Ventures, LLC”). Mention an identifier in the text only when it is itself the fact: an ISSN change, separate regional ISSNs, or a printed misprint. A source description such as “the 2003 USPS Statement of Ownership” is a citation, not catalogue data; a postal-registration number is.
 
+### Navigation in long articles
+
+For a long article with many sections, you can put `{{ArticleContents}}` on its own line after the lead and before the first `##` heading. It links to the article’s headings automatically. Keep `{{IssueContents}}` for a printed issue’s contents.
+
 ### Paragraphs and sections
 
 Long, unbroken text is hard to read, especially on a phone. Shape the body so a reader can scan it.

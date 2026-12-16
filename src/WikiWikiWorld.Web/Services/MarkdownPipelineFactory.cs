@@ -152,6 +152,7 @@ public sealed class MarkdownPipelineFactory : IMarkdownPipelineFactory
 			.UseAdvancedExtensions()
 			.Use(new TableScrollExtension())
 			.Use(new HeadingAnchorExtension())
+			.Use(new ArticleContentsExtension())
 			.DisableHtml();
 
 		int AutoIdentifierIndex = Builder.Extensions.FindIndex(Extension => Extension is AutoIdentifierExtension);

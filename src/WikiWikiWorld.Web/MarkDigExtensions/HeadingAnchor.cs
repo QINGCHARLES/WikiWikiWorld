@@ -174,21 +174,24 @@ public sealed class HeadingAnchorExtension : IMarkdownExtension
 		ArgumentNullException.ThrowIfNull(Renderer);
 		ArgumentException.ThrowIfNullOrWhiteSpace(Id);
 
-		string Fragment = Id
-			.Replace("%", "%25", StringComparison.Ordinal)
-			.Replace("#", "%23", StringComparison.Ordinal)
-			.Replace("?", "%3F", StringComparison.Ordinal);
-
 		string Label = string.IsNullOrWhiteSpace(SectionTitle)
 			? SharedResource.Text("Link to section")
 			: SharedResource.Format("Link to section: {0}", SectionTitle);
 
 		Renderer.Write("<a class=\"heading-anchor\" href=\"#");
-		Renderer.WriteEscape(Fragment);
+		Renderer.WriteEscape(Fragment(Id));
 		Renderer.Write("\" aria-label=\"");
 		Renderer.WriteEscape(Label);
 		Renderer.Write("\"></a>");
 	}
+
+	/// <summary>Escapes fragment delimiters consistently for section and contents links.</summary>
+	/// <param name="Id">The original element identifier.</param>
+	/// <returns>The fragment without its leading hash, ready for HTML escaping.</returns>
+	internal static string Fragment(string Id) => Id
+			.Replace("%", "%25", StringComparison.Ordinal)
+			.Replace("#", "%23", StringComparison.Ordinal)
+			.Replace("?", "%3F", StringComparison.Ordinal);
 
 	/// <summary>
 	/// Extracts normalized visible plain text from a heading's inline tree for accessible labeling,

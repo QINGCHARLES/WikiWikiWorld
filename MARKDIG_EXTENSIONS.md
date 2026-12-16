@@ -41,6 +41,7 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `Source` | `SourceExtension` | Block metadata | File or image provenance |
 | `IssueThumbnailsData` | `IssuePagesExtension` | Block metadata | Page layout of an issue's sprite sheet, in the sheet's File article |
 | `HeaderImage` | `HeaderImageExtension` | Block metadata | Article hero image |
+| `ArticleContents` | `ArticleContentsExtension` | Block | Jump links to the current article’s sections |
 | `Hatnote` | `HatnoteExtension` | Block | Top-of-article pointer to another article sharing the name |
 | `Stub` | `StubExtension` | Block | Incomplete-article notice |
 | `Image` | `ImageExtension` | Inline | Wiki-hosted image |
@@ -184,6 +185,10 @@ Sets the article hero image by referring to a current file article in the same s
 - An unresolved reference produces no hero image.
 
 ## Article content directives
+
+### `ArticleContents`
+
+Place `{{ArticleContents}}` alone between the lead and first section. Only the first top-level marker renders. It lists top-level `##` headings and groups `###` links under their parent in native disclosures. Unparented `###` headings are listed directly. Populated Footnotes and Citations use their generated IDs. Empty indexes, deeper headings and nested component headings are omitted. No JavaScript is required. Use `{{IssueContents}}` for a printed issue’s contents.
 
 ### `Hatnote`
 
