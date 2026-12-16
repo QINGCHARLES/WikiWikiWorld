@@ -134,9 +134,13 @@ body > footer a.google-favorite {
         height: 1.25rem;
     }
 
-    &:is(:hover, :focus-visible, :active) > svg:last-child {
-        fill: #fbbc05;
-        stroke: #965b00;
+    & > span {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    &:is(:hover, :active) {
+        background: #f1f3f4;
     }
 
     &:focus-visible {
