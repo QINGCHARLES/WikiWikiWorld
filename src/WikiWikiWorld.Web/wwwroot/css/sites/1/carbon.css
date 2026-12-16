@@ -168,6 +168,7 @@ body:has(.hero-image) > header {
     background: var(--color-surface);
     border-color: var(--color-border);
 }
+.hatnote,
 aside.publication-upload-cta,
 article > aside:is(.infobox, .downloads-box, .cover-carousel, .issue-credits), .file-details-card {
     background: var(--color-surface);
@@ -183,6 +184,7 @@ article > aside.issue-credits {
     --credits-quiet: var(--color-muted);
     --credits-separator: var(--color-primary);
 }
+.hatnote a,
 aside.publication-upload-cta a,
 article > aside.infobox dt, article .citation-ref a,
 article :is(p, li, dd) a:not(.button, .cover-item) { color: var(--color-hyperlinks); }
@@ -193,7 +195,6 @@ blockquote.pullquote {
     --pullquote-cite-color: var(--color-muted);
     --pullquote-ornament-color: var(--color-primary);
 }
-article .hatnote { background: var(--color-surface); }
 .article-image--frame-dark > :is(.article-image__media, .article-image__caption--top),
 .file-matte-toggle, #file-history-panel a.file-history-original { background: var(--color-surface); }
 .file-matte-toggle button[aria-pressed="true"] {
