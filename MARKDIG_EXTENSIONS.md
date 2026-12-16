@@ -188,7 +188,9 @@ Sets the article hero image by referring to a current file article in the same s
 
 ### `ArticleContents`
 
-Place `{{ArticleContents}}` alone between the lead and first section. Only the first top-level marker renders. It lists top-level `##` headings and groups `###` links under their parent in native disclosures. Unparented `###` headings are listed directly. Populated Footnotes and Citations use their generated IDs. Empty indexes, deeper headings and nested component headings are omitted. No JavaScript is required. Use `{{IssueContents}}` for a printed issue’s contents.
+Place `{{ArticleContents}}` on its own line after metadata and any hatnote, before the lead. The first top-level marker renders a navigation list. Top-level `##` headings become topics. Their `###` headings appear with the parent link when selected. Unparented `###` headings and populated Footnotes and Citations link directly. Empty indexes, deeper headings and headings inside components are omitted.
+
+The server supplies all links without JavaScript. On article pages, `article-view.js` measures the wrapped topics, fades halfway through row two and removes **All sections** after a single expansion. Use `{{IssueContents}}` for a printed contents page. See [the editor and bot guide](https://en.magazedia.com/wiki:article-contents).
 
 ### `Hatnote`
 

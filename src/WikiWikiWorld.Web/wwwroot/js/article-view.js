@@ -13,10 +13,102 @@
 	const CollapsedCategoriesRem = 9;
 	const CollapseCategoriesFactor = 1.25;
 
+	InitArticleContents();
 	CollapseLongCitationLists();
 	CollapseLongCategoryLists();
 	InitFilePanel();
 	window.addEventListener("hashchange", ExpandCitationsForHash);
+
+	/** Keep the server's full link list usable without scripting. A topic with children
+	 * opens one shared row containing the parent link and all its subsection links. */
+	function InitArticleContents()
+	{
+		const Nav = document.querySelector("article > nav.article-contents");
+		if (!Nav) return;
+
+		const Peek = Nav.firstElementChild;
+		const Topics = Peek.firstElementChild;
+		const More = Nav.lastElementChild;
+		const Items = [...Topics.children];
+		let Selected = null;
+
+		function CloseTopic()
+		{
+			if (!Selected) return;
+			Selected.Button.setAttribute("aria-expanded", "false");
+			Selected.Links.hidden = true;
+			Selected = null;
+		}
+
+		for (const Item of Items)
+		{
+			const Links = Item.querySelector("ul");
+			if (!Links) continue;
+
+			const Parent = Item.firstElementChild;
+			const Button = document.createElement("button");
+			Button.type = "button";
+			Button.textContent = Parent.textContent;
+			Button.setAttribute("aria-expanded", "false");
+			Parent.replaceWith(Button);
+			const First = document.createElement("li");
+			First.append(Parent);
+			Links.prepend(First);
+			Links.hidden = true;
+			More.before(Links);
+			Button.addEventListener("click", () =>
+			{
+				const WasOpen = Selected?.Button === Button;
+				CloseTopic();
+				if (WasOpen) return;
+
+				Selected = { Button, Links };
+				Button.setAttribute("aria-expanded", "true");
+				Links.hidden = false;
+			});
+		}
+		Nav.setAttribute("data-topics", "");
+
+		// Measure the actual second row so wrapping, text zoom and font loading all agree.
+		function MeasureRows()
+		{
+			const FirstTop = Items[0].offsetTop;
+			const Second = Items.find(Item => Item.offsetTop > FirstTop);
+			More.hidden = !Second;
+			Peek.toggleAttribute("data-clipped", !!Second);
+			if (Second)
+			{
+				Peek.style.setProperty("--row-start", Second.offsetTop + "px");
+				Peek.style.setProperty("--peek-height", (Second.offsetTop + Second.offsetHeight * 0.56) + "px");
+			}
+			for (const Item of Items)
+			{
+				Item.inert = Item.offsetTop > FirstTop;
+			}
+			if (Selected?.Button.parentElement.inert) CloseTopic();
+		}
+
+		const Observer = new ResizeObserver(MeasureRows);
+		Observer.observe(Topics);
+		MeasureRows();
+
+		function Expand()
+		{
+			const Next = Topics.querySelector("[inert] > :first-child");
+			const MoveFocus = document.activeElement === More;
+			Observer.disconnect();
+			Peek.removeAttribute("data-clipped");
+			for (const Item of Items) Item.inert = false;
+			More.remove();
+			if (MoveFocus) Next?.focus({ preventScroll: true });
+		}
+
+		More.addEventListener("click", Expand);
+		Peek.addEventListener("click", Event =>
+		{
+			if (Event.target === Peek && Peek.hasAttribute("data-clipped")) Expand();
+		});
+	}
 
 	document.addEventListener("click", function (Event)
 	{

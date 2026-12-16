@@ -45,7 +45,7 @@ public sealed class ArticleContentsExtension : IMarkdownExtension
 	/// <summary>Collects rendered destinations after Markdig and reference enrichment have assigned IDs.</summary>
 	private sealed class ContentsRenderer : HtmlObjectRenderer<ContentsBlock>
 	{
-		/// <summary>Groups a main link with its optional disclosure of subordinate links.</summary>
+		/// <summary>Groups a main link with its optional list of subordinate links.</summary>
 		/// <param name="Id">The existing heading target.</param>
 		/// <param name="Title">Plain link text without inline markup.</param>
 		private sealed record Section(string Id, string Title)
@@ -101,32 +101,27 @@ public sealed class ArticleContentsExtension : IMarkdownExtension
 			string Label = SharedResource.Text("In this article");
 			Renderer.Write("<nav class=\"article-contents\" aria-label=\"");
 			Renderer.WriteEscape(Label);
-			Renderer.Write("\"><strong>");
-			Renderer.WriteEscape(Label);
-			Renderer.Write("</strong><ol>");
+			Renderer.Write("\"><div><ul>");
 			foreach (Section Item in Sections)
 			{
 				Renderer.Write("<li>");
 				WriteLink(Renderer, Item);
 				if (Item.Subsections.Count > 0)
 				{
-					Renderer.Write("<details><summary>");
-					Renderer.WriteEscape(SharedResource.Text("Subsections"));
-					Renderer.Write($" ({Item.Subsections.Count})");
-					Renderer.Write("<span class=\"visually-hidden\"> — ");
-					Renderer.WriteEscape(Item.Title);
-					Renderer.Write("</span></summary><ul>");
+					Renderer.Write("<ul>");
 					foreach (Section Child in Item.Subsections)
 					{
 						Renderer.Write("<li>");
 						WriteLink(Renderer, Child);
 						Renderer.Write("</li>");
 					}
-					Renderer.Write("</ul></details>");
+					Renderer.Write("</ul>");
 				}
 				Renderer.Write("</li>");
 			}
-			Renderer.WriteLine("</ol></nav>");
+			Renderer.Write("</ul></div><button type=\"button\" hidden>");
+			Renderer.WriteEscape(SharedResource.Text("All sections"));
+			Renderer.WriteLine("</button></nav>");
 		}
 
 		/// <summary>Links to an existing target without reproducing links or citations inside its label.</summary>

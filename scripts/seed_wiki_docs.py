@@ -18,10 +18,52 @@ ARTICLES = [
         "text": (Path(__file__).resolve().parents[1] / "doc" / "issue-credits.md").read_text(encoding="utf-8"),
     },
     {
+        "slug": "wiki:article-contents",
+        "title": "Wiki: Article Contents",
+        "display_title": "Wiki: Article Contents",
+        "text": """{{ArticleContents}}
+
+Use `{{ArticleContents}}` to help readers jump around a long article. The topics above come from the headings on this page. See [Playboy](/playboy) for a longer example.
+
+## Reading an article
+
+Choose a topic to jump to its section. If it has subsections, choose the topic to reveal a row of links. The first takes you to the start of the section. The others go straight to the named subsections.
+
+### Seeing every topic
+
+If the second row fades out, select **All sections**. The full list stays open for the rest of this page view. Without JavaScript, all the links appear together.
+
+## Adding topics
+
+Put this line after the article metadata and any hatnote, before the opening paragraph. Leave a blank line on each side.
+
+```markdown
+{{ArticleContents}}
+```
+
+### Choosing headings
+
+Use short `##` headings for topics and `###` headings for their subsections. For example, under `## Editions`, add `### Active editions` and `### Defunct editions`. The links update whenever the headings change. Populated footnotes and citations appear automatically.
+
+## Instructions for bots
+
+Insert the exact marker once at the top level. Preserve existing metadata, headings and prose when adding navigation to an existing article. Skip short articles and stubs. Leave out manual links, extra headings and parameters. Only the first marker renders. An article with no destinations shows no navigation.
+
+After saving, check that the links match the rendered heading IDs. If the page wraps, activate **All sections** before checking later topics. Check a subsection and its parent separately.
+
+## Printed contents
+
+To transcribe the contents of a magazine issue, use [Issue Contents](/wiki:issue-contents). Both directives can appear in the same article and serve different purposes.
+
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
         "slug": "wiki:issue-contents",
         "title": "Wiki: Issue Contents Directive",
         "display_title": "Wiki: Issue Contents Directive",
         "text": """The `{{IssueContents}}` directive displays a publication issue's table of contents, transcribed by hand from the printed issue. Entries are grouped into sections such as features and regular departments, and the block appears under the heading **In This Issue**.
+
+For jump links to the sections of the wiki article itself, use [Article Contents](/wiki:article-contents).
 
 The directive only shows what you type. It does not build contents from the article's headings, look anything up, or link entries to other articles. Every section stays visible, and no JavaScript is needed.
 
@@ -120,9 +162,9 @@ Always check the result against the printed page before saving.
         "slug": "wiki:formatting",
         "title": "Wiki: Formatting Guide",
         "display_title": "Wiki: Formatting & Extensions Guide",
-        "text": """This guide documents the formatting features and wikitext extensions available on Magazedia. Articles are authored in CommonMark Markdown, enriched with GitHub-style alerts, pipe tables, auto-linked headings, and custom `{{...}}` wikitext directives designed for magazine archiving and documentation.
+        "text": """{{ArticleContents}}
 
-{{ArticleContents}}
+This guide documents the formatting features and wikitext extensions available on Magazedia. Articles are authored in CommonMark Markdown, enriched with GitHub-style alerts, pipe tables, auto-linked headings, and custom `{{...}}` wikitext directives designed for magazine archiving and documentation.
 
 ## Wiki Tools
 
@@ -192,6 +234,7 @@ Components specifically tailored for magazine archives:
 ### Content & Layout Directives
 Stylistic elements for editorial presentation:
 
+* [**Article Contents** `{{ArticleContents}}`](/wiki:article-contents) — Topic links for long articles, with instructions for editors and bots.
 * [**Timelines** `{{Timeline}}`](/wiki:timeline) — Chronological vertical milestone timeline with hollow nodes and connectors.
 * [**Issue Credits** `{{IssueCredits}}`](/wiki:issue-credits) — Featured and collapsible contributor groups with roles and linked names.
 * [**Issue Contents** `{{IssueContents}}`](/wiki:issue-contents) — Hand-transcribed issue table of contents with featured and regular sections, credits, and page numbers.
@@ -211,13 +254,9 @@ Directives for wiki organization and references:
 
 ## Article contents
 
-The **In this article** index near the top of this guide comes from one line. Put it after the introduction, before the first section, with a blank line on either side.
+Put `{{ArticleContents}}` on its own line after the metadata and any hatnote, before the opening paragraph. This guide uses it above. Topics come from `##` headings. A topic with `###` subsections reveals links to the parent and its subsections. Select **All sections** to reveal any faded rows for the rest of the page view.
 
-```markdown
-{{ArticleContents}}
-```
-
-The index follows your `##` headings. Expand **Subsections** to jump to a `###` heading. Footnotes and citations appear when they have entries. The links update when you edit the article. For the contents printed in a magazine, use [Issue Contents](/wiki:issue-contents).
+See [Article Contents for editors and bots](/wiki:article-contents) or [Issue Contents](/wiki:issue-contents) for a printed magazine listing.
 
 ## Standard Markdown Features
 
