@@ -1,8 +1,12 @@
 @model BasePageModel
+@using WikiWikiWorld.Web.Helpers
 @inject WikiWikiWorld.Web.Services.SiteResolverService Sites
-@if (Model is not null && Sites.GetSite(Model.SiteId)?.Domains.MinBy(d => d.Length) is string Domain)
+@if (Model is not null && Sites.GetSite(Model.SiteId) is { } Site)
 {
-	// Google looks up the publication's public domain, even in local previews.
+	// Google needs an edition with articles. Language selectors default to the English edition.
+	string RootDomain = SiteCultureHelper.GetRootDomain(Site, Context.Request.Host.Host);
+	string Culture = string.IsNullOrEmpty(Model.Culture) ? "en" : Model.Culture;
+	string Domain = new Uri(SiteCultureHelper.BuildCultureOrigin(Site, RootDomain, "https", null, Culture)).Host;
 	const string LocalSuffix = ".localhost";
 	string PublicDomain = Domain.EndsWith(LocalSuffix, StringComparison.OrdinalIgnoreCase) ? Domain[..^LocalSuffix.Length] : Domain;
 	<a class="google-favorite" href="https://www.google.com/preferences/favorites?q=@PublicDomain">
