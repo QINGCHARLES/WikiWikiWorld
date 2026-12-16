@@ -41,6 +41,78 @@ article :where(p, li, dt, dd, blockquote) a:not(.button) {
     }
 }
 
+/* Article navigation stays alongside floated covers and infoboxes when space permits. */
+.article-contents {
+    display: flow-root;
+    margin-block: 1.5rem;
+    padding-block: .85rem;
+    border-block: 2px solid;
+    font: 1rem/1.4 var(--font-family-san-serif);
+    overflow-wrap: anywhere;
+
+    > strong {
+        display: block;
+        font: 700 1.5rem/1.2 var(--font-family-serif);
+        margin-block-end: .6rem;
+    }
+
+    :is(ol, ul) {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    > ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        column-gap: 1.5rem;
+        counter-reset: section;
+    }
+
+    > ol > li {
+        border-block-start: 1px solid color-mix(in oklch, currentColor 22%, transparent);
+        padding-block: .35rem;
+        padding-inline-start: 2.1rem;
+        counter-increment: section;
+
+        &::before {
+            content: counter(section, decimal-leading-zero);
+            float: inline-start;
+            margin-inline-start: -2.1rem;
+            padding-block-start: .4rem;
+            font-size: .85rem;
+            font-variant-numeric: tabular-nums;
+            opacity: .75;
+        }
+
+        > a {
+            font-weight: 650;
+        }
+    }
+
+    a, summary {
+        padding-block: .3rem;
+    }
+
+    a {
+        display: block;
+    }
+
+    details {
+        font-size: .9rem;
+    }
+
+    summary {
+        cursor: pointer;
+        width: fit-content;
+    }
+
+    :is(a, summary):focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}
+
 /* A subhead sits closer to the text it introduces than to the text before it, so the reader can see
    which paragraph it belongs to. Margins collapse, so the following block's top margin is removed
    as well, including when a floated side box (infobox, credits, covers) comes between them. The

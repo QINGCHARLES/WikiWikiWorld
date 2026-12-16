@@ -122,6 +122,8 @@ Always check the result against the printed page before saving.
         "display_title": "Wiki: Formatting & Extensions Guide",
         "text": """This guide documents the formatting features and wikitext extensions available on Magazedia. Articles are authored in CommonMark Markdown, enriched with GitHub-style alerts, pipe tables, auto-linked headings, and custom `{{...}}` wikitext directives designed for magazine archiving and documentation.
 
+{{ArticleContents}}
+
 ## Wiki Tools
 
 * [Header Image Helper](/wiki:header-helper) — Prepares a hero image for an article header.
@@ -206,6 +208,16 @@ Directives for wiki organization and references:
 * [**Categories** `{{Category}}` / `{{Categories}}` / `{{CategoryMembers}}`](/wiki:categories) — Article topic tags, the category navigation button bar, and category pages.
 
 ---
+
+## Article contents
+
+The **In this article** index near the top of this guide comes from one line. Put it after the introduction, before the first section, with a blank line on either side.
+
+```markdown
+{{ArticleContents}}
+```
+
+The index follows your `##` headings. Expand **Subsections** to jump to a `###` heading. Footnotes and citations appear when they have entries. The links update when you edit the article. For the contents printed in a magazine, use [Issue Contents](/wiki:issue-contents).
 
 ## Standard Markdown Features
 

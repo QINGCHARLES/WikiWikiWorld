@@ -19,6 +19,59 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class HeadingAnchorTests
 {
+	/// <summary>Checks the index against the actual targets after reference enrichment.</summary>
+	/// <returns>Completion after checking labels, grouping, collisions and nested content.</returns>
+	[Fact]
+	public async Task ArticleContentsLinksToRenderedSections()
+	{
+		const string Source = """
+			{{ArticleContents}}
+
+			## *History* & [origins](/other) {#start}
+
+			### 歴史
+
+			### 歴史
+
+			#### Detail
+
+			> ## Quoted
+
+			## Citations
+
+			Body.{{Footnote Note.}} Fact.{{Citation title=Reference |#| year=2024}}
+
+			{{Footnotes}}
+
+			{{Citations}}
+
+			{{ArticleContents}}
+			""";
+
+		using IDocument Document = await RenderFullArticleAsync(Source);
+		IElement Index = Assert.Single(Document.QuerySelectorAll("nav.article-contents"));
+		Assert.Equal("History & origins", Index.QuerySelector("a")!.TextContent);
+		Assert.Equal(2, Index.QuerySelectorAll("details a").Length);
+		Assert.Single(Index.QuerySelectorAll("summary"));
+		string[] Targets = [.. Index.QuerySelectorAll("a").Select(a => a.GetAttribute("href")![1..])];
+		Assert.Equal(["start", "歴史", "歴史-1", "citations", "footnotes", "citations-1"], Targets);
+		Assert.All(Targets, Id => Assert.NotNull(Document.GetElementById(Id)));
+	}
+
+	/// <summary>Skips empty indexes, code examples and articles whose authors did not opt in.</summary>
+	/// <param name="Source">An article without an active marker or navigable destination.</param>
+	/// <returns>Completion after inspecting the rendered article.</returns>
+	[Theory]
+	[InlineData("## History")]
+	[InlineData("{{ArticleContents}}\n\n{{Footnotes}}\n\n{{Citations}}")]
+	[InlineData("```\n{{ArticleContents}}\n```\n\n## History")]
+	[InlineData("{{ArticleContents}} trailing text\n\n## History")]
+	public async Task OmitsInactiveArticleContents(string Source)
+	{
+		using IDocument Document = await RenderFullArticleAsync(Source);
+		Assert.Null(Document.QuerySelector("nav.article-contents"));
+	}
+
 	/// <summary>
 	/// Verifies native-script headings keep their Unicode identifiers across Japanese, Arabic, and accented Latin text,
 	/// with sequential suffixes on duplicates and explicit generic-attribute overrides preserved.

@@ -626,6 +626,8 @@
   <data name="Image uploaded and article saved." xml:space="preserve"><value>تم رفع الصورة وحفظ المقالة.</value></data>
   <data name="Improved by" xml:space="preserve"><value>حسّنها</value></data>
   <data name="In the spotlight" xml:space="preserve"><value>تحت الضوء</value></data>
+  <data name="In this article" xml:space="preserve"><value>في هذه المقالة</value></data>
+  <data name="Subsections" xml:space="preserve"><value>الأقسام الفرعية</value></data>
   <data name="In This Issue" xml:space="preserve"><value>في هذا العدد</value></data>
   <data name="Inbox" xml:space="preserve"><value>الوارد</value></data>
   <data name="Incoming Domain (e.g. oldmag.com)" xml:space="preserve"><value>النطاق الوارد (مثل oldmag.com)</value></data>

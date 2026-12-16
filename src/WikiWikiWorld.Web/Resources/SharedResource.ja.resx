@@ -531,6 +531,8 @@
   <data name="Image uploaded and article saved." xml:space="preserve"><value>画像をアップロードし、記事を保存しました。</value></data>
   <data name="Improved by" xml:space="preserve"><value>編集者</value></data>
   <data name="In the spotlight" xml:space="preserve"><value>注目</value></data>
+  <data name="In this article" xml:space="preserve"><value>この記事の目次</value></data>
+  <data name="Subsections" xml:space="preserve"><value>小見出し</value></data>
   <data name="In This Issue" xml:space="preserve"><value>この号の内容</value></data>
   <data name="Inbox" xml:space="preserve"><value>受信</value></data>
   <data name="Incoming Domain (e.g. oldmag.com)" xml:space="preserve"><value>転送元ドメイン（例：oldmag.com）</value></data>
