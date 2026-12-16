@@ -51,8 +51,9 @@ public sealed class HeadingAnchorTests
 		using IDocument Document = await RenderFullArticleAsync(Source);
 		IElement Index = Assert.Single(Document.QuerySelectorAll("nav.article-contents"));
 		Assert.Equal("History & origins", Index.QuerySelector("a")!.TextContent);
-		Assert.Equal(2, Index.QuerySelectorAll("details a").Length);
-		Assert.Single(Index.QuerySelectorAll("summary"));
+		Assert.Equal(2, Index.QuerySelectorAll("li > ul a").Length);
+		Assert.Equal("All sections", Assert.Single(Index.QuerySelectorAll("button[hidden]")).TextContent);
+		Assert.Empty(Index.QuerySelectorAll("li[hidden], a[hidden]"));
 		string[] Targets = [.. Index.QuerySelectorAll("a").Select(a => a.GetAttribute("href")![1..])];
 		Assert.Equal(["start", "歴史", "歴史-1", "citations", "footnotes", "citations-1"], Targets);
 		Assert.All(Targets, Id => Assert.NotNull(Document.GetElementById(Id)));
