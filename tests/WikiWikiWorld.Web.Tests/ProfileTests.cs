@@ -36,6 +36,23 @@ public sealed class ProfileTests : IDisposable
 	/// <inheritdoc/>
 	public void Dispose() => Connection.Dispose();
 
+	/// <summary>Checks the admin card against the full contribution list, including older revisions.</summary>
+	/// <returns>Completion after checking both directory and single-account queries against SQLite.</returns>
+	[Fact]
+	public async Task AdminContributionCountMatchesProfileHistory()
+	{
+		ProfileSeed Seed = await SeedAsync();
+		await using WikiWikiWorldDbContext Context = CreateContext(SiteId: 1);
+		UserAdministrationService Directory = new(Context, new UpperInvariantLookupNormalizer());
+		RegisteredUsersPage Results = await Directory.FindUsersAsync(null, null, null, false, 1, CancellationToken.None);
+		ProfileContributionPage History = await CreateService(Context).GetContributionsAsync(Seed.Sarah, 1, 50, CancellationToken.None);
+
+		Assert.Equal(4, History.Items.Count);
+		Assert.Equal(History.Items.Count, Results.Accounts.Single(a => a.Id == Seed.Sarah).ContributionCount);
+		Assert.Equal(2, Results.Accounts.Single(a => a.Id != Seed.Sarah).ContributionCount);
+		Assert.Equal(History.Items.Count, (await Directory.FindAccountAsync(Seed.Sarah, CancellationToken.None))?.ContributionCount);
+	}
+
 	/// <summary>
 	/// Relative times drop the "Updated" prefix and treat future instants as now.
 	/// </summary>

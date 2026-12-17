@@ -131,6 +131,7 @@ public sealed class AdminTests
 		RegisteredUser Account = Assert.Single(Results.Accounts);
 		Assert.Equal(UserId, Account.Id);
 		Assert.Equal(["Editor", "Reviewer"], Account.RoleNames);
+		Assert.Equal(0, Account.ContributionCount);
 	}
 
 	/// <summary>Verifies an access change leaves the selected account available without altering filtered totals.</summary>
