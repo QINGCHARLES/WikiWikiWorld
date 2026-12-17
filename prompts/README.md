@@ -7,8 +7,8 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 34 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 36 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 32 | An article about one issue, including links to verified neighboring issues and the publication grid update |
-| [write-issue.md](write-issue.md) | 9 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
+| [magazedia-issue.md](magazedia-issue.md) | 34 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [write-issue.md](write-issue.md) | 10 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 9 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 4 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
@@ -43,6 +43,9 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **16 December 2026 — issue 34, write-issue 10.** Preserve thumbnail galleries, verify three-panel fold-outs in PDF order, mark each side on its File article and check both edge tabs and captions.
+- **16 December 2026 — issue 33.** Lead with the issue’s subject and describe recurring formats in the publication article.
 
 - **16 December 2026 — common 34, batch-handoff 9.** Section 4 places `{{ArticleContents}}` above the lead of long articles and explains how to check topics and subsections. The batch example uses the new common version.
 

@@ -550,6 +550,7 @@
   <data name="Invalid redirect target directive." xml:space="preserve"><value>リダイレクト先の指定が無効です。</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>ユーザー名またはパスワードが正しくありません。</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>IP アドレスは信頼済みにできません。サイトのドメイン名を入力してください。</value></data>
+  <data name="Fold-out: {0}" xml:space="preserve"><value>折り込み：{0}</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>全{0}ページを表示</value></data>
   <data name="Italic" xml:space="preserve"><value>斜体</value></data>
   <data name="Join the archive" xml:space="preserve"><value>アーカイブに参加</value></data>

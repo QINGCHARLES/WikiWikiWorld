@@ -228,6 +228,109 @@
     }
 }
 
+/* Use the projected width of the unfolding paper, capped at the gallery width including mat margins. */
+.issue-foldout {
+    position: relative;
+    direction: ltr;
+    display: flex;
+    align-items: center;
+    inline-size: min(calc(100cqi - 2 * var(--pad-inline)), calc(var(--page-height) * var(--spread-w, var(--closed-w)) / var(--h)));
+    block-size: var(--page-height);
+    perspective: calc(var(--page-height) * 6);
+    filter: var(--mat-shadow);
+
+    & > .issue-page {
+        block-size: auto;
+        inline-size: calc(100% * var(--w) / var(--open-w));
+    }
+}
+
+.issue-foldout-toggle:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    --button-hover-bg: transparent;
+    --button-radius: 0;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    & > svg {
+        position: absolute;
+        top: calc(var(--pad-block) + var(--page-height) / 2);
+        translate: 0 -50%;
+        right: 2px;
+        width: clamp(21px, calc(var(--pad-inline) * 1.45), 30px);
+        height: clamp(32px, calc(var(--page-height) * 0.26), 42px);
+        border-radius: 6px;
+        color: #251b14;
+        background: #ffc085;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        fill: none;
+        box-shadow: 0 2px 5px #0005;
+    }
+
+    &:hover > svg { background: #ffdbb6; }
+    &:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+    &:has(+ [data-edge="left"]) > svg { left: 2px; right: auto; }
+    &[aria-expanded="false"]:has(+ [data-edge="left"]) > svg,
+    &[aria-expanded="true"]:has(+ [data-edge="right"]) > svg { scale: -1 1; }
+}
+
+/* Clipped rows must not put invisible buttons in the keyboard tab sequence. */
+.issue-foldout-toggle[inert] { visibility: hidden; }
+
+@media screen {
+    .issue-foldout-toggle:not([hidden]) + .issue-foldout {
+        & > .issue-page {
+            position: absolute;
+            top: 50%;
+            left: var(--panel-left);
+            height: var(--paper-height);
+            transform: var(--panel-transform);
+            inline-size: auto;
+            transform-origin: left center;
+        }
+
+        &[data-edge="left"] {
+            /* Keep the pull edge aligned with the tab as the paper recedes. */
+            perspective-origin: left center;
+
+            & > .issue-page { transform-origin: right center; }
+            & > :nth-child(3)::after { box-shadow: inset 3px 0 6px rgb(0 0 0 / var(--shade)); }
+        }
+
+        & > .issue-page::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #0003, transparent 4%, transparent 97%, #fff2 99%, #0002);
+        }
+
+        &[data-edge="right"] > :nth-child(3)::after,
+        &[data-edge="left"] > :nth-child(2)::after { background-color: rgb(0 0 0 / var(--shade)); }
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: calc(50% + var(--spine-offset));
+            translate: -50% 0;
+            width: calc(var(--paper-height) * 0.23);
+            height: var(--paper-height);
+            background: linear-gradient(90deg, transparent, #fff1 18%, #0003 43%, #0009 50%, #0003 58%, #fff1 82%, transparent);
+        }
+    }
+}
+
+@media print {
+    .issue-foldout-toggle { display: none; }
+}
+
 /* The caption, centered in the mat's bottom margin: the page label, or the author's
    caption in its place. One line always, so every mat in a row is the same height (the folded row is clipped to
    it); a caption too long for its mat ends in an ellipsis, with its full text in the tooltip. */
@@ -263,9 +366,10 @@
    clear of the covers. Opening it removes the clip and hides the disclosure, so the issue stays open. In print every
    mat shows. */
 .issue-pages:has(> details:not([open])) > .issue-pages-row {
-    max-block-size: calc(1.5 * var(--mat-height) + 1rem);
+    --preview-end: max(var(--mat-height), var(--preview-depth, 0px));
+    max-block-size: calc(var(--preview-end) + 0.5 * var(--mat-height) + 1rem);
     overflow: clip;
-    mask-image: linear-gradient(to bottom, black calc(var(--mat-height) + 0.5rem), transparent);
+    mask-image: linear-gradient(to bottom, black calc(var(--preview-end) + 0.5rem), transparent);
 }
 
 .issue-pages > details {

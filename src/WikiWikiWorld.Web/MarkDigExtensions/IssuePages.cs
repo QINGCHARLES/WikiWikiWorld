@@ -30,6 +30,9 @@ public readonly record struct IssueSpritePage(int X, int Row, int WidthPixels);
 /// <param name="Pages">Every page, in page order.</param>
 public sealed record IssueSpriteMap(string Hash, int HeightPixels, IReadOnlyList<int> RowWidthsPixels, IReadOnlyList<IssueSpritePage> Pages)
 {
+	/// <summary>First PDF page of each four-page mat mapped to the first panel of its fold-out, both one-based.</summary>
+	public IReadOnlyDictionary<int, int> Foldouts { get; init; } = new Dictionary<int, int>();
+
 	/// <summary>Gets the sheet's width in pixels: its widest row.</summary>
 	public int SheetWidthPixels => RowWidthsPixels.Max();
 
@@ -65,7 +68,7 @@ public static class IssueThumbnailsData
 	private const int MaxSheetHeightPixels = 8704;
 
 	/// <summary>The properties the directive takes.</summary>
-	private static readonly string[] KnownProperties = ["Hash", "HeightPixels", "RowWidths", "Positions"];
+	private static readonly string[] KnownProperties = ["Hash", "HeightPixels", "RowWidths", "Positions", "Foldouts"];
 
 	/// <summary>
 	/// Finds the first <c>{{IssueThumbnailsData}}</c> directive in an article's Markdown and reads it.
@@ -102,6 +105,7 @@ public static class IssueThumbnailsData
 		string? HeightText = null;
 		string? RowWidthsText = null;
 		string? PositionsText = null;
+		string? FoldoutsText = null;
 		foreach (string Property in DirectiveSyntax.SplitProperties(Payload))
 		{
 			if (string.IsNullOrWhiteSpace(Property)) continue;
@@ -114,6 +118,10 @@ public static class IssueThumbnailsData
 				case "HASH": Hash = Value; break;
 				case "HEIGHTPIXELS": HeightText = Value; break;
 				case "ROWWIDTHS": RowWidthsText = Value; break;
+				case "FOLDOUTS":
+					if (FoldoutsText is not null) return new IssueSpriteProblem("Use one Foldouts= list per sheet.");
+					FoldoutsText = Value;
+					break;
 				case "POSITIONS": PositionsText = Value; break;
 				default:
 					return new IssueSpriteProblem($"{Key}= is not a property it takes ({string.Join(", ", KnownProperties)}).");
@@ -179,7 +187,28 @@ public static class IssueThumbnailsData
 			}
 			Pages.Add(new IssueSpritePage(X, Row, RightEdge - X));
 		}
-		return new IssueSpriteMap(Hash.ToUpperInvariant(), HeightPixels, RowWidths, Pages);
+		Dictionary<int, int> Foldouts = [];
+		if (FoldoutsText is not null)
+		{
+			foreach (string Range in FoldoutsText.Split(','))
+			{
+				if (Range.Trim().Split(['-', '–']) is not [string Start, string End] ||
+					!TryParseNumber(Start.Trim(), out int First) || !TryParseNumber(End.Trim(), out int Last) ||
+					First < 2 || Last >= Pages.Count || Last - First != 2)
+				{
+					return new IssueSpriteProblem("Foldouts= needs three-panel ranges inside the covers, such as 67-69,70-72.");
+				}
+
+				// Odd starts unfold to the right of the facing page. Even starts unfold to its left.
+				int MatStart = First - First % 2;
+				if (MatStart + 3 >= Pages.Count || Foldouts.ContainsKey(MatStart - 2) ||
+					Foldouts.ContainsKey(MatStart + 2) || !Foldouts.TryAdd(MatStart, First))
+				{
+					return new IssueSpriteProblem($"The fold-out at page {First} needs four unshared inside pages including its facing page.");
+				}
+			}
+		}
+		return new IssueSpriteMap(Hash.ToUpperInvariant(), HeightPixels, RowWidths, Pages) { Foldouts = Foldouts };
 	}
 
 	/// <summary>Reads a non-negative whole number written in ASCII digits.</summary>
@@ -465,7 +494,7 @@ public sealed class IssueThumbnailsDataRenderer : HtmlObjectRenderer<IssueThumbn
 
 /// <summary>
 /// Renders an <see cref="IssuePagesBlock"/> as the issue laid out on mats: the front cover alone, the inside pages
-/// as open spreads (2–3, 4–5 and so on) with a fold shaded over the spine, and the back cover alone. A long issue
+/// as facing pairs or four-page fold-out mats with a fold shaded over the spine, and the back cover alone. A long issue
 /// is folded: the stylesheet shows a row and a half of mats, fading the half row out, under a "Show all" button that
 /// opens the rest for good.
 /// </summary>
@@ -497,7 +526,7 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 			return;
 		}
 
-		List<int[]> Mats = GroupIntoMats(Map.Pages.Count);
+		List<int[]> Mats = GroupIntoMats(Map);
 		(Dictionary<int, string> MatCaptions, List<string> Notes) = PlaceCaptions(Block, Mats, Map.Pages.Count);
 		Renderer.Write(string.Create(CultureInfo.InvariantCulture,
 			$"<div class=\"issue-pages\" style=\"--sheet-w:{Map.SheetWidthPixels};--rows:{Map.RowWidthsPixels.Count};--h:{Map.HeightPixels}\">"));
@@ -566,16 +595,23 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 
 	/// <summary>
 	/// Groups zero-based page indexes the way a magazine opens: the front cover alone, then facing pairs (2–3, 4–5,
-	/// …), and the back cover alone. An odd inside page left over before the back cover gets a mat of its own.
+	/// …), with each fold-out joining two pairs, and the back cover alone. An odd inside page left over before the back cover gets a mat of its own.
 	/// </summary>
-	/// <param name="PageCount">How many pages the issue has.</param>
+	/// <param name="Map">The sheet whose fold-outs each consume two consecutive pairs.</param>
 	/// <returns>The page indexes on each mat, in order.</returns>
-	private static List<int[]> GroupIntoMats(int PageCount)
+	private static List<int[]> GroupIntoMats(IssueSpriteMap Map)
 	{
+		int PageCount = Map.Pages.Count;
 		List<int[]> Mats = [[0]];
 		int LastInside = PageCount >= 2 ? PageCount - 2 : 0;
 		for (int Page = 1; Page <= LastInside; Page += 2)
 		{
+			if (Map.Foldouts.ContainsKey(Page + 1))
+			{
+				Mats.Add([Page, Page + 1, Page + 2, Page + 3]);
+				Page += 2;
+				continue;
+			}
 			Mats.Add(Page + 1 <= LastInside ? [Page, Page + 1] : [Page]);
 		}
 		if (PageCount >= 2) Mats.Add([PageCount - 1]);
@@ -600,7 +636,23 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 			int[] Mat = Mats[MatIndex];
 			string Label;
 			Renderer.Write("<figure class=\"issue-page-mat\">");
-			if (Mat is [int Left, int Right])
+			if (Mat.Length == 4)
+			{
+				Label = SharedResource.Format("Pages {0}–{1}", Mat[0] + 1, Mat[^1] + 1);
+				bool OpensLeft = Map.Foldouts[Mat[0] + 1] == Mat[0] + 1;
+				Renderer.Write("<button hidden type=\"button\" class=\"issue-foldout-toggle\" aria-expanded=\"false\" aria-label=\"")
+					.WriteEscape(SharedResource.Format("Fold-out: {0}", Label)).Write("\">")
+					.Write("""<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8-12 6 6-6 6"/></svg></button>""");
+				int ClosedWidthPixels = Map.Pages[Mat[OpensLeft ? 3 : 0]].WidthPixels + Map.Pages[Mat[OpensLeft ? 2 : 1]].WidthPixels;
+				int OpenWidthPixels = Mat.Sum(x => Map.Pages[x].WidthPixels);
+				Renderer.Write(string.Create(CultureInfo.InvariantCulture,
+					$"<div class=\"issue-foldout\" data-edge=\"{(OpensLeft ? "left" : "right")}\" style=\"--closed-w:{ClosedWidthPixels};--open-w:{OpenWidthPixels}\">"));
+				foreach (int Index in Mat)
+				{
+					RenderPage(Renderer, Map.Pages[Index], SpriteUrl, PageLabel(Index, LastPage));
+				}
+			}
+			else if (Mat is [int Left, int Right])
 			{
 				Renderer.Write(string.Create(CultureInfo.InvariantCulture,
 					$"<div class=\"issue-page-spread\" style=\"--left-w:{Map.Pages[Left].WidthPixels};--right-w:{Map.Pages[Right].WidthPixels}\">"));
