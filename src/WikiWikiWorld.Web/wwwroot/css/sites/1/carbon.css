@@ -195,7 +195,18 @@ blockquote.pullquote {
     --pullquote-cite-color: var(--color-muted);
     --pullquote-ornament-color: var(--color-primary);
 }
+
+/* Keep paper light behind transparent artwork while captions follow the page theme. */
+.article-image--frame-paper > .article-image__media,
+.article-image--frame-paper .article-image__item > .article-image__media {
+    background: color-mix(in srgb, var(--color-foreground) 80%, var(--color-surface-alt));
+}
+.article-image--frame-paper .article-image__link:focus-visible {
+    outline-color: var(--color-brand-ink);
+}
+
 .article-image--frame-dark > :is(.article-image__media, .article-image__caption--top),
+.article-image--frame-dark .article-image__item > :is(.article-image__media, .article-image__caption--top),
 .file-matte-toggle, #file-history-panel a.file-history-original { background: var(--color-surface); }
 .file-matte-toggle button[aria-pressed="true"] {
     --button-bg: var(--color-surface-alt);

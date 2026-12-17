@@ -249,7 +249,14 @@ Renders an image from a current file article in the same site and culture. Writt
 - `Layout=aside` and `Layout=start` float into the margin rail on wide viewports and stack centered below `44rem` via `@container article-body`.
 - Emits `width` and `height` attributes when known on the file revision, along with `loading="lazy" decoding="async"`.
 - An unresolved article, missing canonical file, or missing file revision renders the site's `missing-image.png` fallback.
-- Unknown property names, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Size` combined with `full`/`breakout`/`max`, and `CaptionPosition=top` without `Caption` produce save warnings (see [Save warnings](#save-warnings)).
+- **Side-by-side rows:** Separate 2 or 3 images with `|~|` inside a single-line or multi-line `{{Image ...}}` block. Optionally put container-level options (`Layout`, `Size`, `Frame`, `Caption`, `CaptionPosition`, `Credit`, `Link`) before the first `|~|`, and per-image `Alt`, `Caption`, `CaptionPosition`, `Credit`, and `Link` on each item. Items scale proportionally to their aspect ratios so they match height cleanly without cropping, and stack vertically below `44rem`.
+  ```markdown
+  {{Image Layout=breakout |#| Frame=border |#| Caption=Shared caption.
+  |~| file:front-sleeve |#| Alt=Front sleeve |#| Caption=Front sleeve.
+  |~| file:back-sleeve |#| Alt=Back sleeve |#| Caption=Back sleeve.
+  }}
+  ```
+- Unknown property names, unsupported `Layout`/`Size`/`Frame`/`CaptionPosition`/`Link` values, `Layout=aside`/`start` on a multi-image row, more than 3 images in one row, stray separators, `Size` combined with `full`/`breakout`/`max`, and `CaptionPosition=top` without `Caption` produce save warnings (see [Save warnings](#save-warnings)).
 
 ### `Video`
 

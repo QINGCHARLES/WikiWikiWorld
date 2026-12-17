@@ -135,10 +135,7 @@ public sealed class FileUsageService(WikiWikiWorldDbContext Context, IMarkdownPi
 			Kinds.Add(FileUseKind.CoverGrid);
 		}
 
-		IEnumerable<IImageDirectiveNode> Images = Document.Descendants<ImageBlock>().Cast<IImageDirectiveNode>()
-			.Concat(Document.Descendants<ImageInline>());
-		if (Images.Any(Node => !string.IsNullOrWhiteSpace(Node.UrlSlug)
-			&& Matches(ArticleUrlHelper.NormalizeLookupSlug(Node.UrlSlug.Trim()), Slug)))
+		if (ImageExtension.ReferencedFileSlugs(Document).Any(ImageSlug => Matches(ImageSlug, Slug)))
 		{
 			Kinds.Add(FileUseKind.Image);
 		}

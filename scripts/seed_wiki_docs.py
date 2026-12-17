@@ -216,7 +216,7 @@ Directives placed near the top of an article to define page metadata and heading
 ### Media & Embeds
 Directives that embed interactive or rich media into article content:
 
-* [**Embedded Images** `{{Image}}`](/wiki:images) — Embeds file articles with placement, width, size, and frame options, plus alt text, captions, and credits.
+* [**Embedded Images** `{{Image}}`](/wiki:images) — Embeds single or side-by-side file articles with placement, width, size, and frame options, plus alt text, captions, and credits.
 * [**Uploaded Video** `{{Video}}`](/wiki:video) — MP4 upload requirements and inline playback from a File article.
 * [**YouTube Video Player** `{{YouTube}}`](/wiki:youtube) — Privacy-preserving click-to-load responsive video player.
 * [**YouTube Link** `{{YouTubeLink}}`](/wiki:youtube#linking-to-youtube-in-text) — Names a YouTube video, channel or handle in running text.
@@ -581,6 +581,32 @@ or simply by slug:
 * **`Layout=breakout`** — Extends wider than the prose column on both sides for visual emphasis.
 * **`Layout=max`** — Expands to the maximum hero container width, ideal for double-page spreads.
 
+## Side-by-Side Image Rows
+
+Place two or three related images side by side by separating them with `|~|` inside a single-line or multi-line `{{Image}}` block. The site sizes each image proportionally to its aspect ratio so all images in the row match height without cropping, and stacks them vertically on narrow screens.
+
+You can put row-level options (`Layout`, `Size`, `Frame`, shared `Caption`, `CaptionPosition`, `Credit`, and default `Link`) before the first `|~|`, and per-image `Alt`, `Caption`, `CaptionPosition`, `Credit`, and `Link` on each item:
+
+```markdown
+{{Image Layout=breakout |#| Frame=border |#| Caption=Front and back sleeves of the promotional cassette. |#| Credit=Archive scan
+|~| file:front-sleeve |#| Alt=Front sleeve |#| Caption=Front sleeve
+|~| file:back-sleeve |#| Alt=Back sleeve |#| Caption=Back sleeve
+}}
+```
+
+When using defaults, omit the leading options line and start directly with the first file slug:
+
+```markdown
+{{Image
+file:front-sleeve |#| Alt=Front sleeve |#| Caption=Front sleeve.
+|~|
+file:back-sleeve |#| Alt=Back sleeve |#| Caption=Back sleeve.
+}}
+```
+
+* Multi-image rows support `Layout=center`, `full`, `breakout`, and `max` (not `aside` or `start`).
+* Keep rows to 2 or 3 images so they stay readable.
+
 ## Example
 
 ```markdown
@@ -590,7 +616,7 @@ or simply by slug:
 > [!TIP]
 > If a referenced file article does not exist or has no file attached, the site renders a graceful `missing-image.png` placeholder.
 
-Saving an article shows a warning for an unknown property, an unsupported value, `Size` combined with `full`, `breakout`, or `max`, or `CaptionPosition=top` without a `Caption`.
+Saving an article shows a warning for an unknown property, an unsupported value, `Size` combined with `full`, `breakout`, or `max`, `CaptionPosition=top` without a `Caption`, `Layout=aside` or `start` on a multi-image row, more than 3 images in one row, stray separators, empty items around `|~|`, or row-only options (`Layout`, `Size`, `Frame`) placed on a later item.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""
