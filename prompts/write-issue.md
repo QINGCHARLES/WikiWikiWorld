@@ -1,6 +1,6 @@
 # Antigravity procedure: write a Magazedia issue article from scans or PDF
 
-Version 10, 16 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 11, 17 December 2026. How an agent in Antigravity renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -21,6 +21,7 @@ Follow every step below in order for the PDF file or scan folder named in the us
    - `pdftotext "<pdf-path>" ".local/issue-work/<run-id>/ocr.txt"` may help you find a name or title, nothing more. Archive PDFs are usually image-only, so an empty result is normal.
 3. **If the user supplied a folder of images:** list every image in sorted order and view them where they are. If the user gave a file count, compare it with the files found.
 4. **Dense pages:** for small print, such as contents pages, credits, captions, tables, or furigana, and for two-page spreads, make crops in `crops/`, never in `pages/`, so that they are not counted as pages. For a PDF, rerender the page larger, for example `pdftoppm -jpeg -jpegopt quality=85 -scale-to 4000 -f 5 -l 5 -singlefile "<pdf-path>" ".local/issue-work/<run-id>/crops/page-005-large"`, then cut it into halves or columns with Pillow. For a scan folder, crop the original image. A crop of part of a page shows that part in more detail than the whole page can.
+5. **If you need OCR:** follow the common rules, section 3, for `scripts/ocr_issue.py`. Use the original PDF or scan folder. Check the source filename in the page JSON when matching a scan to the image list. Keep extracted text out of the image-only review batches below.
 
 ## 3. Check that you can see the pages
 
