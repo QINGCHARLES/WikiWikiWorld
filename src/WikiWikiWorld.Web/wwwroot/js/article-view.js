@@ -14,10 +14,125 @@
 	const CollapseCategoriesFactor = 1.25;
 
 	InitArticleContents();
+	for (const Sheet of document.querySelectorAll("article .issue-foldout"))
+	{
+		InitFoldout(Sheet);
+	}
 	CollapseLongCitationLists();
 	CollapseLongCategoryLists();
 	InitFilePanel();
 	window.addEventListener("hashchange", ExpandCitationsForHash);
+
+	/** Grow the mat with the hinges until it fills the row, then fit the panels inside it. */
+	function InitFoldout(Sheet)
+	{
+		const Button = Sheet.previousElementSibling;
+		const OpensLeft = Sheet.dataset.edge === "left";
+		const Direction = OpensLeft ? -1 : 1;
+		const Panels = [...Sheet.children];
+		if (OpensLeft) Panels.reverse();
+		const [Facing, Base, Middle, Tip] = Panels.map(Page => Number(Page.style.getPropertyValue("--w")));
+		const Height = Number(Sheet.closest(".issue-pages").style.getPropertyValue("--h"));
+		const ReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+		const Row = Sheet.closest(".issue-pages-row");
+		let Progress = 0;
+		let Expanded = false;
+		let Frame = 0;
+		let LastTimeMs = 0;
+
+		function Ease(Fraction)
+		{
+			return Fraction * Fraction * (3 - 2 * Fraction);
+		}
+
+		function Draw()
+		{
+			// The spine panel stays flat on both sides. The middle crease travels
+			// toward the viewer on the front and behind the paper on the reverse.
+			const MiddleAngle = Direction * Math.PI * (1 - Ease(Progress));
+			const SecondX = Base + Middle * Math.cos(MiddleAngle);
+			const SecondZ = Middle * Math.sin(MiddleAngle);
+			const Width = Facing + Math.max(Base, SecondX + Tip);
+			Sheet.style.setProperty("--spread-w", Width);
+			const Scale = Math.min(Sheet.clientHeight / Height, Sheet.clientWidth / (Width + Math.max(0, SecondZ) * 0.45));
+			const Spine = Direction * (Facing - Width / 2);
+
+			// Each panel starts at the previous panel's free edge in both X and Z.
+			const Hinges = [[-Facing, 0, 0], [0, 0, 0], [Base, 0, MiddleAngle], [SecondX, SecondZ, 0]];
+			for (const [Index, Page] of Panels.entries())
+			{
+				const [X, Z, Rotation] = Hinges[Index];
+				const Offset = Spine + Direction * X;
+				Page.style.setProperty("--panel-left", "calc(50% + " + Offset * Scale + "px)");
+				Page.style.setProperty("--panel-transform",
+					"translate3d(" + (OpensLeft ? "-100%" : "0") + ", -50%, " + Z * Scale + "px) rotateY(" + (-Direction * Rotation) + "rad)");
+			}
+			Sheet.style.setProperty("--spine-offset", Spine * Scale + "px");
+			Sheet.style.setProperty("--paper-height", Height * Scale + "px");
+			Sheet.style.setProperty("--shade", 0.35 * Math.abs(Math.sin(MiddleAngle)));
+			UpdatePreview(Row);
+		}
+
+		function Animate(TimeMs)
+		{
+			const DurationMs = 950;
+			const Step = ReducedMotion.matches ? 1 : Math.min(64, TimeMs - LastTimeMs) / DurationMs;
+			LastTimeMs = TimeMs;
+			Progress = Math.max(0, Math.min(1, Progress + (Expanded ? Step : -Step)));
+			Draw();
+			Frame = Progress === Number(Expanded) ? 0 : requestAnimationFrame(Animate);
+		}
+
+		Button.addEventListener("click", () =>
+		{
+			Expanded = !Expanded;
+			Button.setAttribute("aria-expanded", String(Expanded));
+			if (!Frame)
+			{
+				LastTimeMs = performance.now();
+				Frame = requestAnimationFrame(Animate);
+			}
+		});
+		Button.hidden = false;
+		Draw();
+		// A wrapped fold-out can increase the preview height. Recalculate outside the
+		// resize callback so changing the row cannot trigger an observer loop.
+		const Observer = new ResizeObserver(() =>
+		{
+			if (!Frame) requestAnimationFrame(Draw);
+		});
+		Observer.observe(Row);
+		Observer.observe(Sheet);
+	}
+
+	/** Keep open mats above the fade when widening one changes the gallery's line breaks. */
+	function UpdatePreview(Row)
+	{
+		const Disclosure = Row.nextElementSibling;
+		if (!Disclosure) return;
+		const Toggles = Row.querySelectorAll(".issue-foldout-toggle");
+		if (Disclosure.open)
+		{
+			for (const Toggle of Toggles) Toggle.inert = false;
+			return;
+		}
+
+		const Top = Row.getBoundingClientRect().top;
+		let PreviewDepthPixels = 0;
+		for (const Toggle of Toggles)
+		{
+			if (Toggle.getAttribute("aria-expanded") === "true")
+			{
+				PreviewDepthPixels = Math.max(PreviewDepthPixels, Toggle.getBoundingClientRect().bottom - Top);
+			}
+		}
+		Row.style.setProperty("--preview-depth", PreviewDepthPixels + "px");
+		const Bottom = Row.getBoundingClientRect().bottom;
+		for (const Toggle of Toggles)
+		{
+			Toggle.inert = Toggle.getBoundingClientRect().bottom > Bottom + 1;
+		}
+	}
 
 	/** Keep the server's full link list usable without scripting. A topic with children
 	 * opens one shared row containing the parent link and all its subsection links. */

@@ -229,7 +229,7 @@ Components specifically tailored for magazine archives:
 * [**Cover Carousel** `{{CoverCarousel}}`](/wiki:cover-carousel) — Standalone multi-cover slide carousel.
 * [**Cover Grid** `{{CoverGrid}}`](/wiki:cover-grid) — Gallery on the publication article. Add each new issue or start a grid when publishing.
 * [**Issue Navigation** `{{IssueNavigation}}`](/wiki:issue-navigation) — Links from an issue to its previous and next issues, with their full titles and covers.
-* [**Issue Pages** `{{IssuePages}}`](/wiki:issue-pages) — Every page of an issue on mats, with the inside pages as open spreads, from one uploaded page sheet.
+* [**Issue Pages** `{{IssuePages}}`](/wiki:issue-pages) — Preview an issue from one thumbnail sheet, including interactive three-panel fold-outs.
 
 ### Content & Layout Directives
 Stylistic elements for editorial presentation:
@@ -993,7 +993,7 @@ Follow each card to confirm it opens the intended issue. Save warnings identify 
         "slug": "wiki:issue-pages",
         "title": "Wiki: Issue Pages Directive",
         "display_title": "Wiki: Issue Pages Directive",
-        "text": """The `{{IssuePages}}` directive shows every page of an issue, small, on mats: the front cover on its own, the inside pages two at a time as an open magazine (pages 2–3, 4–5 and so on), and the back cover on its own.
+        "text": """The `{{IssuePages}}` directive shows every page of an issue, small, on mats: the front cover on its own, the inside pages in facing pairs or on fold-out mats, and the back cover on its own.
 
 ## Syntax
 
@@ -1017,9 +1017,20 @@ The pages come from one image, a *page sheet*, that holds every page of the issu
 
 If you upload a new sheet for the same File article, paste the new line too: the pages are not shown when the image and the line do not match.
 
+## Three-panel fold-outs
+
+Tap the double chevron or anywhere on its mat to unfold the sheet. Tap again to close it. With a keyboard, focus the mat and press Enter or Space. The mat widens as far as the gallery allows. If it already fills the row, the thumbnails shrink to fit. The gallery uses the same small images throughout. Print and browsers without JavaScript show the sheet open.
+
+On the **File article**, add ` |#| Foldouts=67-69,70-72` just before the closing `}}` of the generated `{{IssueThumbnailsData}}` line. Substitute the three consecutive PDF pages for each verified side. Count the front cover as 1, even if printed page numbers differ. Leave the facing page out of the range.
+
+- **67–69** starts on an odd page. Page 66 stays on the left while the sheet unfolds to the right over the top.
+- **70–72** starts on an even page. The panels pull out to the left from underneath page 72. Page 73 stays on the right.
+
+A single side can be listed alone. Each side needs four inside pages including the facing page. They cannot overlap another group or include a cover. A panorama scanned as one PDF page is already one thumbnail. Leave it out of the list. Check the ranges again whenever you replace the sheet.
+
 ## How it looks
 
-Pages are paired in the order of the PDF, so its first page is the front cover and its last page the back cover. Each mat is labeled *Front cover*, *Pages 2–3* and so on, and each page has its own description for screen readers.
+Ordinary pages are paired in the order of the PDF, so its first page is the front cover and its last page the back cover. Each mat is labeled *Front cover*, *Pages 2–3* and so on, and each page has its own description for screen readers.
 
 ## Captions
 
@@ -1033,11 +1044,11 @@ To describe a mat in place of its page label, add a line for it after the file, 
 }}
 ```
 
-Number pages as the mats do, from the front cover as page 1. Either page of a spread names the whole spread, so `2`, `3` and `2-3` all mean the same mat. Mats without a line keep their page label.
+Number pages as the mats do, from the front cover as page 1. Either page of a spread names the whole spread, so `2`, `3` and `2-3` all mean the same mat. For a fold-out, caption the whole mat once using one page, such as `66 |#| Caption=Centerfold`. Remove any second caption for the same mat. Mats without a line keep their page label.
 
 Captions are written in the issue article, not the file, so each language's article has its own. Keep them short: a caption is one line, and at most about 17 characters fit under a single page and 33 under a spread. Longer captions are cut short on the page, and saving warns about them.
 
-An issue with more than ten mats shows a row and a half, the half row faded, and a **Show all** button that opens the rest.
+An issue with more than ten mats initially shows a row and a half. If a fold-out wraps, the preview keeps the open mat above the fade. **Show all** reveals the rest.
 
 ## When nothing shows
 

@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 33, 16 December 2026 (issue articles open on the issue's subject, not its price or cover, and describe a recurring format only in the magazine article; section 6). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 34, 16 December 2026 (thumbnail previews and verified three-panel fold-outs, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -482,6 +482,16 @@ The file slug is positional. `Layout` is optional: `full` uses the reading-colum
 
 Include `{{DownloadsBox [Verified registered SHA-256 hash]}}` whenever that exact 64-character hexadecimal hash is known to identify an existing entry in Magazedia's download database. A locally calculated hash, a downloadable URL, and an attachment are not proof of registration. Do not create or infer a download record merely to include this box.
 
+### IssuePages — thumbnail previews and fold-outs
+
+Preserve an existing `{{IssuePages file:pages-of-example}}` block and its captions when rewriting. For a requested preview, use the verified page sheet for this exact issue. Keep the thumbnails in the gallery. Do not embed full interior scans or invent a sheet slug.
+
+For a three-panel fold-out, record the consecutive **PDF positions** of each confirmed side, counting the front cover as 1. Check artwork continuity and the reverse in the scan. Mirrored panel widths are a clue only. A single wide scan is one page. If the evidence is uncertain, leave the grouping alone and flag it in the Notes for the editor.
+
+When editing the sheet’s File article, add or update one ` |#| Foldouts=67-69,70-72` property inside the generated `{{IssueThumbnailsData}}` line, substituting verified ranges. Keep the generated coordinates and hash. The facing page is automatic. In this example 67–69 opens right beside 66 and 70–72 pulls out left beside 73. A single side is valid. Each four-page group must be inside the covers and disjoint from every other group. Recheck after a replacement PDF.
+
+Caption each mat at most once in the issue article using one page number, for example `66 |#| Caption=Centerfold`. Check that both directions open and close, the adjacent spreads resume correctly, and the gallery fits a narrow screen. See [Issue Pages](https://en.magazedia.com/wiki:issue-pages).
+
 ### IssueCredits — grouped contributors
 
 Use one IssueCredits block when verified editorial, creative, or cover credits add useful issue-level detail. Consolidate relevant names and roles from the masthead, bylines, and printed credits; keep their source locations. Organize them into clear groups without implying an unsupported job hierarchy. The groups may be author-defined, unlike IssueContents sections, which preserve the printed contents structure. Do not infer roles from fame, facial resemblance, a general staff list, or a neighboring credit.
@@ -671,7 +681,7 @@ Use this order, omitting optional elements that lack supported content:
 3. The DownloadsBox when a verified registered download is available, then the CoverCarousel of the issue's covers, then the `{{Infobox PublicationIssue}}` and its supporting citations.
 4. Any further lead paragraphs, with IssueContents and its source citations at the first natural break after the lead's first or second paragraph, normally at the end of the lead (section 6).
 5. Prose sections, with IssueCredits and its source citations after the first paragraph of an early body section (section 6), and occasional verified interior images only where useful. Neither IssueContents nor IssueCredits requires an invented wrapper directive or a duplicate prose inventory.
-6. External links, if included.
+6. The optional IssuePages preview, then External links if included.
 7. IssueNavigation when at least one immediate neighbor is verified, then the Citations marker, then the Footnotes marker if any inline footnotes exist, then `{{Stub}}` in cover-and-listing mode or when the user requests a stub, then category markers and the category bar when applicable.
 
 Include exactly one bibliography marker, with no heading above it:
