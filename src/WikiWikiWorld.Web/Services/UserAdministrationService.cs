@@ -69,15 +69,19 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 	public Task<RegisteredUser?> FindAccountAsync(Guid AccountId, CancellationToken CancellationToken) =>
 		WithRoles(Context.Users.Where(a => a.Id == AccountId)).SingleOrDefaultAsync(CancellationToken);
 
-	/// <summary>Projects only the directory fields and active role names for the requested accounts.</summary>
+	/// <summary>Loads account details, roles and local contribution totals in the directory query.</summary>
 	/// <param name="Accounts">The filtered account query, already paged for list results.</param>
 	/// <returns>A query that supplies the same fields for list entries and individual selections.</returns>
-	private IQueryable<RegisteredUser> WithRoles(IQueryable<User> Accounts) =>
-		Accounts.Select(Account => new RegisteredUser(Account.Id, Account.UserName, Account.Email, Account.DateCreated,
+	private IQueryable<RegisteredUser> WithRoles(IQueryable<User> Accounts)
+	{
+		IQueryable<ArticleRevision> Contributions = ProfileService.GetContributionRevisions(Context);
+		return Accounts.Select(Account => new RegisteredUser(Account.Id, Account.UserName, Account.Email, Account.DateCreated,
 			Account.IsDisabled, Account.ProfilePicGuid,
+			Contributions.Count(r => r.CreatedByUserId == Account.Id),
 			Context.UserRoles.Where(Link => Link.UserId == Account.Id)
 				.Join(Context.Roles.Where(Role => Role.Name != null), Link => Link.RoleId, Role => Role.Id, (Link, Role) => Role.Name!)
 				.OrderBy(Name => Name).ToList()));
+	}
 
 	/// <summary>Changes account access and rotates its security stamp as part of the same write.</summary>
 	/// <param name="AccountId">The registered account to update.</param>
@@ -114,9 +118,10 @@ public sealed class UserAdministrationService(WikiWikiWorldDbContext Context, IL
 /// <param name="DateCreated">The recorded registration instant.</param>
 /// <param name="IsDisabled">Whether access has been disabled by an administrator.</param>
 /// <param name="ProfilePicGuid">The portrait identifier, if the account has uploaded a photo.</param>
+/// <param name="ContributionCount">Total revisions in the account's contribution list for this site and culture.</param>
 /// <param name="RoleNames">Assigned global roles in name order, empty for ordinary members.</param>
 public sealed record RegisteredUser(Guid Id, string? UserName, string? Email, DateTimeOffset DateCreated,
-	bool IsDisabled, Guid? ProfilePicGuid, IReadOnlyList<string> RoleNames);
+	bool IsDisabled, Guid? ProfilePicGuid, int ContributionCount, IReadOnlyList<string> RoleNames);
 
 /// <summary>Provides a role choice for filtering the administrator directory.</summary>
 /// <param name="Id">The role identifier.</param>

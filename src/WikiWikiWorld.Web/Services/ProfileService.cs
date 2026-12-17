@@ -207,7 +207,13 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	/// <param name="UserId">The profile owner.</param>
 	/// <returns>A composable query of the user's contribution revisions.</returns>
 	private IQueryable<ArticleRevision> GetContributionRevisions(Guid UserId)
-		=> Context.ArticleRevisions.Where(r => r.CreatedByUserId == UserId && r.Type != ArticleType.User);
+		=> GetContributionRevisions(Context).Where(r => r.CreatedByUserId == UserId);
+
+	/// <summary>Excludes user pages from both profile histories and admin contribution counts.</summary>
+	/// <param name="Context">The request context supplying site and culture filters.</param>
+	/// <returns>Visible revisions eligible for credit, across all authors.</returns>
+	internal static IQueryable<ArticleRevision> GetContributionRevisions(WikiWikiWorldDbContext Context)
+		=> Context.ArticleRevisions.Where(r => r.Type != ArticleType.User);
 
 	/// <summary>
 	/// Groups revisions by article and finds each article's earliest surviving timestamp, the time its first revision

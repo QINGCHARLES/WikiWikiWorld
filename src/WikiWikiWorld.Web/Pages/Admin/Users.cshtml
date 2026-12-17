@@ -129,6 +129,19 @@
 								<div><dt>@L["Account status"]</dt><dd>@Access</dd></div>
 								<div><dt>@L["Registered"]</dt><dd><time datetime="@RegisteredUtc.ToString("O", CultureInfo.InvariantCulture)">@RegisteredUtc.ToString("d", CultureInfo.CurrentCulture)</time></dd></div>
 								<div><dt>@L["Email"]</dt><dd><bdi>@(Account.Email ?? "—")</bdi></dd></div>
+								<div>
+									<dt>@L["Contributions"]</dt>
+									<dd>
+										@if (!string.IsNullOrWhiteSpace(Account.UserName))
+										{
+											<a href="@($"/@{Uri.EscapeDataString(Account.UserName)}/contributions")">@Account.ContributionCount.ToString("N0", CultureInfo.CurrentCulture)</a>
+										}
+										else
+										{
+											@Account.ContributionCount.ToString("N0", CultureInfo.CurrentCulture)
+										}
+									</dd>
+								</div>
 							</dl>
 							@if (Account.Id == CurrentAccountId)
 							{
