@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 34, 16 December 2026 (topic navigation in long articles, section 4). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 35, 17 December 2026 (topic navigation only in genuinely long articles, section 4). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -132,7 +132,9 @@ Give each sentence a real actor as its subject and state the sourced fact. Apply
 
 ### Navigation in long articles
 
-For a long article with several distinct sections, place `{{ArticleContents}}` once on its own line after the top lines and any hatnote, before the opening paragraph. Leave a blank line on each side. Keep short articles and stubs free of navigation. When editing, reuse an existing marker and keep it out of infoboxes and other directives.
+Most articles need no navigation: a reader can scroll a page of a few sections faster than they can use a menu. Add `{{ArticleContents}}` only when the article has **both** at least 1,500 words of prose and at least five top-level `##` sections, as *Playboy* does. Count only the prose you wrote: infoboxes, covers, the IssueContents and IssueCredits boxes, tables, pull quotes and citations do not count, and nor do the Citations and Footnotes markers. Most issue articles fall well short and take no marker. Never add sections or words to reach the threshold.
+
+When the article qualifies, place the marker once on its own line after the top lines and any hatnote, before the opening paragraph. Leave a blank line on each side, and keep it out of infoboxes and other directives. When editing an article that has the marker but falls short of the threshold, remove it; when an article grows past the threshold, add it.
 
 The site turns top-level `##` headings into topic buttons and groups `###` headings under their parent. Use short, descriptive headings. Do not type out links, add a Contents heading, or invent sections to fill the menu. Keep `{{IssueContents}}` for the contents printed in an issue. After saving, check the main links and a subsection if present. **All sections** reveals the remaining rows once. See [Article contents](https://en.magazedia.com/wiki:article-contents).
 
