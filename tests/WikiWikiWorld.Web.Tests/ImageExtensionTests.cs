@@ -375,6 +375,108 @@ public sealed class ImageExtensionTests
 	}
 
 	/// <summary>
+	/// Verifies multi-image <c>{{Image ... |~| ...}}</c> rows render side-by-side sub-figures with aspect-ratio
+	/// custom properties, per-image captions/credits, and shared outer captions/credits.
+	/// </summary>
+	[Fact]
+	public async Task MultiImageRowRendersSubFiguresWithRatiosAndCaptions()
+	{
+		const string Source = """
+			{{Image Layout=breakout |#| Frame=border |#| Caption=Shared *pair* caption. |#| Credit=Archive
+			|~| file:rabbit-logo |#| Alt=First image |#| Caption=Front sleeve. |#| Credit=Photo A
+			|~| file:rabbit-logo |#| Alt=Second image |#| Caption=Back sleeve. |#| Link=none
+			}}
+			""";
+
+		string Html = await RenderWithSampleFileAsync(Source);
+		using IDocument Document = new HtmlParser().ParseDocument(Html);
+
+		IElement Outer = Assert.Single(Document.QuerySelectorAll("figure.article-image.article-image--row"));
+		Assert.Contains("article-image--breakout", Outer.ClassList);
+		Assert.Contains("article-image--frame-border", Outer.ClassList);
+
+		IElement Row = Assert.Single(Outer.Children, c => c.ClassList.Contains("article-image__row"));
+		IElement[] Items = [.. Row.Children.Where(c => c.ClassList.Contains("article-image__item"))];
+		Assert.Equal(2, Items.Length);
+
+		// Aspect ratio 180 / 268 = 0.6716
+		Assert.Contains("--article-image-ratio: 0.6716", Items[0].GetAttribute("style"), StringComparison.Ordinal);
+		Assert.Contains("--article-image-ratio: 0.6716", Items[1].GetAttribute("style"), StringComparison.Ordinal);
+
+		// First item links to file and has both caption and credit
+		Assert.Single(Items[0].QuerySelectorAll("a.article-image__link"));
+		Assert.Equal("First image", Assert.Single(Items[0].QuerySelectorAll("img")).GetAttribute("alt"));
+		Assert.Equal("Front sleeve.", Assert.Single(Items[0].QuerySelectorAll(".article-image__caption-text")).TextContent);
+		Assert.Equal("Photo A", Assert.Single(Items[0].QuerySelectorAll(".article-image__credit")).TextContent);
+
+		// Second item disables link and has caption only
+		Assert.Empty(Items[1].QuerySelectorAll("a.article-image__link"));
+		Assert.Equal("Second image", Assert.Single(Items[1].QuerySelectorAll("img")).GetAttribute("alt"));
+		Assert.Equal("Back sleeve.", Assert.Single(Items[1].QuerySelectorAll(".article-image__caption-text")).TextContent);
+		Assert.Empty(Items[1].QuerySelectorAll(".article-image__credit"));
+
+		// Shared outer caption & credit
+		IElement OuterCaption = Assert.Single(Outer.Children, c => c.LocalName == "figcaption");
+		Assert.Equal("pair", Assert.Single(OuterCaption.QuerySelectorAll("em")).TextContent);
+		Assert.Equal("Archive", Assert.Single(OuterCaption.QuerySelectorAll(".article-image__credit")).TextContent);
+	}
+
+	/// <summary>
+	/// Verifies multi-image <c>{{Image}}</c> works without a leading options line (both single-line and multi-line)
+	/// and tracks every referenced file slug via <see cref="MarkdigExtensions.ImageExtension.ReferencedFileSlugs"/>.
+	/// </summary>
+	[Fact]
+	public async Task MultiImageRowWithoutLeadingOptionsWorksAndTracksAllSlugs()
+	{
+		const string Source = "{{Image file:rabbit-logo |#| Layout=full |#| Alt=Left |~| file:second-pic |#| Alt=Right}}";
+
+		MarkdownPipeline Pipeline = new MarkdownPipelineFactory(new TrustedLinkDomainList()).GetPipeline();
+		Markdig.Syntax.MarkdownDocument Doc = Markdown.Parse(Source, Pipeline);
+		string[] Slugs = [.. MarkdigExtensions.ImageExtension.ReferencedFileSlugs(Doc)];
+		Assert.Equal(["rabbit-logo", "second-pic"], Slugs);
+
+		string Html = await RenderWithSampleFileAsync(Source);
+		using IDocument Document = new HtmlParser().ParseDocument(Html);
+
+		IElement Outer = Assert.Single(Document.QuerySelectorAll("figure.article-image.article-image--row.article-image--full"));
+		Assert.Equal(2, Outer.QuerySelectorAll("figure.article-image__item").Length);
+	}
+
+	/// <summary>
+	/// Verifies save warnings catch invalid multi-image row layouts, too many items, stray separators,
+	/// empty items, and item-level container options while staying silent on valid multi-image blocks.
+	/// </summary>
+	[Fact]
+	public void SaveWarningsValidateMultiImageRows()
+	{
+		MarkdownPipeline Pipeline = new MarkdownPipelineFactory(new TrustedLinkDomainList()).GetPipeline();
+
+		const string ValidRow = """
+			{{Image Layout=breakout |#| Frame=border |#| Caption=Shared caption.
+			|~| file:a |#| Alt=First |#| Caption=One
+			|~| file:b |#| Alt=Second |#| Caption=Two
+			}}
+			""";
+		Assert.Empty(ArticleSaveWarnings.Find(ValidRow, Pipeline, TestInfoboxSchemas.Catalog, 1));
+
+		const string InvalidRow = """
+			{{Image Layout=aside
+			|~| file:a |#| Alt=One
+			|~| file:b |#| Layout=full |#| Foo=Bar
+			|~| file:c |#| Alt=Three
+			|~| file:d |#| Alt=Four
+			|~|
+			}}
+			""";
+		IReadOnlyList<string> Warnings = ArticleSaveWarnings.Find(InvalidRow, Pipeline, TestInfoboxSchemas.Catalog, 1);
+		Assert.Contains(Warnings, w => w.Contains("not supported for multi-image rows", StringComparison.Ordinal));
+		Assert.Contains(Warnings, w => w.Contains("4 images in one row", StringComparison.Ordinal));
+		Assert.Contains(Warnings, w => w.Contains("empty item around |~|", StringComparison.Ordinal));
+		Assert.Contains(Warnings, w => w.Contains("Layout, Size, and Frame apply to the whole row", StringComparison.Ordinal));
+		Assert.Contains(Warnings, w => w.Contains("item 2 has an unknown property \"Foo\"", StringComparison.Ordinal));
+	}
+
+	/// <summary>
 	/// Seeds an in-memory SQLite database with one sample file article (<c>rabbit-logo</c>)
 	/// and renders the supplied Markdown through the production <see cref="ArticleRenderer"/>.
 	/// </summary>

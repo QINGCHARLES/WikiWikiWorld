@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 34, 16 December 2026 (thumbnail previews and verified three-panel fold-outs, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 35, 16 December 2026 (multi-item side-by-side `{{Image}}` rows separated by `|~|`, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -478,7 +478,16 @@ For an interior image that materially assists the article, the documented form i
 {{Image file:[Verified image slug] |#| Layout=max |#| Alt=[Accessible description] |#| Caption=[Supported caption]}}
 ```
 
-The file slug is positional. `Layout` is optional: `full` uses the reading-column width, `breakout` extends beyond it, and `max` suits a wide spread. The image directive uses `Alt`, whereas CoverCarousel uses `AltText`; do not interchange them. Do not embed every scan, add raw HTML, or turn a caption into an unsupported interpretation. Keep source citations outside the directive.
+The file slug is positional. `Layout` is optional: `full` uses the reading-column width, `breakout` extends beyond it, and `max` suits a wide spread. To place two or three related images side by side at equal height (such as the front and back of an insert or a paired diptych), separate them with `|~|` inside one `{{Image}}` block, with optional container settings (`Layout`, `Frame`, shared `Caption`, `CaptionPosition`, `Credit`, `Link`) before the first `|~|` and per-image `Alt`, `Caption`, `Credit`, and `Link` on each item:
+
+```text
+{{Image Layout=breakout |#| Frame=border |#| Caption=[Optional shared caption] |#| Credit=[Optional shared credit]
+|~| file:[First image slug] |#| Alt=[Accessible description] |#| Caption=[Optional per-image caption]
+|~| file:[Second image slug] |#| Alt=[Accessible description] |#| Caption=[Optional per-image caption]
+}}
+```
+
+Multi-image rows support `center`, `full`, `breakout`, and `max` (not `aside` or `start`), keep rows to two or three images, and stack vertically on narrow screens. The image directive uses `Alt`, whereas CoverCarousel uses `AltText`; do not interchange them. Do not embed every scan, add raw HTML, or turn a caption into an unsupported interpretation. Keep source citations outside the directive.
 
 Include `{{DownloadsBox [Verified registered SHA-256 hash]}}` whenever that exact 64-character hexadecimal hash is known to identify an existing entry in Magazedia's download database. A locally calculated hash, a downloadable URL, and an attachment are not proof of registration. Do not create or infer a download record merely to include this box.
 
