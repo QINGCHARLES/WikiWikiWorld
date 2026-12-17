@@ -4,12 +4,12 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 36 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 37 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 36 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 35 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [magazedia-issue.md](magazedia-issue.md) | 36 | An article about one issue, including links to verified neighboring issues and the publication grid update |
 | [write-issue.md](write-issue.md) | 11 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 11 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 12 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 4 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **17 December 2026 — common 37, issue 36, batch-handoff 12.** *American Survival Guide* Vol. 8 Issue 3 (March 2019) opened on a helicopter anecdote from page 84 and gave five sections to its search-dog profile, while the "Head for the Hills?" cover story got a paragraph and the gear, gun and how-to features none. The issue prompt now has the first sentence name the issue and the lead start with the cover story (with a many-feature example beside the *Fruits* one), caps any single feature at about a third of the prose unless the issue is devoted to it, says service-magazine features and reviews are the substance, bans contrived links between unrelated features, keeps display-until dates and digital-newsstand availability out of prose, and checks all of this at the end. The common prompt says the pull quote count is a ceiling, never a reason to choose what to cover. The batch example uses the new common version.
 
 - **17 December 2026 — common 36, write-issue 11, batch-handoff 11.** Common section 3 directs writers to [the local PaddleOCR utility](../doc/ocr-issue.md) when they need OCR. The issue workflow keeps visual review independent of extracted text. The batch example uses the new common version.
 

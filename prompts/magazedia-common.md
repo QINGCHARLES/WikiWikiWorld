@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 36, 17 December 2026 (local OCR for scans, section 3). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 37, 17 December 2026 (pull quotes never decide what an article covers, section 6). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -229,7 +229,7 @@ Leave email addresses out unless the address itself is notable: printed as part 
 
 ### Pull quotes
 
-Pull quotes break up a long page and give the reader a voice from the subject itself. Look for them while researching, and aim for **two** in an article with three or more body sections, **one** in a shorter article, and none in a stub or when nothing suitable turns up.
+Pull quotes break up a long page and give the reader a voice from the subject itself. Look for them while researching, and aim for **two** in an article with three or more body sections, **one** in a shorter article, and none in a stub or when nothing suitable turns up. The count is a ceiling to aim for, not a quota: never choose what the article covers, or how much space a piece gets, in order to have something to quote, and never pull out a quote that says nothing, such as a speaker describing their own role.
 
 ```markdown
 {{PullQuote At a moment when the country’s psyche is **stratified and stressed-out**, it felt like the right time to find some **common ground**. |#| Will Welch, editor-in-chief, *GQ Style*, Summer 2017}}
