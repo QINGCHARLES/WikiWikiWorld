@@ -243,6 +243,10 @@
         block-size: auto;
         inline-size: calc(100% * var(--w) / var(--open-w));
     }
+
+    &[data-edge="both"] {
+        inline-size: min(calc(100cqi - 2 * var(--pad-inline)), calc(var(--page-height) * var(--spread-w, var(--open-w)) / var(--h)));
+    }
 }
 
 .issue-foldout-toggle:not([hidden]) {
@@ -261,25 +265,86 @@
         position: absolute;
         top: calc(var(--pad-block) + var(--page-height) / 2);
         translate: 0 -50%;
-        right: 2px;
-        width: clamp(21px, calc(var(--pad-inline) * 1.45), 30px);
-        height: clamp(32px, calc(var(--page-height) * 0.26), 42px);
-        border-radius: 6px;
-        color: #251b14;
-        background: #ffc085;
+        right: 0;
+        box-sizing: border-box;
+        width: clamp(20px, calc(var(--pad-inline) * 1.25), 26px);
+        height: clamp(36px, calc(var(--page-height) * 0.30), 46px);
+        padding: 0 3px;
+        border: 1px solid var(--foldout-tab-border, var(--color-paper-border-strong));
+        border-right: none;
+        border-radius: 6px 0 0 6px;
+        color: var(--foldout-tab-ink, var(--color-foreground));
+        background: var(--foldout-tab-bg, var(--color-white));
         stroke: currentColor;
-        stroke-width: 2;
+        stroke-width: 2.25;
         stroke-linejoin: round;
         stroke-linecap: round;
         fill: none;
-        box-shadow: 0 2px 5px #0005;
+        box-shadow: var(--foldout-tab-shadow, 0 2px 5px rgb(0 0 0 / 0.16));
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+        & > path {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
     }
 
-    &:hover > svg { background: #ffdbb6; }
+    &:is(:hover, :focus-visible) > svg {
+        background: var(--color-brand-lime);
+        border-color: var(--color-brand-lime);
+        color: var(--color-brand-ink);
+    }
     &:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
-    &:has(+ [data-edge="left"]) > svg { left: 2px; right: auto; }
-    &[aria-expanded="false"]:has(+ [data-edge="left"]) > svg,
-    &[aria-expanded="true"]:has(+ [data-edge="right"]) > svg { scale: -1 1; }
+    &:has(+ [data-edge="left"]) > svg {
+        left: 0;
+        right: auto;
+        border-right: 1px solid var(--foldout-tab-border, var(--color-paper-border-strong));
+        border-left: none;
+        border-radius: 0 6px 6px 0;
+    }
+    &:has(+ [data-edge="left"]):is(:hover, :focus-visible) > svg {
+        border-color: var(--color-brand-lime);
+    }
+    &[aria-expanded="false"]:has(+ [data-edge="left"]) > svg > path,
+    &[aria-expanded="true"]:has(+ [data-edge="right"]) > svg > path { transform: scaleX(-1); }
+
+    &[data-side="left"] {
+        right: auto;
+        width: calc(50% + var(--spine-offset, 0px));
+
+        & > svg {
+            left: 0;
+            right: auto;
+            border-right: 1px solid var(--foldout-tab-border, var(--color-paper-border-strong));
+            border-left: none;
+            border-radius: 0 6px 6px 0;
+        }
+        &:is(:hover, :focus-visible) > svg {
+            border-color: var(--color-brand-lime);
+        }
+        &[aria-expanded="false"] > svg > path { transform: scaleX(-1); }
+    }
+
+    &[data-side="right"] {
+        left: calc(50% + var(--spine-offset, 0px));
+        right: 0;
+
+        & > svg {
+            right: 0;
+            left: auto;
+            border-left: 1px solid var(--foldout-tab-border, var(--color-paper-border-strong));
+            border-right: none;
+            border-radius: 6px 0 0 6px;
+        }
+        &:is(:hover, :focus-visible) > svg {
+            border-color: var(--color-brand-lime);
+        }
+        &[aria-expanded="true"] > svg > path { transform: scaleX(-1); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .issue-foldout-toggle:not([hidden]) > svg { transition: none; }
 }
 
 /* Clipped rows must not put invisible buttons in the keyboard tab sequence. */
@@ -325,10 +390,65 @@
             background: linear-gradient(90deg, transparent, #fff1 18%, #0003 43%, #0009 50%, #0003 58%, #fff1 82%, transparent);
         }
     }
+
+    .issue-foldout-toggle:not([hidden]) ~ .issue-foldout[data-edge="both"] {
+        perspective-origin: calc(50% + var(--spine-offset, 0px)) center;
+
+        & > .issue-page {
+            position: absolute;
+            top: 50%;
+            left: var(--panel-left);
+            height: var(--paper-height);
+            transform: var(--panel-transform);
+            inline-size: auto;
+            z-index: 0;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(90deg, #0003, transparent 4%, transparent 97%, #fff2 99%, #0002);
+            }
+        }
+
+        & > :nth-child(-n+3) { transform-origin: right center; }
+        & > :nth-child(n+4) { transform-origin: left center; }
+        & > :is(:nth-child(3), :nth-child(4)) { z-index: 1; }
+        & > :nth-child(2)::after { background-color: rgb(0 0 0 / var(--left-shade)); }
+        & > :nth-child(5)::after { background-color: rgb(0 0 0 / var(--right-shade)); }
+        & > :nth-child(3)::after { box-shadow: inset 3px 0 6px rgb(0 0 0 / var(--left-shade)); }
+        & > :nth-child(4)::after { box-shadow: inset -3px 0 6px rgb(0 0 0 / var(--right-shade)); }
+
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: 2;
+            pointer-events: none;
+            left: calc(50% + var(--spine-offset));
+            translate: -50% 0;
+            width: calc(var(--paper-height) * 0.23);
+            height: var(--paper-height);
+            background: linear-gradient(90deg, transparent, #fff1 18%, #0003 43%, #0009 50%, #0003 58%, #fff1 82%, transparent);
+        }
+    }
 }
 
 @media print {
     .issue-foldout-toggle { display: none; }
+
+    .issue-foldout[data-edge="both"] {
+        inline-size: min(calc(100cqi - 2 * var(--pad-inline)), calc(var(--page-height) * var(--open-w) / var(--h)));
+
+        & > .issue-page {
+            position: relative;
+            top: auto;
+            left: auto;
+            height: auto;
+            inline-size: calc(100% * var(--w) / var(--open-w));
+            transform: none;
+            visibility: visible !important;
+        }
+    }
 }
 
 /* The caption, centered in the mat's bottom margin: the page label, or the author's

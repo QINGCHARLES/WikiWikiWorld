@@ -61,6 +61,12 @@
     --color-paper-ink-muted: var(--color-muted);
     --color-paper-ink-placeholder: var(--color-muted);
 
+    /* Raise fold-out tabs above dark mats without leaving an open tab lit lime. */
+    --foldout-tab-bg: var(--color-border);
+    --foldout-tab-border: var(--color-paper-border-strong);
+    --foldout-tab-ink: var(--color-title);
+    --foldout-tab-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+
     /* Notices and form fields. */
     --color-info-surface: #192731;
     --color-info-text: #d4e5f2;

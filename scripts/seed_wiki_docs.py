@@ -1051,8 +1051,9 @@ On the **File article**, add ` |#| Foldouts=67-69,70-72` just before the closing
 
 - **67–69** starts on an odd page. Page 66 stays on the left while the sheet unfolds to the right over the top.
 - **70–72** starts on an even page. The panels pull out to the left from underneath page 72. Page 73 stays on the right.
+- **70–72,73–75** pairs an even range immediately followed by an odd range into one six-page mat closed on pages 72–73. The left tab pulls out pages 70–72 and the right tab pulls out pages 73–75 independently.
 
-A single side can be listed alone. Each side needs four inside pages including the facing page. They cannot overlap another group or include a cover. A panorama scanned as one PDF page is already one thumbnail. Leave it out of the list. Check the ranges again whenever you replace the sheet.
+A single side can be listed alone. Each fold-out mat needs unshared inside pages (four for a single side, six for a paired double side) and cannot overlap another group or include a cover. A panorama scanned as one PDF page is already one thumbnail. Leave it out of the list. Check the ranges again whenever you replace the sheet.
 
 ## How it looks
 
