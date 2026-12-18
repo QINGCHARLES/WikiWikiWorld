@@ -16,7 +16,8 @@
 	InitArticleContents();
 	for (const Sheet of document.querySelectorAll("article .issue-foldout"))
 	{
-		InitFoldout(Sheet);
+		if (Sheet.dataset.edge === "both") InitDoubleFoldout(Sheet);
+		else InitFoldout(Sheet);
 	}
 	CollapseLongCitationLists();
 	CollapseLongCategoryLists();
@@ -97,6 +98,132 @@
 		Draw();
 		// A wrapped fold-out can increase the preview height. Recalculate outside the
 		// resize callback so changing the row cannot trigger an observer loop.
+		const Observer = new ResizeObserver(() =>
+		{
+			if (!Frame) requestAnimationFrame(Draw);
+		});
+		Observer.observe(Row);
+		Observer.observe(Sheet);
+	}
+
+	/** Grow a six-page mat as either or both three-panel wings unfold from behind the center spread. */
+	function InitDoubleFoldout(Sheet)
+	{
+		const Mat = Sheet.parentElement;
+		const LeftButton = Mat.querySelector('.issue-foldout-toggle[data-side="left"]');
+		const RightButton = Mat.querySelector('.issue-foldout-toggle[data-side="right"]');
+		const Panels = [...Sheet.children];
+		const [LeftTip, LeftMid, LeftBase, RightBase, RightMid, RightTip] =
+			Panels.map(Page => Number(Page.style.getPropertyValue("--w")));
+		const Height = Number(Sheet.closest(".issue-pages").style.getPropertyValue("--h"));
+		const ReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+		const Row = Sheet.closest(".issue-pages-row");
+		let LeftProgress = 0;
+		let RightProgress = 0;
+		let LeftExpanded = false;
+		let RightExpanded = false;
+		let Frame = 0;
+		let LastTimeMs = 0;
+
+		function Ease(Fraction)
+		{
+			return Fraction * Fraction * (3 - 2 * Fraction);
+		}
+
+		function ComputeWing(Base, Mid, Tip, Progress)
+		{
+			const Angle = Math.PI * (1 - Ease(Progress));
+			const SecondX = Base + Mid * Math.cos(Angle);
+			const SecondZ = -Mid * Math.sin(Angle);
+			// Smoothly hide any overhang when the outer tip panel is wider than the center base panel.
+			const RawExtent = Math.max(Base, SecondX + Tip);
+			const Extent = Base + (RawExtent - Base) * Math.min(1, Progress * 10);
+			return { Angle, SecondX, SecondZ, Extent };
+		}
+
+		function Draw()
+		{
+			const Left = ComputeWing(LeftBase, LeftMid, LeftTip, LeftProgress);
+			const Right = ComputeWing(RightBase, RightMid, RightTip, RightProgress);
+			const Width = Left.Extent + Right.Extent;
+			Sheet.style.setProperty("--spread-w", Width);
+			const Scale = Math.min(Sheet.clientHeight / Height, Sheet.clientWidth / Width);
+			const Spine = (Left.Extent - Right.Extent) / 2;
+
+			const LeftHinges = [
+				[Left.SecondX, Left.SecondZ, 0, LeftProgress === 0],
+				[LeftBase, 0, -Left.Angle, LeftProgress === 0],
+				[0, 0, 0, false]
+			];
+			for (const [Index, [X, Z, Rotation, Hidden]] of LeftHinges.entries())
+			{
+				const Page = Panels[Index];
+				Page.style.setProperty("--panel-left", "calc(50% + " + (Spine - X) * Scale + "px)");
+				Page.style.setProperty("--panel-transform",
+					"translate3d(-100%, -50%, " + Z * Scale + "px) rotateY(" + Rotation + "rad)");
+				Page.style.visibility = Hidden ? "hidden" : "";
+			}
+
+			const RightHinges = [
+				[0, 0, 0, false],
+				[RightBase, 0, Right.Angle, RightProgress === 0],
+				[Right.SecondX, Right.SecondZ, 0, RightProgress === 0]
+			];
+			for (const [Index, [X, Z, Rotation, Hidden]] of RightHinges.entries())
+			{
+				const Page = Panels[Index + 3];
+				Page.style.setProperty("--panel-left", "calc(50% + " + (Spine + X) * Scale + "px)");
+				Page.style.setProperty("--panel-transform",
+					"translate3d(0, -50%, " + Z * Scale + "px) rotateY(" + Rotation + "rad)");
+				Page.style.visibility = Hidden ? "hidden" : "";
+			}
+
+			const SpineOffset = Spine * Scale + "px";
+			Sheet.style.setProperty("--spine-offset", SpineOffset);
+			Mat.style.setProperty("--spine-offset", SpineOffset);
+			Sheet.style.setProperty("--paper-height", Height * Scale + "px");
+			Sheet.style.setProperty("--left-shade", 0.35 * Math.abs(Math.sin(Left.Angle)));
+			Sheet.style.setProperty("--right-shade", 0.35 * Math.abs(Math.sin(Right.Angle)));
+			UpdatePreview(Row);
+		}
+
+		function Animate(TimeMs)
+		{
+			const DurationMs = 950;
+			const Step = ReducedMotion.matches ? 1 : Math.min(64, TimeMs - LastTimeMs) / DurationMs;
+			LastTimeMs = TimeMs;
+			LeftProgress = Math.max(0, Math.min(1, LeftProgress + (LeftExpanded ? Step : -Step)));
+			RightProgress = Math.max(0, Math.min(1, RightProgress + (RightExpanded ? Step : -Step)));
+			Draw();
+			const LeftDone = LeftProgress === Number(LeftExpanded);
+			const RightDone = RightProgress === Number(RightExpanded);
+			Frame = LeftDone && RightDone ? 0 : requestAnimationFrame(Animate);
+		}
+
+		function StartAnimation()
+		{
+			if (!Frame)
+			{
+				LastTimeMs = performance.now();
+				Frame = requestAnimationFrame(Animate);
+			}
+		}
+
+		LeftButton.addEventListener("click", () =>
+		{
+			LeftExpanded = !LeftExpanded;
+			LeftButton.setAttribute("aria-expanded", String(LeftExpanded));
+			StartAnimation();
+		});
+		RightButton.addEventListener("click", () =>
+		{
+			RightExpanded = !RightExpanded;
+			RightButton.setAttribute("aria-expanded", String(RightExpanded));
+			StartAnimation();
+		});
+		LeftButton.hidden = false;
+		RightButton.hidden = false;
+		Draw();
 		const Observer = new ResizeObserver(() =>
 		{
 			if (!Frame) requestAnimationFrame(Draw);

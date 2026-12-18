@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 36, 17 December 2026 (cover the whole issue in proportion: no anecdotal openings, no single feature taking over the article, sections 4 and 6). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 37, 18 December 2026 (back-to-back six-page fold-outs in IssuePages, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -499,7 +499,7 @@ Preserve an existing `{{IssuePages file:pages-of-example}}` block and its captio
 
 For a three-panel fold-out, record the consecutive **PDF positions** of each confirmed side, counting the front cover as 1. Check artwork continuity and the reverse in the scan. Mirrored panel widths are a clue only. A single wide scan is one page. If the evidence is uncertain, leave the grouping alone and flag it in the Notes for the editor.
 
-When editing the sheet’s File article, add or update one ` |#| Foldouts=67-69,70-72` property inside the generated `{{IssueThumbnailsData}}` line, substituting verified ranges. Keep the generated coordinates and hash. The facing page is automatic. In this example 67–69 opens right beside 66 and 70–72 pulls out left beside 73. A single side is valid. Each four-page group must be inside the covers and disjoint from every other group. Recheck after a replacement PDF.
+When editing the sheet’s File article, add or update one ` |#| Foldouts=67-69,70-72` property inside the generated `{{IssueThumbnailsData}}` line, substituting verified ranges. Keep the generated coordinates and hash. The facing page is automatic. In this example 67–69 opens right beside 66 and 70–72 pulls out left beside 73. When two three-panel sides sit back-to-back with no facing regular page (an even range immediately followed by an odd range, such as `70-72,73-75`), they form one six-page mat closed on its center spread (`72–73`) with independent left and right pull-out tabs. A single side is valid. Each fold-out mat must be inside the covers and disjoint from every other group. Recheck after a replacement PDF.
 
 Caption each mat at most once in the issue article using one page number, for example `66 |#| Caption=Centerfold`. Check that both directions open and close, the adjacent spreads resume correctly, and the gallery fits a narrow screen. See [Issue Pages](https://en.magazedia.com/wiki:issue-pages).
 

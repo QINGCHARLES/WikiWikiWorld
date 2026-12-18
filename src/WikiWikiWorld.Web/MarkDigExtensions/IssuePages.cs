@@ -20,6 +20,19 @@ namespace WikiWikiWorld.Web.MarkdigExtensions;
 /// <param name="WidthPixels">The page's width in the sheet, in pixels.</param>
 public readonly record struct IssueSpritePage(int X, int Row, int WidthPixels);
 
+/// <summary>Which side(s) of a fold-out mat unfold from its closed center spread.</summary>
+public enum IssueFoldoutEdge
+{
+	/// <summary>The right three panels unfold to the right of the facing even page.</summary>
+	Right,
+
+	/// <summary>The left three panels pull out to the left of the facing odd page.</summary>
+	Left,
+
+	/// <summary>Both outer pairs of a six-page mat pull out from either side of the center spread.</summary>
+	Both
+}
+
 /// <summary>
 /// The layout of an issue's page sprite sheet, read from an <c>{{IssueThumbnailsData}}</c> directive that the
 /// PdfToSprite tool writes beside the AVIF sheet it makes.
@@ -30,8 +43,8 @@ public readonly record struct IssueSpritePage(int X, int Row, int WidthPixels);
 /// <param name="Pages">Every page, in page order.</param>
 public sealed record IssueSpriteMap(string Hash, int HeightPixels, IReadOnlyList<int> RowWidthsPixels, IReadOnlyList<IssueSpritePage> Pages)
 {
-	/// <summary>First PDF page of each four-page mat mapped to the first panel of its fold-out, both one-based.</summary>
-	public IReadOnlyDictionary<int, int> Foldouts { get; init; } = new Dictionary<int, int>();
+	/// <summary>First PDF page of each fold-out mat mapped to which side(s) unfold, one-based.</summary>
+	public IReadOnlyDictionary<int, IssueFoldoutEdge> Foldouts { get; init; } = new Dictionary<int, IssueFoldoutEdge>();
 
 	/// <summary>Gets the sheet's width in pixels: its widest row.</summary>
 	public int SheetWidthPixels => RowWidthsPixels.Max();
@@ -187,25 +200,56 @@ public static class IssueThumbnailsData
 			}
 			Pages.Add(new IssueSpritePage(X, Row, RightEdge - X));
 		}
-		Dictionary<int, int> Foldouts = [];
+		Dictionary<int, IssueFoldoutEdge> Foldouts = [];
 		if (FoldoutsText is not null)
 		{
+			List<int> Ranges = [];
 			foreach (string Range in FoldoutsText.Split(','))
 			{
 				if (Range.Trim().Split(['-', '–']) is not [string Start, string End] ||
 					!TryParseNumber(Start.Trim(), out int First) || !TryParseNumber(End.Trim(), out int Last) ||
 					First < 2 || Last >= Pages.Count || Last - First != 2)
 				{
-					return new IssueSpriteProblem("Foldouts= needs three-panel ranges inside the covers, such as 67-69,70-72.");
+					return new IssueSpriteProblem("Foldouts= needs three-panel ranges inside the covers, such as 67-69,70-72 or 70-72,73-75.");
 				}
-
-				// Odd starts unfold to the right of the facing page. Even starts unfold to its left.
-				int MatStart = First - First % 2;
-				if (MatStart + 3 >= Pages.Count || Foldouts.ContainsKey(MatStart - 2) ||
-					Foldouts.ContainsKey(MatStart + 2) || !Foldouts.TryAdd(MatStart, First))
+				Ranges.Add(First);
+			}
+			Ranges.Sort();
+			int PreviousEnd = 1;
+			for (int i = 0; i < Ranges.Count; i++)
+			{
+				int First = Ranges[i];
+				int MatStart;
+				int MatEnd;
+				IssueFoldoutEdge Edge;
+				if (First % 2 == 0 && i + 1 < Ranges.Count && Ranges[i + 1] == First + 3)
 				{
-					return new IssueSpriteProblem($"The fold-out at page {First} needs four unshared inside pages including its facing page.");
+					// Adjacent even and odd ranges share a closed two-page center spread (e.g., 70-72 and 73-75).
+					MatStart = First;
+					MatEnd = First + 5;
+					Edge = IssueFoldoutEdge.Both;
+					i++;
 				}
+				else if (First % 2 == 0)
+				{
+					// Even starts pull out to the left of the facing odd page.
+					MatStart = First;
+					MatEnd = First + 3;
+					Edge = IssueFoldoutEdge.Left;
+				}
+				else
+				{
+					// Odd starts unfold to the right of the facing even page.
+					MatStart = First - 1;
+					MatEnd = First + 2;
+					Edge = IssueFoldoutEdge.Right;
+				}
+				if (MatEnd >= Pages.Count || MatStart <= PreviousEnd)
+				{
+					return new IssueSpriteProblem($"The fold-out at page {First} needs unshared inside pages including its facing page.");
+				}
+				Foldouts.Add(MatStart, Edge);
+				PreviousEnd = MatEnd;
 			}
 		}
 		return new IssueSpriteMap(Hash.ToUpperInvariant(), HeightPixels, RowWidths, Pages) { Foldouts = Foldouts };
@@ -595,9 +639,9 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 
 	/// <summary>
 	/// Groups zero-based page indexes the way a magazine opens: the front cover alone, then facing pairs (2–3, 4–5,
-	/// …), with each fold-out joining two pairs, and the back cover alone. An odd inside page left over before the back cover gets a mat of its own.
+	/// …), with each fold-out joining two or three pairs, and the back cover alone. An odd inside page left over before the back cover gets a mat of its own.
 	/// </summary>
-	/// <param name="Map">The sheet whose fold-outs each consume two consecutive pairs.</param>
+	/// <param name="Map">The sheet whose fold-outs each consume two or three consecutive pairs.</param>
 	/// <returns>The page indexes on each mat, in order.</returns>
 	private static List<int[]> GroupIntoMats(IssueSpriteMap Map)
 	{
@@ -606,10 +650,18 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 		int LastInside = PageCount >= 2 ? PageCount - 2 : 0;
 		for (int Page = 1; Page <= LastInside; Page += 2)
 		{
-			if (Map.Foldouts.ContainsKey(Page + 1))
+			if (Map.Foldouts.TryGetValue(Page + 1, out IssueFoldoutEdge Edge))
 			{
-				Mats.Add([Page, Page + 1, Page + 2, Page + 3]);
-				Page += 2;
+				if (Edge == IssueFoldoutEdge.Both)
+				{
+					Mats.Add([Page, Page + 1, Page + 2, Page + 3, Page + 4, Page + 5]);
+					Page += 4;
+				}
+				else
+				{
+					Mats.Add([Page, Page + 1, Page + 2, Page + 3]);
+					Page += 2;
+				}
 				continue;
 			}
 			Mats.Add(Page + 1 <= LastInside ? [Page, Page + 1] : [Page]);
@@ -636,10 +688,30 @@ public sealed class IssuePagesRenderer : HtmlObjectRenderer<IssuePagesBlock>
 			int[] Mat = Mats[MatIndex];
 			string Label;
 			Renderer.Write("<figure class=\"issue-page-mat\">");
-			if (Mat.Length == 4)
+			if (Mat.Length == 6)
 			{
 				Label = SharedResource.Format("Pages {0}–{1}", Mat[0] + 1, Mat[^1] + 1);
-				bool OpensLeft = Map.Foldouts[Mat[0] + 1] == Mat[0] + 1;
+				string LeftLabel = SharedResource.Format("Pages {0}–{1}", Mat[0] + 1, Mat[2] + 1);
+				string RightLabel = SharedResource.Format("Pages {0}–{1}", Mat[3] + 1, Mat[^1] + 1);
+				Renderer.Write("<button hidden type=\"button\" class=\"issue-foldout-toggle\" data-side=\"left\" aria-expanded=\"false\" aria-label=\"")
+					.WriteEscape(SharedResource.Format("Fold-out: {0}", LeftLabel)).Write("\">")
+					.Write("""<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8-12 6 6-6 6"/></svg></button>""");
+				Renderer.Write("<button hidden type=\"button\" class=\"issue-foldout-toggle\" data-side=\"right\" aria-expanded=\"false\" aria-label=\"")
+					.WriteEscape(SharedResource.Format("Fold-out: {0}", RightLabel)).Write("\">")
+					.Write("""<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8-12 6 6-6 6"/></svg></button>""");
+				int ClosedWidthPixels = Map.Pages[Mat[2]].WidthPixels + Map.Pages[Mat[3]].WidthPixels;
+				int OpenWidthPixels = Mat.Sum(x => Map.Pages[x].WidthPixels);
+				Renderer.Write(string.Create(CultureInfo.InvariantCulture,
+					$"<div class=\"issue-foldout\" data-edge=\"both\" style=\"--closed-w:{ClosedWidthPixels};--open-w:{OpenWidthPixels}\">"));
+				foreach (int Index in Mat)
+				{
+					RenderPage(Renderer, Map.Pages[Index], SpriteUrl, PageLabel(Index, LastPage));
+				}
+			}
+			else if (Mat.Length == 4)
+			{
+				Label = SharedResource.Format("Pages {0}–{1}", Mat[0] + 1, Mat[^1] + 1);
+				bool OpensLeft = Map.Foldouts[Mat[0] + 1] == IssueFoldoutEdge.Left;
 				Renderer.Write("<button hidden type=\"button\" class=\"issue-foldout-toggle\" aria-expanded=\"false\" aria-label=\"")
 					.WriteEscape(SharedResource.Format("Fold-out: {0}", Label)).Write("\">")
 					.Write("""<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6m8-12 6 6-6 6"/></svg></button>""");
