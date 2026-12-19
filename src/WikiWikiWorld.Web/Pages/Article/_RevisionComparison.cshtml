@@ -6,12 +6,12 @@
 	string TimelineUrl = Model.CompareUrl(Before.Id, After.Id, false, Model.Source);
 	string FullUrl = Model.CompareUrl(Before.Id, After.Id, true, Model.Source);
 }
-<div class="revision-diff">
+<div class="revision-diff" data-passage="@Model.PassageNumber">
 	@if (Model.Full)
 	{
 		<form class="pair" action="@($"{Model.CanonicalArticlePath}/history")" method="get">
 			<label>@L["Before"]
-				<select name="from">
+				<select name="fromrevision">
 					@foreach (ArticleRevision Item in Model.ArticleRevisions.SkipWhile(r => r.Id != After.Id).Skip(1))
 					{
 						<option value="@Item.Id" selected="@(Item.Id == Before.Id)">@UiFormat.Date(Item.DateCreated, "dd MMM yyyy, HH:mm") · @Model.UserNames.GetValueOrDefault(Item.CreatedByUserId)</option>
@@ -19,7 +19,7 @@
 				</select>
 			</label>
 			<label>@L["After"]
-				<select name="to">
+				<select name="torevision">
 					@foreach (ArticleRevision Item in Model.ArticleRevisions.TakeWhile(r => r.Id != Before.Id))
 					{
 						<option value="@Item.Id" selected="@(Item.Id == After.Id)">@UiFormat.Date(Item.DateCreated, "dd MMM yyyy, HH:mm") · @Model.UserNames.GetValueOrDefault(Item.CreatedByUserId)</option>
@@ -84,11 +84,11 @@
 							<span>@(i + 1) / @Diff.Passages.Count</span>
 							@if (i > 0)
 							{
-								<a class="previous" href="@(TimelineUrl + $"&passageNumber={i}#r{After.Id}")">@L["Previous"]</a>
+								<a class="previous" href="@(TimelineUrl + $"&passagenumber={i}#r{After.Id}")">@L["Previous"]</a>
 							}
 							@if (i + 1 < Diff.Passages.Count)
 							{
-								<a class="next" href="@(TimelineUrl + $"&passageNumber={i + 2}#r{After.Id}")">@L["Next"]</a>
+								<a class="next" href="@(TimelineUrl + $"&passagenumber={i + 2}#r{After.Id}")">@L["Next"]</a>
 							}
 						</nav>
 					}
