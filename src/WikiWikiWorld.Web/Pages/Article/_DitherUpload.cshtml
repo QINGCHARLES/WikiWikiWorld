@@ -9,7 +9,7 @@
 <div class="dither-upload" data-dither-upload="true" data-state="empty"
 	 data-max-size="@ImageValidationHelper.MaxFileSizeBytes"
 	 data-max-video-size="@Model.MaxVideoUploadSizeBytes"
-	 data-too-large="@L["Choose an image up to 10 MiB."]"
+	 data-too-large="@L["Choose an image up to 25 MiB."]"
 	 data-video-too-large="@L["Choose an MP4 video up to {0:N0} bytes.", Model.MaxVideoUploadSizeBytes]"
 	 data-invalid-file="@L["Choose a supported file type."]"
 	 data-empty-file="@L["This file is empty. Choose a different file."]"
@@ -70,7 +70,7 @@
 <small id="UploadedFileHelp">
 	@if (CanChooseImage)
 	{
-		<span>@L["Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB."]</span>
+		<span>@L["Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB."]</span>
 	}
 	@if (CanChooseVideo)
 	{

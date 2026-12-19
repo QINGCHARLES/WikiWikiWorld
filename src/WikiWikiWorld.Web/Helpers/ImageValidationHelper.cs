@@ -28,9 +28,10 @@ public static class ImageValidationHelper
 	public const string AcceptedFileTypes = "image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml,.jpg,.jpeg,.png,.gif,.webp,.avif,.svg";
 
 	/// <summary>
-	/// The maximum allowed file size in bytes (10 MB).
+	/// The maximum allowed image size in bytes (25 MiB), the same as the default video limit. Keep it, plus room for the
+	/// rest of the form, below the request body limit, which is never less than Kestrel's 30,000,000 bytes.
 	/// </summary>
-	public const long MaxFileSizeBytes = 10 * 1024 * 1024;
+	public const long MaxFileSizeBytes = 25 * 1024 * 1024;
 
 	/// <summary>
 	/// Validates that an uploaded file is a valid image.
@@ -57,7 +58,7 @@ public static class ImageValidationHelper
 
 		if (UploadedFile.Length > MaxFileSizeBytes)
 		{
-			ValidationError = "File size exceeds the maximum allowed size of 10 MB.";
+			ValidationError = "File size exceeds the maximum allowed size of 25 MiB.";
 			return false;
 		}
 

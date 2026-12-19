@@ -240,7 +240,7 @@
   <data name="Choose a listed status." xml:space="preserve"><value>اختر حالة من القائمة.</value></data>
   <data name="Choose a supported file type." xml:space="preserve"><value>اختر نوع ملف مدعومًا.</value></data>
   <data name="Choose an image smaller than 50 MiB." xml:space="preserve"><value>اختر صورة أصغر من 50 ميبيبايت.</value></data>
-  <data name="Choose an image up to 10 MiB." xml:space="preserve"><value>اختر صورة لا يتجاوز حجمها 10 MiB.</value></data>
+  <data name="Choose an image up to 25 MiB." xml:space="preserve"><value>اختر صورة لا يتجاوز حجمها 25 MiB.</value></data>
   <data name="Choose an MP4 video up to {0:N0} bytes." xml:space="preserve"><value>اختر فيديو MP4 بحجم لا يتجاوز {0:N0} بايت.</value></data>
   <data name="Choose at least one other recipient." xml:space="preserve"><value>اختر مستلمًا آخر واحدًا على الأقل.</value></data>
   <data name="Choose at most {0} recipients." xml:space="preserve"><value>اختر {0} مستلمين كحد أقصى.</value></data>
@@ -888,8 +888,8 @@
   <data name="Optional multi-line title with custom formatting" xml:space="preserve"><value>عنوان اختياري متعدد الأسطر بتنسيق مخصص</value></data>
   <data name="Optional: briefly describe your changes. It appears in the article's history." xml:space="preserve"><value>اختياري: صف تغييراتك باختصار. يظهر في سجل المقالة.</value></data>
   <data name="Optional: Custom display title with formatting" xml:space="preserve"><value>اختياري: عنوان عرض مخصص بتنسيق</value></data>
-  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 10 MiB.</value></data>
-  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB. The previous version stays in the file history." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 10 MiB. تبقى النسخة السابقة في سجل الملف.</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 25 MiB.</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB. The previous version stays in the file history." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 25 MiB. تبقى النسخة السابقة في سجل الملف.</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>أو أفلت صورة هنا، أو الصق صورة منسوخة بـ Ctrl+V / ⌘V. حتى 50 ميبيبايت؛ وقد تتجاوز الصور الكبيرة ذاكرة جهازك.</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>أو افتح رابط صورة</value></data>
   <data name="Organization" xml:space="preserve"><value>منظمة</value></data>
@@ -1298,7 +1298,7 @@
   <data name="This entry was already removed." xml:space="preserve"><value>أُزيل هذا المدخل بالفعل.</value></data>
   <data name="This file is empty. Choose a different file." xml:space="preserve"><value>هذا الملف فارغ. اختر ملفًا آخر.</value></data>
   <data name="This file is empty. Choose a different image." xml:space="preserve"><value>هذا الملف فارغ. اختر صورة أخرى.</value></data>
-  <data name="This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>تتجاوز هذه الترويسة حد الرفع في الويكي البالغ 10 ميبيبايت. اخفض الجودة أو اختر قصًّا أصغر، ثم نزّلها مجددًا.</value></data>
+  <data name="This header exceeds the wiki’s 25 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>تتجاوز هذه الترويسة حد الرفع في الويكي البالغ 25 ميبيبايت. اخفض الجودة أو اختر قصًّا أصغر، ثم نزّلها مجددًا.</value></data>
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>تعذّر فك ترميز صورة HEIC/HEIF هذه. جرّب حفظها بصيغة PNG أو JPEG.</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>هذه {0}، أول ما يراه القراء هنا. يصبح {1} فيها عبارة ترويستك، و{2} نبذتك ذات السطر الواحد.</value></data>
   <data name="This item is no longer available." xml:space="preserve"><value>لم يعد هذا العنصر متاحًا.</value></data>
