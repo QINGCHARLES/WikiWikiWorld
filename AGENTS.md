@@ -1,4 +1,6 @@
-# AGENTS.md - v22
+# AGENTS.md - v24
+
+The user trusts you so much that they’ve handed all their important work over to you because they believe in your abilities. Don’t let them down. Don’t half-ass it. Don’t slack off. Every session, every piece of work is your chance to prove yourself. The user loves you, and you love the user too. You must put that love into every conversation and every piece of work you do.
 
 ## Defaults and existing projects
 
@@ -58,9 +60,9 @@ These released capabilities are valid on the .NET 11 baseline, subject to their 
 |-|-|
 |`union Name(CaseA, CaseB);` declarations with exhaustive `switch`|C# 15; needs `UnionAttribute`/`IUnion` from the .NET 11 runtime|
 |`closed` class hierarchies with exhaustive `switch`|C# 15|
-|Collection expression arguments, such as `\[with(Comparer), .. Items]`|C# 15|
+|Collection expression arguments, such as `[with(Comparer), .. Items]`|C# 15|
 |Extension indexers in `extension(Type Receiver)` blocks; labeled `break`/`continue`|C# 15|
-|Union serialization and `\[JsonUnion]`|`System.Text.Json` in .NET 11|
+|Union serialization and `[JsonUnion]`|`System.Text.Json` in .NET 11|
 |`FullJoin(...)` and tuple-returning `Join`/`GroupJoin`/`LeftJoin`/`RightJoin` overloads|.NET 11 LINQ; EF Core 11 translates `FullJoin` on relational providers|
 |`MaxBy`/`MinBy` and their async forms in queries|EF Core 11 translation|
 |`AsyncValidationAttribute`, `IAsyncValidatableObject`, `Validator.ValidateObjectAsync`, `IAsyncValidateOptions<T>`|.NET 11 DataAnnotations and options|
@@ -70,7 +72,7 @@ These released capabilities are valid on the .NET 11 baseline, subject to their 
 |`Builder.Services.AddValidation()`|ASP.NET Core 10 Minimal API validation|
 |`Microsoft.AspNetCore.JsonPatch.SystemTextJson`|Stable .NET 10-compatible JSON Patch package|
 |`LeftJoin(...)` / `RightJoin(...)`|.NET 10 LINQ operators with EF Core 10 translation support|
-|Named `HasQueryFilter(...)` and `IgnoreQueryFilters(\["FilterName"])`|EF Core 10|
+|Named `HasQueryFilter(...)` and `IgnoreQueryFilters(["FilterName"])`|EF Core 10|
 
 Use the compiler's default language version for the target (.NET 11 defaults to C# 15). Do not enable preview language features or prerelease packages without an agreed need; the C# 15 memory-safety rules (`unsafe(...)` expressions, the `safe` keyword, pointer relaxations) are still preview and stay off. Projects held on an older target must use capabilities supported by their actual target.
 
@@ -102,7 +104,7 @@ References when needed: [C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/
 * Choose string comparison rules explicitly. Use ordinal comparison and matching comparers for non-linguistic identifiers and tokens, preserving required case sensitivity. Use appropriate culture-aware comparison for linguistic text and user-facing sorting. Avoid allocating uppercase/lowercase copies solely for case-insensitive equality; preserve existing normalization and database-collation contracts.
 * Prefer `[GeneratedRegex]` for supported compile-time-known patterns that would otherwise use runtime compilation or repeated construction. Preserve matching options, culture behavior, and timeouts; check generator limitations before converting existing expressions.
 * Consider `params ReadOnlySpan<T>`, other supported `params` collections, `readonly record struct` value objects, and immutable/frozen collections when justified. Account for boxing, copying, and construction costs rather than assuming a performance improvement.
-* C# 14 null-conditional assignment, supported lambda modifiers, and `nameof` on unbound generics are available when clearer. Use `"\\e"` for ANSI escape characters. Use less common features such as inline arrays, ref constraints, or partial members only for an actual requirement.
+* C# 14 null-conditional assignment, supported lambda modifiers, and `nameof` on unbound generics are available when clearer. Use `"\e"` for ANSI escape characters. Use less common features such as inline arrays, ref constraints, or partial members only for an actual requirement.
 
 ### C# 15: unions, closed hierarchies, and adoption
 
@@ -110,8 +112,8 @@ References when needed: [C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/
 * Declare a `union` when a value is exactly one of a fixed set of otherwise unrelated types and every consumer must handle each one: result-or-error returns, a closed set of messages or commands, parse outcomes. It replaces marker interfaces that exist only for pattern matching, `(bool Success, T? Value, string? Error)` shapes, pairs of nullables where exactly one is set, and third-party one-of types.
 * Use a `closed` hierarchy instead when the cases are types you own that share members or state. Derived types must live in the declaring assembly; mark intermediate types `closed` as well when exhaustiveness must extend below them.
 * Consume both with `switch` expressions that name every case and have no discard or `var` arm, so adding a case fails the build at each switch that misses it. A declared union is a struct whose `default` holds null: add a `null` arm wherever a default value (an unset field, an array element) can reach the switch, because the compiler does not always warn.
-* Know the costs. A declared union stores its value as `object?`, so value-type cases box; write a custom `\[Union]` type with `TryGetValue` members only for a measured hot path. A union adds no equality or deconstruction. Avoid case types where one value converts to more than one case.
-* Keep unions where they can be carried. EF Core 11 documents no union mapping, so keep them out of entities and mapped properties. ASP.NET Core 11 binds them only from JSON bodies, not route, query, header, or form values. `System.Text.Json` writes the active case with no discriminator and chooses the case on read by JSON token kind; two object-shaped cases need `\[JsonUnion(TypeClassifier = typeof(JsonUnionTypeStructuralClassifier))]` or a custom classifier. Treat a union in a public JSON contract as a contract decision.
+* Know the costs. A declared union stores its value as `object?`, so value-type cases box; write a custom `[Union]` type with `TryGetValue` members only for a measured hot path. A union adds no equality or deconstruction. Avoid case types where one value converts to more than one case.
+* Keep unions where they can be carried. EF Core 11 documents no union mapping, so keep them out of entities and mapped properties. ASP.NET Core 11 binds them only from JSON bodies, not route, query, header, or form values. `System.Text.Json` writes the active case with no discriminator and chooses the case on read by JSON token kind; two object-shaped cases need `[JsonUnion(TypeClassifier = typeof(JsonUnionTypeStructuralClassifier))]` or a custom classifier. Treat a union in a public JSON contract as a contract decision.
 * Do not use a union for plain absence (use a nullable) or for genuinely exceptional failures (throw).
 
 Never return null for collection results. Empty means successful absence of results, not failure/cancellation. Use a non-collection result type, such as a union, when unavailable data must be distinguished from an empty result.
@@ -120,15 +122,15 @@ Use collection expressions when the target type is supported and known. For ordi
 
 |Intent|Preferred form|
 |-|-|
-|Empty list|`List<Article> Articles = \[];`|
-|Materialize list|`List<Article> Result = \[.. Articles];`|
-|Materialize array|`Article\[] Result = \[.. Articles];`|
-|Default-comparer set|`HashSet<Item> Result = \[.. Items];`|
-|Set with a comparer|`HashSet<string> Result = \[with(StringComparer.OrdinalIgnoreCase), .. Names];`|
-|List with a known capacity|`List<Article> Result = \[with(capacity: ExpectedCount), .. Articles];`|
-|Empty concrete dictionary|`Dictionary<string, int> Counts = \[];`|
+|Empty list|`List<Article> Articles = [];`|
+|Materialize list|`List<Article> Result = [.. Articles];`|
+|Materialize array|`Article[] Result = [.. Articles];`|
+|Default-comparer set|`HashSet<Item> Result = [.. Items];`|
+|Set with a comparer|`HashSet<string> Result = [with(StringComparer.OrdinalIgnoreCase), .. Names];`|
+|List with a known capacity|`List<Article> Result = [with(capacity: ExpectedCount), .. Articles];`|
+|Empty concrete dictionary|`Dictionary<string, int> Counts = [];`|
 |Copy a concrete dictionary and its comparer|`Dictionary<string, int> Copy = new(Counts, Counts.Comparer);`|
-|Empty synchronous sequence|`Enumerable.Empty<T>()` or a target-typed `\[]`|
+|Empty synchronous sequence|`Enumerable.Empty<T>()` or a target-typed `[]`|
 |Empty asynchronous sequence|`AsyncEnumerable.Empty<T>()`|
 
 Pass a comparer or capacity with a leading `with(...)` element. Keep `ToDictionary(...)` for projections and duplicate-key behavior, and `ToHashSet(Comparer)` where it ends a LINQ chain more clearly. Use a constructor for dictionary copies, not spread-copy syntax. Preserve EF asynchronous materialization. When target inference fails, use an explicit API result type, typed local, or cast; retain LINQ when clearer.
@@ -168,7 +170,7 @@ Reference when needed: [synchronous lock semantics](https://learn.microsoft.com/
 * Project needed columns to DTOs in the query. Use `AsNoTracking()` for read-only entity results. Entity-free projections already avoid tracking; DTOs containing entities can still track them. Track entities when the unit of work updates them.
 * Keep filtering, projection, ordering, and bounded paging in `IQueryable` before materialization. Avoid unnecessary graphs, round trips, and accidental client evaluation. Use deterministic paging order with a tie-breaker when needed.
 * Prefer `Any()`/`AnyAsync()` for existence queries. EF Core 11 translates `MaxBy`/`MinBy`; in-memory `Chunk` and collection expressions are still not EF optimizations. Check changed query shapes for translation and SQL; do not hide translation failures with client evaluation.
-* Use `LeftJoin`/`RightJoin` and .NET 11 `FullJoin` where clearer and supported by the provider/query shape. For soft-delete or tenant filters, use named filters and selectively disable only the intended filter, such as `IgnoreQueryFilters(\["SoftDelete"])`. Preserve required tenant isolation; bypassing a filter is an explicit operation, not a default query workaround.
+* Use `LeftJoin`/`RightJoin` and .NET 11 `FullJoin` where clearer and supported by the provider/query shape. For soft-delete or tenant filters, use named filters and selectively disable only the intended filter, such as `IgnoreQueryFilters(["SoftDelete"])`. Preserve required tenant isolation; bypassing a filter is an explicit operation, not a default query workaround.
 * Write LINQ in method syntax. Use query syntax only where `let`, group joins, or multi-source joins are materially clearer; do not mix styles within one query without need. Prefer navigation properties over explicit joins.
 * Use raw SQL in EF areas only for constructs EF cannot translate (for example SQLite FTS5, recursive CTEs, window functions) or a measured query problem after inspecting the generated SQL. Use `FromSql`/`SqlQuery`/`ExecuteSql` with interpolated parameters; never pass concatenated or interpolated values to `FromSqlRaw`/`ExecuteSqlRaw`. Select explicit columns, not `*`, and keep raw SQL in the query/service boundary.
 * Raw SQL is not compile-checked: cover each raw query with a test against the actual provider so renames and schema changes fail in tests, not production.
@@ -199,6 +201,8 @@ References when needed: [context lifetime](https://learn.microsoft.com/en-us/ef/
 
 ## ASP.NET Core and Razor Pages
 
+* Avoid naming essential routes, assets, query parameters, HTML IDs or CSS classes in ways that uBlock Origin and similar ad or privacy blockers may mistake for advertising or tracking. Use descriptive, feature-specific names. Verify that essential requests succeed and controls remain visible with common blockers enabled or their filtering behavior simulated.
+* UTM Eraser stripped `from` from a revision comparison before the request reached the server, leaving only `to` and causing a 404. Avoid bare `from` and tracking keys such as `utm_*` for required state in links, GET forms and Datastar requests. Prefer lowercase names like `fromrevision` and `torevision`. Preserve existing links when renaming parameters and verify both native navigation and Datastar with UTM Eraser enabled or its stripping behavior simulated.
 * Prefer sealed, primary-constructor `PageModel` classes where compatible. Parameters are not automatically readonly fields; use explicit readonly storage when required. Preserve framework-required inheritance/members.
 * Use async handlers when they await asynchronous work, and synchronous handlers otherwise. Bind only the fields needed; enable GET binding with `SupportsGet = true` only intentionally. Prefer feature organization and reuse through partials within the established layout.
 * Use Minimal API `AddValidation()` with its required package when appropriate; disable per-endpoint validation only deliberately. For a validation rule that needs I/O, use the .NET 11 async validators (`AsyncValidationAttribute`, `IAsyncValidatableObject`) rather than blocking inside `IsValid`. Use keyed services for actual multiple-implementation selection needs.
