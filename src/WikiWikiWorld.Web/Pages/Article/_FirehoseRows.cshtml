@@ -1,31 +1,55 @@
 @model WikiWikiWorld.Web.Pages.Article.FirehoseModel
-@using WikiWikiWorld.Web.Pages.Article
 @foreach (IGrouping<DateTime, FirehoseEntry> Day in Model.Feed.Entries.GroupBy(r => r.DateCreated.UtcDateTime.Date))
 {
 	string DayLabel = Day.Key == Model.Now.UtcDateTime.Date ? L["Today"].Value : Day.Key == Model.Now.UtcDateTime.Date.AddDays(-1) ? L["Yesterday"].Value : UiFormat.Format(Day.Key, "dddd", CultureInfo.InvariantCulture, "dddd");
-	<div class="fh-day"><h3>@DayLabel <span>@UiFormat.Format(Day.Key, "dd MMM yyyy", CultureInfo.InvariantCulture, "d")</span></h3><span>@SharedResource.Plural("Firehose.OnThisPage", Day.Count())</span></div>
-	<ol class="fh-entries">
+	<h2>
+		@DayLabel
+		<time datetime="@Day.Key.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@UiFormat.Format(Day.Key, "dd MMM yyyy", CultureInfo.InvariantCulture, "d")</time>
+		<span>UTC</span>
+	</h2>
+	<ol role="list">
 		@foreach (FirehoseEntry Entry in Day)
 		{
 			Model.Feed.Contributors.TryGetValue(Entry.UserId, out FirehoseContributor? Contributor);
-			string Name = Contributor?.UserName ?? L["Unknown contributor"].Value;
-			string Path = ArticleUrlHelper.BuildArticlePath(Entry.UrlSlug, Entry.Type);
-			string RevisionPath = ArticleUrlHelper.BuildRelativePath(Entry.UrlSlug, Entry.Type, $"revision/{Entry.DateCreated.UtcDateTime.ToString("yyyyMMddHHmmssfffffff", CultureInfo.InvariantCulture)}");
-			<li class="fh-entry">
-				<div class="fh-time"><time datetime="@Entry.DateCreated.ToUniversalTime().ToString("O")" title="@UiFormat.Format(Entry.DateCreated.UtcDateTime, "dd MMM yyyy HH:mm:ss 'UTC'", CultureInfo.CurrentCulture, "yyyy-MM-dd HH:mm:ss 'UTC'")">@Entry.DateCreated.UtcDateTime.ToString("HH:mm")</time><span>@ArticleHistoryModel.GetRelativeTime(Entry.DateCreated)</span></div>
-				<div class="fh-entry-main"><span class="fh-type" data-type="@Entry.Type">@L[Entry.Type.ToString()]</span><h4><a href="@Path">@Entry.Title</a></h4><p>@(string.IsNullOrWhiteSpace(Entry.Reason) ? L["No edit summary supplied."].Value : Entry.Reason)</p>
-					<div class="fh-entry-bottom">
-						@if (Contributor?.UserName is not null)
+			DateTime Created = Entry.DateCreated.UtcDateTime;
+			string RevisionPath = ArticleUrlHelper.BuildRelativePath(Entry.UrlSlug, Entry.Type, $"revision/{Created.ToString("yyyyMMddHHmmssfffffff", CultureInfo.InvariantCulture)}");
+			<li class="@(Entry.PreviewUrl is null ? null : "fh-image")">
+				<time datetime="@Created.ToString("O", CultureInfo.InvariantCulture)" title="@UiFormat.Format(Created, "dd MMM yyyy HH:mm:ss 'UTC'", CultureInfo.CurrentCulture, "yyyy-MM-dd HH:mm:ss 'UTC'")">@Created.ToString("HH:mm", CultureInfo.InvariantCulture)</time>
+				<h3>
+					<a href="@RevisionPath">
+						<bdi>@Entry.Title</bdi>
+						@if (Entry.PreviewUrl is string PreviewUrl)
 						{
-							<a class="fh-person" href="@($"/@{Uri.EscapeDataString(Name)}")">
-								@if (Contributor.Portrait is Guid Portrait) { <img src="/sitefiles/@Model.SiteId/profilepics/@(Portrait).png" width="20" height="20" alt="" loading="lazy" /> }
-								else { <span class="fh-initial" aria-hidden="true">@Name[..1].ToUpperInvariant()</span> }
-								@Name
-							</a>
+							<img src="@PreviewUrl" alt="" loading="lazy" decoding="async" />
 						}
-						else { <span>@Name</span> }
-						<div class="fh-entry-links"><a href="@RevisionPath">@L["View revision ↗"]</a><a href="@ArticleUrlHelper.BuildRelativePath(Entry.UrlSlug, Entry.Type, "history")">@L["Link.History"]</a></div>
-					</div>
+					</a>
+				</h3>
+				@if (!string.IsNullOrWhiteSpace(Entry.Reason))
+				{
+					<p><bdi>@Entry.Reason</bdi></p>
+				}
+				<div class="fh-byline">
+					@if (Contributor?.UserName is { Length: > 0 } Name)
+					{
+						<a href="@($"/@{Uri.EscapeDataString(Name)}")">
+							<span class="avatar" aria-hidden="true">
+								@if (Contributor.Portrait is Guid Portrait)
+								{
+									<img src="/sitefiles/@Model.SiteId/profilepics/@(Portrait).png" width="28" height="28" alt="" loading="lazy" />
+								}
+								else
+								{
+									<span>@StringInfo.GetNextTextElement(Name)</span>
+								}
+							</span>
+							<bdi>@Name</bdi>
+						</a>
+					}
+					else
+					{
+						<span>@L["Unknown contributor"]</span>
+					}
+					<span>· @L[Entry.Type.ToString()]</span>
 				</div>
 			</li>
 		}

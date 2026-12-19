@@ -2,6 +2,11 @@
 (() => {
     const Feed = document.querySelector('.firehose');
     if (!Feed) return;
+    // A shared or filtered URL can select a type beyond the visible part of the phone strip.
+    const Types = Feed.querySelector('.fh-types');
+    if (Types.scrollWidth > Types.clientWidth) {
+        Types.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     const Toggle = document.getElementById('fh-live');
     const Status = Feed.querySelector('.fh-update-status');
     const NewChanges = Feed.querySelector('.fh-new');

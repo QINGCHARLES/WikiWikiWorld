@@ -69,6 +69,39 @@ public sealed class FirehoseTests
 		Assert.Equal(24, Empty.Hours.Count);
 	}
 
+	/// <summary>File previews follow the linked revision and never substitute an image for a video.</summary>
+	[Fact]
+	public async Task PreviewsRespectRevisionTimeAndFileType()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:");
+		await Connection.OpenAsync();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		DateTimeOffset Now = DateTimeOffset.UtcNow;
+		Guid UserId = Guid.NewGuid();
+		Guid FileId = Guid.NewGuid();
+		Context.Users.Add(new User { Id = UserId, UserName = "Editor" });
+		ArticleRevision Page = Revision(UserId, Guid.NewGuid(), Now) with { Type = ArticleType.File, CanonicalFileId = FileId };
+		FileRevision Cover = new()
+		{
+			CanonicalFileId = FileId, Filename = "cover.jpg", MimeType = "image/jpeg", ImageWidthPixels = 1200,
+			RevisionReason = "Upload", SourceAndRevisionReasonCulture = "en", DateCreated = Now, CreatedByUserId = UserId
+		};
+		FileRevision Updated = Cover with { DateCreated = Now.AddMinutes(2), IsCurrent = true, ImageWidthPixels = 300 };
+		Context.FileRevisions.AddRange(Cover, Updated,
+			Cover with { DateCreated = Now.AddMinutes(1), Type = FileType.Video, Filename = "clip.mp4", MimeType = "video/mp4" });
+		Context.ArticleRevisions.AddRange(Page, Page with { DateCreated = Now.AddMinutes(1) },
+			Page with { DateCreated = Now.AddMinutes(2), IsCurrent = true }, Page with { DateCreated = Now.AddMinutes(-1) });
+		await Context.SaveChangesAsync();
+
+		FirehoseService Service = new(Context);
+		FirehosePage Feed = await Service.LoadPageAsync(Service.Query(1, "en", null, null, null, null), null, 0, default);
+		Assert.Equal($"/sitefiles/1/images/{FileId}/{Updated.Id}.jpg", Feed.Entries[0].PreviewUrl);
+		Assert.Null(Feed.Entries[1].PreviewUrl);
+		Assert.Equal($"/sitefiles/1/images/{FileId}/{Cover.Id}.jpg.w640.avif", Feed.Entries[2].PreviewUrl);
+		Assert.Equal(Feed.Entries[2].PreviewUrl, Feed.Entries[3].PreviewUrl);
+	}
+
 	/// <summary>Creates a complete revision suitable for the real schema.</summary>
 	/// <param name="UserId">The seeded contributor.</param>
 	/// <param name="PageId">The shared page identity.</param>

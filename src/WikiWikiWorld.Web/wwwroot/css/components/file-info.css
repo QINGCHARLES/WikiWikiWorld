@@ -2,8 +2,9 @@
    Uses intrinsic flex/grid sizing and logical properties (no width breakpoints) so layouts adapt
    fluidly across viewports and mirror cleanly in RTL cultures. */
 
-/* File article titles stay calm and editorial rather than using the giant uppercase display extrusion. */
-hgroup.file-heading > h1.display-title {
+/* Compact editorial titles for file articles and the revision feed. */
+hgroup.file-heading > h1.display-title,
+h1.compact-title {
 	font-family: 'Lyon Custom Headings', Georgia, serif;
 	font-size: clamp(1.9rem, 1.35rem + 2.2vw, 2.95rem);
 	font-weight: 900;

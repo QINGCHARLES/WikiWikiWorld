@@ -1,6 +1,5 @@
 @page
 @model WikiWikiWorld.Web.Pages.Article.FirehoseModel
-@using WikiWikiWorld.Web.Pages.Article
 @{
 	ViewData["Title"] = L["Firehose — Recent changes"];
 	// Text for firehose.js, which picks the plural form with Intl.PluralRules.
@@ -13,6 +12,10 @@
 		["checking"] = L["Checking for new changes…"].Value,
 		["paused"] = L["Auto-update paused."].Value
 	});
+	int FilterCount = (string.IsNullOrWhiteSpace(Model.Search) ? 0 : 1)
+		+ (string.IsNullOrWhiteSpace(Model.Editor) ? 0 : 1)
+		+ (Model.Period is "day" or "week" ? 1 : 0);
+	string Icons = Url.Asset("icons.svg");
 	int Peak = Math.Max(1, Model.Activity.Hours.Max());
 	string UpdatesUrl = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Model.FeedUrl(),
 		new Dictionary<string, string?> { ["handler"] = "Updates", ["after"] = Model.Activity.LatestId.ToString() });
@@ -22,90 +25,127 @@
 	<link rel="stylesheet" href="~/css/pages/firehose.css" />
 }
 <div class="firehose" data-updates-url="@UpdatesUrl" data-ui-text="@ScriptText">
-	<div class="fh-breadcrumb"><a href="/">@Model.SiteName</a><span>/</span>@L["Community"]<span>/</span>@L["Firehose.RecentChanges"]</div>
-	<header class="fh-heading">
-		<div><p class="fh-kicker">@L["THE ENCYCLOPEDIA, IN THE MAKING"]</p><h1>@L["Firehose"]<span aria-hidden="true">.</span></h1></div>
-		<p class="fh-intro">@L["Every edit leaves a mark."]<br />@L["Follow the people building the encyclopedia, one page at a time."]</p>
+	<header>
+		<h1 class="compact-title">@L["Firehose"]</h1>
+		<p>@L["Firehose.RecentChanges"] · @L["{0} edition", Model.Language]</p>
 	</header>
-	<div class="fh-overview">
-		<div class="fh-scope"><span class="fh-dot" aria-hidden="true"></span><strong>@L["{0} edition", Model.Language]</strong><span>@L["Last 24 hours · selected filters"]</span></div>
-		<dl class="fh-totals">
-			<div><dt>@L["Changes"]</dt><dd>@Model.Activity.Changes.ToString("N0")</dd></div>
-			<div><dt>@L["Contributors"]</dt><dd>@Model.Activity.Editors.ToString("N0")</dd></div>
-			<div><dt>@L["Pages edited"]</dt><dd>@Model.Activity.Pages.ToString("N0")</dd></div>
-		</dl>
+	<nav class="fh-types" aria-label="@L["Article type"]">
+		@foreach ((string Value, string Label) in new (string, string)[] { ("", L["All"].Value), ("Article", L["Articles"].Value), ("File", L["Files"].Value), ("Category", L["Categories"].Value), ("User", L["User pages"].Value), ("Info", L["Info"].Value) })
+		{
+			<a href="@Model.FeedUrl(SelectedType: Value)" aria-current="@(string.Equals(Model.Type ?? "", Value, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@Label</a>
+		}
+	</nav>
+	<div class="fh-tools">
+		<details name="firehose-tools">
+			<summary>
+				<svg aria-hidden="true"><use href="@Icons#Filters"></use></svg>
+				@(FilterCount == 0 ? L["Filters"] : L["Filters ({0})", FilterCount])
+			</summary>
+			<form method="get" action="/firehose:">
+				<input type="hidden" name="type" value="@Model.Type" />
+				<div class="md3-field md3-filled">
+					<input type="search" id="fh-title" name="q" value="@Model.Search" placeholder=" " />
+					<label for="fh-title">@L["Title"]</label>
+					<span class="md-line"></span>
+				</div>
+				<div class="md3-field md3-filled">
+					<input id="fh-editor" name="editor" value="@Model.Editor" placeholder=" " autocapitalize="none" spellcheck="false" />
+					<label for="fh-editor">@L["Contributor"]</label>
+					<span class="md-line"></span>
+				</div>
+				<div class="md3-field md3-filled">
+					<select id="fh-period" name="period">
+						<option value="all" selected="@(Model.Period is null or "all")">@L["Any time"]</option>
+						<option value="day" selected="@(Model.Period == "day")">@L["Last 24 hours"]</option>
+						<option value="week" selected="@(Model.Period == "week")">@L["Last 7 days"]</option>
+					</select>
+					<label for="fh-period">@L["Time period"]</label>
+					<svg class="md-icon" width="24" height="24" aria-hidden="true"><use href="@Icons#ChevronDown"></use></svg>
+					<span class="md-line"></span>
+				</div>
+				<div class="fh-actions">
+					<button type="submit" class="button-primary">@L["Apply"]</button>
+					<a class="button" data-button-variant="ghost" href="/firehose:">@L["Clear filters"]</a>
+				</div>
+			</form>
+		</details>
+		<details name="firehose-tools">
+			<summary>
+				<svg aria-hidden="true"><use href="@Icons#Activity"></use></svg>
+				@L["Activity"]
+			</summary>
+			<div class="fh-activity">
+				<section>
+					<h2>@L["Last 24 hours"]</h2>
+					<dl>
+						<div><dt>@L["Changes"]</dt><dd>@Model.Activity.Changes.ToString("N0")</dd></div>
+						<div><dt>@L["Contributors"]</dt><dd>@Model.Activity.Editors.ToString("N0")</dd></div>
+						<div><dt>@L["Pages edited"]</dt><dd>@Model.Activity.Pages.ToString("N0")</dd></div>
+					</dl>
+					@if (Model.Activity.Changes > 0)
+					{
+						<div class="fh-chart" role="img" aria-label="@L[SharedResource.PluralPattern("Firehose.ChartLabel", Model.Activity.Changes), Model.Activity.Changes, string.Join(", ", Model.Activity.Hours)]">
+							@for (int i = 0; i < Model.Activity.Hours.Count; i++)
+							{
+								<span style="height: @((100.0 * Model.Activity.Hours[i] / Peak).ToString("0.##", CultureInfo.InvariantCulture))%" title="@L[SharedResource.PluralPattern("Firehose.HourBar", Model.Activity.Hours[i]), Model.Activity.Hours[i], Model.Now.AddHours(i - 24).ToString("HH:mm")]"></span>
+							}
+						</div>
+						<div class="fh-axis"><span>@L["24h ago"]</span><span>@L["12h"]</span><span>@L["Now"]</span></div>
+					}
+				</section>
+				<section>
+					<h2>@L["Most edited pages"] · @(Model.Period == "day" ? L["Last 24 hours"] : L["Last 7 days"])</h2>
+					@if (Model.Activity.Popular.Count == 0)
+					{
+						<p>@L["No matching changes"]</p>
+					}
+					else
+					{
+						<ol role="list">
+							@foreach (FirehosePopularPage Page in Model.Activity.Popular)
+							{
+								<li><a href="@ArticleUrlHelper.BuildArticlePath(Page.UrlSlug, Page.Type)"><bdi>@Page.Title</bdi></a><span>@SharedResource.Plural("Firehose.Edits", Page.Count)</span></li>
+							}
+						</ol>
+					}
+				</section>
+			</div>
+		</details>
+		<label hidden><input type="checkbox" role="switch" id="fh-live" /> @L["Auto-update"]</label>
 	</div>
-	<div class="fh-layout">
-		<section class="fh-stream" aria-label="@L["Revision feed"]">
-			<div class="fh-feed-top"><h2>@L["The latest changes"]</h2><label class="fh-live" hidden><input type="checkbox" id="fh-live" /> @L["Auto-update"]</label></div>
-			<nav class="fh-tabs" aria-label="@L["Article type"]">
-				@foreach ((string Value, string Label) in new (string, string)[] { ("", L["All changes"].Value), ("Article", L["Articles"].Value), ("File", L["Files"].Value), ("Category", L["Categories"].Value), ("User", L["User pages"].Value), ("Info", L["Info"].Value) })
+	<div class="fh-update-status" role="status" hidden></div>
+	<a class="fh-new" href="@Model.FeedUrl()" hidden></a>
+	<section class="fh-stream" aria-label="@L["Revision feed"]">
+		@if (Model.Before is not null)
+		{
+			<div class="fh-older-note">@L["Browsing earlier changes"] <a href="@Model.FeedUrl()">@L["Back to latest ↑"]</a></div>
+		}
+		@if (Model.Feed.Entries.Count == 0)
+		{
+			<div class="fh-empty">
+				<h2>@L["No matching changes"]</h2>
+				<p>@L["No revisions match these filters. Try a wider time range or another page title."]</p>
+				<a href="/firehose:">@L["Show all changes →"]</a>
+			</div>
+		}
+		else
+		{
+			<partial name="_FirehoseRows" model="Model" />
+			<nav class="fh-pagination" aria-label="@L["Feed pagination"]">
+				@if (Model.Feed.HasMore)
 				{
-					<a href="@Model.FeedUrl(SelectedType: Value)" aria-current="@(string.Equals(Model.Type ?? "", Value, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@Label</a>
+					<a class="button show-more" href="@Model.FeedUrl(Model.Feed.Entries[^1])">
+						<span>@L["Earlier changes"]</span>
+						<svg aria-hidden="true"><use href="@Icons#ChevronDown"></use></svg>
+					</a>
+				}
+				else
+				{
+					<span>@L["You’re all caught up."]</span>
 				}
 			</nav>
-			<form method="get" action="/firehose:" class="fh-filters">
-				<input type="hidden" name="type" value="@Model.Type" />
-				<label class="fh-search"><span class="visually-hidden">@L["Find a page title"]</span><input type="search" name="q" value="@Model.Search" placeholder="@L["Find a page…"]" /></label>
-				<label><span class="visually-hidden">@L["Contributor name"]</span><input name="editor" value="@Model.Editor" placeholder="@L["Contributor"]" aria-label="@L["Contributor name"]" /></label>
-				<label><span class="visually-hidden">@L["Time period"]</span><select name="period" aria-label="@L["Time period"]">
-					<option value="all" selected="@(Model.Period is null or "all")">@L["Any time"]</option>
-					<option value="day" selected="@(Model.Period == "day")">@L["Last 24 hours"]</option>
-					<option value="week" selected="@(Model.Period == "week")">@L["Last 7 days"]</option>
-				</select></label>
-				<button type="submit">@L["Apply"]</button>
-			</form>
-			<div class="fh-update-status" role="status" aria-live="polite" hidden></div>
-			<a class="fh-new" href="@Model.FeedUrl()" hidden></a>
-			@if (Model.Before is not null)
-			{
-				<div class="fh-older-note">@L["Browsing earlier changes"] <a href="@Model.FeedUrl()">@L["Back to latest ↑"]</a></div>
-			}
-			@if (Model.Feed.Entries.Count == 0)
-			{
-				<div class="fh-empty"><h3>@L["Nothing in this stream. Yet."]</h3><p>@L["No revisions match these filters. Try a wider time range or another page title."]</p><a href="/firehose:">@L["Show all changes →"]</a></div>
-			}
-			else
-			{
-				<partial name="_FirehoseRows" model="Model" />
-				<nav class="fh-pagination" aria-label="@L["Feed pagination"]">
-					<span>@SharedResource.Plural("Firehose.ChangesNewestFirst", Model.Feed.Entries.Count)</span>
-					@if (Model.Feed.HasMore)
-					{
-						<a href="@Model.FeedUrl(Model.Feed.Entries[^1])">@L["Earlier changes"] <span aria-hidden="true">↓</span></a>
-					}
-					else { <span>@L["You’re all caught up."]</span> }
-				</nav>
-			}
-		</section>
-		<aside class="fh-aside" aria-label="@L["Activity context"]">
-			<section class="fh-pulse">
-				<div class="fh-section-label"><h2>@L["The pulse"]</h2><span>@L["24 HOURS"]</span></div>
-				<p class="fh-pulse-number">@Model.Activity.Changes.ToString("N0")<span>@L[SharedResource.PluralPattern("Firehose.ChangesUnit", Model.Activity.Changes)]</span></p>
-				<div class="fh-chart" role="img" aria-label="@L[SharedResource.PluralPattern("Firehose.ChartLabel", Model.Activity.Changes), Model.Activity.Changes, string.Join(", ", Model.Activity.Hours)]">
-					@for (int i = 0; i < Model.Activity.Hours.Count; i++)
-					{
-						<div class="fh-bar-track"><span style="--bar-height: @((100.0 * Model.Activity.Hours[i] / Peak).ToString("0.##", CultureInfo.InvariantCulture))%" title="@L[SharedResource.PluralPattern("Firehose.HourBar", Model.Activity.Hours[i]), Model.Activity.Hours[i], Model.Now.AddHours(i - 24).ToString("HH:mm")]"></span></div>
-					}
-				</div>
-				<div class="fh-chart-axis"><span>@L["24h ago"]</span><span>@L["12h"]</span><span>@L["Now"]</span></div>
-				<p class="fh-note">@(Model.Activity.Changes == 0 ? L["A quiet day in this stream. The archive is here whenever inspiration strikes."] : L["Small corrections. New discoveries. A better archive with every contribution."])</p>
-			</section>
-			<section class="fh-popular">
-				<div class="fh-section-label"><h2>@L["In the spotlight"]</h2><span>@L["7 DAYS"]</span></div>
-				<p class="fh-caption">@L["Most edited pages in this stream"]</p>
-				<ol>
-					@foreach (FirehosePopularPage Page in Model.Activity.Popular)
-					{
-						<li><a href="@ArticleUrlHelper.BuildArticlePath(Page.UrlSlug, Page.Type)">@Page.Title</a><span>@SharedResource.Plural("Firehose.Edits", Page.Count)</span></li>
-					}
-				</ol>
-				@if (Model.Activity.Popular.Count == 0) { <p class="fh-note">@L["No matching edits this week."]</p> }
-			</section>
-			<section class="fh-about"><span class="fh-asterisk" aria-hidden="true">✳</span><h2>@L["An archive"]<br />@L["built together."]</h2><p>@L["A missing date. A forgotten cover. A story worth saving. Every contribution adds something."]</p><a href="/create:">@L["Start a page ↗"]</a></section>
-			<p class="fh-footnote">@L["Article revisions · {0}", Model.Language]<br />@L["Dates grouped in UTC. Updated {0} UTC.", Model.Now.ToString("HH:mm")]</p>
-		</aside>
-	</div>
+		}
+	</section>
 </div>
 @section Scripts {
 	<script src="~/js/firehose.js" defer></script>

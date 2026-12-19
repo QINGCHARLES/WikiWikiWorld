@@ -8,10 +8,8 @@
   <data name="(required)" xml:space="preserve"><value>（必須）</value></data>
   <data name="(you)" xml:space="preserve"><value>（あなた）</value></data>
   <data name="12h" xml:space="preserve"><value>12時間前</value></data>
-  <data name="24 HOURS" xml:space="preserve"><value>24時間</value></data>
   <data name="24h ago" xml:space="preserve"><value>24時間前</value></data>
   <data name="64 hexadecimal digits. Articles cite the download as {{DownloadsBox &lt;hash&gt;}}, so it cannot be changed later." xml:space="preserve"><value>16進数64桁。記事は {{DownloadsBox &lt;hash&gt;}} でこのダウンロードを参照するため、後から変更できません。</value></data>
-  <data name="7 DAYS" xml:space="preserve"><value>7日間</value></data>
   <data name=": {0}" xml:space="preserve"><value>：{0}</value></data>
   <data name="A bright background for reading." xml:space="preserve"><value>読みやすい明るい背景。</value></data>
   <data name="A darker background for low light." xml:space="preserve"><value>暗い場所向けの暗い背景。</value></data>
@@ -19,8 +17,6 @@
   <data name="A list by {0}" xml:space="preserve"><value>{0} のリスト</value></data>
   <data name="A member for a year." xml:space="preserve"><value>メンバー歴1年。</value></data>
   <data name="A member for five years." xml:space="preserve"><value>メンバー歴5年。</value></data>
-  <data name="A missing date. A forgotten cover. A story worth saving. Every contribution adds something." xml:space="preserve"><value>欠けた日付。忘れられた表紙。残す価値のある物語。どの投稿も何かを加えます。</value></data>
-  <data name="A quiet day in this stream. The archive is here whenever inspiration strikes." xml:space="preserve"><value>このストリームは今日は静かです。思い立ったときにいつでもどうぞ。</value></data>
   <data name="A Rejected download is not offered in articles." xml:space="preserve"><value>「却下」のダウンロードは記事に表示されません。</value></data>
   <data name="A space for contributors to coordinate edits, verify facts, and resolve citations." xml:space="preserve"><value>編集の調整、事実の確認、出典の解決のための投稿者向けスペースです。</value></data>
   <data name="A target article must be selected." xml:space="preserve"><value>転送先の記事を選んでください。</value></data>
@@ -60,7 +56,6 @@
   <data name="Active days" xml:space="preserve"><value>活動日数</value></data>
   <data name="Active {0}" xml:space="preserve"><value>最終活動 {0}</value></data>
   <data name="Activity" xml:space="preserve"><value>アクティビティ</value></data>
-  <data name="Activity context" xml:space="preserve"><value>活動の概要</value></data>
   <data name="Add a language" xml:space="preserve"><value>言語を追加</value></data>
   <data name="Add a note" xml:space="preserve"><value>メモを追加</value></data>
   <data name="Add a note for {0}" xml:space="preserve"><value>{0} にメモを追加</value></data>
@@ -81,7 +76,6 @@
   <data name="After linking, this article and all of these will list each other as translations:" xml:space="preserve"><value>リンク後、この記事と以下の記事はすべて互いを翻訳として表示します：</value></data>
   <data name="All" xml:space="preserve"><value>すべて</value></data>
   <data name="All categories" xml:space="preserve"><value>すべてのカテゴリ</value></data>
-  <data name="All changes" xml:space="preserve"><value>すべての変更</value></data>
   <data name="All contributions" xml:space="preserve"><value>すべての投稿</value></data>
   <data name="All downloads" xml:space="preserve"><value>すべてのダウンロード</value></data>
   <data name="All required fields must be filled out." xml:space="preserve"><value>必須項目をすべて入力してください。</value></data>
@@ -92,7 +86,6 @@
   <data name="Already have an account?" xml:space="preserve"><value>すでにアカウントをお持ちですか？</value></data>
   <data name="already linked here" xml:space="preserve"><value>ここにリンク済み</value></data>
   <data name="An administrator reviews every proposal. Links stay nofollow until it is confirmed." xml:space="preserve"><value>すべての提案は管理者が審査します。承認されるまでリンクは nofollow のままです。</value></data>
-  <data name="An archive" xml:space="preserve"><value>みんなで</value></data>
   <data name="An article with this URL slug already exists." xml:space="preserve"><value>このURLスラッグの記事はすでにあります。</value></data>
   <data name="An error occurred while processing your request." xml:space="preserve"><value>リクエストの処理中にエラーが発生しました。</value></data>
   <data name="An unknown failure has occurred." xml:space="preserve"><value>不明なエラーが発生しました。</value></data>
@@ -124,7 +117,6 @@
   <data name="Article in that language" xml:space="preserve"><value>その言語の記事</value></data>
   <data name="Article Not Found" xml:space="preserve"><value>記事が見つかりません</value></data>
   <data name="Article not found." xml:space="preserve"><value>記事が見つかりません。</value></data>
-  <data name="Article revisions · {0}" xml:space="preserve"><value>記事の版 · {0}</value></data>
   <data name="Article slug" xml:space="preserve"><value>記事のスラッグ</value></data>
   <data name="Article title" xml:space="preserve"><value>記事のタイトル</value></data>
   <data name="Article type" xml:space="preserve"><value>記事の種類</value></data>
@@ -173,7 +165,6 @@
   <data name="Browse {0} indexed entries on {1} ({2}), or fetch the machine-readable {3}." xml:space="preserve"><value>{1}（{2}）の索引付き項目{0}件を閲覧するか、機械可読な{3}を取得できます。</value></data>
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>{1}（{2}）の{0}を閲覧できます。</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>以前の変更を表示中</value></data>
-  <data name="built together." xml:space="preserve"><value>つくるアーカイブ。</value></data>
   <data name="Bulleted list" xml:space="preserve"><value>箇条書き</value></data>
   <data name="Business &amp; Finance" xml:space="preserve"><value>ビジネス・金融</value></data>
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>このURLを送信することで、私はこのコンテンツを共有する法的な権利または有効な著作権の例外があることを証明します。著作権を侵害するコンテンツは直ちに削除されることを理解しています。</value></data>
@@ -226,7 +217,6 @@
   <data name="Columnist" xml:space="preserve"><value>コラムニスト</value></data>
   <data name="Comics &amp; Manga" xml:space="preserve"><value>コミック・マンガ</value></data>
   <data name="Coming soon" xml:space="preserve"><value>近日公開</value></data>
-  <data name="Community" xml:space="preserve"><value>コミュニティ</value></data>
   <data name="Complete issue" xml:space="preserve"><value>号全体</value></data>
   <data name="Computing" xml:space="preserve"><value>コンピューター</value></data>
   <data name="Configured Domain Redirects ({0})" xml:space="preserve"><value>設定済みのドメイン転送（{0}）</value></data>
@@ -246,7 +236,6 @@
   <data name="Contribute" xml:space="preserve"><value>投稿する</value></data>
   <data name="Contributions" xml:space="preserve"><value>投稿</value></data>
   <data name="Contributor" xml:space="preserve"><value>投稿者</value></data>
-  <data name="Contributor name" xml:space="preserve"><value>投稿者名</value></data>
   <data name="Contributors" xml:space="preserve"><value>投稿者</value></data>
   <data name="Conversation pages" xml:space="preserve"><value>会話のページ送り</value></data>
   <data name="Copy failed" xml:space="preserve"><value>コピーできませんでした</value></data>
@@ -299,7 +288,6 @@
   <data name="Danger Zone" xml:space="preserve"><value>危険な操作</value></data>
   <data name="Dark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Dark preview" xml:space="preserve"><value>ダーク表示</value></data>
-  <data name="Dates grouped in UTC. Updated {0} UTC." xml:space="preserve"><value>日付はUTCでまとめています。{0} UTCに更新。</value></data>
   <data name="DB Revisions" xml:space="preserve"><value>DB の版数</value></data>
   <data name="Debut" xml:space="preserve"><value>デビュー</value></data>
   <data name="Decided by" xml:space="preserve"><value>判断者</value></data>
@@ -427,7 +415,6 @@
   <data name="Error updating article: {0}" xml:space="preserve"><value>記事の更新中にエラーが発生しました：{0}</value></data>
   <data name="Error uploading file: {0}" xml:space="preserve"><value>ファイルのアップロード中にエラーが発生しました：{0}</value></data>
   <data name="Error." xml:space="preserve"><value>エラー。</value></data>
-  <data name="Every edit leaves a mark." xml:space="preserve"><value>どの編集も足跡を残します。</value></data>
   <data name="Every topic has a reply." xml:space="preserve"><value>すべての話題に返信があります。</value></data>
   <data name="Everyone listed can read and reply. Participants are fixed when the conversation starts." xml:space="preserve"><value>一覧の全員が読んで返信できます。参加者は会話の開始時に確定します。</value></data>
   <data name="Fade" xml:space="preserve"><value>フェード</value></data>
@@ -454,25 +441,21 @@
   <data name="Filter by starting letter" xml:space="preserve"><value>頭文字で絞り込む</value></data>
   <data name="Filter discussions" xml:space="preserve"><value>話題を絞り込む</value></data>
   <data name="Filter notifications" xml:space="preserve"><value>通知の絞り込み</value></data>
-  <data name="Find a page title" xml:space="preserve"><value>ページ名を検索</value></data>
-  <data name="Find a page…" xml:space="preserve"><value>ページを検索…</value></data>
+  <data name="Filters" xml:space="preserve"><value>絞り込み</value></data>
+  <data name="Filters ({0})" xml:space="preserve"><value>絞り込み（{0}）</value></data>
   <data name="Find accounts and manage sign-in access." xml:space="preserve"><value>アカウントを検索し、ログインの可否を管理します。</value></data>
   <data name="Find downloads" xml:space="preserve"><value>ダウンロードを探す</value></data>
   <data name="Find registered users" xml:space="preserve"><value>登録ユーザーを探す</value></data>
   <data name="Firehose" xml:space="preserve"><value>ファイアホース</value></data>
   <data name="Firehose — Recent changes" xml:space="preserve"><value>ファイアホース — 最近の更新</value></data>
-  <data name="Firehose.ChangesNewestFirst|other" xml:space="preserve"><value>{0}件の変更 · 新しい順</value></data>
-  <data name="Firehose.ChangesUnit|other" xml:space="preserve"><value>件の変更</value></data>
   <data name="Firehose.ChartLabel|other" xml:space="preserve"><value>過去24時間の変更は{0}件。1時間ごとの件数（古い順）：{1}。</value></data>
   <data name="Firehose.Edits|other" xml:space="preserve"><value>{0}回の編集</value></data>
   <data name="Firehose.HourBar|other" xml:space="preserve"><value>{1} UTC：{0}件の変更</value></data>
   <data name="Firehose.NewChanges|other" xml:space="preserve"><value>新しい変更が{0}件 — 最新を表示 ↑</value></data>
-  <data name="Firehose.OnThisPage|other" xml:space="preserve"><value>このページに{0}件</value></data>
   <data name="Firehose.RecentChanges" xml:space="preserve"><value>最近の更新</value></data>
   <data name="Fit" xml:space="preserve"><value>全体表示</value></data>
   <data name="Focus areas" xml:space="preserve"><value>得意分野</value></data>
   <data name="Focus changes the way the wiki positions your header, not the downloaded pixels." xml:space="preserve"><value>フォーカスは、ダウンロードする画像ではなく、ウィキでのヘッダーの配置を変えます。</value></data>
-  <data name="Follow the people building the encyclopedia, one page at a time." xml:space="preserve"><value>百科事典を1ページずつ築く人たちを追いかけましょう。</value></data>
   <data name="Follow your device’s appearance." xml:space="preserve"><value>端末の表示設定に合わせます。</value></data>
   <data name="Food &amp; Drink" xml:space="preserve"><value>フード・ドリンク</value></data>
   <data name="Favorite us on Google" xml:space="preserve"><value>Google でお気に入りに追加</value></data>
@@ -530,7 +513,6 @@
   <data name="Image revision was created, but the uploaded file is awaiting filesystem recovery: {0}" xml:space="preserve"><value>画像の版は作成されましたが、アップロードしたファイルはファイルシステムの復旧待ちです：{0}</value></data>
   <data name="Image uploaded and article saved." xml:space="preserve"><value>画像をアップロードし、記事を保存しました。</value></data>
   <data name="Improved by" xml:space="preserve"><value>編集者</value></data>
-  <data name="In the spotlight" xml:space="preserve"><value>注目</value></data>
   <data name="In this article" xml:space="preserve"><value>この記事の目次</value></data>
   <data name="All sections" xml:space="preserve"><value>すべてのセクション</value></data>
   <data name="In This Issue" xml:space="preserve"><value>この号の内容</value></data>
@@ -567,7 +549,6 @@
   <data name="Languages" xml:space="preserve"><value>言語</value></data>
   <data name="Languages.AlsoAvailable|other" xml:space="preserve"><value>「{1}」はほかに{0}言語で読めます。</value></data>
   <data name="Last 24 hours" xml:space="preserve"><value>過去24時間</value></data>
-  <data name="Last 24 hours · selected filters" xml:space="preserve"><value>過去24時間 · 選択したフィルター</value></data>
   <data name="Last 7 days" xml:space="preserve"><value>過去7日間</value></data>
   <data name="Last activity" xml:space="preserve"><value>最終活動</value></data>
   <data name="Last reviewed by {0}" xml:space="preserve"><value>最終審査：{0}</value></data>
@@ -584,7 +565,6 @@
   <data name="Link removed." xml:space="preserve"><value>リンクを解除しました。</value></data>
   <data name="Link to section" xml:space="preserve"><value>セクションへのリンク</value></data>
   <data name="Link to section: {0}" xml:space="preserve"><value>セクションへのリンク: {0}</value></data>
-  <data name="Link.History" xml:space="preserve"><value>履歴</value></data>
   <data name="Link.LogIn" xml:space="preserve"><value>ログイン</value></data>
   <data name="Linked to {0}." xml:space="preserve"><value>{0}にリンクしました。</value></data>
   <data name="Linked to {0}. “{1}” was unlinked." xml:space="preserve"><value>{0}にリンクしました。「{1}」のリンクは解除されました。</value></data>
@@ -654,7 +634,7 @@
   <data name="Missing Image" xml:space="preserve"><value>画像がありません</value></data>
   <data name="More" xml:space="preserve"><value>多い</value></data>
   <data name="More article actions" xml:space="preserve"><value>その他の記事の操作</value></data>
-  <data name="Most edited pages in this stream" xml:space="preserve"><value>このストリームで最も編集されたページ</value></data>
+  <data name="Most edited pages" xml:space="preserve"><value>編集回数の多いページ</value></data>
   <data name="Move crop with arrow keys; hold Shift for 10 pixels" xml:space="preserve"><value>矢印キーで切り抜き範囲を移動。Shift で10ピクセルずつ</value></data>
   <data name="Move {0} file(s) into the revision-keyed layout?" xml:space="preserve"><value>{0}件のファイルを版ごとの配置に移動しますか？</value></data>
   <data name="Moves legacy files ({0}) into the revision-keyed layout ({1}). Scanning is read-only; nothing moves until you press {2}. No database changes are required — URLs are derived from the existing revision id and filename." xml:space="preserve"><value>旧形式のファイル（{0}）を版ごとの配置（{1}）に移動します。スキャンは読み取りのみで、{2}を押すまで何も移動しません。データベースの変更は不要です。URLは既存の版IDとファイル名から決まります。</value></data>
@@ -694,7 +674,6 @@
   <data name="No domain redirects configured yet." xml:space="preserve"><value>ドメイン転送はまだ設定されていません。</value></data>
   <data name="No domains are trusted yet." xml:space="preserve"><value>信頼済みのドメインはまだありません。</value></data>
   <data name="No downloads match." xml:space="preserve"><value>該当するダウンロードはありません。</value></data>
-  <data name="No edit summary supplied." xml:space="preserve"><value>編集の要約はありません。</value></data>
   <data name="No edit warring; resolve disputes here first." xml:space="preserve"><value>編集合戦はやめ、まずここで議論しましょう。</value></data>
   <data name="No edits" xml:space="preserve"><value>編集なし</value></data>
   <data name="No entries" xml:space="preserve"><value>項目なし</value></data>
@@ -702,7 +681,7 @@
   <data name="No entries published in this section yet." xml:space="preserve"><value>このセクションにはまだ項目がありません。</value></data>
   <data name="No legacy-layout files found. Nothing to migrate." xml:space="preserve"><value>旧形式のファイルはありません。移行するものはありません。</value></data>
   <data name="No matching articles found." xml:space="preserve"><value>一致する記事はありません。</value></data>
-  <data name="No matching edits this week." xml:space="preserve"><value>今週は該当する編集がありません。</value></data>
+  <data name="No matching changes" xml:space="preserve"><value>該当する変更はありません</value></data>
   <data name="No matching users found." xml:space="preserve"><value>該当するユーザーが見つかりませんでした。</value></data>
   <data name="No muted threads." xml:space="preserve"><value>ミュートしたスレッドはありません。</value></data>
   <data name="No new header was created." xml:space="preserve"><value>新しいヘッダーは作成されませんでした。</value></data>
@@ -738,7 +717,6 @@
   <data name="Notes you wrote while it was private become public too." xml:space="preserve"><value>非公開の間に書いたメモも公開されます。</value></data>
   <data name="NoteVisibility.PrivateSuffix" xml:space="preserve"><value>のリスト。このメモはあなただけが見られます。</value></data>
   <data name="NoteVisibility.PublicSuffix" xml:space="preserve"><value>のリスト。このメモは誰でも読めます。</value></data>
-  <data name="Nothing in this stream. Yet." xml:space="preserve"><value>このストリームはまだ空です。</value></data>
   <data name="Nothing in {0} has a cover or header image yet." xml:space="preserve"><value>{0} にはまだ表紙やヘッダー画像のある記事がありません。</value></data>
   <data name="Nothing in {0} has a download yet." xml:space="preserve"><value>{0}にはダウンロード可能な記事がまだありません。</value></data>
   <data name="Nothing saved here in this language yet. Use the bookmark button on any article to add it to this list." xml:space="preserve"><value>この言語ではまだ何も保存されていません。記事のブックマークボタンでこのリストに追加できます。</value></data>
@@ -1001,7 +979,6 @@
   <data name="Size" xml:space="preserve"><value>サイズ</value></data>
   <data name="Size in bytes" xml:space="preserve"><value>サイズ（バイト）</value></data>
   <data name="Skip to content" xml:space="preserve"><value>コンテンツへスキップ</value></data>
-  <data name="Small corrections. New discoveries. A better archive with every contribution." xml:space="preserve"><value>小さな修正、新しい発見。投稿のたびにアーカイブはより良くなります。</value></data>
   <data name="Some websites block direct image imports. Download the picture, then choose Open image or drag it here. The picture stays in your browser until you choose to upload the finished header." xml:space="preserve"><value>直接の画像読み込みを禁止しているサイトもあります。画像をダウンロードしてから「画像を開く」を選ぶか、ここにドラッグしてください。完成したヘッダーをアップロードするまで、画像はブラウザから出ません。</value></data>
   <data name="Some websites block direct image imports. If your link doesn’t work, download the picture, then choose Open image or drag it here. Your picture is processed in your browser; it won’t be uploaded to the wiki until you choose to upload the finished header." xml:space="preserve"><value>直接の画像読み込みを禁止しているサイトもあります。リンクがうまくいかないときは、画像をダウンロードしてから「画像を開く」を選ぶか、ここにドラッグしてください。画像はブラウザ内で処理され、完成したヘッダーをアップロードするまでウィキには送られません。</value></data>
   <data name="Soon" xml:space="preserve"><value>近日</value></data>
@@ -1015,7 +992,6 @@
   <data name="Sources" xml:space="preserve"><value>出典</value></data>
   <data name="Sport &amp; Fitness" xml:space="preserve"><value>スポーツ・フィットネス</value></data>
   <data name="Start a new subject" xml:space="preserve"><value>新しい話題を始める</value></data>
-  <data name="Start a page ↗" xml:space="preserve"><value>ページを作る ↗</value></data>
   <data name="Start the discussion" xml:space="preserve"><value>ディスカッションを始める</value></data>
   <data name="Start writing" xml:space="preserve"><value>書き始める</value></data>
   <data name="Started 25 articles." xml:space="preserve"><value>25件の記事を立ち上げた。</value></data>
@@ -1078,7 +1054,6 @@
   <data name="The connection was lost during upload. Try again." xml:space="preserve"><value>アップロード中に接続が切れました。もう一度お試しください。</value></data>
   <data name="The current version was published on {0}." xml:space="preserve"><value>現在の版は{0}に公開されました。</value></data>
   <data name="The edit summary can be at most {0} characters." xml:space="preserve"><value>編集の要約は最大{0}文字までです。</value></data>
-  <data name="THE ENCYCLOPEDIA, IN THE MAKING" xml:space="preserve"><value>つくられていく百科事典</value></data>
   <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve"><value>{0}は{1}文字以内で入力してください。</value></data>
   <data name="The field {0} must be a string with a minimum length of {2} and a maximum length of {1}." xml:space="preserve"><value>{0}は{2}文字以上{1}文字以内で入力してください。</value></data>
   <data name="The file will upload when you save the article." xml:space="preserve"><value>記事を保存するとファイルがアップロードされます。</value></data>
@@ -1090,7 +1065,6 @@
   <data name="The image processor could not start. Reload the page and try again." xml:space="preserve"><value>画像処理を開始できませんでした。ページを再読み込みしてもう一度お試しください。</value></data>
   <data name="The image will upload when you save the article." xml:space="preserve"><value>記事を保存すると画像がアップロードされます。</value></data>
   <data name="The ingestion queue is not configured correctly. Please contact a site administrator." xml:space="preserve"><value>受付キューが正しく設定されていません。サイト管理者に連絡してください。</value></data>
-  <data name="The latest changes" xml:space="preserve"><value>最新の変更</value></data>
   <data name="The Magazine Encyclopedia" xml:space="preserve"><value>雑誌百科事典</value></data>
   <data name="The main title of your article" xml:space="preserve"><value>記事のメインタイトル</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>もう一方はすべての言語からリンクが解除されます。後でもう一度リンクできます。</value></data>
@@ -1098,7 +1072,6 @@
   <data name="The previous version stays in the file history." xml:space="preserve"><value>以前の版はファイル履歴に残ります。</value></data>
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>この刊行物は発行から長い年月がたち、著作権の保護期間が法的に終了しているか、制作者が明示的にパブリックドメインに提供しています。</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>発行者または制作者が、この号を自由な再配布と共有を認めるライセンス（例：CC BY、CC BY-NC）で公開しています。</value></data>
-  <data name="The pulse" xml:space="preserve"><value>パルス</value></data>
   <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>保存を確認できませんでした。再試行する前に記事を確認してください。</value></data>
   <data name="The selected proposals are no longer waiting for review." xml:space="preserve"><value>選択した提案はすでに審査されています。</value></data>
   <data name="The title of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>この記事のタイトルは「{0}」から「{1}」に変わりました。</value></data>
@@ -1241,7 +1214,6 @@
   <data name="View full resolution for revision {0}" xml:space="preserve"><value>版 {0} をフル解像度で表示</value></data>
   <data name="View history" xml:space="preserve"><value>履歴を表示</value></data>
   <data name="View my profile" xml:space="preserve"><value>プロフィールを見る</value></data>
-  <data name="View revision ↗" xml:space="preserve"><value>版を表示 ↗</value></data>
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>
