@@ -10,8 +10,9 @@ namespace WikiWikiWorld.Web.Services;
 /// <param name="Reason">The editor's change summary.</param>
 /// <param name="DateCreated">The creation instant.</param>
 /// <param name="UserId">The contributing account.</param>
+/// <param name="PreviewUrl">The image displayed by the linked file revision, if any.</param>
 public sealed record FirehoseEntry(int Id, string Title, string UrlSlug, ArticleType Type,
-	string Reason, DateTimeOffset DateCreated, Guid UserId);
+	string Reason, DateTimeOffset DateCreated, Guid UserId, string? PreviewUrl);
 
 /// <summary>Public contributor identity for a feed entry.</summary>
 /// <param name="Id">The account ID.</param>
@@ -83,8 +84,23 @@ public sealed class FirehoseService(WikiWikiWorldDbContext Context)
 		if (Before is not null)
 			Query = Query.Where(r => r.DateCreated < Before || (r.DateCreated == Before && r.Id < BeforeId));
 		List<FirehoseEntry> Entries = await Query.OrderByDescending(r => r.DateCreated).ThenByDescending(r => r.Id)
-			.Select(r => new FirehoseEntry(r.Id, r.Title, r.UrlSlug, r.Type, r.RevisionReason, r.DateCreated, r.CreatedByUserId))
-			.Take(51).ToListAsync(CancellationToken);
+			.Take(51)
+			// Match the file page, including its oldest-upload fallback for early article revisions.
+			.LeftJoin(Context.FileRevisions.Where(f => f.Type == FileType.Image2D),
+				r => r.Type != ArticleType.File || r.CanonicalFileId == null ? null : r.IsCurrent
+					? Context.FileRevisions.Where(f => f.CanonicalFileId == r.CanonicalFileId)
+						.OrderByDescending(f => f.IsCurrent == true).ThenByDescending(f => f.DateCreated).ThenByDescending(f => f.Id)
+						.Select(f => (int?)f.Id).FirstOrDefault()
+					: Context.FileRevisions.Where(f => f.CanonicalFileId == r.CanonicalFileId && f.DateCreated <= r.DateCreated)
+						.OrderByDescending(f => f.DateCreated).ThenByDescending(f => f.Id)
+						.Select(f => (int?)f.Id).FirstOrDefault()
+						?? Context.FileRevisions.Where(f => f.CanonicalFileId == r.CanonicalFileId)
+							.OrderBy(f => f.DateCreated).ThenBy(f => f.Id)
+							.Select(f => (int?)f.Id).FirstOrDefault(),
+				f => (int?)f.Id,
+				(r, f) => new FirehoseEntry(r.Id, r.Title, r.UrlSlug, r.Type, r.RevisionReason, r.DateCreated, r.CreatedByUserId,
+					f == null ? null : PreviewUrl(r.SiteId, f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels)))
+			.ToListAsync(CancellationToken);
 		bool HasMore = Entries.Count > 50;
 		if (HasMore) Entries.RemoveAt(50);
 		Guid[] UserIds = [.. Entries.Select(r => r.UserId).Distinct()];
@@ -92,6 +108,22 @@ public sealed class FirehoseService(WikiWikiWorldDbContext Context)
 			.Where(u => UserIds.Contains(u.Id)).Select(u => new FirehoseContributor(u.Id, u.UserName, u.ProfilePicGuid))
 			.ToDictionaryAsync(u => u.Id, CancellationToken);
 		return new(Entries, Contributors, HasMore);
+	}
+
+	/// <summary>Uses the smallest supported display size when the upload can be reduced.</summary>
+	/// <param name="SiteId">The site hosting the upload.</param>
+	/// <param name="CanonicalFileId">The file identity shared across uploads.</param>
+	/// <param name="RevisionId">The selected upload's storage key.</param>
+	/// <param name="Filename">The original filename supplying the extension.</param>
+	/// <param name="WidthPixels">The recorded width, when known.</param>
+	/// <returns>The display URL or the original for small or unscaled formats.</returns>
+	private static string PreviewUrl(int SiteId, Guid CanonicalFileId, int RevisionId, string Filename, int? WidthPixels)
+	{
+		string Original = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, RevisionId, Filename);
+		int DisplayWidthPixels = ImageUrlHelper.DisplayWidthsPixels[0];
+		return WidthPixels > DisplayWidthPixels && ImageUrlHelper.CanMakeDisplaySizes(Filename)
+			? ImageUrlHelper.BuildDisplaySizeUrl(Original, DisplayWidthPixels)
+			: Original;
 	}
 
 	/// <summary>Computes measured daily activity and a seven-day ranking; presence is never inferred.</summary>
