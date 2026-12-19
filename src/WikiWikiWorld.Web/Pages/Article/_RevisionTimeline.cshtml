@@ -8,17 +8,24 @@
 }
 <ol id="revision-timeline" role="list" data-indicator="_loadingChanges"
 	data-on:click="const Link = evt.target.closest('.toggle-changes, .revision-actions nav a');
-		if (Link &amp;&amp; !evt.ctrlKey &amp;&amp; !evt.metaKey &amp;&amp; !evt.shiftKey &amp;&amp; !evt.altKey) {
+		if (Link &amp;&amp; !$_loadingChanges &amp;&amp; !evt.ctrlKey &amp;&amp; !evt.metaKey &amp;&amp; !evt.shiftKey &amp;&amp; !evt.altKey) {
 			evt.preventDefault();
-			if (!$_loadingChanges) {
-				const Url = Link.href;
-				const Row = Link.closest('li');
-				@@get(Url, {filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0}).then(() => {
-					history.replaceState(history.state, '', Url);
-					if (!Link.isConnected) (Row.querySelector('nav a') || Row.querySelector('.toggle-changes')).focus({preventScroll: true});
-					if (Row.getBoundingClientRect().top &lt; 0) Row.scrollIntoView({block: 'start'});
-				}).catch(() => location.assign(Url))
-			}
+			const Url = new URL(Link.href);
+			const Row = Link.closest('li');
+			const Expected = Url.searchParams.has('torevision') ? Url.searchParams.get('passagenumber') || '1' : null;
+			Link.setAttribute('aria-busy', 'true');
+			@@get(Url.href, {filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0}).then(() => {
+				const Panel = Row.querySelector('.revision-diff');
+				if (!Row.isConnected || (Panel?.dataset.passage ?? null) !== Expected) {
+					location.assign(Url.href);
+					return;
+				}
+				history.replaceState(history.state, '', Url.href);
+				const Toggle = Row.querySelector('.toggle-changes');
+				if (!Link.isConnected) (Row.querySelector('nav a') || Toggle).focus({preventScroll: true});
+				if (Toggle.getBoundingClientRect().top &lt; 0 || (Panel &amp;&amp; Panel.getBoundingClientRect().top > innerHeight - 120))
+					Toggle.scrollIntoView({block: 'center'});
+			}).catch(() => location.assign(Url.href)).finally(() => Link.removeAttribute('aria-busy'))
 		}">
 	@for (int i = 0; i < Model.ArticleRevisions.Count; i++)
 	{

@@ -69,6 +69,7 @@
 	& p { margin-block-start: .3rem; color: var(--color-foreground); font: 1.15rem/1.45 var(--font-family-serif); }
 }
 .revision-actions {
+	& a[aria-busy=true] { opacity: .6; cursor: progress; }
 	& .toggle-changes {
 		display: inline-flex;
 		align-items: center;

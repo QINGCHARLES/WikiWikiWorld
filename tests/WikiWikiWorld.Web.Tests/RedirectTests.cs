@@ -207,6 +207,17 @@ public sealed class RedirectTests : IDisposable
 		Assert.False(Redirect.Permanent);
 		Assert.Equal("/new-title/history", Redirect.Url);
 
+		int LatestId = History.ArticleRevisions[0].Id;
+		string ComparisonUrl = $"/new-title/history?fromrevision={Original.Id}&torevision={LatestId}";
+		Assert.Equal(ComparisonUrl + "&full=true&source=true", History.CompareUrl(Original.Id, LatestId, true, true));
+		ArticleHistoryModel Bookmark = CreateHistory("old-title");
+		Bookmark.PassageNumber = 2;
+		RedirectResult Updated = Assert.IsType<RedirectResult>(await Bookmark.OnGetAsync(default, Original.Id, LatestId));
+		Assert.Equal(ComparisonUrl + "&passagenumber=2", Updated.Url);
+		ArticleHistoryModel Legacy = CreateHistory("new-title");
+		Assert.IsType<PageResult>(await Legacy.OnGetAsync(default, Original.Id, LatestId));
+		Assert.NotNull(Legacy.Comparison);
+
 		await SeedArticleAsync("old-title", "Unrelated Article", ArticleType.Article, "Reused address.");
 		ArticleHistoryModel UnrelatedHistory = CreateHistory("old-title");
 		Assert.IsType<PageResult>(await UnrelatedHistory.OnGetAsync(default));

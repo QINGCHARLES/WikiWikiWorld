@@ -49,11 +49,11 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
     public string ArticleTitle { get; private set; } = string.Empty;
 
 	/// <summary>Identifies an older visible revision within this article's history.</summary>
-	[BindProperty(SupportsGet = true)]
+	[BindProperty(SupportsGet = true, Name = "fromrevision")]
 	public int? From { get; set; }
 
 	/// <summary>Identifies the later revision being examined.</summary>
-	[BindProperty(SupportsGet = true)]
+	[BindProperty(SupportsGet = true, Name = "torevision")]
 	public int? To { get; set; }
 
 	/// <summary>Requests literal Markdown instead of readable text.</summary>
@@ -78,15 +78,24 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
 	/// <param name="Markdown">Show source instead of prose.</param>
 	/// <returns>A canonical history URL with the selected pair.</returns>
 	public string CompareUrl(int Earlier, int Later, bool Expanded = false, bool Markdown = false) =>
-		$"{CanonicalArticlePath}/history?from={Earlier}&to={Later}" + (Expanded ? "&full=true" : "") + (Markdown ? "&source=true" : "");
+		$"{CanonicalArticlePath}/history?fromrevision={Earlier}&torevision={Later}" + (Expanded ? "&full=true" : "") + (Markdown ? "&source=true" : "");
 
     /// <summary>
     /// Loads an article's history across slug changes and redirects former addresses to the current history.
     /// </summary>
     /// <param name="CancellationToken">A token that cancels the database reads when the request ends.</param>
+    /// <param name="LegacyFrom">Older revision from a bookmark created before the query keys were renamed.</param>
+    /// <param name="LegacyTo">Newer revision paired with the legacy older revision.</param>
     /// <returns>The history page, a redirect to its current address, or an error result for an invalid or missing article.</returns>
-    public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken)
+    public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken,
+		[FromQuery(Name = "from")] int? LegacyFrom = null, [FromQuery(Name = "to")] int? LegacyTo = null)
     {
+		if (From is null && To is null)
+		{
+			From = LegacyFrom;
+			To = LegacyTo;
+		}
+
 		if (SiteId <= 0 || string.IsNullOrWhiteSpace(Culture) || string.IsNullOrWhiteSpace(UrlSlug))
 			return BadRequest("Invalid parameters.");
 
@@ -119,6 +128,8 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
 		CanonicalArticlePath = ArticleUrlHelper.BuildArticlePath(CurrentRevision);
 		ArticleTitle = CurrentRevision.Title;
 		string Destination = From is int A && To is int B ? CompareUrl(A, B, Full, Source) : ArticleUrlHelper.BuildRelativePath(CurrentRevision, "history");
+		if (!Full && From.HasValue && To.HasValue && PassageNumber > 1)
+			Destination += $"&passagenumber={PassageNumber}";
 		if (CurrentRevision.IsCurrent && !CurrentRevision.UrlSlug.Equals(LookupUrlSlug, StringComparison.Ordinal))
 			return Redirect(Destination);
 		if (ArticleUrlHelper.RequiresCanonicalRedirect(RequestedUrlSlug, CurrentRevision.Type))
