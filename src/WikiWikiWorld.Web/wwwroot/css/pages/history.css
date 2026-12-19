@@ -61,7 +61,15 @@
 	color: var(--color-muted);
 }
 .revision-info {
-	& .revision-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; }
+	& .revision-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: .15rem .6rem;
+		line-height: 1.45rem;
+		/* Center only the first line on the avatar when the date or status wraps. */
+		padding-block-start: calc((var(--size) - 1lh) / 2);
+	}
 	& .contributor { font-size: 1rem; font-weight: 650; color: var(--color-foreground); }
 	& .contributor + .revision-date::before { content: "·"; margin-inline-end: .5rem; }
 	& .current { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; }
