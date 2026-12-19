@@ -57,6 +57,7 @@
   <data name="Add Domain Redirect" xml:space="preserve"><value>إضافة تحويل نطاق</value></data>
   <data name="Add download" xml:space="preserve"><value>إضافة تنزيل</value></data>
   <data name="Add note" xml:space="preserve"><value>إضافة ملاحظة</value></data>
+  <data name="Added" xml:space="preserve"><value>مضاف</value></data>
   <data name="adding missing information" xml:space="preserve"><value>إضافة المعلومات الناقصة</value></data>
   <data name="Address" xml:space="preserve"><value>العنوان</value></data>
   <data name="Admin" xml:space="preserve"><value>الإدارة</value></data>
@@ -70,6 +71,7 @@
   <data name="Admin.Pending|zero" xml:space="preserve"><value>لا توجد عناصر تحتاج إلى مراجعة</value></data>
   <data name="Administrator's note" xml:space="preserve"><value>ملاحظة المشرف</value></data>
   <data name="Adult" xml:space="preserve"><value>للبالغين</value></data>
+  <data name="After" xml:space="preserve"><value>بعد</value></data>
   <data name="After linking, this article and all of these will list each other as translations:" xml:space="preserve"><value>بعد الربط، ستُدرج هذه المقالة وكل هذه المقالات بعضها بعضًا كترجمات:</value></data>
   <data name="All" xml:space="preserve"><value>الكل</value></data>
   <data name="All categories" xml:space="preserve"><value>كل التصنيفات</value></data>
@@ -151,6 +153,7 @@
   <data name="Badges" xml:space="preserve"><value>الشارات</value></data>
   <data name="Be respectful of archivists and original contributors." xml:space="preserve"><value>احترم القائمين على الأرشفة والمساهمين الأصليين.</value></data>
   <data name="Becomes current" xml:space="preserve"><value>سيصبح الحالي</value></data>
+  <data name="Before" xml:space="preserve"><value>قبل</value></data>
   <data name="Being checked" xml:space="preserve"><value>قيد الفحص</value></data>
   <data name="Best streak" xml:space="preserve"><value>أطول سلسلة</value></data>
   <data name="Bold" xml:space="preserve"><value>عريض</value></data>
@@ -212,6 +215,7 @@
   <data name="Change" xml:space="preserve"><value>تغيير</value></data>
   <data name="Change password" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Changed" xml:space="preserve"><value>عُدّل</value></data>
+  <data name="Changed passages" xml:space="preserve"><value>المقاطع المعدّلة</value></data>
   <data name="Changes" xml:space="preserve"><value>التعديلات</value></data>
   <data name="Check files submitted for download." xml:space="preserve"><value>تحقق من الملفات المقدمة للتنزيل.</value></data>
   <data name="Check your email" xml:space="preserve"><value>تحقّق من بريدك الإلكتروني</value></data>
@@ -249,6 +253,8 @@
   <data name="Columnist" xml:space="preserve"><value>كاتب عمود</value></data>
   <data name="Comics &amp; Manga" xml:space="preserve"><value>القصص المصورة والمانغا</value></data>
   <data name="Coming soon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="Compare" xml:space="preserve"><value>قارن</value></data>
+  <data name="Compare revisions" xml:space="preserve"><value>مقارنة النسخ</value></data>
   <data name="Complete issue" xml:space="preserve"><value>عدد كامل</value></data>
   <data name="Computing" xml:space="preserve"><value>الحوسبة</value></data>
   <data name="Configured Domain Redirects ({0})" xml:space="preserve"><value>تحويلات النطاقات المُعدّة ({0})</value></data>
@@ -360,6 +366,18 @@
   <data name="Device.Desktop" xml:space="preserve"><value>حاسوب مكتبي</value></data>
   <data name="Device.Phone" xml:space="preserve"><value>هاتف</value></data>
   <data name="Device.Tablet" xml:space="preserve"><value>جهاز لوحي</value></data>
+  <data name="Diff.Passages|few" xml:space="preserve"><value>{0} مقاطع</value></data>
+  <data name="Diff.Passages|many" xml:space="preserve"><value>{0} مقطعًا</value></data>
+  <data name="Diff.Passages|one" xml:space="preserve"><value>مقطع واحد</value></data>
+  <data name="Diff.Passages|other" xml:space="preserve"><value>{0} مقطع</value></data>
+  <data name="Diff.Passages|two" xml:space="preserve"><value>مقطعان</value></data>
+  <data name="Diff.Passages|zero" xml:space="preserve"><value>لا مقاطع</value></data>
+  <data name="Diff.Unchanged|few" xml:space="preserve"><value>{0} فقرات دون تغيير</value></data>
+  <data name="Diff.Unchanged|many" xml:space="preserve"><value>{0} فقرة دون تغيير</value></data>
+  <data name="Diff.Unchanged|one" xml:space="preserve"><value>فقرة واحدة دون تغيير</value></data>
+  <data name="Diff.Unchanged|other" xml:space="preserve"><value>{0} فقرة دون تغيير</value></data>
+  <data name="Diff.Unchanged|two" xml:space="preserve"><value>فقرتان دون تغيير</value></data>
+  <data name="Diff.Unchanged|zero" xml:space="preserve"><value>لا فقرات دون تغيير</value></data>
   <data name="Dimensions" xml:space="preserve"><value>الأبعاد</value></data>
   <data name="Disable" xml:space="preserve"><value>تعطيل</value></data>
   <data name="Disable {0}" xml:space="preserve"><value>تعطيل حساب {0}</value></data>
@@ -546,6 +564,7 @@
   <data name="From submission #{0}" xml:space="preserve"><value>من الإرسال رقم {0}</value></data>
   <data name="from the other group" xml:space="preserve"><value>من المجموعة الأخرى</value></data>
   <data name="Front cover" xml:space="preserve"><value>الغلاف الأمامي</value></data>
+  <data name="Full comparison" xml:space="preserve"><value>مقارنة كاملة</value></data>
   <data name="Games &amp; Puzzles" xml:space="preserve"><value>الألعاب والألغاز</value></data>
   <data name="General Interest" xml:space="preserve"><value>اهتمامات عامة</value></data>
   <data name="Give the member a reason for rejecting it." xml:space="preserve"><value>اذكر للعضو سبب الرفض.</value></data>
@@ -564,6 +583,8 @@
   <data name="Help catalogue print history" xml:space="preserve"><value>ساهم في توثيق تاريخ المطبوعات</value></data>
   <data name="Help grow the archive by pointing us at a copy of a publication (magazine, fanzine, bookazine, mook, etc.) you have hosted on a file-transfer service. Another contributor will download, verify, and post it." xml:space="preserve"><value>ساعد في توسيع الأرشيف بإرشادنا إلى نسخة من إصدار (مجلة، مجلة مستقلة، كتاب-مجلة، موك، إلخ) رفعتها على خدمة لنقل الملفات. سيقوم مساهم آخر بتنزيلها والتحقق منها ونشرها.</value></data>
   <data name="Hide" xml:space="preserve"><value>إخفاء</value></data>
+  <data name="View changes" xml:space="preserve"><value>عرض التغييرات</value></data>
+  <data name="Hide changes" xml:space="preserve"><value>إخفاء التغييرات</value></data>
   <data name="Hide notification from {0}" xml:space="preserve"><value>إخفاء الإشعار من {0}</value></data>
   <data name="History" xml:space="preserve"><value>التاريخ</value></data>
   <data name="History.BackToArticle" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
@@ -790,6 +811,7 @@
   <data name="Newsletter" xml:space="preserve"><value>نشرة إخبارية</value></data>
   <data name="Newsletter Issue" xml:space="preserve"><value>عدد نشرة إخبارية</value></data>
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Next change" xml:space="preserve"><value>التغيير التالي</value></data>
   <data name="Next image" xml:space="preserve"><value>الصورة التالية</value></data>
   <data name="Next issue" xml:space="preserve"><value>العدد التالي</value></data>
   <data name="No" xml:space="preserve"><value>لا</value></data>
@@ -798,6 +820,7 @@
   <data name="No articles with cover images found." xml:space="preserve"><value>لا توجد مقالات بصور أغلفة.</value></data>
   <data name="No articles with downloads found yet." xml:space="preserve"><value>لم يُعثر على مقالات قابلة للتنزيل بعد.</value></data>
   <data name="No badges yet. The first arrives with the first edit." xml:space="preserve"><value>لا شارات بعد. تأتي الأولى مع أول تعديل.</value></data>
+  <data name="No changes to the title or article text." xml:space="preserve"><value>لم يتغير العنوان أو نص المقالة.</value></data>
   <data name="No current article cites this download yet." xml:space="preserve"><value>لا توجد مقالة حالية تستشهد بهذا التنزيل بعد.</value></data>
   <data name="No discussion subjects yet. Be the first to start one." xml:space="preserve"><value>لا توجد مواضيع نقاش بعد. كن أول من يبدأ واحدًا.</value></data>
   <data name="No domain redirects configured yet." xml:space="preserve"><value>لم تُعدّ تحويلات نطاقات بعد.</value></data>
@@ -947,6 +970,7 @@
   <data name="Preview" xml:space="preserve"><value>معاينة</value></data>
   <data name="Preview backdrop" xml:space="preserve"><value>خلفية المعاينة</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Previous change" xml:space="preserve"><value>التغيير السابق</value></data>
   <data name="Previous image" xml:space="preserve"><value>الصورة السابقة</value></data>
   <data name="Previous issue" xml:space="preserve"><value>العدد السابق</value></data>
   <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
@@ -977,6 +1001,7 @@
   <data name="Quote" xml:space="preserve"><value>اقتباس</value></data>
   <data name="Read more" xml:space="preserve"><value>اقرأ المزيد</value></data>
   <data name="Reader" xml:space="preserve"><value>قارئ</value></data>
+  <data name="Reading view" xml:space="preserve"><value>وضع القراءة</value></data>
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
   <data name="Reason (optional)" xml:space="preserve"><value>السبب (اختياري)</value></data>
   <data name="Reason for rejecting (required to reject)" xml:space="preserve"><value>سبب الرفض (مطلوب عند الرفض)</value></data>
@@ -1014,6 +1039,7 @@
   <data name="Remove introduction" xml:space="preserve"><value>إزالة المقدمة</value></data>
   <data name="Remove link" xml:space="preserve"><value>إزالة الرابط</value></data>
   <data name="Remove {0} from this list" xml:space="preserve"><value>إزالة {0} من هذه القائمة</value></data>
+  <data name="Removed" xml:space="preserve"><value>محذوف</value></data>
   <data name="Removed from this list. You can undo this for five minutes." xml:space="preserve"><value>أُزيلت من هذه القائمة. يمكنك التراجع خلال خمس دقائق.</value></data>
   <data name="Replace a linked article?" xml:space="preserve"><value>استبدال مقالة مرتبطة؟</value></data>
   <data name="Replace file" xml:space="preserve"><value>استبدال الملف</value></data>
@@ -1121,6 +1147,7 @@
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Show passwords" xml:space="preserve"><value>إظهار كلمات المرور</value></data>
+  <data name="Show source" xml:space="preserve"><value>عرض المصدر</value></data>
   <data name="Show us you're a person, and your account is ready." xml:space="preserve"><value>أثبت أنك إنسان، وسيصبح حسابك جاهزًا.</value></data>
   <data name="Showing {0}–{1} of {2}" xml:space="preserve"><value>عرض {0}–{1} من {2}</value></data>
   <data name="Shown in the box, such as GQ Style (USA) - Summer 2017.pdf." xml:space="preserve"><value>يظهر في الصندوق، مثل GQ Style (USA) - Summer 2017.pdf.</value></data>
@@ -1181,6 +1208,7 @@
   <data name="Submitted" xml:space="preserve"><value>مُرسل</value></data>
   <data name="Submitted by" xml:space="preserve"><value>أرسله</value></data>
   <data name="Suggested contributors" xml:space="preserve"><value>المساهمون المقترحون</value></data>
+  <data name="Surrounding text" xml:space="preserve"><value>النص المحيط</value></data>
   <data name="Surviving Files" xml:space="preserve"><value>الملفات المتبقية</value></data>
   <data name="System" xml:space="preserve"><value>النظام</value></data>
   <data name="Table" xml:space="preserve"><value>جدول</value></data>
@@ -1626,4 +1654,5 @@
   <data name="“{0}” is {1} page, but this is {2} page. Only pages of the same kind can be linked." xml:space="preserve"><value>«{0}» {1}، لكن هذه {2}. لا يمكن ربط إلا الصفحات من النوع نفسه.</value></data>
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
+  <data name="← Revision history" xml:space="preserve"><value>سجل التعديلات →</value></data>
 </root>

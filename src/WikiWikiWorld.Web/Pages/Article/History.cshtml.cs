@@ -48,6 +48,38 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
     /// </summary>
     public string ArticleTitle { get; private set; } = string.Empty;
 
+	/// <summary>Identifies an older visible revision within this article's history.</summary>
+	[BindProperty(SupportsGet = true)]
+	public int? From { get; set; }
+
+	/// <summary>Identifies the later revision being examined.</summary>
+	[BindProperty(SupportsGet = true)]
+	public int? To { get; set; }
+
+	/// <summary>Requests literal Markdown instead of readable text.</summary>
+	[BindProperty(SupportsGet = true)]
+	public bool Source { get; set; }
+
+	/// <summary>Forces the separate comparison view even for small changes.</summary>
+	[BindProperty(SupportsGet = true)]
+	public bool Full { get; set; }
+
+	/// <summary>The selected pair, restricted to non-deleted revisions of the resolved article.</summary>
+	public RevisionDiff? Comparison { get; private set; }
+
+	/// <summary>One-based position of the passage displayed beneath the selected revision.</summary>
+	[BindProperty(SupportsGet = true)]
+	public int PassageNumber { get; set; } = 1;
+
+	/// <summary>Builds a link to a specific pair without carrying unrelated query parameters.</summary>
+	/// <param name="Earlier">An older revision ID.</param>
+	/// <param name="Later">A newer revision ID.</param>
+	/// <param name="Expanded">Open the dedicated comparison page.</param>
+	/// <param name="Markdown">Show source instead of prose.</param>
+	/// <returns>A canonical history URL with the selected pair.</returns>
+	public string CompareUrl(int Earlier, int Later, bool Expanded = false, bool Markdown = false) =>
+		$"{CanonicalArticlePath}/history?from={Earlier}&to={Later}" + (Expanded ? "&full=true" : "") + (Markdown ? "&source=true" : "");
+
     /// <summary>
     /// Loads an article's history across slug changes and redirects former addresses to the current history.
     /// </summary>
@@ -77,20 +109,32 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
 			return NotFound("No revisions found for this article.");
 
 		ArticleRevisionsByCanonicalIdSpec HistorySpec = new(CanonicalArticleId.Value, MaxDate: null);
-		ArticleRevisions = await Context.ArticleRevisions.WithSpecification(HistorySpec).ToListAsync(CancellationToken);
+		ArticleRevisions = await Context.ArticleRevisions.WithSpecification(HistorySpec)
+			.OrderByDescending(r => r.DateCreated).ThenByDescending(r => r.Id).ToListAsync(CancellationToken);
 
 		ArticleRevision? CurrentRevision = ArticleRevisions.FirstOrDefault(r => r.IsCurrent) ?? ArticleRevisions.FirstOrDefault();
 		if (CurrentRevision is null)
 			return NotFound("No revisions found for this article.");
 
-		if (CurrentRevision.IsCurrent && !CurrentRevision.UrlSlug.Equals(LookupUrlSlug, StringComparison.Ordinal))
-			return Redirect(ArticleUrlHelper.BuildRelativePath(CurrentRevision, "history"));
-
-		if (ArticleUrlHelper.RequiresCanonicalRedirect(RequestedUrlSlug, CurrentRevision.Type))
-			return RedirectPermanent(ArticleUrlHelper.BuildRelativePath(CurrentRevision, "history"));
-
 		CanonicalArticlePath = ArticleUrlHelper.BuildArticlePath(CurrentRevision);
 		ArticleTitle = CurrentRevision.Title;
+		string Destination = From is int A && To is int B ? CompareUrl(A, B, Full, Source) : ArticleUrlHelper.BuildRelativePath(CurrentRevision, "history");
+		if (CurrentRevision.IsCurrent && !CurrentRevision.UrlSlug.Equals(LookupUrlSlug, StringComparison.Ordinal))
+			return Redirect(Destination);
+		if (ArticleUrlHelper.RequiresCanonicalRedirect(RequestedUrlSlug, CurrentRevision.Type))
+			return RedirectPermanent(Destination);
+
+		if (!ModelState.IsValid || From.HasValue != To.HasValue) return BadRequest();
+		if (From.HasValue)
+		{
+			ArticleRevision? Later = ArticleRevisions.FirstOrDefault(r => r.Id == To);
+			ArticleRevision? Earlier = ArticleRevisions.SkipWhile(r => r.Id != To).Skip(1).FirstOrDefault(r => r.Id == From);
+			if (Earlier is null || Later is null) return NotFound();
+			Comparison = RevisionDiff.Compare(Earlier, Later, Source);
+			if (!Full && (PassageNumber < 1 || PassageNumber > Math.Max(1, Comparison.Passages.Count)))
+				return BadRequest();
+		}
+		else Full = false;
 
 		List<Guid> UserIds = ArticleRevisions.Select(r => r.CreatedByUserId).Distinct().ToList();
 		UserByIdsSpec UserSpec = new(UserIds);
@@ -102,17 +146,8 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
 
 		UserProfilePics = Users.ToDictionary(u => u.Id, u => u.ProfilePicGuid);
 
-		return Page();
-    }
-
-    /// <summary>
-    /// Gets a user-friendly relative time string for a date.
-    /// </summary>
-    /// <param name="date">The date to format.</param>
-    /// <returns>A human-readable relative time string.</returns>
-    public static string GetRelativeTime(DateTimeOffset date)
-    {
-        return WikiWikiWorld.Web.Helpers.TimeAgo.GetDetailedTimeAgoString(DateTimeOffset.UtcNow, date);
+		Response.Headers.Vary = "Datastar-Request";
+		return !Full && Request.Headers["Datastar-Request"] == "true" ? Partial("_RevisionTimeline", this) : Page();
     }
 
     /// <summary>

@@ -1,0 +1,92 @@
+@using WikiWikiWorld.Web.Helpers
+@model ArticleHistoryModel
+@inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
+@{
+	bool MayPurgeNewest = Model.ArticleRevisions is [{ IsCurrent: true }, _, ..]
+		&& await Permissions.HasPermissionAsync(User, WikiWikiWorld.Web.Infrastructure.Permission.PurgeRevisions, Context.RequestAborted);
+	string History = $"{Model.CanonicalArticlePath}/history";
+}
+<ol id="revision-timeline" role="list" data-indicator="_loadingChanges"
+	data-on:click="const Link = evt.target.closest('.toggle-changes, .revision-actions nav a');
+		if (Link &amp;&amp; !evt.ctrlKey &amp;&amp; !evt.metaKey &amp;&amp; !evt.shiftKey &amp;&amp; !evt.altKey) {
+			evt.preventDefault();
+			if (!$_loadingChanges) {
+				const Url = Link.href;
+				const Row = Link.closest('li');
+				@@get(Url, {filterSignals: {include: /^$/}, retry: 'never', retryMaxCount: 0}).then(() => {
+					history.replaceState(history.state, '', Url);
+					if (!Link.isConnected) (Row.querySelector('nav a') || Row.querySelector('.toggle-changes')).focus({preventScroll: true});
+					if (Row.getBoundingClientRect().top &lt; 0) Row.scrollIntoView({block: 'start'});
+				}).catch(() => location.assign(Url))
+			}
+		}">
+	@for (int i = 0; i < Model.ArticleRevisions.Count; i++)
+	{
+		ArticleRevision Revision = Model.ArticleRevisions[i];
+		string RevisionUrl = ArticleUrlHelper.BuildRevisionPath(Revision, ArticleHistoryModel.FormatRevisionTimestamp(Revision.DateCreated));
+		string? Username = Model.UserNames.GetValueOrDefault(Revision.CreatedByUserId);
+		bool Open = Model.To == Revision.Id;
+		string RelativeTime = TimeAgo.GetRelativeTime(DateTimeOffset.UtcNow, Revision.DateCreated);
+		if (RelativeTime.Length > 0)
+		{
+			RelativeTime = char.ToUpperInvariant(RelativeTime[0]) + RelativeTime[1..];
+		}
+		<li id="r@(Revision.Id)">
+			<div class="revision-row">
+				<a class="avatar" href="@(Username is null ? null : $"/@{Uri.EscapeDataString(Username)}")" aria-label="@Username">
+					@if (Model.UserProfilePics.GetValueOrDefault(Revision.CreatedByUserId) is Guid Pic)
+					{
+						<img src="/sitefiles/@Model.SiteId/profilepics/@(Pic).png" alt="" />
+					}
+					else
+					{
+						<span>@(string.IsNullOrEmpty(Username) ? "?" : StringInfo.GetNextTextElement(Username))</span>
+					}
+				</a>
+				<div class="revision-info">
+					<div class="revision-meta">
+						@if (Username is not null)
+						{
+							<a class="contributor" href="@($"/@{Uri.EscapeDataString(Username)}")"><bdi>@Username</bdi></a>
+						}
+						<a class="revision-date" href="@RevisionUrl" title="@UiFormat.Date(Revision.DateCreated, "dd MMMM yyyy, HH:mm")">
+							<time datetime="@Revision.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@RelativeTime</time>
+						</a>
+						@if (Revision.IsCurrent)
+						{
+							<span class="current">@L["Current"]</span>
+						}
+					</div>
+					@if (!string.IsNullOrWhiteSpace(Revision.RevisionReason))
+					{
+						<p><bdi>@Revision.RevisionReason</bdi></p>
+					}
+					@if (Revision.Title != Model.ArticleTitle)
+					{
+						<div>@L["Title at this revision:"] @Revision.Title</div>
+					}
+					@if (MayPurgeNewest && Revision.IsCurrent)
+					{
+						<a href="@Url.Page("/Wiki/PurgeRevision", new { UrlSlug = Revision.UrlSlug, Target = "Article" })" class="purge">@L["Delete permanently"]</a>
+					}
+					@if (i + 1 < Model.ArticleRevisions.Count)
+					{
+						string Link = Model.CompareUrl(Model.ArticleRevisions[i + 1].Id, Revision.Id);
+						<div class="revision-actions">
+							<a class="toggle-changes" aria-expanded="@(Open ? "true" : "false")" aria-controls="changes-@Revision.Id" href="@((Open ? History : Link) + "#r" + Revision.Id)">
+								<span>@(Open ? L["Hide changes"] : L["View changes"])</span>
+								<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5" /></svg>
+							</a>
+							<div id="changes-@Revision.Id" aria-live="polite">
+								@if (Open)
+								{
+									<partial name="_RevisionComparison" model="Model" />
+								}
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</li>
+	}
+</ol>

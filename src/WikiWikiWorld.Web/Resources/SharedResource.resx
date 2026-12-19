@@ -35,6 +35,10 @@
   <data name="Device.Desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="Device.Phone" xml:space="preserve"><value>Phone</value></data>
   <data name="Device.Tablet" xml:space="preserve"><value>Tablet</value></data>
+  <data name="Diff.Passages|one" xml:space="preserve"><value>{0} passage</value></data>
+  <data name="Diff.Passages|other" xml:space="preserve"><value>{0} passages</value></data>
+  <data name="Diff.Unchanged|one" xml:space="preserve"><value>{0} unchanged paragraph</value></data>
+  <data name="Diff.Unchanged|other" xml:space="preserve"><value>{0} unchanged paragraphs</value></data>
   <data name="EditArticle.Suffix" xml:space="preserve"><value> article</value></data>
   <data name="Editor.ArticleType" xml:space="preserve"><value>Article Type</value></data>
   <data name="FileHistory.VersionsRecorded|one" xml:space="preserve"><value>{0} version recorded for this file.</value></data>
