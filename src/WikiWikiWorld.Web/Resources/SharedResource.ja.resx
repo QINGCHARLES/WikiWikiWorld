@@ -202,7 +202,7 @@
   <data name="Choose a new password." xml:space="preserve"><value>新しいパスワードを入力してください。</value></data>
   <data name="Choose a supported file type." xml:space="preserve"><value>対応している形式のファイルを選択してください。</value></data>
   <data name="Choose an image smaller than 50 MiB." xml:space="preserve"><value>50 MiB より小さい画像を選んでください。</value></data>
-  <data name="Choose an image up to 10 MiB." xml:space="preserve"><value>10 MiB 以下の画像を選択してください。</value></data>
+  <data name="Choose an image up to 25 MiB." xml:space="preserve"><value>25 MiB 以下の画像を選択してください。</value></data>
   <data name="Choose an MP4 video up to {0:N0} bytes." xml:space="preserve"><value>{0:N0} バイト以下の MP4 動画を選択してください。</value></data>
   <data name="Choose at least one other recipient." xml:space="preserve"><value>ほかの宛先を1人以上選んでください。</value></data>
   <data name="Choose at most {0} recipients." xml:space="preserve"><value>宛先は{0}人までです。</value></data>
@@ -809,8 +809,8 @@
   <data name="Opening cancelled or timed out. Try a local file." xml:space="preserve"><value>読み込みが取り消されたか、時間切れになりました。端末内のファイルを試してください。</value></data>
   <data name="Opening picture…" xml:space="preserve"><value>画像を開いています…</value></data>
   <data name="Optional" xml:space="preserve"><value>任意</value></data>
-  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、10 MiB まで。</value></data>
-  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 10 MiB. The previous version stays in the file history." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、10 MiB まで。以前のバージョンはファイル履歴に残ります。</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、25 MiB まで。</value></data>
+  <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB. The previous version stays in the file history." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、25 MiB まで。以前のバージョンはファイル履歴に残ります。</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>またはここに画像をドロップするか、コピーした画像を Ctrl+V / ⌘V で貼り付けます。最大50 MiB。大きな画像は端末のメモリを超えることがあります。</value></data>
   <data name="Or enter this code:" xml:space="preserve"><value>または、次のコードを入力してください：</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>または画像のURLを開く</value></data>
@@ -1205,7 +1205,7 @@
   <data name="This entry was already removed." xml:space="preserve"><value>この項目はすでに削除されています。</value></data>
   <data name="This file is empty. Choose a different file." xml:space="preserve"><value>ファイルが空です。別のファイルを選択してください。</value></data>
   <data name="This file is empty. Choose a different image." xml:space="preserve"><value>このファイルは空です。別の画像を選択してください。</value></data>
-  <data name="This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>このヘッダーはウィキのアップロード上限（10 MiB）を超えています。画質を下げるか切り抜きを小さくして、もう一度ダウンロードしてください。</value></data>
+  <data name="This header exceeds the wiki’s 25 MiB upload limit. Lower the quality or choose a smaller crop, then download it again." xml:space="preserve"><value>このヘッダーはウィキのアップロード上限（25 MiB）を超えています。画質を下げるか切り抜きを小さくして、もう一度ダウンロードしてください。</value></data>
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>この HEIC/HEIF 画像をデコードできませんでした。PNG か JPEG で保存し直してください。</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>これは{0}で、読者が最初に目にするものです。{1} が見出しのエピグラフに、{2} が1行の紹介文になります。</value></data>
   <data name="This item is no longer available." xml:space="preserve"><value>この項目は表示できなくなりました。</value></data>

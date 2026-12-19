@@ -1,7 +1,7 @@
 const Root = document.getElementById('HeaderHelper');
 const Get = Id => document.getElementById(Id);
 const MaxInputBytes = 50 * 1024 * 1024;
-const UploadLimitBytes = 10 * 1024 * 1024;
+const UploadLimitBytes = 25 * 1024 * 1024;
 let Source = null, Crop = null, Aspect = null, Drag = null, DownloadUrl = null, DownloadSizeBytes = 0;
 let Worker = null, Abort = null, RejectOperation = null, Busy = false, Cancelled = false;
 const SourceCanvas = Get('SourceCanvas');
@@ -267,7 +267,7 @@ async function Export() {
         UpdateMarkup();
         Get('HelperStatus').textContent = T('Header ready · {0}.', FormatBytes(BlobResult.size));
         // Not downloaded automatically: the wiki would reject it, though the link still lets the user keep it.
-        if (BlobResult.size > UploadLimitBytes) ShowError('This header exceeds the wiki’s 10 MiB upload limit. Lower the quality or choose a smaller crop, then download it again.');
+        if (BlobResult.size > UploadLimitBytes) ShowError('This header exceeds the wiki’s 25 MiB upload limit. Lower the quality or choose a smaller crop, then download it again.');
     } catch (Error) { ShowError(Error.message); Get('HelperStatus').textContent = T('No new header was created.'); }
     finally { SetBusy(false); }
 }
