@@ -3,6 +3,18 @@ set -euo pipefail
 umask 077
 export LC_ALL=C
 
+# Yield the CPU to visitors. The app runs in its own cgroup, so nice can't lower this job against it, but the
+# scope's weight can (the app has 100). Not CPUWeight=idle: on a saturated host that could outlast rclone's
+# two-hour limit. If systemd refuses the scope, the backup still runs at normal priority.
+LowPriority=(systemd-run --scope --quiet -p CPUWeight=10)
+if [[ $EUID == 0 && -z ${WIKI_BACKUP_SCOPED:-} ]]; then
+	export WIKI_BACKUP_SCOPED=1
+	if "${LowPriority[@]}" true; then
+		exec "${LowPriority[@]}" "$BASH" "$0" "$@"
+	fi
+	echo "Could not lower CPU priority; continuing at normal priority" >&2
+fi
+
 DEPLOY=/home/deploy
 BACKUPS=$DEPLOY/backups
 DATA=/opt/wiki/data
@@ -51,7 +63,8 @@ mkdir -p "$BACKUPS"
 exec 9<"$BACKUPS"
 STAGE=locking
 flock -n 9 || { echo "A backup is already running"; exit 1; }
-echo "Starting backup: $NAME"
+CpuWeight=$(cat "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/cpu.weight" 2>/dev/null || echo unknown)
+echo "Starting backup: $NAME (CPU weight $CpuWeight)"
 
 # Require exactly one matching Drive object. A listing failure is fatal even before upload.
 DriveHash() {

@@ -411,6 +411,11 @@ on Linux with SQLite, GNU tar, uuidgen and rclone to exercise a disposable local
 
 - Run manually with `sudo /home/deploy/backup_wiki.sh`. A directory lock excludes other
   runs through upload and cleanup. A second invocation in the same minute cannot overwrite an archive.
+- Since December 19, 2026 UTC the script re-runs itself in a systemd scope with `CPUWeight=10`; the app's container has
+  100. On a saturated host visitors get about 90% of the CPU, and on a quiet one the backup runs at full speed. `nice`
+  would not do this, because the app and cron are separate cgroups. If systemd refuses the scope, the backup runs at
+  normal priority and says so in the log. The `Starting backup` log line shows the weight in use; expect 10. The
+  previous script is on the host as `/home/deploy/backup_wiki.sh.before-cpu-weight-20261219`.
 - Leave historical local archives untouched. New archives stream to Drive with no local
   archive copy. Budget for SQLite plus its WAL, 64 MiB for recovery files and the file list,
   and 2 GiB for live writes. Other processes can still consume the reserve.
