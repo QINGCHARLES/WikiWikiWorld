@@ -1,0 +1,145 @@
+@model ArticleHistoryModel
+@{
+	RevisionDiff Diff = Model.Comparison!;
+	ArticleRevision Before = Model.ArticleRevisions.Single(r => r.Id == Model.From);
+	ArticleRevision After = Model.ArticleRevisions.Single(r => r.Id == Model.To);
+	string TimelineUrl = Model.CompareUrl(Before.Id, After.Id, false, Model.Source);
+	string FullUrl = Model.CompareUrl(Before.Id, After.Id, true, Model.Source);
+}
+<div class="revision-diff">
+	@if (Model.Full)
+	{
+		<form class="pair" action="@($"{Model.CanonicalArticlePath}/history")" method="get">
+			<label>@L["Before"]
+				<select name="from">
+					@foreach (ArticleRevision Item in Model.ArticleRevisions.SkipWhile(r => r.Id != After.Id).Skip(1))
+					{
+						<option value="@Item.Id" selected="@(Item.Id == Before.Id)">@UiFormat.Date(Item.DateCreated, "dd MMM yyyy, HH:mm") · @Model.UserNames.GetValueOrDefault(Item.CreatedByUserId)</option>
+					}
+				</select>
+			</label>
+			<label>@L["After"]
+				<select name="to">
+					@foreach (ArticleRevision Item in Model.ArticleRevisions.TakeWhile(r => r.Id != Before.Id))
+					{
+						<option value="@Item.Id" selected="@(Item.Id == After.Id)">@UiFormat.Date(Item.DateCreated, "dd MMM yyyy, HH:mm") · @Model.UserNames.GetValueOrDefault(Item.CreatedByUserId)</option>
+					}
+				</select>
+			</label>
+			<input type="hidden" name="full" value="true" />
+			@if (Model.Source)
+			{
+				<input type="hidden" name="source" value="true" />
+			}
+			<button class="history-button" type="submit">@L["Compare"]</button>
+		</form>
+		<div class="diff-tools">
+			<div class="legend"><span class="minus">− @L["Removed"]</span><span class="plus">+ @L["Added"]</span></div>
+			<a href="@Model.CompareUrl(Before.Id, After.Id, true, !Model.Source)">@(Model.Source ? L["Reading view"] : L["Show source"])</a>
+		</div>
+	}
+	@if (Diff.Passages.Count == 0)
+	{
+		<p>@L["No changes to the title or article text."]</p>
+	}
+	@if (Model.Full && Diff.Passages.Count > 1)
+	{
+		<nav class="section-index" aria-label="@L["Changed passages"]">
+			@for (int i = 0; i < Diff.Passages.Count; i++)
+			{
+				string Section = Diff.Passages[i].Section;
+				<a href="#change-@(i + 1)">@(i + 1) · @(Section.Length > 0 ? Section : L["Introduction"].Value)</a>
+			}
+		</nav>
+	}
+	@for (int i = Model.Full ? 0 : Model.PassageNumber - 1; i < Diff.Passages.Count; i++)
+	{
+		DiffPassage Passage = Diff.Passages[i];
+		@if (Model.Full && i > 0 && Passage.Gap > 0)
+		{
+			<div class="diff-gap">@SharedResource.Plural("Diff.Unchanged", Passage.Gap)</div>
+		}
+		<section id="change-@(i + 1)" class="passage">
+			@if (Model.Full || Diff.Passages.Count > 1)
+			{
+				<div class="passage-heading">
+					<h2>@(Passage.Section.Length > 0 ? Passage.Section : L["Introduction"].Value)</h2>
+					@if (Model.Full)
+					{
+						<nav>
+							@if (i > 0)
+							{
+								<a href="#change-@i">↑ @L["Previous change"]</a>
+							}
+							<span>@(i + 1) / @Diff.Passages.Count</span>
+							@if (i + 1 < Diff.Passages.Count)
+							{
+								<a href="#change-@(i + 2)">@L["Next change"] ↓</a>
+							}
+						</nav>
+					}
+					else
+					{
+						<nav aria-label="@L["Changed passages"]">
+							<span>@(i + 1) / @Diff.Passages.Count</span>
+							@if (i > 0)
+							{
+								<a class="previous" href="@(TimelineUrl + $"&passageNumber={i}#r{After.Id}")">@L["Previous"]</a>
+							}
+							@if (i + 1 < Diff.Passages.Count)
+							{
+								<a class="next" href="@(TimelineUrl + $"&passageNumber={i + 2}#r{After.Id}")">@L["Next"]</a>
+							}
+						</nav>
+					}
+				</div>
+			}
+			<div class="@(Model.Full ? "diff-columns" : "diff-unified")">
+				@for (int Side = Model.Full ? -1 : 0; Side <= (Model.Full ? 1 : 0); Side += 2)
+				{
+					<div>
+						@if (Model.Full)
+						{
+							<div class="side-label">@(Side < 0 ? L["Before"] : L["After"])</div>
+						}
+						<pre class="diff-text @(Passage.Source ? "literal" : "")" dir="auto">@foreach (DiffRun Run in Passage.Runs)
+							{
+								if (Run.Change == 0)
+								{
+									@Run.Text
+								}
+								else if (Run.Change < 0 && Side <= 0)
+								{
+									<text><span role="deletion">@Run.Text</span></text>
+								}
+								else if (Run.Change > 0 && Side >= 0)
+								{
+									<text><span role="insertion">@Run.Text</span></text>
+								}
+							}</pre>
+					</div>
+				}
+			</div>
+			@if (Model.Full && Diff.Layout != DiffLayout.Inline && (Passage.Previous.Length > 0 || Passage.Next.Length > 0))
+			{
+				<details class="context">
+					<summary>@L["Surrounding text"]</summary>
+					@if (Passage.Previous.Length > 0)
+					{
+						<p>@Passage.Previous</p>
+					}
+					<p><strong>@L["After"]</strong> @string.Concat(Passage.Runs.Where(r => r.Change >= 0).Select(r => r.Text))</p>
+					@if (Passage.Next.Length > 0)
+					{
+						<p>@Passage.Next</p>
+					}
+				</details>
+			}
+		</section>
+		if (!Model.Full) break;
+	}
+	@if (!Model.Full)
+	{
+		<a class="full-link" href="@FullUrl">@L["Full comparison"] ↗</a>
+	}
+</div>

@@ -22,6 +22,7 @@ public sealed class TimeAgoTests
 	[InlineData("en", 135, "over two hours ago", "Updated over two hours ago", "2 hrs ago")]
 	[InlineData("en", 165, "almost three hours ago", "Updated almost three hours ago", "2 hrs ago")]
 	[InlineData("en", 2880, "two days ago", "Updated two days ago", "2 days ago")]
+	[InlineData("en", 10500, "just over one week ago", "Updated just over one week ago", "Dec 5, 2026")]
 	[InlineData("ar", 60, "منذ ساعة", "حُدِّث منذ ساعة", "منذ ساعة")]
 	[InlineData("ar", 120, "منذ ساعتين", "حُدِّث منذ ساعتين", "منذ ساعتين")]
 	[InlineData("ar", 3, "منذ 3 دقائق", "حُدِّث منذ 3 دقائق", "منذ 3 دقائق")]

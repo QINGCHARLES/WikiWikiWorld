@@ -120,6 +120,10 @@ public static class TimeAgo
 		}
 
 		TimeUnit SecondaryUnit = SecondaryUnitIndex == -1 ? default : TimeUnits[SecondaryUnitIndex];
+		// With no whole days left in a week, for example, hours must not be divided by seven as days.
+		if (SecondaryUnitIndex > PrimaryUnitIndex + 1)
+			return (Qualifier.JustOver, PrimaryUnit, SecondaryUnit);
+
 		double PercentToNext = SecondaryUnitIndex != -1 && PrimaryUnit.MaxValue > 0
 			? SecondaryUnit.Value / PrimaryUnit.MaxValue
 			: 0;

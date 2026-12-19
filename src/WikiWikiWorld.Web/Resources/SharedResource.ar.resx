@@ -1557,4 +1557,33 @@
   <data name="Leave this field empty" xml:space="preserve"><value>اترك هذا الحقل فارغًا</value></data>
   <data name="Could not update this view. Reload to check the result before trying again." xml:space="preserve"><value>تعذّر تحديث العرض. أعد تحميل الصفحة للتحقق من النتيجة قبل المحاولة مجددًا.</value></data>
   <data name="This account is outside the current results." xml:space="preserve"><value>هذا الحساب خارج النتائج الحالية.</value></data>
+  <data name="Added" xml:space="preserve"><value>مضاف</value></data>
+  <data name="After" xml:space="preserve"><value>بعد</value></data>
+  <data name="Before" xml:space="preserve"><value>قبل</value></data>
+  <data name="Changed passages" xml:space="preserve"><value>المقاطع المعدّلة</value></data>
+  <data name="Compare" xml:space="preserve"><value>قارن</value></data>
+  <data name="Compare revisions" xml:space="preserve"><value>مقارنة النسخ</value></data>
+  <data name="Diff.Passages|few" xml:space="preserve"><value>{0} مقاطع</value></data>
+  <data name="Diff.Passages|many" xml:space="preserve"><value>{0} مقطعًا</value></data>
+  <data name="Diff.Passages|one" xml:space="preserve"><value>مقطع واحد</value></data>
+  <data name="Diff.Passages|other" xml:space="preserve"><value>{0} مقطع</value></data>
+  <data name="Diff.Passages|two" xml:space="preserve"><value>مقطعان</value></data>
+  <data name="Diff.Passages|zero" xml:space="preserve"><value>لا مقاطع</value></data>
+  <data name="Diff.Unchanged|few" xml:space="preserve"><value>{0} فقرات دون تغيير</value></data>
+  <data name="Diff.Unchanged|many" xml:space="preserve"><value>{0} فقرة دون تغيير</value></data>
+  <data name="Diff.Unchanged|one" xml:space="preserve"><value>فقرة واحدة دون تغيير</value></data>
+  <data name="Diff.Unchanged|other" xml:space="preserve"><value>{0} فقرة دون تغيير</value></data>
+  <data name="Diff.Unchanged|two" xml:space="preserve"><value>فقرتان دون تغيير</value></data>
+  <data name="Diff.Unchanged|zero" xml:space="preserve"><value>لا فقرات دون تغيير</value></data>
+  <data name="Full comparison" xml:space="preserve"><value>مقارنة كاملة</value></data>
+  <data name="View changes" xml:space="preserve"><value>عرض التغييرات</value></data>
+  <data name="Hide changes" xml:space="preserve"><value>إخفاء التغييرات</value></data>
+  <data name="Next change" xml:space="preserve"><value>التغيير التالي</value></data>
+  <data name="No changes to the title or article text." xml:space="preserve"><value>لم يتغير العنوان أو نص المقالة.</value></data>
+  <data name="Previous change" xml:space="preserve"><value>التغيير السابق</value></data>
+  <data name="Reading view" xml:space="preserve"><value>وضع القراءة</value></data>
+  <data name="Removed" xml:space="preserve"><value>محذوف</value></data>
+  <data name="Show source" xml:space="preserve"><value>عرض المصدر</value></data>
+  <data name="Surrounding text" xml:space="preserve"><value>النص المحيط</value></data>
+  <data name="← Revision history" xml:space="preserve"><value>سجل التعديلات →</value></data>
 </root>

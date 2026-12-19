@@ -1372,4 +1372,23 @@
   <data name="Leave this field empty" xml:space="preserve"><value>この欄は空のままにしてください</value></data>
   <data name="Could not update this view. Reload to check the result before trying again." xml:space="preserve"><value>表示を更新できませんでした。再試行する前にページを再読み込みし、結果を確認してください。</value></data>
   <data name="This account is outside the current results." xml:space="preserve"><value>このアカウントは現在の検索結果に含まれていません。</value></data>
+  <data name="Added" xml:space="preserve"><value>追加</value></data>
+  <data name="After" xml:space="preserve"><value>変更後</value></data>
+  <data name="Before" xml:space="preserve"><value>変更前</value></data>
+  <data name="Changed passages" xml:space="preserve"><value>変更箇所</value></data>
+  <data name="Compare" xml:space="preserve"><value>比較</value></data>
+  <data name="Compare revisions" xml:space="preserve"><value>版を比較</value></data>
+  <data name="Diff.Passages|other" xml:space="preserve"><value>{0}か所</value></data>
+  <data name="Diff.Unchanged|other" xml:space="preserve"><value>変更のない段落 {0} 件</value></data>
+  <data name="Full comparison" xml:space="preserve"><value>比較ページを開く</value></data>
+  <data name="View changes" xml:space="preserve"><value>変更を表示</value></data>
+  <data name="Hide changes" xml:space="preserve"><value>変更を隠す</value></data>
+  <data name="Next change" xml:space="preserve"><value>次の変更</value></data>
+  <data name="No changes to the title or article text." xml:space="preserve"><value>タイトルと本文に変更はありません。</value></data>
+  <data name="Previous change" xml:space="preserve"><value>前の変更</value></data>
+  <data name="Reading view" xml:space="preserve"><value>閲覧表示</value></data>
+  <data name="Removed" xml:space="preserve"><value>削除</value></data>
+  <data name="Show source" xml:space="preserve"><value>ソースを表示</value></data>
+  <data name="Surrounding text" xml:space="preserve"><value>前後の文章</value></data>
+  <data name="← Revision history" xml:space="preserve"><value>← 変更履歴</value></data>
 </root>
