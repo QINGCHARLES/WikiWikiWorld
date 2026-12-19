@@ -81,18 +81,19 @@ public sealed class RevisionDiffTests
 	}
 
 	/// <summary>Trailing whitespace remains recoverable even when it is the entire edit.</summary>
-	/// <param name="Suffix">Exact characters added to the end of the revision.</param>
+	/// <param name="Suffix">Characters submitted at the end of the revision.</param>
+	/// <param name="StoredSuffix">Characters retained after the article model normalizes line endings.</param>
 	[Theory]
-	[InlineData(" \t")]
-	[InlineData("\r\n")]
-	[InlineData("\n\n\n")]
-	public void TrailingWhitespaceIsSourceOnly(string Suffix)
+	[InlineData(" \t", " \t")]
+	[InlineData("\r\n", "\n")]
+	[InlineData("\n\n\n", "\n\n\n")]
+	public void TrailingWhitespaceIsSourceOnly(string Suffix, string StoredSuffix)
 	{
 		ArticleRevision Before = Page("Same");
 		ArticleRevision After = Page("Same" + Suffix);
 		Assert.Empty(RevisionDiff.Compare(Before, After).Passages);
 		DiffPassage Edit = Assert.Single(RevisionDiff.Compare(Before, After, true).Passages);
-		Assert.Equal(Suffix, Assert.Single(Edit.Runs, r => r.Change > 0).Text);
+		Assert.Equal(StoredSuffix, Assert.Single(Edit.Runs, r => r.Change > 0).Text);
 	}
 
 	/// <summary>Both sides can be reconstructed exactly from source runs including Unicode and whitespace.</summary>
