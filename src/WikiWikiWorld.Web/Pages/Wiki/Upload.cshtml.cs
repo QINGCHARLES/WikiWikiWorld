@@ -164,7 +164,7 @@ public sealed class UploadModel(
 		{
 			string LookupSlug = ArticleUrlHelper.NormalizeLookupSlug(ArticleSlug);
 			ArticleRevisionsBySlugSpec Spec = new(LookupSlug, IsCurrent: true);
-			AssociatedArticle = await Context.ArticleRevisions
+			AssociatedArticle = await Context.EditionArticles
 				.AsNoTracking()
 				.WithSpecification(Spec)
 				.FirstOrDefaultAsync(CancellationToken);

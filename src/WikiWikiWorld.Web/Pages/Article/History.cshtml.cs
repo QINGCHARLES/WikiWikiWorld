@@ -66,7 +66,7 @@ public sealed class ArticleHistoryModel(WikiWikiWorldDbContext Context, SiteReso
 		UrlSlug = LookupUrlSlug;
 
 		// A current article at this slug takes precedence over any former occupants.
-		Guid? CanonicalArticleId = await Context.ArticleRevisions
+		Guid? CanonicalArticleId = await Context.EditionArticles
 			.Where(r => r.UrlSlug == LookupUrlSlug)
 			.OrderByDescending(r => r.IsCurrent)
 			.ThenByDescending(r => r.DateCreated)

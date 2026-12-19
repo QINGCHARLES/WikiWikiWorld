@@ -107,7 +107,7 @@ public sealed class DeleteModel(
 	{
 		if (string.IsNullOrWhiteSpace(UrlSlug)) return null;
 
-		return await Context.ArticleRevisions
+		return await Context.EditionArticles
 			.WithSpecification(new ArticleRevisionsBySlugSpec(ArticleUrlHelper.NormalizeLookupSlug(UrlSlug), IsCurrent: true))
 			.AsNoTracking()
 			.FirstOrDefaultAsync(CancellationToken);

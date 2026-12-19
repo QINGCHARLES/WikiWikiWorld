@@ -178,7 +178,7 @@ public sealed class TalkSubjectsModel(
 
 		string LookupSlug = ArticleUrlHelper.NormalizeLookupSlug(ArticleSlug);
 		ArticleRevisionsBySlugSpec Spec = new(LookupSlug, IsCurrent: true);
-		Article = await Context.ArticleRevisions.WithSpecification(Spec).AsNoTracking().FirstOrDefaultAsync(CancellationToken);
+		Article = await Context.EditionArticles.WithSpecification(Spec).AsNoTracking().FirstOrDefaultAsync(CancellationToken);
 
 		if (Article is null)
 		{

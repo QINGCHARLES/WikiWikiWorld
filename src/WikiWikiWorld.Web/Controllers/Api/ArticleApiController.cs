@@ -64,12 +64,12 @@ public class ArticleApiController(
             }
 
             ArticleRevisionBySlugAndDateSpec SpecificSpec = new(UrlSlug, RevisionFrom, RevisionUntil);
-            ArticleRevision? SpecificRevision = await Context.ArticleRevisions.WithSpecification(SpecificSpec).FirstOrDefaultAsync(CancellationToken);
+            ArticleRevision? SpecificRevision = await Context.EditionArticles.WithSpecification(SpecificSpec).FirstOrDefaultAsync(CancellationToken);
             return SpecificRevision is null ? NotFound("Article revision not found.") : Ok(SpecificRevision);
         }
 
         ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-        ArticleRevision? CurrentRevision = await Context.ArticleRevisions.WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
+        ArticleRevision? CurrentRevision = await Context.EditionArticles.WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
 
         if (CurrentRevision is null)
         {
@@ -286,7 +286,7 @@ public class ArticleApiController(
                 await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
                 ArticleRevisionsBySlugSpec Spec = new(UrlSlug, IsCurrent: true);
-                ArticleRevision? ExistingArticle = await Context.ArticleRevisions
+                ArticleRevision? ExistingArticle = await Context.EditionArticles
                     .AsNoTracking()
                     .WithSpecification(Spec)
                     .FirstOrDefaultAsync(CT);
@@ -396,7 +396,7 @@ public class ArticleApiController(
 
         // First find the current revision to get the CanonicalArticleId
         ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-        ArticleRevision? CurrentRevision = await Context.ArticleRevisions
+        ArticleRevision? CurrentRevision = await Context.EditionArticles
             .AsNoTracking()
             .WithSpecification(CurrentSpec)
             .FirstOrDefaultAsync(CancellationToken);
