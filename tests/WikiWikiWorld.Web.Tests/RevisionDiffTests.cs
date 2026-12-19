@@ -67,6 +67,34 @@ public sealed class RevisionDiffTests
 		Assert.Equal(DiffLayout.Full, RevisionDiff.Compare(Page("{{CoverGrid old}}"), Page("{{CoverGrid new}}")).Layout);
 	}
 
+	/// <summary>Reading view excludes the final category newline from pagination while source retains the deletion.</summary>
+	[Fact]
+	public void CategoryNewlineDoesNotCreateAFourthReadingPassage()
+	{
+		const string Text = "Old intro\n\n## History\n\nOld history\n\n## Press\n\nOld press\n\n## External links\n\n{{Categories}}";
+		ArticleRevision Before = Page(Text + "\n");
+		ArticleRevision After = Page(Text.Replace("Old", "New", StringComparison.Ordinal));
+		Assert.Equal(3, RevisionDiff.Compare(Before, After).Passages.Count);
+		RevisionDiff Source = RevisionDiff.Compare(Before, After, true);
+		Assert.Equal(4, Source.Passages.Count);
+		Assert.Equal("\n", Assert.Single(Source.Passages[^1].Runs, r => r.Change < 0).Text);
+	}
+
+	/// <summary>Trailing whitespace remains recoverable even when it is the entire edit.</summary>
+	/// <param name="Suffix">Exact characters added to the end of the revision.</param>
+	[Theory]
+	[InlineData(" \t")]
+	[InlineData("\r\n")]
+	[InlineData("\n\n\n")]
+	public void TrailingWhitespaceIsSourceOnly(string Suffix)
+	{
+		ArticleRevision Before = Page("Same");
+		ArticleRevision After = Page("Same" + Suffix);
+		Assert.Empty(RevisionDiff.Compare(Before, After).Passages);
+		DiffPassage Edit = Assert.Single(RevisionDiff.Compare(Before, After, true).Passages);
+		Assert.Equal(Suffix, Assert.Single(Edit.Runs, r => r.Change > 0).Text);
+	}
+
 	/// <summary>Both sides can be reconstructed exactly from source runs including Unicode and whitespace.</summary>
 	[Fact]
 	public void RoundTrip()

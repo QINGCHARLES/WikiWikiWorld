@@ -43,10 +43,10 @@ public sealed partial record RevisionDiff(IReadOnlyList<DiffPassage> Passages, i
 	[GeneratedRegex(@"[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}]|[\p{L}\p{M}\p{N}＿_-[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}]]+|\s+|[\uD800-\uDBFF][\uDC00-\uDFFF]|.", RegexOptions.CultureInvariant)]
 	private static partial Regex Tokens();
 
-	/// <summary>Compares text and titles. Formatting-only changes retain source so they cannot disappear in reading mode.</summary>
+	/// <summary>Compares text and titles. Reading view ignores trailing whitespace but retains other markup-only edits.</summary>
 	/// <param name="Before">The earlier article revision.</param>
 	/// <param name="After">The later article revision.</param>
-	/// <param name="Source">Keep Markdown markup for all passages.</param>
+	/// <param name="Source">Keep Markdown markup and trailing whitespace for source inspection.</param>
 	/// <returns>Changes with conservative limits on inline and grouped output.</returns>
 	public static RevisionDiff Compare(ArticleRevision Before, ArticleRevision After, bool Source = false)
 	{
@@ -61,8 +61,8 @@ public sealed partial record RevisionDiff(IReadOnlyList<DiffPassage> Passages, i
 
 		if (Before.Text != After.Text)
 		{
-			string[] Old = Boundaries().Split(Before.Text);
-			string[] New = Boundaries().Split(After.Text);
+			string[] Old = SplitPassages(Before.Text, Source);
+			string[] New = SplitPassages(After.Text, Source);
 			string Section = "";
 			int Last = 0;
 			foreach (var (Start, End, From, To) in Ranges(Old, New, ref Budget))
@@ -97,6 +97,7 @@ public sealed partial record RevisionDiff(IReadOnlyList<DiffPassage> Passages, i
 		void Add(string HeadingText, string Left, string Right, int Gap, string Previous, string Next, bool Literal)
 		{
 			if (Left == Right) return;
+			if (!Source && Left.AsSpan().TrimEnd().SequenceEqual(Right.AsSpan().TrimEnd())) return;
 			Length += Math.Max(Left.Length, Right.Length);
 			Large |= Left.Length + Right.Length > 2400 || Left.Contains("{{CoverGrid", StringComparison.OrdinalIgnoreCase)
 				|| Right.Contains("{{CoverGrid", StringComparison.OrdinalIgnoreCase);
@@ -135,6 +136,21 @@ public sealed partial record RevisionDiff(IReadOnlyList<DiffPassage> Passages, i
 			if (Cursor < X.Length) Runs.Add(new(string.Concat(X[Cursor..]), 0));
 			Passages.Add(new(HeadingText, Runs, Gap, Previous, Next, Raw));
 		}
+	}
+
+	/// <summary>Keep final blank lines with the last passage so splitting cannot discard them from source comparisons.</summary>
+	/// <param name="Text">Stored Markdown for one revision.</param>
+	/// <param name="Source">Restore the exact suffix after locating the last passage.</param>
+	/// <returns>Paragraphs and headings ready for alignment.</returns>
+	private static string[] SplitPassages(string Text, bool Source)
+	{
+		string Body = Text.TrimEnd();
+		string[] Blocks = Boundaries().Split(Body);
+		if (Source && Body.Length < Text.Length)
+		{
+			Blocks[^1] += Text[Body.Length..];
+		}
+		return Blocks;
 	}
 
 	/// <summary>Tracks section names without treating ordinary text as a heading.</summary>
