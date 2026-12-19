@@ -31,7 +31,7 @@ public sealed class SourceModel(WikiWikiWorldDbContext Context, SiteResolverServ
 
 		string LookupSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
 		ArticleRevisionBySlugAndDateSpec Spec = new(LookupSlug, RevisionFrom, RevisionUntil);
-		var SavedRevision = await Context.ArticleRevisions.WithSpecification(Spec)
+		var SavedRevision = await Context.EditionArticles.WithSpecification(Spec)
 			.Select(r => new { r.UrlSlug, r.Title, r.Type, r.Text })
 			.FirstOrDefaultAsync(CancellationToken);
 

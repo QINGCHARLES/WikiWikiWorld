@@ -75,6 +75,29 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	public DbSet<ArticleRevision> ArticleRevisions { get; set; } = null!;
 
 	/// <summary>
+	/// Gets the visible revisions in the request's site and language. Start every lookup by URL slug here, not from
+	/// <see cref="ArticleRevisions"/>.
+	/// </summary>
+	/// <remarks>
+	/// Results match <see cref="ArticleRevisions"/>, whose global filters already apply the same scope. Those filters are
+	/// conditional (<c>@allow OR SiteId = @site</c>), so SQLite can't seek with them and reads every article instead.
+	/// The direct equalities here let it use the site, culture and slug indexes. Contexts that allow cross-site
+	/// queries stay unrestricted.
+	/// </remarks>
+	public IQueryable<ArticleRevision> EditionArticles
+	{
+		get
+		{
+			if (_allowCrossSiteAndCultureQueries)
+				return ArticleRevisions;
+
+			int SiteId = _currentSiteId!.Value;
+			string Culture = _currentCulture!;
+			return ArticleRevisions.Where(r => r.SiteId == SiteId && r.Culture == Culture);
+		}
+	}
+
+	/// <summary>
 	/// Gets or sets revision memberships; join filtered article revisions to enforce visibility and site/culture scope.
 	/// </summary>
 	public DbSet<ArticleCategoryMembership> ArticleCategoryMemberships { get; set; } = null!;

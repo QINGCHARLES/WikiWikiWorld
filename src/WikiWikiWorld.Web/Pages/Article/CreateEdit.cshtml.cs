@@ -152,7 +152,7 @@ public sealed class CreateEditModel(
 		string RequestedUrlSlug = UrlSlug;
 		UrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
 		ArticleRevisionsBySlugSpec Spec = new(UrlSlug, IsCurrent: true);
-		ArticleRevision? CurrentArticle = await Context.ArticleRevisions.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+		ArticleRevision? CurrentArticle = await Context.EditionArticles.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 		if (CurrentArticle is null)
 		{
 			// "Write this page" on a category's automatic page: start a Category page that already lists the members.
@@ -252,7 +252,7 @@ public sealed class CreateEditModel(
 			if (Result is PageResult && IsEditMode)
 			{
 				ArticleRevisionsBySlugSpec Spec = new(OriginalUrlSlug, IsCurrent: true);
-				ArticleRevision? Saved = await Context.ArticleRevisions.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+				ArticleRevision? Saved = await Context.EditionArticles.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 				if (Saved is not null)
 				{
 					await PopulateEditStateAsync(Saved, CancellationToken);
@@ -395,7 +395,7 @@ public sealed class CreateEditModel(
 
         // Check if article with this slug already exists
         ArticleRevisionsBySlugSpec Spec = new(UrlSlug!, IsCurrent: true);
-        ArticleRevision? ExistingArticle = await Context.ArticleRevisions.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+        ArticleRevision? ExistingArticle = await Context.EditionArticles.AsNoTracking().WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 
         if (ExistingArticle is not null)
         {
@@ -436,7 +436,7 @@ public sealed class CreateEditModel(
             {
                 await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
-                ArticleRevision? ExistingArticleInsideTransaction = await Context.ArticleRevisions
+                ArticleRevision? ExistingArticleInsideTransaction = await Context.EditionArticles
                     .AsNoTracking()
                     .WithSpecification(Spec)
                     .FirstOrDefaultAsync(CT);
@@ -590,7 +590,7 @@ public sealed class CreateEditModel(
         }
 
         ArticleRevisionsBySlugSpec Spec = new(OriginalUrlSlug, IsCurrent: true);
-        ArticleRevision? CurrentArticle = await Context.ArticleRevisions
+        ArticleRevision? CurrentArticle = await Context.EditionArticles
             .AsNoTracking()
             .WithSpecification(Spec)
             .FirstOrDefaultAsync(CancellationToken);
@@ -632,7 +632,7 @@ public sealed class CreateEditModel(
                 await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
                 ArticleRevisionsBySlugSpec InsideSpec = new(OriginalUrlSlug, IsCurrent: true);
-                ArticleRevision? ArticleToUpdate = await Context.ArticleRevisions
+                ArticleRevision? ArticleToUpdate = await Context.EditionArticles
                     .WithSpecification(InsideSpec)
                     .FirstOrDefaultAsync(CT);
 
@@ -645,7 +645,7 @@ public sealed class CreateEditModel(
                 if (!OriginalUrlSlug.Equals(UrlSlug, StringComparison.OrdinalIgnoreCase))
                 {
                     ArticleRevisionsBySlugSpec ConflictSpec = new(UrlSlug!, IsCurrent: true);
-                    ArticleRevision? ConflictArticle = await Context.ArticleRevisions
+                    ArticleRevision? ConflictArticle = await Context.EditionArticles
                         .AsNoTracking()
                         .WithSpecification(ConflictSpec)
                         .FirstOrDefaultAsync(CT);

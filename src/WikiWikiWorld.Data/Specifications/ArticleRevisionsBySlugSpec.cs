@@ -6,6 +6,7 @@ namespace WikiWikiWorld.Data.Specifications;
 /// <summary>
 /// Specification to retrieve article revisions by URL slug.
 /// </summary>
+/// <remarks>Apply to <see cref="WikiWikiWorldDbContext.EditionArticles"/> so SQLite can seek the slug index.</remarks>
 public sealed class ArticleRevisionsBySlugSpec : Specification<ArticleRevision>
 {
 	/// <summary>

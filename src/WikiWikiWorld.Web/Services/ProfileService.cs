@@ -64,7 +64,7 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 				.ThenBy(r => r.Id)
 				.Select(r => (DateTimeOffset?)r.DateCreated)
 				.FirstOrDefaultAsync(CancellationToken);
-		string? ProfileArticleText = await Context.ArticleRevisions
+		string? ProfileArticleText = await Context.EditionArticles
 			.Where(r => r.UrlSlug == ProfileArticleSlug && r.IsCurrent)
 			.OrderByDescending(r => r.Id)
 			.Select(r => r.Text)
@@ -103,7 +103,7 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 
 		string ProfileArticleSlug = $"@{Header.UserName}";
 		ArticleRevision? ProfileArticle = Header.IsProfileArticleWritten
-			? await Context.ArticleRevisions
+			? await Context.EditionArticles
 				.AsNoTracking()
 				.Where(r => r.UrlSlug == ProfileArticleSlug && r.IsCurrent)
 				.OrderByDescending(r => r.Id)

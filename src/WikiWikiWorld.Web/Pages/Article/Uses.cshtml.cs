@@ -63,7 +63,7 @@ public sealed class UsesModel(
 		UrlSlug = LookupUrlSlug;
 
 		ArticleRevisionsBySlugSpec CurrentSpec = new(LookupUrlSlug, IsCurrent: true);
-		CurrentArticle = await Context.ArticleRevisions.AsQueryable().WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
+		CurrentArticle = await Context.EditionArticles.AsQueryable().WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
 		if (CurrentArticle is null || CurrentArticle.Type != ArticleType.File)
 		{
 			return NotFound();

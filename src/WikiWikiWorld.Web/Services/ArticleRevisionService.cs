@@ -36,7 +36,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	{
 		if (!ArticleSaveWarnings.IsIssueArticle(IssueText)) return null;
 
-		IQueryable<ArticleRevision> Publication = Context.ArticleRevisions.Where(Revision => Revision.IsCurrent);
+		IQueryable<ArticleRevision> Publication = Context.EditionArticles.Where(Revision => Revision.IsCurrent);
 		if (ArticleSaveWarnings.FindPublicationSlug(IssueText) is { } PublicationSlug)
 		{
 			Publication = Publication.Where(Revision => Revision.UrlSlug == PublicationSlug);
@@ -133,7 +133,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 		}
 
 		ArticleRevisionsBySlugSpec TargetSpec = new(TargetSlug, IsCurrent: true);
-		ArticleType? TargetType = await Context.ArticleRevisions
+		ArticleType? TargetType = await Context.EditionArticles
 			.AsNoTracking()
 			.WithSpecification(TargetSpec)
 			.Select(R => (ArticleType?)R.Type)
@@ -256,7 +256,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 
 		string UserSlug = $"@{User.UserName}";
 		ArticleRevisionsBySlugSpec Spec = new(UserSlug, IsCurrent: true);
-		ArticleRevision? ExistingArticle = await Context.ArticleRevisions
+		ArticleRevision? ExistingArticle = await Context.EditionArticles
 			.WithSpecification(Spec)
 			.FirstOrDefaultAsync(CancellationToken);
 
@@ -325,7 +325,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			// A concurrent request may have created it in the meantime; re-read once before giving up.
 			string UserSlug = $"@{User.UserName}";
 			ArticleRevisionsBySlugSpec Spec = new(UserSlug, IsCurrent: true);
-			return await Context.ArticleRevisions
+			return await Context.EditionArticles
 				.WithSpecification(Spec)
 				.FirstOrDefaultAsync(CancellationToken);
 		}
@@ -360,7 +360,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
 			ArticleRevisionsBySlugSpec CurrentSpec = new(Command.OriginalUrlSlug, IsCurrent: true);
-			ArticleRevision? CurrentArticle = await Context.ArticleRevisions
+			ArticleRevision? CurrentArticle = await Context.EditionArticles
 				.WithSpecification(CurrentSpec)
 				.FirstOrDefaultAsync(CT);
 
@@ -397,7 +397,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			if (!Command.OriginalUrlSlug.Equals(Command.NewUrlSlug, StringComparison.OrdinalIgnoreCase))
 			{
 				ArticleRevisionsBySlugSpec ConflictSpec = new(Command.NewUrlSlug, IsCurrent: true);
-				ArticleRevision? ExistingArticle = await Context.ArticleRevisions
+				ArticleRevision? ExistingArticle = await Context.EditionArticles
 					.AsNoTracking()
 					.WithSpecification(ConflictSpec)
 					.FirstOrDefaultAsync(CT);
@@ -470,7 +470,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
 			ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-			ArticleRevision? CurrentArticle = await Context.ArticleRevisions
+			ArticleRevision? CurrentArticle = await Context.EditionArticles
 				.WithSpecification(CurrentSpec)
 				.FirstOrDefaultAsync(CT);
 
@@ -528,7 +528,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
 			ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-			ArticleRevision? CurrentArticle = await Context.ArticleRevisions
+			ArticleRevision? CurrentArticle = await Context.EditionArticles
 				.WithSpecification(CurrentSpec)
 				.FirstOrDefaultAsync(CT);
 

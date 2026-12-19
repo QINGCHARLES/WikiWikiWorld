@@ -6,6 +6,7 @@ namespace WikiWikiWorld.Data.Specifications;
 /// <summary>
 /// Specification to retrieve a specific article revision by slug and the span of time a revision timestamp names.
 /// </summary>
+/// <remarks>Apply to <see cref="WikiWikiWorldDbContext.EditionArticles"/> so SQLite can seek the slug index.</remarks>
 public sealed class ArticleRevisionBySlugAndDateSpec : Specification<ArticleRevision>
 {
 	/// <summary>

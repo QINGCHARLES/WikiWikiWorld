@@ -86,7 +86,7 @@ public sealed class FileApiController(
 		(int SiteId, string ResolvedCulture) = SiteResolverService.ResolveSiteAndCulture();
 
 		ArticleRevisionsBySlugSpec Spec = new(UrlSlug, IsCurrent: true);
-		ArticleRevision? CurrentArticle = await Context.ArticleRevisions.WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+		ArticleRevision? CurrentArticle = await Context.EditionArticles.WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 
 		if (CurrentArticle is null)
 		{
@@ -211,7 +211,7 @@ public sealed class FileApiController(
 		}
 
 		ArticleRevisionsBySlugSpec Spec = new(ArticleUrlHelper.NormalizeLookupSlug(UrlSlug), IsCurrent: true);
-		ArticleRevision? CurrentArticle = await Context.ArticleRevisions.WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
+		ArticleRevision? CurrentArticle = await Context.EditionArticles.WithSpecification(Spec).FirstOrDefaultAsync(CancellationToken);
 
 		if (CurrentArticle is null || CurrentArticle.Type != ArticleType.File || CurrentArticle.CanonicalFileId is null)
 		{

@@ -94,7 +94,7 @@ public sealed class RevisionPurgeService(
 			if (!Restored.UrlSlug.Equals(Purged.UrlSlug, StringComparison.OrdinalIgnoreCase))
 			{
 				Guid RestoredArticleId = Restored.CanonicalArticleId;
-				bool AddressTaken = await Context.ArticleRevisions
+				bool AddressTaken = await Context.EditionArticles
 					.WithSpecification(new ArticleRevisionsBySlugSpec(Restored.UrlSlug, IsCurrent: true))
 					.AnyAsync(Other => Other.CanonicalArticleId != RestoredArticleId, CT);
 				if (AddressTaken)

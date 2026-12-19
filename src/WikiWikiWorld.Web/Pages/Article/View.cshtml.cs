@@ -297,15 +297,13 @@ public sealed class ViewModel(
 		if (!string.IsNullOrWhiteSpace(Revision) && RevisionDateParser.TryParseRevisionRange(Revision, out DateTimeOffset RevisionFrom, out DateTimeOffset RevisionUntil))
 		{
 			ArticleRevisionBySlugAndDateSpec SpecificSpec = new(UrlSlug, RevisionFrom, RevisionUntil);
-			SpecificRevision = await Context.ArticleRevisions.WithSpecification(SpecificSpec).FirstOrDefaultAsync(CancellationToken);
+			SpecificRevision = await Context.EditionArticles.WithSpecification(SpecificSpec).FirstOrDefaultAsync(CancellationToken);
 		}
 		if (SpecificRevision is null)
 		{
 			ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
-			// Direct equalities let SQLite seek the site/culture/slug index despite the conditional global filters.
-			CurrentRevision = await Context.ArticleRevisions
+			CurrentRevision = await Context.EditionArticles
 				.WithSpecification(CurrentSpec)
-				.Where(r => r.SiteId == SiteId && r.Culture == Culture)
 				.FirstOrDefaultAsync(CancellationToken);
 		}
 		else
@@ -357,7 +355,7 @@ public sealed class ViewModel(
             && !RedirectTargetSlug.Equals(DisplayedRevision.UrlSlug, StringComparison.OrdinalIgnoreCase))
         {
             ArticleRevisionsBySlugSpec TargetSpec = new(RedirectTargetSlug, IsCurrent: true);
-            ArticleRevision? TargetRevision = await Context.ArticleRevisions
+            ArticleRevision? TargetRevision = await Context.EditionArticles
                 .AsNoTracking()
                 .WithSpecification(TargetSpec)
                 .FirstOrDefaultAsync(CancellationToken);
@@ -717,7 +715,7 @@ public sealed class ViewModel(
 
         string LookupUrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
         ArticleRevisionsBySlugSpec CurrentSpec = new(LookupUrlSlug, IsCurrent: true);
-        ArticleRevision? Current = await Context.ArticleRevisions
+        ArticleRevision? Current = await Context.EditionArticles
             .AsNoTracking()
             .WithSpecification(CurrentSpec)
             .FirstOrDefaultAsync(CancellationToken);
@@ -756,7 +754,7 @@ public sealed class ViewModel(
     private async Task<ArticleRevision?> FindRenamedArticleAsync(string UrlSlug, CancellationToken CancellationToken)
     {
         ArticleRevisionsBySlugSpec FormerSpec = new(UrlSlug, IsCurrent: false);
-        ArticleRevision? Former = await Context.ArticleRevisions
+        ArticleRevision? Former = await Context.EditionArticles
             .AsNoTracking()
             .WithSpecification(FormerSpec)
             .FirstOrDefaultAsync(CancellationToken);

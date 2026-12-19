@@ -329,7 +329,7 @@ public sealed class LanguagesModel(
 		RootDomain = SiteCultureHelper.GetRootDomain(GetSite(), Request.Host.Host);
 
 		string LookupUrlSlug = ArticleUrlHelper.NormalizeLookupSlug(UrlSlug);
-		CurrentArticle = await Context.ArticleRevisions
+		CurrentArticle = await Context.EditionArticles
 			.AsNoTracking()
 			.WithSpecification(new ArticleRevisionsBySlugSpec(LookupUrlSlug, IsCurrent: true))
 			.FirstOrDefaultAsync(CancellationToken);

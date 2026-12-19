@@ -70,7 +70,7 @@ public sealed class LinksModel(
 
         // 1. Get the current article to ensure it exists and to display its title
         ArticleRevisionsBySlugSpec CurrentSpec = new(LookupUrlSlug, IsCurrent: true);
-        CurrentArticle = await Context.ArticleRevisions.AsQueryable().WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
+        CurrentArticle = await Context.EditionArticles.AsQueryable().WithSpecification(CurrentSpec).FirstOrDefaultAsync(CancellationToken);
 
         if (CurrentArticle is null)
         {

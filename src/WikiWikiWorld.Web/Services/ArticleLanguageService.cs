@@ -407,7 +407,7 @@ public sealed class ArticleLanguageService(WikiWikiWorldDbContext Context)
 		ArticleLanguageEntry? Target = await Context.ArticleRevisions
 			.AsNoTracking()
 			.IgnoreQueryFilters([WikiWikiWorldDbContext.CultureFilter])
-			.Where(Revision => Revision.Culture == TargetCulture && Revision.UrlSlug == LookupSlug && Revision.IsCurrent)
+			.Where(Revision => Revision.SiteId == Current.SiteId && Revision.Culture == TargetCulture && Revision.UrlSlug == LookupSlug && Revision.IsCurrent)
 			.Select(Revision => new ArticleLanguageEntry(Revision.CanonicalArticleId, Revision.Culture, Revision.Title, Revision.UrlSlug, Revision.Type))
 			.FirstOrDefaultAsync(CancellationToken);
 
