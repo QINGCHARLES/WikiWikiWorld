@@ -6,7 +6,12 @@
 	string Current = (ViewData["PreferredTheme"] as string) ?? "system";
 }
 
+@section Scripts {
+	<script type="module" src="~/js/profile-picture.js" asp-append-version="true"></script>
+}
+
 @section PageHead {
+	<link rel="stylesheet" href="~/css/pages/profile-picture.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/pages/profile.css" />
 }
 
@@ -15,6 +20,66 @@
 	<h1>@L["Settings"]</h1>
 
 	<div class="profile-stack">
+		<section class="profile-card portrait" aria-labelledby="picture-heading">
+			<div>
+				@if (Model.Header.AvatarPath is string Picture)
+				{
+					<img src="@Picture" width="76" height="76" alt="" />
+				}
+				else
+				{
+					<span aria-hidden="true">@StringInfo.GetNextTextElement(Model.Header.UserName)</span>
+				}
+				<div>
+					<h2 class="profile-card-title" id="picture-heading">@L["Profile picture"]</h2>
+					<p>@L["Public across all sites"]</p>
+				</div>
+				<button type="button" class="profile-action-accent picture-pick">@L["Change picture"]</button>
+			</div>
+			@if (TempData["PictureSaved"] is bool Saved)
+			{
+				<p role="status">@(Saved ? L["Picture saved."] : L["Could not process this picture. Try a smaller PNG or JPEG."])</p>
+			}
+			<p role="alert" hidden>@L["Could not process this picture. Try a smaller PNG or JPEG."]</p>
+			<dialog aria-labelledby="crop-title">
+				<form method="post" asp-page-handler="Picture" enctype="multipart/form-data" asp-antiforgery="true">
+					<input type="file" accept="image/jpeg,image/png,image/webp" hidden />
+					<input type="file" name="Picture" hidden />
+					<div>
+						<h2 id="crop-title">@L["Edit picture"]</h2>
+						<button type="button" class="picture-pick">@L["Upload photo"]</button>
+					</div>
+					<p id="crop-help">@L["Drag the circle or use the arrow keys to frame your photo."]</p>
+					<p role="alert" hidden>@L["Could not process this picture. Try a smaller PNG or JPEG."]</p>
+					<div class="framing">
+						<canvas tabindex="0" aria-labelledby="crop-title" aria-describedby="crop-help"></canvas>
+						<aside>
+							<h3>@L["Live preview"]</h3>
+							<figure>
+								<canvas width="512" height="512"></canvas>
+								<figcaption>@L["Profile"]</figcaption>
+							</figure>
+							<figure>
+								<canvas width="88" height="88"></canvas>
+								<figcaption>@L["Account menu"]</figcaption>
+							</figure>
+						</aside>
+					</div>
+					<div class="magnification">
+						<label for="picture-zoom">@L["Zoom"]</label>
+						<button type="button" aria-label="@L["Zoom out"]">−</button>
+						<input type="range" min="100" max="400" id="picture-zoom" />
+						<button type="button" aria-label="@L["Zoom in"]">+</button>
+						<output for="picture-zoom"></output>
+					</div>
+					<div class="picture-actions">
+						<button type="button" class="picture-reset">@L["Reset"]</button>
+						<button type="button" class="picture-cancel">@L["Cancel"]</button>
+						<button type="submit">@L["Save picture"]</button>
+					</div>
+				</form>
+			</dialog>
+		</section>
 		<section class="profile-card" aria-labelledby="profile-settings-title">
 			<header class="profile-card-head">
 				<h2 class="profile-card-title" id="profile-settings-title">@L["Appearance"]</h2>
@@ -25,7 +90,7 @@
 			{
 				<p class="profile-settings-status" role="status">@L["Theme saved."]</p>
 			}
-			<form method="post" asp-antiforgery="true" class="profile-settings-form">
+			<form method="post" asp-antiforgery="true" class="profile-settings-form" data-on:change="el.requestSubmit()">
 				<fieldset aria-describedby="theme-description">
 					<legend>@L["Theme"]</legend>
 					<div class="profile-theme-options">
@@ -43,7 +108,7 @@
 						</label>
 					</div>
 				</fieldset>
-				<button type="submit" class="profile-action-accent">@L["Save theme"]</button>
+				<button type="submit" class="profile-action-accent" data-show="false">@L["Save theme"]</button>
 			</form>
 		</section>
 	</div>

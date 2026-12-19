@@ -1,3 +1,5 @@
+using ImageMagick;
+using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -35,6 +37,41 @@ public sealed class ProfileTests : IDisposable
 
 	/// <inheritdoc/>
 	public void Dispose() => Connection.Dispose();
+
+	/// <summary>Checks that invalid crops preserve the active picture and valid crops resolve on both sites.</summary>
+	/// <returns>Completion after reloading the shared account from SQLite and checking both files.</returns>
+	[Fact]
+	public async Task PictureIsSharedOnlyAfterAValidCrop()
+	{
+		ProfileSeed Seed = await SeedAsync();
+		await using WikiWikiWorldDbContext Context = CreateContext(SiteId: 1);
+		DirectoryInfo Root = Directory.CreateTempSubdirectory();
+		try
+		{
+			ProfilePictureService Pictures = new(Context,
+				Options.Create(new FileStorageOptions { SiteFilesPath = Root.FullName }),
+				Options.Create(new SiteConfiguration { Sites = [new() { SiteId = 1 }, new() { SiteId = 2 }] }));
+			using MagickImage Image = new(MagickColors.Blue, 512, 512);
+			using MemoryStream Crop = new(Image.ToByteArray(MagickFormat.Png));
+			Assert.True(await Pictures.SaveAsync(Seed.Sarah, new FormFile(Crop, 0, Crop.Length, "Picture", "crop.png"), CancellationToken.None));
+			Guid? Picture = await Context.Users.Where(u => u.Id == Seed.Sarah).Select(u => u.ProfilePicGuid).SingleAsync();
+			Assert.NotNull(Picture);
+			foreach (string Site in new[] { "1", "2" })
+			{
+				using MagickImage Saved = new(Path.Combine(Root.FullName, Site, "profilepics", $"{Picture}.png"));
+				Assert.Equal(512u, Saved.Width);
+				Assert.Equal(512u, Saved.Height);
+			}
+
+			using MemoryStream Invalid = new([1, 2, 3]);
+			Assert.False(await Pictures.SaveAsync(Seed.Sarah, new FormFile(Invalid, 0, Invalid.Length, "Picture", "crop.png"), CancellationToken.None));
+			Assert.Equal(Picture, await Context.Users.Where(u => u.Id == Seed.Sarah).Select(u => u.ProfilePicGuid).SingleAsync());
+		}
+		finally
+		{
+			Root.Delete(recursive: true);
+		}
+	}
 
 	/// <summary>Checks the admin card against the full contribution list, including older revisions.</summary>
 	/// <returns>Completion after checking both directory and single-account queries against SQLite.</returns>

@@ -223,6 +223,7 @@ Builder.Services.AddScoped<ArticleRevisionService>();
 Builder.Services.AddScoped<BookmarkService>();
 Builder.Services.AddScoped<FileUsageService>();
 Builder.Services.AddScoped<ProfileService>();
+Builder.Services.AddScoped<ProfilePictureService>();
 Builder.Services.AddScoped<PrivateMessagingService>();
 Builder.Services.AddScoped<NotificationService>();
 Builder.Services.AddScoped<TalkMentions>();

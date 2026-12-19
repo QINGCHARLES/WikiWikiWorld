@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1655,4 +1655,17 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
   <data name="← Revision history" xml:space="preserve"><value>سجل التعديلات →</value></data>
+  <data name="Profile picture" xml:space="preserve"><value>صورة الملف الشخصي</value></data>
+  <data name="Public across all sites" xml:space="preserve"><value>تظهر للجميع على كل المواقع</value></data>
+  <data name="Change picture" xml:space="preserve"><value>تغيير الصورة</value></data>
+  <data name="Picture saved." xml:space="preserve"><value>تم حفظ الصورة.</value></data>
+  <data name="Edit picture" xml:space="preserve"><value>تعديل الصورة</value></data>
+  <data name="Upload photo" xml:space="preserve"><value>رفع صورة</value></data>
+  <data name="Drag the circle or use the arrow keys to frame your photo." xml:space="preserve"><value>اسحب الدائرة أو استخدم مفاتيح الأسهم لتحديد الجزء المطلوب من الصورة.</value></data>
+  <data name="Live preview" xml:space="preserve"><value>معاينة مباشرة</value></data>
+  <data name="Account menu" xml:space="preserve"><value>قائمة الحساب</value></data>
+  <data name="Zoom in" xml:space="preserve"><value>تكبير</value></data>
+  <data name="Zoom out" xml:space="preserve"><value>تصغير</value></data>
+  <data name="Reset" xml:space="preserve"><value>إعادة ضبط</value></data>
+  <data name="Save picture" xml:space="preserve"><value>حفظ الصورة</value></data>
 </root>

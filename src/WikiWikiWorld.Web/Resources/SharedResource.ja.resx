@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1460,4 +1460,17 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
   <data name="← Revision history" xml:space="preserve"><value>← 変更履歴</value></data>
+  <data name="Profile picture" xml:space="preserve"><value>プロフィール画像</value></data>
+  <data name="Public across all sites" xml:space="preserve"><value>すべてのサイトで公開されます</value></data>
+  <data name="Change picture" xml:space="preserve"><value>画像を変更</value></data>
+  <data name="Picture saved." xml:space="preserve"><value>画像を保存しました。</value></data>
+  <data name="Edit picture" xml:space="preserve"><value>画像を編集</value></data>
+  <data name="Upload photo" xml:space="preserve"><value>写真をアップロード</value></data>
+  <data name="Drag the circle or use the arrow keys to frame your photo." xml:space="preserve"><value>円をドラッグするか、矢印キーで位置を調整してください。</value></data>
+  <data name="Live preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Account menu" xml:space="preserve"><value>アカウントメニュー</value></data>
+  <data name="Zoom in" xml:space="preserve"><value>拡大</value></data>
+  <data name="Zoom out" xml:space="preserve"><value>縮小</value></data>
+  <data name="Reset" xml:space="preserve"><value>リセット</value></data>
+  <data name="Save picture" xml:space="preserve"><value>画像を保存</value></data>
 </root>

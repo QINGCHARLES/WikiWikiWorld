@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace WikiWikiWorld.Web.Pages.Profile;
 
-/// <summary>Lets the signed-in profile owner change the appearance saved in this browser.</summary>
+/// <summary>Lets the signed-in profile owner update their shared picture and device theme.</summary>
 /// <param name="SiteResolverService">Resolves the current site and culture.</param>
 /// <param name="ProfileService">Loads the shared profile identity and ownership information.</param>
 [Authorize]
@@ -53,6 +53,23 @@ public sealed class SettingsModel(SiteResolverService SiteResolverService, Profi
 		};
 		Response.Cookies.Append("theme", Normalized, Options);
 		TempData["ThemeSaved"] = true;
+		return LocalRedirect($"/@{Uri.EscapeDataString(Header.UserName)}/settings");
+	}
+
+	/// <summary>Publishes a cropped portrait only for the authenticated route owner.</summary>
+	/// <param name="Username">The profile name in the settings route.</param>
+	/// <param name="Picture">Browser-generated PNG crop.</param>
+	/// <param name="Pictures">Validates and stores account pictures.</param>
+	/// <param name="CancellationToken">Cancels ownership verification and persistence.</param>
+	/// <returns>Updated settings, a validation message, or an access failure.</returns>
+	public async Task<IActionResult> OnPostPictureAsync([FromRoute] string Username, IFormFile? Picture,
+		[FromServices] ProfilePictureService Pictures, CancellationToken CancellationToken)
+	{
+		IActionResult? Failure = await LoadHeaderAsync(Username, CancellationToken);
+		if (Failure is not null)
+			return Failure;
+
+		TempData["PictureSaved"] = await Pictures.SaveAsync(Header.UserId, Picture, CancellationToken);
 		return LocalRedirect($"/@{Uri.EscapeDataString(Header.UserName)}/settings");
 	}
 
