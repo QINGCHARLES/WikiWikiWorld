@@ -350,6 +350,38 @@ def MojibakeProblem(Method: str, Path_: str, JsonPath: Path | None, Fields: list
             "the text from the source.")
 
 
+def ClearedFieldProblem(
+    Environment: str, Method: str, Path_: str, JsonPath: Path | None, HostOverride: str | None
+) -> str | None:
+    """Refuse an article update that would silently clear the current DisplayTitle or CanonicalFileId.
+
+    A PUT replaces every field, so a body that leaves DisplayTitle out (or sends null) wipes the display title and
+    with it any logo token such as [[Playboy|#|file:playboy-logo]]; leaving CanonicalFileId out detaches a File
+    article from its image. The current revision is read first, and the save is refused when it has a value the
+    body would drop. An empty "DisplayTitle" still clears the display title on purpose. Returns the message, or None.
+    """
+    if Method.upper() != "PUT" or JsonPath is None:
+        return None
+    Match = re.match(r"/?api/article/([^/?]+)$", Path_)
+    if Match is None:
+        return None
+    Body = json.loads(JsonPath.read_text(encoding="utf-8-sig"))
+    if not isinstance(Body, dict):
+        return None
+    Status, Text = Send(Environment, "GET", "/api/article/" + Match.group(1), None, {"Accept": "application/json"},
+                        HostOverride=HostOverride)
+    if Status != 200:
+        return None
+    Current = json.loads(Text)
+    Dropped = [Name for Name in ("DisplayTitle", "CanonicalFileId") if Current.get(Name) and Body.get(Name) is None]
+    if not Dropped:
+        return None
+    Shown = "; ".join(f"{Name} is {Current[Name]!r}" for Name in Dropped)
+    return (f"The body leaves out {' and '.join(Dropped)}, which would clear the current value ({Shown}). "
+            "Nothing was sent. A PUT replaces every field: copy them from a fresh GET of the article. "
+            "To clear the display title on purpose, send \"DisplayTitle\": \"\".")
+
+
 def SaveText(JsonPath: Path | None, Fields: list[str]) -> str | None:
     """Return the article text a save sends, from a JSON body's Text or a Text form field; None when there is none."""
     if JsonPath is not None:
@@ -467,7 +499,9 @@ def Main() -> int:
         for Name, FilePath in (FormFile.split("=", 1) for FormFile in Arguments.form_file)
     ]
     for Problem in (SplitApostropheProblem(Arguments.method, Arguments.path, Arguments.json, Fields),
-                    MojibakeProblem(Arguments.method, Arguments.path, Arguments.json, Fields)):
+                    MojibakeProblem(Arguments.method, Arguments.path, Arguments.json, Fields),
+                    ClearedFieldProblem(Arguments.environment, Arguments.method, Arguments.path, Arguments.json,
+                                        HostOverride)):
         if Problem:
             print(Problem, file=sys.stderr)
             return 2
