@@ -197,6 +197,51 @@
 	.composer-preview { block-size: 12.75rem; }
 }
 
+/* The link card stays small on phones, where the composer dialog fills the screen. */
+.talk-page #link-dialog {
+	inline-size: min(100% - 2rem, 27rem);
+	border-radius: 1.25rem;
+	form {
+		display: grid;
+		gap: .4rem;
+		margin: 0;
+		padding: 1.5rem;
+		text-align: start;
+		font: 1rem/1.4 var(--font-family-san-serif);
+	}
+	h2 {
+		margin: 0;
+		font: 680 1.4rem/1.2 var(--font-family-wide-grotesque);
+		letter-spacing: -.03em;
+	}
+	label {
+		margin-block-start: .75rem;
+		font-size: .9rem;
+		font-weight: 650;
+		span { color: var(--secondary); font-weight: 400; }
+	}
+	input {
+		box-sizing: border-box;
+		inline-size: 100%;
+		min-block-size: 2.75rem;
+		margin: 0;
+		padding: .5rem .75rem;
+		border: 1px solid var(--rule);
+		border-radius: .6rem;
+		background: var(--color-background);
+		color: inherit;
+		font: inherit;
+		&:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: .5rem;
+		margin-block-start: 1.1rem;
+	}
+}
+
 /* A single form moves between the opening post and the individual reply links. */
 .talk-thread .talk-composer {
 	padding: 1.4rem 0;

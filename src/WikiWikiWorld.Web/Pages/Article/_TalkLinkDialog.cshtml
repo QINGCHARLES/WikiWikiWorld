@@ -1,0 +1,17 @@
+@* Opened by the composer's link button or Ctrl/Cmd+K (js/talk.js), which inserts the finished Markdown.
+   Render it once per page, outside the composer form: HTML forms cannot nest. *@
+<dialog id="link-dialog" aria-labelledby="link-dialog-title" closedby="any">
+	<form method="dialog">
+		<h2 id="link-dialog-title">@L["Insert link"]</h2>
+		<label for="link-address">@L["Talk.LinkAddress"]</label>
+		<input id="link-address" type="text" inputmode="url" dir="ltr" required autofocus autocomplete="off" autocapitalize="off" spellcheck="false"
+			   placeholder="https://" data-error-text="@L["Enter a web address, such as https://example.com."]"
+			   data-length-text="@L["This link would make your message too long."]" />
+		<label for="link-text">@L["Link text"] <span>@L["Optional"]</span></label>
+		<input id="link-text" type="text" dir="auto" autocomplete="off" />
+		<footer>
+			<button type="button" class="button" data-button-variant="ghost" commandfor="link-dialog" command="close">@L["Cancel"]</button>
+			<button type="submit" class="button" data-button-variant="primary">@L["Insert link"]</button>
+		</footer>
+	</form>
+</dialog>

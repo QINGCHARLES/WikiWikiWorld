@@ -10,11 +10,16 @@ const Tools = Form.querySelector('[role=group]');
 const Preview = Form.querySelector('.composer-preview');
 const Toggle = Form.querySelector('.preview-toggle');
 const PreviewText = Toggle.title;
+const LinkDialog = document.querySelector('#link-dialog');
+const LinkAddress = LinkDialog.querySelector('#link-address');
+const LinkText = LinkDialog.querySelector('#link-text');
 const ErrorLabel = Form.querySelector('.composer-error');
 const Drafts = new Map();
 const View = window.visualViewport;
 let Pending;
 let Trigger;
+// Browsers can drop the message's selection while the link dialog has focus.
+let LinkRange;
 
 // The draft stays in the textarea. Only the current username prefix goes to the directory.
 const Directory = new URL(Form.dataset.preview, location.href);
@@ -130,8 +135,10 @@ function SyncViewport() {
 	if (!View || View.scale !== 1) return;
 	const Panel = Dialog ?? Form;
 	Panel.toggleAttribute('data-compact', View.height < 525 || window.innerHeight - View.height > 120);
-	Panel.style.setProperty('--visible-height', View.height + 'px');
-	Panel.style.setProperty('--visible-top', View.offsetTop + 'px');
+	for (const { style } of [Panel, LinkDialog]) {
+		style.setProperty('--visible-height', View.height + 'px');
+		style.setProperty('--visible-top', View.offsetTop + 'px');
+	}
 }
 
 function Edit() {
@@ -196,7 +203,7 @@ function Format(Tool) {
 	const End = Body.selectionEnd;
 	const Text = Body.value.slice(Start, End);
 	const [Prefix, Suffix] = {
-		bold: ['**', '**'], italic: ['*', '*'], link: ['[', '](https://)'],
+		bold: ['**', '**'], italic: ['*', '*'],
 		quote: ['> ', ''], list: ['- ', '']
 	}[Tool];
 	const Value = Text || Tools.querySelector('[data-tool="' + Tool + '"]').title;
@@ -207,14 +214,63 @@ function Format(Tool) {
 	Body.focus();
 	Body.setRangeText(Replacement, Start, End);
 	const Cursor = Start + Lead.length + Prefix.length;
-	if (Tool === 'link' && Text) Body.setSelectionRange(Cursor + Value.length + 2, Cursor + Value.length + 10);
-	else Body.setSelectionRange(Cursor, Start + Replacement.length - Suffix.length);
+	Body.setSelectionRange(Cursor, Start + Replacement.length - Suffix.length);
 	Body.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+// Returns a destination the server's Markdown safety rules accept, or an empty string.
+function LinkDestination(Value) {
+	const Address = Value.trim();
+	const Destination = /^(?:(?:https?|ftp):\/\/|mailto:|tel:|[/#])./i.test(Address) ? Address
+		// A host typed without a scheme would otherwise become a path on this wiki.
+		: /^[^\s/:?#@]+\.[^\s/:?#@.]+(?::\d+)?(?:[/?#]|$)/.test(Address) ? 'https://' + Address : '';
+	// These characters can end a Markdown destination early.
+	return Destination.replace(/[\s<>\\]/g, c => encodeURIComponent(c)).replaceAll('(', '%28').replaceAll(')', '%29');
+}
+
+function CheckLink() {
+	const Length = Body.value.length - (LinkRange[1] - LinkRange[0]) + LinkMarkdown().length;
+	LinkAddress.setCustomValidity(
+		LinkAddress.value && !LinkDestination(LinkAddress.value) ? LinkAddress.dataset.errorText
+			: Length > Body.maxLength ? LinkAddress.dataset.lengthText : '');
+}
+
+function OpenLink() {
+	CloseSuggestions();
+	LinkRange = [Body.selectionStart, Body.selectionEnd];
+	const Text = Body.value.slice(...LinkRange).replace(/\s+/g, ' ').trim();
+	const IsAddress = /^(?:https?:\/\/|www\.)\S+$/i.test(Text);
+	LinkAddress.value = IsAddress ? Text : '';
+	LinkText.value = IsAddress ? '' : Text;
+	CheckLink();
+	LinkDialog.showModal();
+}
+
+function LinkMarkdown() {
+	const Destination = LinkDestination(LinkAddress.value);
+	const Text = LinkText.value.trim() || LinkAddress.value.trim();
+	// Escape brackets that would end the link text, keeping escapes and emphasis the author already wrote.
+	return '[' + Text.replace(/\\.|[[\]]|\\$/g, m => m.length > 1 ? m : '\\' + m) + '](' + Destination + ')';
+}
+
+LinkDialog.addEventListener('input', CheckLink);
+LinkDialog.addEventListener('submit', e => {
+	e.preventDefault();
+	// Closing returns focus to the toolbar button, so move it to the message afterwards.
+	LinkDialog.close();
+	Body.focus();
+	Body.setRangeText(LinkMarkdown(), ...LinkRange, 'end');
+	Body.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+function UseTool(Tool) {
+	if (Tool === 'link') OpenLink();
+	else Format(Tool);
 }
 
 Tools.addEventListener('click', e => {
 	const Tool = e.target.closest('button')?.dataset.tool;
-	if (Tool) Format(Tool);
+	if (Tool) UseTool(Tool);
 });
 Form.addEventListener('keydown', e => {
 	if (e.isComposing) return;
@@ -227,7 +283,7 @@ Form.addEventListener('keydown', e => {
 	const Tool = { b: 'bold', i: 'italic', k: 'link' }[e.key.toLowerCase()];
 	if (Tool) {
 		e.preventDefault();
-		Format(Tool);
+		UseTool(Tool);
 	}
 });
 
@@ -282,7 +338,9 @@ View?.addEventListener('resize', () => {
 		Form.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 	}
 });
-if (Dialog) View?.addEventListener('scroll', SyncViewport);
+View?.addEventListener('scroll', () => {
+	if (Dialog || LinkDialog.open) SyncViewport();
+});
 if (Dialog) {
 	if (Dialog.open) {
 		Dialog.close();
