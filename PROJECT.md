@@ -141,7 +141,9 @@
 
 **Every email we send must accept replies.** Every sender address must route to a monitored mailbox or forwarding alias. Never use noreply, donotreply or equivalent addresses. Users must be able to reply directly to any communication they receive from us. Test the return route before enabling a sender.
 
-## Email verification and password reset (built, not deployed)
+## Email verification and password reset
+
+Magazedia enabled registration verification on December 20, 2026. See the [production checks and rollback procedure](doc/release-registration-2026-12-20.md). The existing-account backfill is complete and must never be repeated on this database.
 
 Follow the [account security release procedure](doc/account-security-plan.md#phases-24-as-built) before rollout. Do not enable the Identity gate on a legacy database without reviewing and preserving existing accounts first.
 
