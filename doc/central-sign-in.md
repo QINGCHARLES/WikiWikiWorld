@@ -57,10 +57,12 @@ Each step needs the owner's approval. Steps 1–3 change nothing visitors can se
 3. Add `wikiwikiworld.org` and `www.wikiwikiworld.org` to the certificate (the app already answers the HTTP challenge for any host), and add `wikiwikiworld.org` to the Cloudflare Turnstile widget's hostnames. Without the second, registration and password reset fail.
 
    **Steps 1–3 done 2026-12-20:** the database script and the switched-off release ([record](release-central-sign-in-off-2026-12-20.md)), the certificate (valid to 2027-03-20, 25 names) and the Turnstile hostname. The login site's email sender is in the host secrets file. Step 4 is next.
+
+   **Steps 4–5 done 2026-12-20 at 22:29 UTC:** the login settings and a new client secret (generated on the host, copied host to host, never displayed) are in the secrets file, and the container was recreated with `update.sh` on the same image so Docker reread the file. The login keys were created in `/opt/wiki/data/signin-keys`. magazedia.org was released from its `central-sign-in` branch as `magazedia-org:20261220-223143001-eae34c3d6dfa` with `SignIn__ClientSecret` in `/home/deploy/magazedia.env`. Checked over public HTTPS: discovery on `wikiwikiworld.org`, and Login, Register and Forgot password on the wikis and the magazedia.org catalogue all reach the login site's forms. A real login, sign-up, logout and reset were left to the owner. Secrets-file backups from before each change sit beside the file on the host.
 4. Add the remaining settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
 5. Add the secret to `/home/deploy/magazedia.env` on the magazedia.org server and release that site.
 
-**Rollback:** remove `CentralSignIn__Authority` and restart. The tables and roles can stay.
+**Rollback:** remove `CentralSignIn__Authority` from the secrets file and run `/home/deploy/update.sh <running image tag>`; a plain `docker restart` does not reread the file. The tables and roles can stay.
 
 Before step 4, check whether the [DMCA agent registration](../PROJECT.md) should list the new domain.
 
