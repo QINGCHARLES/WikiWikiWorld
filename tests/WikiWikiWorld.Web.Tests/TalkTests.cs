@@ -252,8 +252,9 @@ public sealed class TalkTests
 		SiteResolverService Resolver = CreateSiteResolver(Http);
 		UserManager<User> Users = CreateUserManager(Context);
 		TalkMentions Mentions = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), new UpperInvariantLookupNormalizer());
-		NotificationService Notifications = new(Context, Mentions);
-		TalkSubjectsModel Model = new(Context, Resolver, Users, Mentions, Notifications) { ArticleSlug = ArticleSlug };
+		PermissionService Permissions = new(Context);
+		NotificationService Notifications = new(Context, Mentions, Permissions);
+		TalkSubjectsModel Model = new(Context, Resolver, Users, Mentions, Notifications, Permissions) { ArticleSlug = ArticleSlug };
 		Model.PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() };
 		Model.OnPageHandlerExecuting(new(Model.PageContext, [], new HandlerMethodDescriptor(), new Dictionary<string, object?>(), Model));
 		return Model;
@@ -272,7 +273,7 @@ public sealed class TalkTests
 		UserManager<User> Users = CreateUserManager(Context);
 		TalkMentions Mentions = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), new UpperInvariantLookupNormalizer());
 		PermissionService Permissions = new(Context);
-		NotificationService Notifications = new(Context, Mentions);
+		NotificationService Notifications = new(Context, Mentions, Permissions);
 		TalkSubjectModel Model = new(Context, Resolver, Users, Mentions, Permissions, Notifications)
 		{
 			ArticleSlug = ArticleSlug,

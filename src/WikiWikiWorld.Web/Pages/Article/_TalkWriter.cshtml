@@ -1,7 +1,9 @@
 @using Microsoft.AspNetCore.Identity
 @using WikiWikiWorld.Data.Models
 @inject UserManager<User> Accounts
-@model (int SiteId, string? ArticleTitle, string ClosePath)
+@* Restricted: null when VIP-only is not in play, true for a reply in a VIP-only topic, false for a new topic whose
+   VIP only checkbox (.composer-vip) switches the audience line through CSS. *@
+@model (int SiteId, string? ArticleTitle, string ClosePath, bool? Restricted)
 @{
 	User? Writer = await Accounts.GetUserAsync(User);
 	string Icons = Url.Asset("icons.svg");
@@ -20,13 +22,26 @@
 	<partial name="_TalkAvatar" model="(Writer?.Id, Writer?.UserName, Writer?.ProfilePicGuid, Model.SiteId)" />
 	<div>
 		<strong><bdi>@Writer?.UserName</bdi></strong>
-		<span title="@L["This discussion and its replies are public."]">
-			<svg aria-hidden="true"><use href="@Icons#Globe" /></svg>@L["Public"]
-			@if (Model.ArticleTitle is not null)
-			{
-				<bdi>· @Model.ArticleTitle</bdi>
-			}
-		</span>
+		@if (Model.Restricted != true)
+		{
+			<span data-audience="public" title="@L["This discussion and its replies are public."]">
+				<svg aria-hidden="true"><use href="@Icons#Globe" /></svg>@L["Public"]
+				@if (Model.ArticleTitle is not null)
+				{
+					<bdi>· @Model.ArticleTitle</bdi>
+				}
+			</span>
+		}
+		@if (Model.Restricted is not null)
+		{
+			<span data-audience="@(Model.Restricted == true ? "vip" : "vip-option")" title="@L["Only VIPs, moderators and administrators can see this topic."]">
+				<svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]
+				@if (Model.ArticleTitle is not null)
+				{
+					<bdi>· @Model.ArticleTitle</bdi>
+				}
+			</span>
+		}
 	</div>
 </div>
 <div asp-validation-summary="All" role="alert"></div>

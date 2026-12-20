@@ -3,6 +3,7 @@ using Markdig;
 using Markdig.Syntax;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Services;
@@ -16,7 +17,9 @@ namespace WikiWikiWorld.Web.Services;
 /// <param name="Context">The database context for the current request.</param>
 /// <param name="UserManager">Resolves users and the signed-in viewer.</param>
 /// <param name="PipelineFactory">Supplies the article Markdown pipeline used to read the profile article's short description.</param>
-public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<User> UserManager, IMarkdownPipelineFactory PipelineFactory)
+/// <param name="Permissions">Decides whether the viewer may see activity in VIP-only discussion topics.</param>
+public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<User> UserManager, IMarkdownPipelineFactory PipelineFactory,
+	PermissionService Permissions)
 {
 	/// <summary>
 	/// The number of entries in the overview's activity feed.
@@ -81,6 +84,7 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 			DateJoined = DateJoined,
 			IsOwner = IsOwner,
 			IsViewerAuthenticated = IsViewerAuthenticated,
+			ViewerMayViewRestrictedTalk = await Permissions.HasPermissionAsync(Viewer, Permission.ViewRestrictedTalk, CancellationToken),
 			HasProfileArticle = ProfileArticleText is not null,
 			IsProfileArticleWritten = IsProfileArticleWritten,
 			Summary = IsProfileArticleWritten && ProfileArticleText is not null ? ReadSummary(ProfileArticleText) : null,
@@ -99,7 +103,7 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	{
 		ArgumentNullException.ThrowIfNull(Header);
 
-		IReadOnlyList<ProfileActivityItem> RecentActivity = await GetRecentActivityAsync(Header.UserId, CancellationToken);
+		IReadOnlyList<ProfileActivityItem> RecentActivity = await GetRecentActivityAsync(Header.UserId, Header.ViewerMayViewRestrictedTalk, CancellationToken);
 
 		string ProfileArticleSlug = $"@{Header.UserName}";
 		ArticleRevision? ProfileArticle = Header.IsProfileArticleWritten
@@ -248,15 +252,16 @@ public sealed class ProfileService(WikiWikiWorldDbContext Context, UserManager<U
 	/// Merges the newest revisions and talk posts into one feed.
 	/// </summary>
 	/// <param name="UserId">The profile owner.</param>
+	/// <param name="IncludeRestricted">Whether posts in VIP-only topics may be listed, because the viewer can see them.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>Up to <see cref="RecentActivityCount"/> entries, newest first.</returns>
-	private async Task<IReadOnlyList<ProfileActivityItem>> GetRecentActivityAsync(Guid UserId, CancellationToken CancellationToken)
+	private async Task<IReadOnlyList<ProfileActivityItem>> GetRecentActivityAsync(Guid UserId, bool IncludeRestricted, CancellationToken CancellationToken)
 	{
 		IReadOnlyList<ProfileActivityItem> Edits = await GetRevisionItemsAsync(UserId, 0, RecentActivityCount, LinkToRevision: false, CancellationToken);
 
 		var Posts = await Context.ArticleTalkSubjectPosts
 			.Where(p => p.CreatedByUserId == UserId)
-			.Join(Context.ArticleTalkSubjects, p => p.ArticleTalkSubjectId, s => s.Id, (p, s) => new { p.Id, p.DateCreated, s.Subject, SubjectSlug = s.UrlSlug, s.CanonicalArticleId })
+			.Join(Context.ArticleTalkSubjects.Where(s => IncludeRestricted || s.DateRestricted == null), p => p.ArticleTalkSubjectId, s => s.Id, (p, s) => new { p.Id, p.DateCreated, s.Subject, SubjectSlug = s.UrlSlug, s.CanonicalArticleId })
 			.Join(Context.ArticleRevisions.Where(r => r.IsCurrent), x => x.CanonicalArticleId, r => r.CanonicalArticleId,
 				(x, r) => new { x.Id, x.DateCreated, x.Subject, x.SubjectSlug, r.Title, r.UrlSlug, r.Type })
 			.OrderByDescending(x => x.DateCreated)

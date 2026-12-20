@@ -172,10 +172,11 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 
 	/// <summary>Counts active discussion threads for an article within the current site's query scope.</summary>
 	/// <param name="CanonicalArticleId">The stable article identifier shared by its revisions.</param>
+	/// <param name="IncludeRestricted">Whether VIP-only threads count, because the viewer can see them.</param>
 	/// <param name="CancellationToken">The request cancellation token.</param>
-	/// <returns>The number of non-deleted threads, excluding replies.</returns>
-	public Task<int> GetThreadCountAsync(Guid CanonicalArticleId, CancellationToken CancellationToken)
-		=> Context.ArticleTalkSubjects.CountAsync(s => s.CanonicalArticleId == CanonicalArticleId, CancellationToken);
+	/// <returns>The number of non-deleted threads the viewer can see, excluding replies.</returns>
+	public Task<int> GetThreadCountAsync(Guid CanonicalArticleId, bool IncludeRestricted, CancellationToken CancellationToken)
+		=> Context.ArticleTalkSubjects.CountAsync(s => s.CanonicalArticleId == CanonicalArticleId && (IncludeRestricted || s.DateRestricted == null), CancellationToken);
 
 	/// <summary>
 	/// Gets the recent authors for an article revision in most-recent contribution order.

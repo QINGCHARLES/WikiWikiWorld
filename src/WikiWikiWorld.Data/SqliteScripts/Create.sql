@@ -249,6 +249,8 @@ CREATE TABLE ArticleTalkSubjects (
     DateDeleted TEXT NULL,
     DatePinned TEXT NULL,
     PinnedByUserId TEXT NULL REFERENCES Users (Id) ON DELETE SET NULL,
+    DateRestricted TEXT NULL,
+    RestrictedByUserId TEXT NULL REFERENCES Users (Id) ON DELETE SET NULL,
     CONSTRAINT FK_ArticleTalkSubjects_Users_CreatedByUserId FOREIGN KEY (CreatedByUserId) REFERENCES Users (Id) ON DELETE CASCADE
 );
 
@@ -469,14 +471,15 @@ CREATE UNIQUE INDEX UX_ArticleDomainRedirects_Domain
 CREATE INDEX IX_ArticleDomainRedirects_SiteId_Culture_CanonicalArticleId
     ON ArticleDomainRedirects (SiteId, Culture, CanonicalArticleId);
 
--- Application roles and the reviewed trusted-link-domain list (see AddRolesAndTrustedLinkDomains.sql).
+-- Application roles (see AddRolesAndTrustedLinkDomains.sql; VIP from AddVipTalk.sql) and the reviewed trusted-link-domain list.
 INSERT INTO Roles (Id, Name, NormalizedName, ConcurrencyStamp, DateCreated, DateDeleted) VALUES
     ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a01', 'Administrator', 'ADMINISTRATOR', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e01', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
     ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a02', 'Senior Editor', 'SENIOR EDITOR', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e02', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
     ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a03', 'Moderator', 'MODERATOR', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e03', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
     ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a04', 'Bot', 'BOT', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e04', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
     ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a05', 'Catalogue Viewer', 'CATALOGUE VIEWER', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e05', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
-    ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a06', 'Catalogue Editor', 'CATALOGUE EDITOR', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e06', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL);
+    ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a06', 'Catalogue Editor', 'CATALOGUE EDITOR', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e06', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL),
+    ('3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a07', 'VIP', 'VIP', '9d0c6e52-1b7a-4f6e-8d3e-5a2b7c4f1e07', strftime('%Y-%m-%d %H:%M:%f', 'now') || '+00:00', NULL);
 
 -- Sign-in clients and tokens for the central login (see AddCentralSignIn.sql).
 CREATE TABLE OpenIddictApplications (

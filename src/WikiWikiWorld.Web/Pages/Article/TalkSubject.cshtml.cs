@@ -65,6 +65,9 @@ public sealed class TalkSubjectModel(
 	/// <summary>Whether this viewer may pin or unpin the current discussion.</summary>
 	public bool CanPin { get; private set; }
 
+	/// <summary>Whether this viewer may make the current discussion VIP-only or open it to everyone again.</summary>
+	public bool CanRestrict { get; private set; }
+
 	/// <summary>Number of visible posts after the opening message, including nested replies.</summary>
 	public int ReplyCount { get; private set; }
 
@@ -94,9 +97,10 @@ public sealed class TalkSubjectModel(
 		: ArticleUrlHelper.BuildRelativePath(Article, $"talk/{Subject.UrlSlug}");
 
 	/// <summary>
-	/// Gets the absolute canonical URL of this discussion thread, or <see langword="null"/> when it has no visible posts.
+	/// Gets the absolute canonical URL of this discussion thread, or <see langword="null"/> when it has no visible posts or
+	/// is VIP-only.
 	/// </summary>
-	public string? CanonicalUrl => PostTree.Count > 0 && !string.IsNullOrEmpty(SubjectPath)
+	public string? CanonicalUrl => PostTree.Count > 0 && Subject?.DateRestricted is null && !string.IsNullOrEmpty(SubjectPath)
 		? $"{Request.Scheme}://{Request.Host}{SubjectPath}"
 		: null;
 
@@ -142,6 +146,35 @@ public sealed class TalkSubjectModel(
 			Context.Attach(Topic);
 			Topic.DatePinned = Pinned.Value ? DateTimeOffset.UtcNow : null;
 			Topic.PinnedByUserId = Pinned.Value ? Actor : null;
+			await Context.SaveChangesAsync(CancellationToken);
+		}
+
+		return Redirect(SubjectPath);
+	}
+
+	/// <summary>Makes the topic VIP-only or opens it to everyone, for holders of <see cref="Permission.RestrictTalkTopics"/>.</summary>
+	/// <param name="Restricted">True to make the topic VIP-only, false to open it to everyone.</param>
+	/// <param name="CancellationToken">Cancels authorization, lookup and update.</param>
+	/// <returns>The thread after the change, or an authorization or lookup failure.</returns>
+	public async Task<IActionResult> OnPostRestrictAsync([FromForm] bool? Restricted, CancellationToken CancellationToken)
+	{
+		if (PermissionService.GetUserId(User) is not Guid Actor ||
+			!await Permissions.HasPermissionAsync(User, Permission.RestrictTalkTopics, CancellationToken))
+			return Forbid();
+
+		if (Restricted is null)
+			return BadRequest();
+
+		IActionResult? Failure = await LoadArticleAndSubjectAsync(CancellationToken);
+		if (Failure is not null)
+			return Failure;
+
+		ArticleTalkSubject Topic = Subject!;
+		if (Topic.DateRestricted.HasValue != Restricted.Value)
+		{
+			Context.Attach(Topic);
+			Topic.DateRestricted = Restricted.Value ? DateTimeOffset.UtcNow : null;
+			Topic.RestrictedByUserId = Restricted.Value ? Actor : null;
 			await Context.SaveChangesAsync(CancellationToken);
 		}
 
@@ -195,6 +228,12 @@ public sealed class TalkSubjectModel(
 		return Redirect(Redirected);
 	}
 
+	/// <summary>
+	/// Resolves the article and topic from the URL. A VIP-only topic is reported missing to viewers without
+	/// <see cref="Permission.ViewRestrictedTalk"/>, so every handler that loads through here refuses them alike.
+	/// </summary>
+	/// <param name="CancellationToken">Cancels the lookups.</param>
+	/// <returns>Null when both resolve and the viewer may see the topic, otherwise the failure to return.</returns>
 	private async Task<IActionResult?> LoadArticleAndSubjectAsync(CancellationToken CancellationToken)
 	{
 		if (SiteId < 1 || string.IsNullOrWhiteSpace(Culture) || string.IsNullOrWhiteSpace(ArticleSlug) || string.IsNullOrWhiteSpace(SubjectSlug))
@@ -214,8 +253,10 @@ public sealed class TalkSubjectModel(
 		ArticleTalkSubjectBySlugSpec SubjectSpec = new(Article.CanonicalArticleId, SubjectSlug);
 		Subject = await Context.ArticleTalkSubjects.WithSpecification(SubjectSpec).AsNoTracking().FirstOrDefaultAsync(CancellationToken);
 
-		if (Subject is null)
+		if (Subject is null ||
+			(Subject.DateRestricted is not null && !await Permissions.HasPermissionAsync(User, Permission.ViewRestrictedTalk, CancellationToken)))
 		{
+			Subject = null;
 			return NotFound();
 		}
 
@@ -233,6 +274,7 @@ public sealed class TalkSubjectModel(
 		}
 
 		CanPin = await Permissions.HasPermissionAsync(User, Permission.PinTalkTopics, CancellationToken);
+		CanRestrict = await Permissions.HasPermissionAsync(User, Permission.RestrictTalkTopics, CancellationToken);
 		int SubjectId = Subject.Id;
 		List<ArticleTalkSubjectPost> Posts = await Context.ArticleTalkSubjectPosts
 			.AsNoTracking()
@@ -273,7 +315,7 @@ public sealed class TalkSubjectModel(
 		}
 
 		PostTree = Roots;
-		AllowSearchEngineIndexingOfPage = Roots.Count > 0 && Request.Query.Count == 0;
+		AllowSearchEngineIndexingOfPage = Roots.Count > 0 && Request.Query.Count == 0 && Subject.DateRestricted is null;
 
 		List<Guid> AuthorIds = [.. Posts.Select(P => P.CreatedByUserId).Append(Subject.CreatedByUserId).Distinct()];
 		UserByIdsSpec UserSpec = new(AuthorIds);

@@ -14,6 +14,7 @@ using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Pages.Profile;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -79,7 +80,7 @@ public sealed class PrivateMessagingTests : IDisposable
 		Assert.Single((await Messaging.GetFolderAsync(1, "en", Sender.Id, true, 1, default)).Items);
 		Assert.Empty((await Messaging.GetFolderAsync(1, "en", Sender.Id, false, 1, default)).Items);
 		Assert.Equal(Sender.ProfilePicGuid, Assert.Single((await Messaging.GetFolderAsync(1, "en", First.Id, false, 1, default)).Items).Creator.Picture);
-		ProfileService Profiles = new(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList()));
+		ProfileService Profiles = new(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList()), new PermissionService(Context));
 		ProfileHeader Header = (await Profiles.GetHeaderAsync(Sender.UserName!, new(new ClaimsIdentity()), 1, default))!;
 		ProfileOverview Overview = await Profiles.GetOverviewAsync(Header, default);
 		Assert.Empty(Overview.RecentActivity);
@@ -252,7 +253,7 @@ public sealed class PrivateMessagingTests : IDisposable
 	{
 		await StartAsync("First");
 		DefaultHttpContext Http = CreateHttp(Sender);
-		MessagesModel Page = new(Messaging, new ProfileService(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList())),
+		MessagesModel Page = new(Messaging, new ProfileService(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList()), new PermissionService(Context)),
 			new(Configuration, new HttpContextAccessor { HttpContext = Http })) { Username = Sender.UserName!, Tab = "sent" };
 		InitializePage(Page, Http);
 		Assert.IsType<PageResult>(await Page.OnGetAsync(default));

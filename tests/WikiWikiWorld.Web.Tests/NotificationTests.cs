@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -27,7 +28,7 @@ public sealed class NotificationTests : IDisposable
 		Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>().UseSqlite(Connection).Options);
 		Context.Database.EnsureCreated();
 		Mentions = new(Context, new MarkdownPipelineFactory(new TrustedLinkDomainList()), new UpperInvariantLookupNormalizer());
-		Service = new(Context, Mentions);
+		Service = new(Context, Mentions, new PermissionService(Context));
 		Context.Users.AddRange(new User { Id = Starter.UserId, UserName = "Ada", NormalizedUserName = "ADA" }, new User { Id = Writer.UserId, UserName = "Sam", NormalizedUserName = "SAM" });
 		Article = new()
 		{

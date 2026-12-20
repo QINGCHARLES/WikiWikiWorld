@@ -9,6 +9,7 @@
 	ViewData["WideContent"] = true;
 	string Icons = Url.Asset("icons.svg");
 	bool Pinned = Model.Subject?.DatePinned is not null;
+	bool Restricted = Model.Subject?.DateRestricted is not null;
 	bool SignedIn = SignInManager.IsSignedIn(User);
 	TalkSubjectModel.PostNode? Opening = Model.PostTree.FirstOrDefault();
 }
@@ -28,14 +29,28 @@
 <div class="talk-page talk-thread" data-ignore="true">
 	<header class="talk-tools">
 		<a class="talk-back" href="@Model.TalkListPath"><svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg>@L["All topics"]</a>
-		@if (Model.CanPin)
-		{
-			<form method="post" action="@(Model.SubjectPath)?handler=Pin" asp-antiforgery="true">
-				<button class="talk-action" type="submit" name="pinned" value="@(Pinned ? "false" : "true")">
-					<svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@(Pinned ? L["Unpin topic"] : L["Pin topic"])
-				</button>
-			</form>
-		}
+		<div>
+			@if (Restricted)
+			{
+				<span class="talk-restricted" title="@L["Only VIPs, moderators and administrators can see this topic."]"><svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]</span>
+			}
+			@if (Model.CanRestrict)
+			{
+				<form method="post" action="@(Model.SubjectPath)?handler=Restrict" asp-antiforgery="true">
+					<button class="talk-action" type="submit" name="restricted" value="@(Restricted ? "false" : "true")">
+						<svg aria-hidden="true"><use href="@Icons#@(Restricted ? "Globe" : "Lock")" /></svg>@(Restricted ? L["Open to everyone"] : L["Make VIP only"])
+					</button>
+				</form>
+			}
+			@if (Model.CanPin)
+			{
+				<form method="post" action="@(Model.SubjectPath)?handler=Pin" asp-antiforgery="true">
+					<button class="talk-action" type="submit" name="pinned" value="@(Pinned ? "false" : "true")">
+						<svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@(Pinned ? L["Unpin topic"] : L["Pin topic"])
+					</button>
+				</form>
+			}
+		</div>
 	</header>
 	@if (Opening is not null)
 	{
@@ -52,7 +67,7 @@
 			  hidden="@(Request.Query["compose"] != "true" && ViewData.ModelState.IsValid)" data-preview="@(Model.TalkListPath)?handler=Preview"
 			  aria-label="@(Model.ReplyAuthor is null ? L["Reply"] : L["Reply to {0}", Model.ReplyAuthor])">
 			<input type="hidden" asp-for="Input.ParentTalkSubjectPostId" />
-			<partial name="_TalkWriter" model="(Model.SiteId, (string?)null, Model.SubjectPath)" />
+			<partial name="_TalkWriter" model="(Model.SiteId, (string?)null, Model.SubjectPath, Restricted ? true : (bool?)null)" />
 			@if (Model.ReplyAuthor is not null)
 			{
 				<noscript>@L["Reply to {0}", Model.ReplyAuthor]</noscript>

@@ -11,6 +11,7 @@ using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.Helpers;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -346,7 +347,7 @@ public sealed class ProfileTests : IDisposable
 		UserStore<User, Role, WikiWikiWorldDbContext, Guid> Store = new(Context);
 		UserManager<User> UserManager = new(Store, Microsoft.Extensions.Options.Options.Create(new IdentityOptions()), new PasswordHasher<User>(),
 			[], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!, NullLogger<UserManager<User>>.Instance);
-		return new ProfileService(Context, UserManager, PipelineFactory);
+		return new ProfileService(Context, UserManager, PipelineFactory, new PermissionService(Context));
 	}
 
 	/// <summary>

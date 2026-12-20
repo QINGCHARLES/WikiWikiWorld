@@ -163,6 +163,26 @@
 		min-block-size: 5rem;
 	}
 	.composer-bar, [role=group] { display: flex; align-items: center; }
+	/* Offered only to accounts that can see VIP-only topics; the explanation wraps under the label on narrow screens. */
+	.composer-vip {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .2rem .5rem;
+		min-block-size: 2.75rem;
+		margin-inline-start: var(--indent, 0px);
+		font-weight: 650;
+		cursor: pointer;
+		input { inline-size: 1.15rem; block-size: 1.15rem; margin: 0; accent-color: var(--ink); }
+		svg { inline-size: 1rem; block-size: 1rem; }
+		span { flex-basis: 100%; padding-inline-start: 1.65rem; color: var(--secondary); font-weight: 400; font-size: .9rem; }
+	}
+	/* Ticking VIP only swaps the audience line under the writer's name. */
+	.composer-author [data-audience="vip-option"] { display: none; }
+	&:has(.composer-vip input:checked) .composer-author {
+		[data-audience="public"] { display: none; }
+		[data-audience="vip-option"] { display: flex; }
+	}
 	.composer-bar {
 		flex: none;
 		gap: 1rem;

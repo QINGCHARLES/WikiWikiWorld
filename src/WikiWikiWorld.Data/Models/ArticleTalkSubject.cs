@@ -51,6 +51,15 @@ public sealed record ArticleTalkSubject
 	/// <summary>Account that pinned this topic, cleared on unpin or account removal.</summary>
 	public Guid? PinnedByUserId { get; set; }
 
+	/// <summary>
+	/// UTC time the topic became VIP-only, or null for a topic everyone can see. Only accounts allowed to see VIP-only
+	/// topics may find it; for everyone else it is treated as missing.
+	/// </summary>
+	public DateTimeOffset? DateRestricted { get; set; }
+
+	/// <summary>Account that made this topic VIP-only, cleared when it is opened again or the account is removed.</summary>
+	public Guid? RestrictedByUserId { get; set; }
+
     /// <summary>
     /// Gets the posts associated with this subject.
     /// </summary>

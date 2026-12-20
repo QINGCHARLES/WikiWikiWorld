@@ -1489,6 +1489,10 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>إلغاء ربط هذه المقالة بكل اللغات</value></data>
   <data name="Unmute" xml:space="preserve"><value>إلغاء الكتم</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>إلغاء تثبيت الموضوع</value></data>
+  <data name="Make VIP only" xml:space="preserve"><value>قصره على أعضاء VIP</value></data>
+  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>لا يرى هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
+  <data name="Open to everyone" xml:space="preserve"><value>فتحه للجميع</value></data>
+  <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
   <data name="Unread" xml:space="preserve"><value>غير مقروءة</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>حتى {0} أشخاص. يمكن لكل المذكورين القراءة والرد، ولا يمكن تغيير المشاركين لاحقًا.</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>حُدِّث {0}</value></data>

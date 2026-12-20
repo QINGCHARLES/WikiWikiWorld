@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using WikiWikiWorld.Web.Services;
+using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Pages.Article;
 
@@ -21,6 +22,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="BookmarkService">The bookmark service.</param>
 /// <param name="PublicationHeadBuilder">Builds catalogue metadata for current publication articles.</param>
 /// <param name="MarkdownPipelineFactory">The article pipeline, for reading a category's label from its members.</param>
+/// <param name="Permissions">Decides whether VIP-only discussion threads count toward the Talk tab.</param>
 public sealed class ViewModel(
     WikiWikiWorldDbContext Context,
     SiteResolverService SiteResolverService,
@@ -29,7 +31,8 @@ public sealed class ViewModel(
     ArticleRevisionService ArticleRevisionService,
     BookmarkService BookmarkService,
     PublicationHeadBuilder PublicationHeadBuilder,
-    IMarkdownPipelineFactory MarkdownPipelineFactory) : BasePageModel(SiteResolverService)
+    IMarkdownPipelineFactory MarkdownPipelineFactory,
+    PermissionService Permissions) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
 	/// Gets whether this is a category's automatic page: nobody has written <c>/category:&lt;slug&gt;</c>, but articles
@@ -386,7 +389,8 @@ public sealed class ViewModel(
         if (!IsAutomaticCategoryPage)
         {
             RecentAuthors = await ArticleRevisionService.GetRecentAuthorsAsync(DisplayedRevision.CanonicalArticleId, MaxRevisionDate, CancellationToken);
-            ThreadCount = await ArticleRevisionService.GetThreadCountAsync(DisplayedRevision.CanonicalArticleId, CancellationToken);
+            bool IncludeRestricted = await Permissions.HasPermissionAsync(User, Permission.ViewRestrictedTalk, CancellationToken);
+            ThreadCount = await ArticleRevisionService.GetThreadCountAsync(DisplayedRevision.CanonicalArticleId, IncludeRestricted, CancellationToken);
         }
 
         if (IsAutomaticCategoryPage)

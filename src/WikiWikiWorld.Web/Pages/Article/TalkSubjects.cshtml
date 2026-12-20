@@ -77,6 +77,10 @@
 						{
 							<span class="talk-pin"><svg aria-hidden="true"><use href="@Icons#Pin" /></svg>@L["Pinned"]</span>
 						}
+						@if (Row.IsRestricted)
+						{
+							<span class="talk-restricted"><svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]</span>
+						}
 						<bdi>@Row.Subject</bdi>
 					</span>
 					<span class="talk-excerpt" dir="auto">@Markdig.Markdown.ToPlainText(Row.Excerpt, Markdown.GetUserContentPipeline())</span>
@@ -94,13 +98,21 @@
 		<dialog id="compose" aria-label="@L["New topic"]" open="@(Request.Query["compose"] == "true" || !ViewData.ModelState.IsValid)">
 			<form class="talk-composer" method="post" action="@(Model.TalkPath)?handler=NewSubject" asp-antiforgery="true"
 				  data-preview="@(Model.TalkPath)?handler=Preview">
-				<partial name="_TalkWriter" model="(Model.SiteId, Model.Article!.Title, Model.TalkPath)" />
+				<partial name="_TalkWriter" model="(Model.SiteId, Model.Article!.Title, Model.TalkPath, Model.MayViewRestricted ? false : (bool?)null)" />
 				<div class="draft">
 					<textarea asp-for="Input.Subject" rows="1" maxlength="150" required autofocus enterkeyhint="next"
 							  aria-label="@L["Topic title"]" placeholder="@L["Topic title"]"></textarea>
 					<textarea asp-for="Input.Text" rows="5" maxlength="10000" required
 							  aria-label="@L["Message"]" placeholder="@L["What would you like to discuss?"]"></textarea>
 				</div>
+				@if (Model.MayViewRestricted)
+				{
+					<label class="composer-vip">
+						<input type="checkbox" asp-for="Input.VipOnly" />
+						<svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]
+						<span>@L["Only VIPs, moderators and administrators can see this topic."]</span>
+					</label>
+				}
 				<partial name="_TalkToolbar" model="(true, (string?)null)" />
 			</form>
 		</dialog>

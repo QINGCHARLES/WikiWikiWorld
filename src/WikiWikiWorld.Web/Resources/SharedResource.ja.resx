@@ -1294,6 +1294,10 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>この記事をすべての言語からリンク解除</value></data>
   <data name="Unmute" xml:space="preserve"><value>ミュートを解除</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>固定を解除</value></data>
+  <data name="Make VIP only" xml:space="preserve"><value>VIP限定にする</value></data>
+  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
+  <data name="Open to everyone" xml:space="preserve"><value>全員に公開</value></data>
+  <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
   <data name="Unread" xml:space="preserve"><value>未読</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>最大{0}人まで。一覧の全員が読んで返信でき、参加者は後から変更できません。</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>{0}に更新</value></data>

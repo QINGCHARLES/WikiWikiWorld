@@ -37,6 +37,12 @@ public sealed record class ProfileHeader
 	public required bool IsViewerAuthenticated { get; init; }
 
 	/// <summary>
+	/// Gets a value indicating whether the viewer may see VIP-only discussion topics, so the activity feed can include
+	/// posts in them.
+	/// </summary>
+	public required bool ViewerMayViewRestrictedTalk { get; init; }
+
+	/// <summary>
 	/// Gets a value indicating whether the user has an existing profile article (the <c>@UserName</c> user page).
 	/// </summary>
 	public required bool HasProfileArticle { get; init; }

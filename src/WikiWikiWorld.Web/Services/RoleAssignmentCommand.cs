@@ -59,7 +59,7 @@ public static class RoleAssignmentCommand
 			Role? TargetRole = await Context.Roles.SingleOrDefaultAsync(Candidate => Candidate.NormalizedName == NormalizedRoleName);
 			if (TargetRole is null)
 			{
-				Console.Error.WriteLine($"No role is named '{RoleName}'. Roles: {string.Join(", ", AppRoles.All)}. Have AddRolesAndTrustedLinkDomains.sql and AddCentralSignIn.sql been applied?");
+				Console.Error.WriteLine($"No role is named '{RoleName}'. Roles: {string.Join(", ", AppRoles.All)}. Have AddRolesAndTrustedLinkDomains.sql, AddCentralSignIn.sql and AddVipTalk.sql been applied?");
 				return 1;
 			}
 

@@ -314,7 +314,7 @@ public sealed class UserArticleEditorTests : IDisposable
 		Http.Request.Path = Path;
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
 		MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
-		ProfilePage Viewer = new(new(Context, Users, Pipeline), Users, new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
+		ProfilePage Viewer = new(new(Context, Users, Pipeline, new PermissionService(Context)), Users, new(Context, NullLogger<ArticleRevisionService>.Instance, new()),
 			new ArticleRenderer(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog), Resolver) { Username = "Owner" };
 		InitializePage(Viewer, Http);
 		return Viewer;

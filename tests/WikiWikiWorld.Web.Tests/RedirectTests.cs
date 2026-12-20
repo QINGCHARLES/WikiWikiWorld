@@ -13,6 +13,7 @@ using System.Security.Claims;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Pages.Article;
@@ -468,7 +469,7 @@ public sealed class RedirectTests : IDisposable
 		ArticleRenderer Renderer = new(Context, Pipeline, Configuration, TestInfoboxSchemas.Catalog);
 		ViewModel Viewer = new(Context, Resolver, Users, Renderer, Revisions, new(Context),
 			new(Context, Pipeline, TestInfoboxSchemas.Catalog, new(Context),
-				new(Options.Create(new FileStorageOptions()), NullLogger<PublicationShareImageCache>.Instance)), Pipeline)
+				new(Options.Create(new FileStorageOptions()), NullLogger<PublicationShareImageCache>.Instance)), Pipeline, new PermissionService(Context))
 		{ UrlSlug = Slug };
 		Viewer.PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() };
 		Viewer.TempData = new TempDataDictionary(Http, TempDataStore);

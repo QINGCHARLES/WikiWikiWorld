@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Services;
 
@@ -32,7 +33,8 @@ public sealed record InboxPage(IReadOnlyList<TalkAlert> Items, int Through, bool
 /// <summary>Delivers Talk replies and mentions and manages private receipts within one edition.</summary>
 /// <param name="Context">Request context shared with the Talk writer.</param>
 /// <param name="Mentions">Resolves explicit tags from the same prose that produces profile links.</param>
-public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMentions Mentions)
+/// <param name="Permissions">Supplies who may see VIP-only topics, so their activity reaches and stays visible to only them.</param>
+public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMentions Mentions, PermissionService Permissions)
 {
 	/// <summary>Persisted preference and delivery key for replies to a viewer's topic or post.</summary>
 	public const string Reply = "Reply";
@@ -81,7 +83,10 @@ public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMent
 		return true;
 	}
 
-	/// <summary>Applies thread mutes and independent opt-outs before choosing one alert per recipient, preferring replies.</summary>
+	/// <summary>
+	/// Applies thread mutes and independent opt-outs before choosing one alert per recipient, preferring replies. Activity
+	/// in a VIP-only topic reaches only accounts that may see it.
+	/// </summary>
 	/// <param name="Topic">New or existing topic in the posting site.</param>
 	/// <param name="Culture">Edition hosting the discussion.</param>
 	/// <param name="Post">Tracked post that will supply the receipt foreign key.</param>
@@ -98,6 +103,13 @@ public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMent
 			Recipients.Add(Recipient);
 		}
 		if (Recipients.Count == 0) return;
+
+		if (Topic.DateRestricted is not null)
+		{
+			Recipients.IntersectWith(await Permissions.AccountsHolding(Permission.ViewRestrictedTalk)
+				.Where(Id => Recipients.Contains(Id)).ToListAsync(CancellationToken));
+			if (Recipients.Count == 0) return;
+		}
 
 		var Disabled = await Context.NotificationPreferences
 			.Where(p => p.SiteId == Topic.SiteId && p.Culture == Culture && !p.Enabled && Recipients.Contains(p.RecipientUserId))
@@ -131,7 +143,11 @@ public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMent
 		public required ArticleRevision Article { get; init; }
 	}
 
-	/// <summary>Scopes to the recipient before following the original post to a live article.</summary>
+	/// <summary>
+	/// Scopes to the recipient before following the original post to a live article. Receipts from VIP-only topics stay
+	/// out of every inbox view, count and action while the owner cannot see those topics, as when a topic is restricted
+	/// after delivery or the owner loses the role.
+	/// </summary>
 	/// <param name="Owner">Authenticated inbox scope.</param>
 	/// <param name="Hidden">Select only hidden items for undo.</param>
 	/// <returns>Composable query retaining all soft-deletion filters.</returns>
@@ -140,10 +156,12 @@ public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMent
 		IQueryable<Notification> Receipts = Context.Notifications.Where(n => n.RecipientUserId == Owner.UserId
 			&& n.SiteId == Owner.SiteId && n.Culture == Owner.Culture);
 		Receipts = Hidden ? Receipts.Where(n => n.DateHidden != null) : Receipts.Where(n => n.DateHidden == null);
+		IQueryable<Guid> RestrictedReaders = Permissions.AccountsHolding(Permission.ViewRestrictedTalk);
 		return from n in Receipts
 			   join t in Context.ArticleTalkSubjects on n.Post.ArticleTalkSubjectId equals t.Id
 			   join a in Context.ArticleRevisions on t.CanonicalArticleId equals a.CanonicalArticleId
 			   where t.SiteId == Owner.SiteId && a.SiteId == Owner.SiteId && a.Culture == Owner.Culture && a.IsCurrent
+				   && (t.DateRestricted == null || RestrictedReaders.Contains(Owner.UserId))
 			   select new Source { Receipt = n, Topic = t, Article = a };
 	}
 
@@ -291,18 +309,22 @@ public sealed class NotificationService(WikiWikiWorldDbContext Context, TalkMent
 	public Task UnmuteAsync(InboxOwner Owner, int SubjectId, CancellationToken CancellationToken) =>
 		Mutes(Owner).Where(m => m.SubjectId == SubjectId).ExecuteDeleteAsync(CancellationToken);
 
-	/// <summary>Lists muted discussions with their current article titles for the settings view.</summary>
+	/// <summary>Lists muted discussions with their current article titles for the settings view, leaving out VIP-only topics the owner cannot see.</summary>
 	/// <param name="Owner">Authenticated inbox scope.</param>
 	/// <param name="CancellationToken">Cancels the lookup.</param>
 	/// <returns>Topic names keyed by ID so identically titled topics remain distinct.</returns>
-	public async Task<IReadOnlyDictionary<int, string>> MutedTopicsAsync(InboxOwner Owner, CancellationToken CancellationToken) =>
-		await (from m in Mutes(Owner)
+	public async Task<IReadOnlyDictionary<int, string>> MutedTopicsAsync(InboxOwner Owner, CancellationToken CancellationToken)
+	{
+		IQueryable<Guid> RestrictedReaders = Permissions.AccountsHolding(Permission.ViewRestrictedTalk);
+		return await (from m in Mutes(Owner)
 			   join t in Context.ArticleTalkSubjects on m.SubjectId equals t.Id
 			   join a in Context.ArticleRevisions on t.CanonicalArticleId equals a.CanonicalArticleId
 			   where t.SiteId == Owner.SiteId && a.SiteId == Owner.SiteId && a.Culture == Owner.Culture && a.IsCurrent
+				   && (t.DateRestricted == null || RestrictedReaders.Contains(Owner.UserId))
 			   orderby t.Subject, t.Id
 			   select new { t.Id, t.Subject, a.Title })
 			.ToDictionaryAsync(t => t.Id, t => $"{t.Subject} · {t.Title}", CancellationToken);
+	}
 
 	/// <summary>Queries one activity override without sharing preferences across editions.</summary>
 	/// <param name="Owner">Recipient of future notifications.</param>

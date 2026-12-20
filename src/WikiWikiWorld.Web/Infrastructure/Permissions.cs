@@ -29,6 +29,15 @@ public enum Permission
 	PinTalkTopics,
 
 	/// <summary>
+	/// See, read and reply to VIP-only discussion topics, and start new ones. Everyone without it gets a not-found page,
+	/// and VIP-only topics are left out of their topic lists, counts, inbox and profile activity.
+	/// </summary>
+	ViewRestrictedTalk,
+
+	/// <summary>Make any existing discussion topic VIP-only, or open a VIP-only topic to everyone again.</summary>
+	RestrictTalkTopics,
+
+	/// <summary>
 	/// Permanently remove the newest revision of an article or of an uploaded file, restoring the one before it. Unlike
 	/// every other delete, nothing is kept to restore.
 	/// </summary>
@@ -46,8 +55,8 @@ public enum Permission
 /// they edit, upload and propose trusted domains.
 /// </summary>
 /// <remarks>
-/// Roles apply across every site. The role rows are created by <c>AddRolesAndTrustedLinkDomains.sql</c> and
-/// <c>AddCentralSignIn.sql</c>, and given out
+/// Roles apply across every site. The role rows are created by <c>AddRolesAndTrustedLinkDomains.sql</c>,
+/// <c>AddCentralSignIn.sql</c> and <c>AddVipTalk.sql</c>, and given out
 /// with the <c>grant-role</c> command. Role names are not translated.
 /// </remarks>
 public static class AppRoles
@@ -58,8 +67,11 @@ public static class AppRoles
 	/// <summary>Trusted content editor who may delete articles.</summary>
 	public const string SeniorEditor = "Senior Editor";
 
-	/// <summary>Moderates public discussions by pinning and unpinning topics.</summary>
+	/// <summary>Moderates discussions: pins topics and decides which ones are VIP-only.</summary>
 	public const string Moderator = "Moderator";
+
+	/// <summary>Takes part in VIP-only discussion topics and may start them.</summary>
+	public const string Vip = "VIP";
 
 	/// <summary>Marks an automation or API account. Holds no extra permission.</summary>
 	public const string Bot = "Bot";
@@ -73,26 +85,36 @@ public static class AppRoles
 	/// <summary>
 	/// Gets every role name, in rank order.
 	/// </summary>
-	public static IReadOnlyList<string> All { get; } = [Administrator, SeniorEditor, Moderator, CatalogueEditor, CatalogueViewer, Bot];
+	public static IReadOnlyList<string> All { get; } = [Administrator, SeniorEditor, Moderator, Vip, CatalogueEditor, CatalogueViewer, Bot];
+
+	/// <summary>
+	/// Lists the roles that hold a permission. This is the one place the role-to-permission mapping is written, so both
+	/// <see cref="Grants"/> and database-side checks (<see cref="PermissionService.AccountsHolding"/>) follow it.
+	/// </summary>
+	/// <param name="Permission">The permission being checked.</param>
+	/// <returns>The role names holding it; empty for unknown permissions.</returns>
+	public static IReadOnlyList<string> Holders(Permission Permission) => Permission switch
+	{
+		Permission.UseAdminTools => [Administrator],
+		Permission.DeleteArticles => [Administrator, SeniorEditor],
+		Permission.ReviewTrustedLinkDomains => [Administrator],
+		Permission.ManageDownloads => [Administrator],
+		Permission.PinTalkTopics => [Administrator, Moderator],
+		Permission.ViewRestrictedTalk => [Administrator, Moderator, Vip],
+		Permission.RestrictTalkTopics => [Administrator, Moderator],
+		Permission.PurgeRevisions => [Administrator],
+		Permission.ViewCatalogue => [Administrator, CatalogueEditor, CatalogueViewer],
+		Permission.EditCatalogue => [Administrator, CatalogueEditor],
+		_ => []
+	};
 
 	/// <summary>
 	/// Decides whether any of an account's roles holds a permission.
 	/// </summary>
-	/// <param name="RoleNames">The account's role names, compared case-insensitively.</param>
+	/// <param name="RoleNames">The account's role names, compared by the set's own comparer (case-insensitive in <see cref="PermissionService"/>).</param>
 	/// <param name="Permission">The permission being checked.</param>
 	/// <returns>True when one of the roles holds the permission; false for unknown permissions.</returns>
-	public static bool Grants(IReadOnlySet<string> RoleNames, Permission Permission) => Permission switch
-	{
-		Permission.UseAdminTools => RoleNames.Contains(Administrator),
-		Permission.DeleteArticles => RoleNames.Contains(Administrator) || RoleNames.Contains(SeniorEditor),
-		Permission.ReviewTrustedLinkDomains => RoleNames.Contains(Administrator),
-		Permission.ManageDownloads => RoleNames.Contains(Administrator),
-		Permission.PinTalkTopics => RoleNames.Contains(Administrator) || RoleNames.Contains(Moderator),
-		Permission.PurgeRevisions => RoleNames.Contains(Administrator),
-		Permission.ViewCatalogue => RoleNames.Contains(Administrator) || RoleNames.Contains(CatalogueEditor) || RoleNames.Contains(CatalogueViewer),
-		Permission.EditCatalogue => RoleNames.Contains(Administrator) || RoleNames.Contains(CatalogueEditor),
-		_ => false
-	};
+	public static bool Grants(IReadOnlySet<string> RoleNames, Permission Permission) => Holders(Permission).Any(RoleNames.Contains);
 }
 
 /// <summary>
@@ -156,6 +178,20 @@ public sealed class PermissionService(WikiWikiWorldDbContext Context)
 		CachedRoles = new HashSet<string>(Names, StringComparer.OrdinalIgnoreCase);
 		CachedUserId = UserId;
 		return CachedRoles;
+	}
+
+	/// <summary>
+	/// Builds a query of every account holding a permission through an active role, for filters that must run in the
+	/// database (an inbox listing someone's own receipts, or choosing who a notification may reach).
+	/// </summary>
+	/// <param name="Permission">The permission being checked.</param>
+	/// <returns>An untracked, composable query of account identifiers; nothing runs until it is used.</returns>
+	public IQueryable<Guid> AccountsHolding(Permission Permission)
+	{
+		// Role rows store Identity's upper-invariant normalized name, matching AddRolesAndTrustedLinkDomains.sql.
+		string[] NormalizedNames = [.. AppRoles.Holders(Permission).Select(Name => Name.ToUpperInvariant())];
+		return Context.UserRoles
+			.Join(Context.Roles.Where(Role => NormalizedNames.Contains(Role.NormalizedName!)), Link => Link.RoleId, Role => Role.Id, (Link, Role) => Link.UserId);
 	}
 
 	/// <summary>

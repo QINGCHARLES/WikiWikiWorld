@@ -15,12 +15,14 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="UserManager">The user manager.</param>
 /// <param name="Mentions">Resolves public usernames for suggestions and preview links.</param>
 /// <param name="Notifications">Saves the topic and opening-post mentions together.</param>
+/// <param name="Permissions">Decides whether this viewer sees, and may start, VIP-only topics.</param>
 public sealed class TalkSubjectsModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	UserManager<User> UserManager,
 	TalkMentions Mentions,
-	NotificationService Notifications) : BasePageModel(SiteResolverService)
+	NotificationService Notifications,
+	PermissionService Permissions) : BasePageModel(SiteResolverService)
 {
 	/// <summary>
 	/// Gets or sets the article slug captured from the URL rewrite.
@@ -44,6 +46,12 @@ public sealed class TalkSubjectsModel(
 	/// </summary>
 	public IReadOnlyList<SubjectRow> Subjects { get; private set; } = [];
 
+	/// <summary>
+	/// Whether this viewer holds <see cref="Permission.ViewRestrictedTalk"/>: VIP-only topics are listed and the new-topic
+	/// form offers to start one. Set by every handler that renders the page.
+	/// </summary>
+	public bool MayViewRestricted { get; private set; }
+
 	/// <summary>Number of topics with no replies, including those whose replies have all been removed.</summary>
 	public int UnansweredCount => Subjects.Count(s => s.ReplyCount == 0);
 
@@ -65,7 +73,7 @@ public sealed class TalkSubjectsModel(
 	/// <summary>
 	/// Gets the absolute canonical URL of the talk list page, or <see langword="null"/> when the page has no indexable discussions.
 	/// </summary>
-	public string? CanonicalUrl => Subjects.Any(s => s.PostCount > 0) && !string.IsNullOrEmpty(TalkPath)
+	public string? CanonicalUrl => Subjects.Any(s => s.PostCount > 0 && !s.IsRestricted) && !string.IsNullOrEmpty(TalkPath)
 		? $"{Request.Scheme}://{Request.Host}{TalkPath}"
 		: null;
 
@@ -144,6 +152,11 @@ public sealed class TalkSubjectsModel(
 			return Challenge();
 		}
 
+		if (Input.VipOnly && !MayViewRestricted)
+		{
+			return Forbid();
+		}
+
 		string SubjectSlug = await GenerateUniqueSubjectSlugAsync(Article!.CanonicalArticleId, Input.Subject, CancellationToken);
 		DateTimeOffset Now = DateTimeOffset.UtcNow;
 
@@ -155,6 +168,8 @@ public sealed class TalkSubjectsModel(
 			UrlSlug = SubjectSlug,
 			CreatedByUserId = CurrentUser.Id,
 			DateCreated = Now,
+			DateRestricted = Input.VipOnly ? Now : null,
+			RestrictedByUserId = Input.VipOnly ? CurrentUser.Id : null,
 		};
 
 		// Save the opening post and its topic together so the list always has a preview.
@@ -169,6 +184,9 @@ public sealed class TalkSubjectsModel(
 		return Redirect(ArticleUrlHelper.BuildRelativePath(Article!, $"talk/{SubjectSlug}"));
 	}
 
+	/// <summary>Resolves the current article from the URL and the viewer's access to VIP-only topics.</summary>
+	/// <param name="CancellationToken">Cancels the article and role lookups.</param>
+	/// <returns>Null when the article exists, otherwise the failure to return.</returns>
 	private async Task<IActionResult?> LoadArticleAsync(CancellationToken CancellationToken)
 	{
 		if (SiteId < 1 || string.IsNullOrWhiteSpace(Culture) || string.IsNullOrWhiteSpace(ArticleSlug))
@@ -185,10 +203,14 @@ public sealed class TalkSubjectsModel(
 			return NotFound();
 		}
 
+		MayViewRestricted = await Permissions.HasPermissionAsync(User, Permission.ViewRestrictedTalk, CancellationToken);
 		return null;
 	}
 
-	/// <summary>Loads the public topic index and a bounded opening excerpt without fetching reply bodies.</summary>
+	/// <summary>
+	/// Loads the topic index the viewer may see (VIP-only topics only for <see cref="MayViewRestricted"/>) and a bounded
+	/// opening excerpt without fetching reply bodies. Search indexing considers only topics everyone can see.
+	/// </summary>
 	/// <param name="CancellationToken">Cancels the topic and contributor lookups.</param>
 	/// <returns>Completion after the rows and their author lookup have been populated.</returns>
 	private async Task LoadSubjectsAsync(CancellationToken CancellationToken)
@@ -199,10 +221,11 @@ public sealed class TalkSubjectsModel(
 		}
 
 		Guid CanonicalArticleId = Article.CanonicalArticleId;
+		bool IncludeRestricted = MayViewRestricted;
 
 		List<SubjectRow> Rows = await Context.ArticleTalkSubjects
 			.AsNoTracking()
-			.Where(s => s.CanonicalArticleId == CanonicalArticleId && s.DateDeleted == null)
+			.Where(s => s.CanonicalArticleId == CanonicalArticleId && s.DateDeleted == null && (IncludeRestricted || s.DateRestricted == null))
 			.OrderByDescending(s => s.DatePinned)
 			.ThenByDescending(s => s.DateCreated)
 			.ThenByDescending(s => s.Id)
@@ -214,6 +237,7 @@ public sealed class TalkSubjectsModel(
 				CreatedByUserId = s.CreatedByUserId,
 				DateCreated = s.DateCreated,
 				IsPinned = s.DatePinned != null,
+				IsRestricted = s.DateRestricted != null,
 				Excerpt = s.ArticleTalkSubjectPosts.OrderBy(p => p.DateCreated).ThenBy(p => p.Id)
 					.Select(p => p.Text.Substring(0, 300)).FirstOrDefault() ?? string.Empty,
 				PostCount = s.ArticleTalkSubjectPosts.Count,
@@ -221,7 +245,7 @@ public sealed class TalkSubjectsModel(
 			.ToListAsync(CancellationToken);
 
 		Subjects = Rows;
-		AllowSearchEngineIndexingOfPage = Rows.Any(s => s.PostCount > 0) && Request.Query.Count == 0;
+		AllowSearchEngineIndexingOfPage = Rows.Any(s => s.PostCount > 0 && !s.IsRestricted) && Request.Query.Count == 0;
 
 		List<Guid> AuthorIds = [.. Rows.Select(r => r.CreatedByUserId).Distinct()];
 		if (AuthorIds.Count == 0)
@@ -286,6 +310,12 @@ public sealed class TalkSubjectsModel(
 		[StringLength(10_000, MinimumLength = 1, ErrorMessage = "The field {0} must be a string with a minimum length of {2} and a maximum length of {1}.")]
 		[Display(Name = "Text")]
 		public string Text { get; set; } = string.Empty;
+
+		/// <summary>
+		/// Gets or sets whether the new topic is VIP-only from the start. Only offered to, and only accepted from, viewers
+		/// holding <see cref="Permission.ViewRestrictedTalk"/>.
+		/// </summary>
+		public bool VipOnly { get; set; }
 	}
 
 	/// <summary>
@@ -316,6 +346,9 @@ public sealed class TalkSubjectsModel(
 
 		/// <summary>Whether the topic should display its moderation badge.</summary>
 		public bool IsPinned { get; init; }
+
+		/// <summary>Whether the topic is VIP-only, so the row shows its badge.</summary>
+		public bool IsRestricted { get; init; }
 
 		/// <summary>Beginning of the first visible post, in the author's Markdown.</summary>
 		public required string Excerpt { get; init; }
