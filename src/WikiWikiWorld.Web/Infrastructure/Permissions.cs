@@ -32,7 +32,13 @@ public enum Permission
 	/// Permanently remove the newest revision of an article or of an uploaded file, restoring the one before it. Unlike
 	/// every other delete, nothing is kept to restore.
 	/// </summary>
-	PurgeRevisions
+	PurgeRevisions,
+
+	/// <summary>Log in to the magazedia.org collection catalogue and see its records and photos. Not used by the wikis themselves.</summary>
+	ViewCatalogue,
+
+	/// <summary>Add and change records in the magazedia.org collection catalogue.</summary>
+	EditCatalogue
 }
 
 /// <summary>
@@ -40,7 +46,8 @@ public enum Permission
 /// they edit, upload and propose trusted domains.
 /// </summary>
 /// <remarks>
-/// Roles apply across every site. The role rows are created by <c>AddRolesAndTrustedLinkDomains.sql</c> and given out
+/// Roles apply across every site. The role rows are created by <c>AddRolesAndTrustedLinkDomains.sql</c> and
+/// <c>AddCentralSignIn.sql</c>, and given out
 /// with the <c>grant-role</c> command. Role names are not translated.
 /// </remarks>
 public static class AppRoles
@@ -57,10 +64,16 @@ public static class AppRoles
 	/// <summary>Marks an automation or API account. Holds no extra permission.</summary>
 	public const string Bot = "Bot";
 
+	/// <summary>May log in to the magazedia.org catalogue and view it.</summary>
+	public const string CatalogueViewer = "Catalogue Viewer";
+
+	/// <summary>May log in to the magazedia.org catalogue, view it and edit it.</summary>
+	public const string CatalogueEditor = "Catalogue Editor";
+
 	/// <summary>
 	/// Gets every role name, in rank order.
 	/// </summary>
-	public static IReadOnlyList<string> All { get; } = [Administrator, SeniorEditor, Moderator, Bot];
+	public static IReadOnlyList<string> All { get; } = [Administrator, SeniorEditor, Moderator, CatalogueEditor, CatalogueViewer, Bot];
 
 	/// <summary>
 	/// Decides whether any of an account's roles holds a permission.
@@ -76,6 +89,8 @@ public static class AppRoles
 		Permission.ManageDownloads => RoleNames.Contains(Administrator),
 		Permission.PinTalkTopics => RoleNames.Contains(Administrator) || RoleNames.Contains(Moderator),
 		Permission.PurgeRevisions => RoleNames.Contains(Administrator),
+		Permission.ViewCatalogue => RoleNames.Contains(Administrator) || RoleNames.Contains(CatalogueEditor) || RoleNames.Contains(CatalogueViewer),
+		Permission.EditCatalogue => RoleNames.Contains(Administrator) || RoleNames.Contains(CatalogueEditor),
 		_ => false
 	};
 }

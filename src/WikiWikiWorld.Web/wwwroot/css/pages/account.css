@@ -228,3 +228,12 @@
         font-weight: 600;
     }
 }
+
+/* The central login site's header, which names the site in place of a wiki's logo */
+.signin-site-name {
+    font-family: var(--font-family-san-serif);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--color-foreground);
+    text-decoration: none;
+}

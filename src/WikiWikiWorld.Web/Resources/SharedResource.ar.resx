@@ -1672,4 +1672,9 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
   <data name="← Revision history" xml:space="preserve"><value>سجل التعديلات →</value></data>
+  <data name="One account for all of these sites." xml:space="preserve"><value>حساب واحد لكل هذه المواقع.</value></data>
+  <data name="You're logged in as {0}." xml:space="preserve"><value>أنت مسجّل الدخول باسم {0}.</value></data>
+  <data name="We couldn't log you in" xml:space="preserve"><value>تعذّر تسجيل دخولك</value></data>
+  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>تأكد من أن متصفحك يسمح بملفات تعريف الارتباط لهذا الموقع، ثم حاول مرة أخرى.</value></data>
+  <data name="Try again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
 </root>

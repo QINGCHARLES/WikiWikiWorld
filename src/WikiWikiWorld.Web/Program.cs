@@ -21,6 +21,7 @@ using WikiWikiWorld.Web;
 using WikiWikiWorld.Web.Configuration;
 using WikiWikiWorld.Web.Controllers.Api;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.SignIn;
 
 if (args.Length > 0 && args[0] == "backfill-categories")
 {
@@ -304,6 +305,9 @@ Builder.Services.ConfigureApplicationCookie(Options =>
     };
 });
 
+// One login for every wiki and magazedia.org, off until CentralSignIn:Authority is set; see doc/central-sign-in.md.
+Builder.AddCentralSignIn(ConnectionString, DataPath, PragmaInterceptor, DurabilityInterceptor);
+
 // Per-client limits on sign-in and registration POSTs; see AuthRateLimiting and doc/account-security-plan.md.
 Builder.Services.AddOptions<AuthRateLimitOptions>()
 	.Bind(Builder.Configuration.GetSection(AuthRateLimitOptions.SectionName))
@@ -432,6 +436,7 @@ Builder.Services.AddAuthorization(Options =>
 Builder.Services.AddRazorPages(options =>
 {
     options.Conventions.ConfigureFilter(new ThemePageFilter());
+    options.Conventions.AddFolderApplicationModelConvention("/Account", Model => Model.Filters.Add(new Microsoft.AspNetCore.Mvc.TypeFilterAttribute(typeof(AccountPageFilter))));
 
     // Vanity URL routes (previously IIS-style rewrite rules)
     options.Conventions.AddPageRoute("/Account/Login", "login:");
@@ -489,6 +494,7 @@ ContentTypeProvider.Mappings[".heic"] = "image/heic";
 ContentTypeProvider.Mappings[".avif"] = "image/avif";
 
 WebApplication App = Builder.Build();
+CentralSignInOptions CentralSignIn = App.Services.GetRequiredService<IOptions<CentralSignInOptions>>().Value;
 
 // A development database copied from production has no DevvyTheBot (production blocks it); recreate it from .local.
 if (App.Environment.IsDevelopment())
@@ -514,9 +520,10 @@ if (!App.Environment.IsDevelopment())
 
 // Browser pages get the not-found page for empty error responses. API requests are left alone: re-executing them
 // turned a 401 into that page's 404, and a POST into 400 (the page has no POST handler), so clients could not tell
-// "sign in again" from "missing".
+// "sign in again" from "missing". The same goes for magazedia.org asking the login endpoints about a session.
 App.UseWhen(
-    Context => !Context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase),
+    Context => !Context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+        && !Context.Request.Path.StartsWithSegments("/connect", StringComparison.OrdinalIgnoreCase),
     Branch => Branch.UseStatusCodePagesWithReExecute("/NotFound", "?statusCode={0}"));
 
 // Load the infobox schemas now so a malformed or conflicting file stops startup instead of the first article render.
@@ -582,6 +589,12 @@ if (!string.IsNullOrWhiteSpace(IndexNowKey))
 App.MapGet("/robots.txt", (SiteResolverService SiteResolver, HttpContext Context) =>
 {
     string BaseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+
+    if (CentralSignIn.IsSignInHost(Context.Request.Host.Host))
+    {
+        // Account pages only: there is nothing to index.
+        return Results.Text("User-agent: *\nDisallow: /\n", "text/plain");
+    }
 
     try
     {
@@ -654,7 +667,10 @@ App.UseHttpsRedirection();
 
 // Canonical host redirects (www strip, domain mappings, unknown hosts) and the
 // culture-selector root-domain rewrite. Config-driven via DomainRedirects + SiteConfiguration.
-App.UseMiddleware<CanonicalDomainMiddleware>();
+// The central login site is no wiki, so it skips these and has its own rules.
+App.UseMiddleware<SignInHostMiddleware>();
+
+App.UseWhen(Context => !CentralSignIn.IsSignInHost(Context.Request.Host.Host), Wikis => Wikis.UseMiddleware<CanonicalDomainMiddleware>());
 
 // UI text follows the host's culture subdomain (only CurrentUICulture; formatting culture is unchanged).
 App.UseMiddleware<UiCultureMiddleware>();

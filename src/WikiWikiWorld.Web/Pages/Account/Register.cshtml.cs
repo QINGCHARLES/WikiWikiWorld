@@ -55,6 +55,10 @@ public sealed class RegisterModel(
 	[BindProperty]
 	public required RegisterInputModel Input { get; set; }
 
+	/// <summary>Gets or sets the local address to continue to once the account is ready.</summary>
+	[BindProperty(SupportsGet = true)]
+	public string? ReturnUrl { get; set; }
+
 	/// <summary>
 	/// Gets or sets the honeypot field. It is hidden from people and from assistive technology, so anything in it
 	/// came from a bot that fills in every field. Its name matches no browser or password-manager autofill
@@ -118,7 +122,7 @@ public sealed class RegisterModel(
 			EmailSendStatus Status = await AccountEmailService.SendAsync(NewUser, EmailVerificationPurpose.Verify, SiteName,
 				Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", new { token = Token }),
 				CancellationToken);
-			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(NewUser.Id, EmailVerificationPurpose.Verify));
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(NewUser.Id, EmailVerificationPurpose.Verify, ReturnUrl));
 			if (Status != EmailSendStatus.Sent)
 				TempData[AccountFlow.SendStatusKey] = Status.ToString();
 			return RedirectToPage("/Account/VerifyEmail");

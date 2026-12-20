@@ -148,6 +148,10 @@ Phases 2–4 of the [account security plan](doc/account-security-plan.md#phases-
 - **Turnstile** (`Services/TurnstileVerifier.cs`, settings `Turnstile`): fails closed. Development uses Cloudflare's always-pass test keys with the hostname check off. Production has no keys in tracked config, so the app refuses to start until `Turnstile__SiteKey` and `Turnstile__SecretKey` are in the secrets file. The CSP's `frame-src` allows `https://challenges.cloudflare.com`.
 - **Auth log:** adds event 7004 (wrong or expired code) and 7005 (captcha failed).
 
+## Central login (built, not deployed)
+
+One login for every wiki and magazedia.org, on `wikiwikiworld.org`, served by this application through OpenIddict. It is off until `CentralSignIn:Authority` is set; off, each host keeps its own login form. Databases need `AddCentralSignIn.sql` before it is turned on. The roles Catalogue Viewer and Catalogue Editor control access to the magazedia.org catalogue. See [design, settings, launch checklist and testing](doc/central-sign-in.md).
+
 ## API tokens
 
 - `POST /api/auth/token` exchanges a username and password for a JWT: 24 hours by default, or `ExpiresInDays` (1–365) for a longer one. Each token carries the account's Identity security stamp, and the JWT bearer handler (`OnTokenValidated` in `Program.cs`) rejects it unless the account still exists, is not deleted, and still has that stamp. **To revoke all of an account's tokens, change its security stamp**: a password change does this, as does `UserManager.UpdateSecurityStampAsync`, or a reviewed `UPDATE Users SET SecurityStamp = …` through `deploy/db-update.sh`. Tokens issued before this check existed carry no stamp and are refused. Rotating the signing secret still revokes every token at once.

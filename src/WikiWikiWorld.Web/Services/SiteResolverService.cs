@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Services;
 
@@ -9,6 +10,13 @@ namespace WikiWikiWorld.Web.Services;
 public sealed class SiteResolverService
 {
 	private readonly SiteConfiguration SiteConfiguration;
+
+	/// <summary>The central login settings, which name the one host that is no wiki.</summary>
+	private readonly CentralSignInOptions SignIn;
+
+	/// <summary>Describes the central login site to pages that show the current site's name, or null while it is off.</summary>
+	private readonly SiteInfo? SignInSite;
+
 	private readonly IHttpContextAccessor HttpContextAccessor;
 
 	/// <summary>
@@ -16,9 +24,12 @@ public sealed class SiteResolverService
 	/// </summary>
 	/// <param name="SiteConfigurationOptions">The site configuration options.</param>
 	/// <param name="HttpContextAccessor">The HTTP context accessor.</param>
-	public SiteResolverService(IOptions<SiteConfiguration> SiteConfigurationOptions, IHttpContextAccessor HttpContextAccessor)
+	/// <param name="SignInOptions">The central login settings; without them there is no login site.</param>
+	public SiteResolverService(IOptions<SiteConfiguration> SiteConfigurationOptions, IHttpContextAccessor HttpContextAccessor, IOptions<CentralSignInOptions>? SignInOptions = null)
 	{
 		this.SiteConfiguration = SiteConfigurationOptions.Value;
+		SignIn = SignInOptions?.Value ?? new CentralSignInOptions();
+		SignInSite = SignIn.IsEnabled ? new SiteInfo { SiteId = SignInDefaults.SignInSiteId, SiteName = SignIn.SiteName, Domains = [SignIn.GetAuthorityUri().Host] } : null;
 		this.HttpContextAccessor = HttpContextAccessor;
 	}
 
@@ -29,7 +40,8 @@ public sealed class SiteResolverService
 	/// <returns>The matching <see cref="SiteInfo"/>, or <c>null</c> if not found.</returns>
 	public SiteInfo? GetSite(int SiteId)
 	{
-		return SiteConfiguration.Sites.FirstOrDefault(Site => Site.SiteId == SiteId);
+		return SiteConfiguration.Sites.FirstOrDefault(Site => Site.SiteId == SiteId)
+			?? (SiteId == SignInDefaults.SignInSiteId ? SignInSite : null);
 	}
 
 	/// <summary>
@@ -46,6 +58,9 @@ public sealed class SiteResolverService
 		}
 
 		string Host = Context.Request.Host.Host;
+		if (SignIn.IsSignInHost(Host))
+			return (SignInDefaults.SignInSiteId, SignInLanguage.Resolve(Context.Request));
+
 		string BaseDomain = GetBaseDomain(Host);
 
 		if (string.IsNullOrEmpty(BaseDomain))
@@ -89,6 +104,9 @@ public sealed class SiteResolverService
 		}
 
 		string Host = Context.Request.Host.Host;
+		if (SignIn.IsSignInHost(Host))
+			return (SignInDefaults.SignInSiteId, SignInLanguage.Resolve(Context.Request), false);
+
 		string BaseDomain = GetBaseDomain(Host);
 
 		if (string.IsNullOrEmpty(BaseDomain))

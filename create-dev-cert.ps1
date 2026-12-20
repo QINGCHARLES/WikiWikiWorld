@@ -23,6 +23,7 @@ $dnsNames = @(
     "ja.magazedia.com.localhost",
     "ar.magazedia.com.localhost",
     "xx-test.magazedia.com.localhost",
+    "wikiwikiworld.org.localhost",
     "cinepedia.wiki.localhost",
     "en.cinepedia.wiki.localhost",
     "fanfare.wiki.localhost",

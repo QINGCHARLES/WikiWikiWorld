@@ -1,3 +1,5 @@
-﻿@{
-    Layout = "_Layout";
+﻿@inject Microsoft.Extensions.Options.IOptions<WikiWikiWorld.Web.SignIn.CentralSignInOptions> SignIn
+@{
+	// The central login site has no articles, search or contribution links to show.
+	Layout = SignIn.Value.IsSignInHost(Context.Request.Host.Host) ? "_SignInLayout" : "_Layout";
 }

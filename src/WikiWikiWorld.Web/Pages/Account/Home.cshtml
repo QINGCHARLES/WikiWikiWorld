@@ -1,0 +1,41 @@
+@page
+@model WikiWikiWorld.Web.Pages.Account.HomeModel
+@{
+	ViewData["Title"] = L["Your account"];
+	bool IsSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="auth" aria-labelledby="AuthTitle">
+	<header class="auth-header">
+		<h1 id="AuthTitle">@L["Your account"]</h1>
+		<p class="auth-lede">@L["One account for all of these sites."]</p>
+	</header>
+
+	<div class="auth-card">
+		@if (IsSignedIn)
+		{
+			<p class="auth-notice" role="status">@L["You're logged in as {0}.", User.Identity!.Name!]</p>
+		}
+		<ul>
+			@foreach ((string Name, string Url) in Model.Sites)
+			{
+				<li><a href="@Url">@Name</a></li>
+			}
+		</ul>
+		@if (IsSignedIn)
+		{
+			<form method="post" asp-page="/Account/Logout">
+				<button type="submit" class="button auth-submit" data-button-variant="ghost">@L["Log Out"]</button>
+			</form>
+		}
+		else
+		{
+			<a class="button auth-submit" data-button-variant="primary" asp-page="/Account/Login">@L["Log In"]</a>
+		}
+	</div>
+
+	@if (!IsSignedIn)
+	{
+		<p class="auth-switch">@L["New here?"] <a asp-page="/Account/Register">@L["Create an account"]</a></p>
+	}
+</section>

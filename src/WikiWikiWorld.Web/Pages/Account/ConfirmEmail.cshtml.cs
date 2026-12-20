@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Pages.Account;
 
@@ -78,11 +79,14 @@ public sealed class ConfirmEmailModel(
 			throw new InvalidOperationException($"Could not mark account {Account.Id} verified: {string.Join("; ", Updated.Errors.Select(e => e.Code))}");
 
 		// Best-effort: a failure here must never block verification; the @page is recreated on demand when viewed.
-		await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
+		// The login site has no articles, so there it is always left to that.
+		if (SiteId != SignInDefaults.SignInSiteId)
+			await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
 
+		string? ReturnUrl = AccountFlowTokens.GetPending(HttpContext) is { } Pending && Pending.UserId == Account.Id ? Pending.ReturnUrl : null;
 		AccountFlowTokens.ClearPending(HttpContext);
 		await SignInManager.SignInAsync(Account, isPersistent: false);
-		return RedirectToPage("/Index");
+		return Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl) : RedirectToPage("/Index");
 	}
 
 	/// <summary>

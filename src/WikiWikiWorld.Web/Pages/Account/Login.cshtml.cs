@@ -110,7 +110,7 @@ public sealed class LoginModel(
 			// Identity refuses unverified accounts before it checks the password, so check it here: only someone who
 			// knows the password learns the account is unverified, and gets the way to finish.
 			AuthEventLog.SignInFailed("login", HttpContext.Connection.RemoteIpAddress, SignInFailureReason.NotAllowed);
-			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(TargetUser.Id, EmailVerificationPurpose.Verify));
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(TargetUser.Id, EmailVerificationPurpose.Verify, ReturnUrl));
 			NeedsVerification = true;
 		}
 		else

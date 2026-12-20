@@ -25,6 +25,10 @@ public sealed class ForgotPasswordModel(
 	IWebHostEnvironment Environment,
 	SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
 {
+	/// <summary>Gets or sets the local address to continue to once the account is ready.</summary>
+	[BindProperty(SupportsGet = true)]
+	public string? ReturnUrl { get; set; }
+
 	/// <summary>Gets or sets the username or email address as typed.</summary>
 	[BindProperty]
 	public string? Identifier { get; set; }
@@ -53,11 +57,11 @@ public sealed class ForgotPasswordModel(
 			await AccountEmailService.SendAsync(Account, EmailVerificationPurpose.Reset, SiteName,
 				Token => AccountFlow.AbsolutePageUrl(this, "/Account/ResetPassword", new { token = Token }),
 				CancellationToken);
-			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(Account.Id, EmailVerificationPurpose.Reset));
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(Account.Id, EmailVerificationPurpose.Reset, ReturnUrl));
 		}
 		else
 		{
-			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(null, EmailVerificationPurpose.Reset));
+			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(null, EmailVerificationPurpose.Reset, ReturnUrl));
 		}
 
 		return RedirectToPage("/Account/ResetPassword");

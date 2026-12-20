@@ -7,7 +7,8 @@ namespace WikiWikiWorld.Web.Infrastructure;
 /// <summary>The account a browser is waiting to verify or reset, remembered in an encrypted cookie.</summary>
 /// <param name="UserId">The account, or <see langword="null"/> after a reset request that matched no account.</param>
 /// <param name="Purpose">What the browser is waiting for.</param>
-public sealed record class PendingAccount(Guid? UserId, EmailVerificationPurpose Purpose);
+/// <param name="ReturnUrl">The local address to continue to afterwards, which on the login site completes a login begun at a wiki.</param>
+public sealed record class PendingAccount(Guid? UserId, EmailVerificationPurpose Purpose, string? ReturnUrl = null);
 
 /// <summary>Proof that a code was accepted, carried to the next page in its URL.</summary>
 /// <param name="VerificationId">The email whose code was accepted.</param>
@@ -28,6 +29,9 @@ public sealed class AccountFlowTokens(IDataProtectionProvider DataProtectionProv
 {
 	/// <summary>The name of the pending account cookie.</summary>
 	public const string PendingCookieName = "wiki_account_pending";
+
+	/// <summary>The longest return address remembered.</summary>
+	private const int MaxReturnUrlLength = 1500;
 
 	/// <summary>How long an accepted code's ticket lasts.</summary>
 	public static readonly TimeSpan TicketLifetime = TimeSpan.FromMinutes(30);
@@ -50,7 +54,9 @@ public sealed class AccountFlowTokens(IDataProtectionProvider DataProtectionProv
 	public void SetPending(HttpContext Context, PendingAccount Pending)
 	{
 		TimeSpan Lifetime = PendingLifetime(Pending.Purpose);
-		string Payload = $"{Pending.Purpose}|{Pending.UserId?.ToString("N") ?? string.Empty}";
+		// An address too long for a cookie is dropped; the visitor then ends on the home page.
+		string ReturnUrl = Pending.ReturnUrl is { Length: <= MaxReturnUrlLength } ? Pending.ReturnUrl : string.Empty;
+		string Payload = $"{Pending.Purpose}|{Pending.UserId?.ToString("N") ?? string.Empty}|{ReturnUrl}";
 		Context.Response.Cookies.Append(PendingCookieName, PendingProtector.Protect(Payload, Lifetime), new CookieOptions
 		{
 			HttpOnly = true,
@@ -80,11 +86,12 @@ public sealed class AccountFlowTokens(IDataProtectionProvider DataProtectionProv
 			return null;
 		}
 
-		string[] Parts = Payload.Split('|');
-		if (Parts.Length != 2 || !Enum.TryParse(Parts[0], out EmailVerificationPurpose Purpose))
+		// Two parts in cookies written before the return address was added.
+		string[] Parts = Payload.Split('|', 3);
+		if (Parts.Length < 2 || !Enum.TryParse(Parts[0], out EmailVerificationPurpose Purpose))
 			return null;
 		Guid? UserId = Guid.TryParseExact(Parts[1], "N", out Guid Parsed) ? Parsed : null;
-		return new PendingAccount(UserId, Purpose);
+		return new PendingAccount(UserId, Purpose, Parts.Length == 3 && Parts[2].Length > 0 ? Parts[2] : null);
 	}
 
 	/// <summary>Forgets the pending account in this browser.</summary>

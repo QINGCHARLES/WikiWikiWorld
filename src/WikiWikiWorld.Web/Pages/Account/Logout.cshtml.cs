@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Pages.Account;
 
@@ -9,7 +12,8 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// </summary>
 /// <param name="SignInManager">Clears the Identity application cookie.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
-public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverService SiteResolverService)
+/// <param name="Settings">The central login settings.</param>
+public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverService SiteResolverService, IOptions<CentralSignInOptions> Settings)
 	: BasePageModel(SiteResolverService)
 {
 	/// <summary>
@@ -19,12 +23,15 @@ public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverS
 	public IActionResult OnGet() => User.Identity?.IsAuthenticated == true ? Page() : Redirect("/");
 
 	/// <summary>
-	/// Removes this browser's sign-in cookie and returns to the home page. API bearer tokens are unaffected.
+	/// Removes this browser's sign-in cookie, ends the central login when a wiki uses one, and returns to the home page.
+	/// API bearer tokens and sessions already open on other sites are unaffected.
 	/// </summary>
 	/// <returns>A redirect to the home page.</returns>
 	public async Task<IActionResult> OnPostAsync()
 	{
 		await SignInManager.SignOutAsync();
-		return Redirect("/");
+		return Settings.Value.IsEnabled && !Settings.Value.IsSignInHost(Request.Host.Host)
+			? SignOut(new AuthenticationProperties { RedirectUri = "/" }, SignInDefaults.CentralScheme)
+			: Redirect("/");
 	}
 }

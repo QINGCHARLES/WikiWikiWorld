@@ -12,6 +12,7 @@
 	</header>
 
 	<form class="auth-card" method="post">
+		<input type="hidden" asp-for="ReturnUrl" />
 		<div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
 
 		@* Bot checks: see RegisterModel. The trap field is out of view, out of the tab order and hidden from screen readers. *@
@@ -62,6 +63,6 @@
 	</form>
 
 	<p class="auth-switch">
-		@L["Already have an account?"] <a asp-page="/Account/Login">@L["Link.LogIn"]</a>
+		@L["Already have an account?"] <a asp-page="/Account/Login" asp-route-returnurl="@Model.ReturnUrl">@L["Link.LogIn"]</a>
 	</p>
 </section>

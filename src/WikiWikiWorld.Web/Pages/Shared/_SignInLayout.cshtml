@@ -1,0 +1,33 @@
+@model BasePageModel
+@inject WikiWikiWorld.Web.Services.SiteStylesheetCatalog Stylesheets
+@{
+	// The central login site's layout: its name and the page, without any wiki's header, search or footer.
+	string? DocumentDirection = WikiWikiWorld.Web.Helpers.SiteCultureHelper.IsRightToLeft(Model.Culture) ? "rtl" : null;
+}
+<!doctype html>
+<html lang="@Model.Culture" dir="@DocumentDirection">
+<head>
+	<meta charset="utf-8" />
+	<partial name="_AssetStyles" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="color-scheme" content="light dark" />
+	<meta name="robots" content="noindex">
+	<title>@ViewData["Title"] • @Model.SiteName</title>
+	@foreach (string StylesheetPath in Stylesheets.GetPaths(Model.SiteId))
+	{
+		<link rel="stylesheet" href="@Url.Asset(StylesheetPath)" />
+	}
+	@await RenderSectionAsync("PageHead", required: false)
+</head>
+<body>
+	<header>
+		<nav class="header">
+			<a class="signin-site-name" href="/">@Model.SiteName</a>
+		</nav>
+	</header>
+	<main role="main">
+		@RenderBody()
+	</main>
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

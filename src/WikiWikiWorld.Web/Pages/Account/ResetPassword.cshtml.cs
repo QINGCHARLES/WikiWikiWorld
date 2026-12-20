@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Pages.Account;
 
@@ -179,16 +180,17 @@ public sealed class ResetPasswordModel(
 		await UserManager.ResetAccessFailedCountAsync(Account);
 		await UserManager.SetLockoutEndDateAsync(Account, null);
 
-		if (NewlyVerified)
+		if (NewlyVerified && SiteId != SignInDefaults.SignInSiteId)
 			await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
 
 		await AccountEmailService.SendPasswordChangedNoticeAsync(Account, SiteName,
 			AccountFlow.AbsolutePageUrl(this, "/Account/ForgotPassword", null),
 			CancellationToken);
 
+		string? ReturnUrl = AccountFlowTokens.GetPending(HttpContext) is { Purpose: EmailVerificationPurpose.Reset } Pending ? Pending.ReturnUrl : null;
 		AccountFlowTokens.ClearPending(HttpContext);
 		TempData[AccountFlow.LoginNoticeKey] = SharedResource.Text("Your password was changed. Log in with your new password.");
-		return RedirectToPage("/Account/Login");
+		return RedirectToPage("/Account/Login", new { returnurl = ReturnUrl });
 	}
 
 	/// <summary>

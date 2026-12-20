@@ -1,0 +1,16 @@
+@page
+@model WikiWikiWorld.Web.Pages.Account.SignInFailedModel
+@{
+	ViewData["Title"] = L["We couldn't log you in"];
+}
+
+<section class="auth" aria-labelledby="AuthTitle">
+	<header class="auth-header">
+		<h1 id="AuthTitle">@L["We couldn't log you in"]</h1>
+		<p class="auth-lede">@L["Check that your browser allows cookies for this site, then try again."]</p>
+	</header>
+
+	<div class="auth-card">
+		<a class="button auth-submit" data-button-variant="primary" asp-page="/Account/Login">@L["Try again"]</a>
+	</div>
+</section>

@@ -20,6 +20,7 @@
     <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.1" />
     <PackageReference Include="Markdig" Version="0.42.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
     <!-- 10.0.7 -> 10.0.11 (2026-08-29): 10.0.7 pulled Microsoft.OpenApi 2.0.0, vulnerable to
          GHSA-v5pm-xwqc-g5wc (circular schema references terminate parsing). 10.0.11 requires
          Microsoft.OpenApi [2.7.5, 3.0.0), and 2.7.5 is the first patched 2.x release, so no
@@ -30,6 +31,9 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.0" />
+    <!-- Central sign-in (doc/central-sign-in.md): OpenID Connect server and its SQLite storage. -->
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="7.10.1" />
+    <PackageReference Include="OpenIddict.Server.AspNetCore" Version="7.10.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.14.9" />
     <!-- SixLabors.ImageSharp.Web 3.2.0 removed (2026-11-28): it pulled ImageSharp 3.1.11, vulnerable to
          GHSA-j3p4-wp97-rph4, GHSA-j9gm-c75j-xc9q, GHSA-jjfr-hcj7-qf5w, GHSA-v76p-62qx-wwq2, GHSA-gwg2-r3hj-4w44

@@ -50,13 +50,13 @@
 				<input asp-for="Input.RememberMe" />
 				<span>@Html.DisplayNameFor(m => m.Input.RememberMe)</span>
 			</label>
-			<a asp-page="/Account/ForgotPassword">@L["Forgot password?"]</a>
+			<a asp-page="/Account/ForgotPassword" asp-route-returnurl="@Model.ReturnUrl">@L["Forgot password?"]</a>
 		</div>
 
 		<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Log In"]</button>
 	</form>
 
 	<p class="auth-switch">
-		@L["New here?"] <a asp-page="/Account/Register">@L["Create an account"]</a>
+		@L["New here?"] <a asp-page="/Account/Register" asp-route-returnurl="@Model.ReturnUrl">@L["Create an account"]</a>
 	</p>
 </section>
