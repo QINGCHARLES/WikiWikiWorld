@@ -255,10 +255,6 @@ blockquote.pullquote {
 }
 .profile-theme-options input { accent-color: var(--color-primary); }
 .profile .profile-action-accent svg { color: var(--color-brand-ink); }
-:is(.message-row, .message-participants, .message-thread) .avatar > span {
-    background: var(--color-surface-alt);
-    color: var(--color-primary);
-}
 .profile .bookmark-danger-action {
     --button-color: white;
     --button-hover-color: white;

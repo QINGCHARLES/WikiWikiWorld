@@ -1,0 +1,129 @@
+.messages {
+	> header { margin-block-end: 1.65rem; }
+	.audience, .audience ul, .audience li, .message-pager {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: .5rem;
+		margin: 0;
+		padding: 0;
+	}
+	.audience {
+		margin-block: 1rem;
+		color: var(--secondary);
+		font: .9rem/1.4 var(--font-family-san-serif);
+		svg { inline-size: 1rem; block-size: 1rem; }
+		ul { gap: .6rem 1rem; margin-inline-start: .25rem; }
+		li { color: var(--ink); font-weight: 550; gap: .4rem; }
+		.talk-avatar { inline-size: 1.55rem; block-size: 1.55rem; font-size: .8rem; }
+	}
+	.message-pager { justify-content: center; gap: 1rem; font-size: .9rem; }
+	article { padding-block-end: .85rem; }
+	.talk-body { overflow-x: auto; }
+	&[data-design="Chat"] > article {
+		border: none;
+		padding: 0;
+		margin-block: 1rem;
+		> .talk-body {
+			box-sizing: border-box;
+			inline-size: fit-content;
+			max-inline-size: min(80%, 100% - 2.9rem);
+			padding: .65rem 1rem;
+			background: var(--color-surface);
+			border-radius: 1.25rem;
+			border-start-start-radius: .25rem;
+		}
+		&[data-own="true"] {
+			> header { flex-direction: row-reverse; }
+			> .talk-body {
+				margin-inline: auto 2.9rem;
+				background: var(--color-brand-lime-tint);
+				border-radius: 1.25rem;
+				border-start-end-radius: .25rem;
+			}
+		}
+		&:target > .talk-body {
+			outline: 2px solid var(--color-brand-lime);
+			outline-offset: 2px;
+		}
+	}
+	.talk-composer {
+		--indent: 0px;
+		.draft { margin-block-start: 0; }
+		.draft .field-validation-error { margin-inline-start: .65rem; }
+		.field-validation-error { color: var(--color-danger-text); }
+		.field-validation-valid, .validation-summary-valid { display: none; }
+	}
+	.message-field {
+		display: grid;
+		gap: .3rem;
+		grid-template-columns: minmax(0, 1fr);
+		margin-block-end: 1.5rem;
+		label { font-weight: 650; font-size: .9rem; }
+		input {
+			box-sizing: border-box;
+			inline-size: 100%;
+			min-block-size: 2.75rem;
+			border: none;
+			border-radius: 0;
+			border-block-end: 1px solid var(--rule);
+			background: transparent;
+			padding: 0;
+			color: inherit;
+			font: inherit;
+			&:focus { border-color: var(--ink); }
+		}
+		.audience { margin-block: .25rem 0; }
+	}
+}
+
+/* Recipient suggestions; recipient-autocomplete.js fills the list and toggles .show and .active. */
+.messages .autocomplete-wrapper {
+	position: relative;
+}
+
+.messages .autocomplete-items {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-start: calc(100% + 0.25rem);
+	z-index: 5;
+	display: none;
+	max-block-size: 15rem;
+	overflow-y: auto;
+	padding: 0.25rem;
+	border: 1px solid var(--rule);
+	border-radius: 0.75rem;
+	background: var(--color-paper);
+	box-shadow: 0 1rem 2.5rem -1rem rgb(var(--color-shadow-ink-rgb) / 0.35);
+
+	&.show {
+		display: block;
+	}
+}
+
+.messages .autocomplete-item {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.55rem;
+	border-radius: 0.5rem;
+	color: var(--ink);
+	font-size: 0.92rem;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--color-paper-subtle);
+	}
+
+	&.active {
+		background: var(--ink);
+		color: var(--color-paper);
+	}
+
+	& .avatar {
+		--avatar-size: 1.75rem;
+
+		box-shadow: none;
+	}
+}

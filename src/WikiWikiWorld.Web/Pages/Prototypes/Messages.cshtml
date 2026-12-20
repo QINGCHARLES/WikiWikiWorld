@@ -1,0 +1,45 @@
+@page "/prototypes/messages"
+@model WikiWikiWorld.Web.Pages.Prototypes.MessagesModel
+@{
+	ViewData["WideContent"] = true;
+	ViewData["Title"] = "Messages · Design preview";
+	string[] Designs = ["Thread", "Letters", "Chat"];
+	string Design = Designs.FirstOrDefault(x => x == Request.Query["design"]) ?? "Chat";
+	PrivateParticipant Maya = new(new Guid("00000001-0000-0000-0000-000000000000"), "Maya", null);
+	PrivateParticipant Viewer = new(new Guid("00000003-0000-0000-0000-000000000000"), "Sam", null);
+	DateTimeOffset Now = DateTimeOffset.UtcNow;
+	PrivateConversationThread Thread = new(Guid.Empty, "The first issue of The New Yorker", [Maya, Viewer],
+	[
+		new(1, Maya, "I found a cleaner scan of the **February 1925** cover. Can you check the date before I replace the old one?", Now.AddMinutes(-36)),
+		new(2, Viewer, "February 21 is right. The date is just above the butterfly, on the left.", Now.AddMinutes(-18)),
+		new(3, Maya, "There it is! I’ll keep the full margin in the crop.", Now.AddMinutes(-4))
+	], 1, 1);
+}
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/talk.css" />
+	<link rel="stylesheet" href="~/css/pages/talk-composer.css" />
+	<link rel="stylesheet" href="~/css/pages/messages.css" />
+	<link rel="stylesheet" href="~/css/prototypes/messages.css" />
+}
+<div class="talk-page talk-thread messages" data-design="@Design">
+	<div class="talk-tools">
+		<nav aria-label="Design preview">
+			@foreach (string Choice in Designs)
+			{
+				<a href="?design=@Choice" aria-current="@(Choice == Design ? "page" : null)">@Choice</a>
+			}
+		</nav>
+		<small>Sample conversation</small>
+	</div>
+	<partial name="../Profile/_Conversation" model="(Thread, Viewer.UserName, Model.SiteId)" />
+	<form class="talk-composer" method="post" data-preview="?handler=Preview" aria-label="Sample reply">
+		<div class="draft">
+			<textarea name="Input.Text" rows="3" required maxlength="@PrivateMessagingService.MaxMessageLength"
+				aria-label="Reply" placeholder="Write a reply…"></textarea>
+		</div>
+		<partial name="../Article/_TalkToolbar" model='(false, "Send reply")' />
+	</form>
+	<partial name="../Article/_TalkLinkDialog" />
+	<script type="module" src="~/js/talk.js"></script>
+	<script type="module" src="~/js/prototypes/messages.js"></script>
+</div>

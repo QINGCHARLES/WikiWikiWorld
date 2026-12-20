@@ -1,66 +1,27 @@
 @page
 @model WikiWikiWorld.Web.Pages.Profile.ConversationModel
-@inject IMarkdownPipelineFactory Markdown
 @{
 	ViewData["WideContent"] = true;
 	ViewData["Title"] = L["Private conversation"];
 	string ConversationPath = $"/message/{Model.ConversationId:D}";
-	string IconSpriteUrl = Url.Asset("icons.svg");
-	DateTimeOffset Now = DateTimeOffset.UtcNow;
-
-	static string Initial(string Name) => Name.Length > 0 ? Name[..1] : "?";
-	bool IsViewer(string Name) => string.Equals(Name, Model.ViewerName, StringComparison.OrdinalIgnoreCase);
 }
 
 @section PageHead {
-	<link rel="stylesheet" href="~/css/pages/profile.css" />
+	<link rel="stylesheet" href="~/css/pages/talk.css" />
+	<link rel="stylesheet" href="~/css/pages/talk-composer.css" />
+	<link rel="stylesheet" href="~/css/pages/messages.css" />
 }
-<div class="profile profile-narrow">
-	<header class="message-head">
-		<a class="message-back" href="/@@@Model.ViewerName/messages"><span aria-hidden="true">@L["Arrow.Back"]</span> @L["Messages"]</a>
-		<p class="profile-card-title">@L["Private conversation"]</p>
-		<h1 id="conversation-title" class="message-title">@Model.Thread.Subject</h1>
-		<ul class="message-participants" aria-label="@L["Participants"]">
-			@foreach (PrivateParticipant Participant in Model.Thread.Participants)
-			{
-				<li>
-					<span class="avatar" aria-hidden="true"><span>@Initial(Participant.UserName)</span></span>
-					@Participant.UserName
-					@if (IsViewer(Participant.UserName))
-					{
-						<small>@L["(you)"]</small>
-					}
-				</li>
-			}
-		</ul>
-		<p class="message-footnote">@L["Everyone listed can read and reply. Participants are fixed when the conversation starts."]</p>
-	</header>
-
-	<ol class="message-thread" aria-labelledby="conversation-title">
-		@foreach (PrivateMessageItem Message in Model.Thread.Messages)
-		{
-			@* data-ignore keeps Datastar away from the rendered Markdown. *@
-			<li id="message-@Message.Id" data-own="@(IsViewer(Message.AuthorName) ? "true" : "false")" data-ignore="true">
-				<span class="avatar" aria-hidden="true"><span>@Initial(Message.AuthorName)</span></span>
-				<article>
-					<header>
-						<strong>@(IsViewer(Message.AuthorName) ? L["You"].Value : Message.AuthorName)</strong>
-						<time datetime="@Message.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)" title="@UiFormat.Format(Message.DateCreated.UtcDateTime, "f", CultureInfo.CurrentCulture, "f") UTC">@ProfileFormatting.ToRelativeTime(Message.DateCreated, Now)</time>
-					</header>
-					<div class="bookmark-markdown private-message-body">@Html.Raw(Markdown.RenderUserContentMarkdown(Message.Text))</div>
-				</article>
-			</li>
-		}
-	</ol>
-
+<div class="talk-page talk-thread messages" data-design="Chat">
+	<a class="talk-back" href="/@@@Model.ViewerName/messages"><svg aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronRight" /></svg>@L["Messages"]</a>
+	<partial name="_Conversation" model="(Model.Thread, Model.ViewerName, Model.SiteId)" />
 	@if (Model.Thread.PageCount > 1)
 	{
-		<nav class="profile-pager" aria-label="@L["Conversation pages"]">
+		<nav class="message-pager" aria-label="@L["Conversation pages"]">
 			@if (Model.Thread.PageNumber > 1)
 			{
 				<a href="@ConversationPath?pagenumber=@(Model.Thread.PageNumber - 1)" rel="prev"><span aria-hidden="true">@L["Arrow.Back"]</span> @L["Earlier"]</a>
 			}
-			<span class="profile-pager-current">@L["Page {0} of {1}", Model.Thread.PageNumber, Model.Thread.PageCount]</span>
+			<span class="message-pager-current">@L["Page {0} of {1}", Model.Thread.PageNumber, Model.Thread.PageCount]</span>
 			@if (Model.Thread.PageNumber < Model.Thread.PageCount)
 			{
 				<a href="@ConversationPath?pagenumber=@(Model.Thread.PageNumber + 1)" rel="next">@L["Later"] <span aria-hidden="true">@L["Arrow.Forward"]</span></a>
@@ -68,21 +29,14 @@
 		</nav>
 	}
 
-	<form method="post" action="@ConversationPath" asp-antiforgery="true" class="profile-card message-form">
-		<div class="message-field">
-			<label asp-for="Input.Text">@L["Reply"]</label>
-			<textarea asp-for="Input.Text" rows="5" required maxlength="@PrivateMessagingService.MaxMessageLength" aria-describedby="reply-help reply-error"></textarea>
-			<p class="bookmark-editor-help" id="reply-help">
-				<span>@HL["Markdown: {0}, {1}, {2}, a blank line for a new paragraph.", new Microsoft.AspNetCore.Html.HtmlString("<code>**bold**</code>"), new Microsoft.AspNetCore.Html.HtmlString("<code>_italic_</code>"), new Microsoft.AspNetCore.Html.HtmlString("<code>[links](https://…)</code>")]</span>
-			</p>
-			<span asp-validation-for="Input.Text" id="reply-error" class="bookmark-error"></span>
+	<form method="post" action="@ConversationPath" asp-antiforgery="true" class="talk-composer" data-preview="/message/new?handler=Preview" aria-label="@L["Reply"]">
+		<div class="draft">
+			<textarea asp-for="Input.Text" rows="3" required maxlength="@PrivateMessagingService.MaxMessageLength"
+				aria-label="@L["Reply"]" placeholder="@L["Write a reply…"]" aria-describedby="reply-error"></textarea>
+			<span asp-validation-for="Input.Text" id="reply-error"></span>
 		</div>
-		<div class="bookmark-editor-actions">
-			<span class="bookmark-editor-visibility">
-				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="@IconSpriteUrl#Lock"></use></svg>
-				@L["Only the participants can read this."]
-			</span>
-			<button type="submit" class="bookmark-editor-button" data-variant="primary">@L["Send reply"]</button>
-		</div>
+		<partial name="../Article/_TalkToolbar" model='(false, L["Send reply"].Value)' />
 	</form>
+	<partial name="../Article/_TalkLinkDialog" />
+	<script type="module" src="~/js/talk.js"></script>
 </div>

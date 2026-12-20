@@ -3,7 +3,7 @@ const Form = document.querySelector('.talk-composer');
 const Dialog = Form.closest('dialog');
 const Parent = Form.elements.namedItem('Input.ParentTalkSubjectPostId');
 const Title = Form.elements.namedItem('Input.Subject');
-const Body = Form.elements.namedItem('Input.Text');
+const Body = Form.elements.namedItem('Input.Text') ?? Form.elements.namedItem('Input.Message');
 const Suggestions = Form.querySelector('#mention-options');
 const Draft = Form.querySelector('.draft');
 const Tools = Form.querySelector('[role=group]');
@@ -24,13 +24,13 @@ let LinkRange;
 // The draft stays in the textarea. Only the current username prefix goes to the directory.
 const Directory = new URL(Form.dataset.preview, location.href);
 Directory.searchParams.set('handler', 'Mentions');
-Body.setAttribute('aria-autocomplete', 'list');
-Body.setAttribute('aria-controls', Suggestions.id);
+
 let SearchTimer;
 let Search;
 let Selected = -1;
 
 function CloseSuggestions() {
+	if (!Suggestions) return;
 	clearTimeout(SearchTimer);
 	Search?.Controller.abort();
 	Search = null;
@@ -106,30 +106,47 @@ function Suggest() {
 	}, 160);
 }
 
-// Formatting and completion also emit input to invalidate previews. Only typing starts a lookup.
-Body.addEventListener('input', e => e.isComposing || !e.isTrusted ? CloseSuggestions() : Suggest());
-Body.addEventListener('click', Suggest);
-Body.addEventListener('blur', CloseSuggestions);
-Body.addEventListener('keydown', e => {
-	if (e.isComposing || !Search) return;
-	if (e.key === 'Escape') {
-		e.preventDefault();
-		e.stopPropagation();
-		CloseSuggestions();
-		return;
-	}
-	if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) return CloseSuggestions();
-	if (Suggestions.hidden || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-	if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-		e.preventDefault();
-		Highlight(Selected + (e.key === 'ArrowDown' ? 1 : -1));
-	} else if (e.key === 'Enter' || e.key === 'Tab') {
-		e.preventDefault();
-		AcceptMention(Suggestions.children[Selected]);
-	}
+if (Suggestions) {
+	Body.setAttribute('aria-autocomplete', 'list');
+	Body.setAttribute('aria-controls', Suggestions.id);
+	// Formatting and completion also emit input to invalidate previews. Only typing starts a lookup.
+	Body.addEventListener('input', e => e.isComposing || !e.isTrusted ? CloseSuggestions() : Suggest());
+	Body.addEventListener('click', Suggest);
+	Body.addEventListener('blur', CloseSuggestions);
+	Body.addEventListener('keydown', e => {
+		if (e.isComposing || !Search) return;
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			e.stopPropagation();
+			CloseSuggestions();
+			return;
+		}
+		if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) return CloseSuggestions();
+		if (Suggestions.hidden || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			Highlight(Selected + (e.key === 'ArrowDown' ? 1 : -1));
+		} else if (e.key === 'Enter' || e.key === 'Tab') {
+			e.preventDefault();
+			AcceptMention(Suggestions.children[Selected]);
+		}
+	});
+	Suggestions.addEventListener('mousedown', e => e.preventDefault());
+	Suggestions.addEventListener('click', e => AcceptMention(e.target.closest('[role=option]')));
+}
+
+// Lock only after native validation succeeds. History restoration can preserve disabled controls.
+const SendButtons = Form.querySelectorAll('button[type=submit]');
+Form.addEventListener('submit', e => {
+	if (e.defaultPrevented) return;
+	if (Form.ariaBusy === 'true') return e.preventDefault();
+	Form.ariaBusy = 'true';
+	for (const Button of SendButtons) Button.disabled = true;
 });
-Suggestions.addEventListener('mousedown', e => e.preventDefault());
-Suggestions.addEventListener('click', e => AcceptMention(e.target.closest('[role=option]')));
+window.addEventListener('pageshow', () => {
+	Form.removeAttribute('aria-busy');
+	for (const Button of SendButtons) Button.disabled = false;
+});
 
 function SyncViewport() {
 	if (!View || View.scale !== 1) return;
@@ -182,7 +199,7 @@ function OpenReply(Link) {
 	Form.scrollIntoView({ block: Form.hasAttribute('data-compact') ? 'end' : 'center', behavior: 'instant' });
 }
 
-Form.querySelector('.composer-close').addEventListener('click', e => {
+Form.querySelector('.composer-close')?.addEventListener('click', e => {
 	e.preventDefault();
 	if (Dialog) Dialog.close();
 	else CloseReply();
@@ -350,7 +367,7 @@ if (Dialog) {
 		CloseSuggestions();
 		Edit();
 	});
-} else if (!Form.hidden) {
+} else if (Parent && !Form.hidden) {
 	const Link = Parent.value
 		? document.getElementById('post-' + Parent.value)?.querySelector(':scope > a[data-compose]')
 		: document.querySelector('.talk-exchange > a[data-compose]');

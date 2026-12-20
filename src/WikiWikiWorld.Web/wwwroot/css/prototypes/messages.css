@@ -1,0 +1,15 @@
+.messages[data-design] {
+	.talk-tools small { color: var(--secondary); }
+	&[data-design="Letters"] {
+		article { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 1.5rem; }
+		article header { flex-direction: column; align-items: start; }
+		.talk-permalink { min-block-size: 1.5rem; margin-inline-start: 2.9rem; }
+		.talk-body { margin: 0; padding-block-start: .45rem; }
+		.talk-body p { font: 1.22rem/1.5 var(--font-family-serif); }
+		@container discussion (inline-size < 36rem) {
+			article { display: block; }
+			article header { flex-direction: row; align-items: center; }
+			.talk-permalink { margin: 0; }
+		}
+	}
+}

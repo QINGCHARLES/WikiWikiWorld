@@ -54,6 +54,18 @@ public sealed class NewMessageModel(PrivateMessagingService Messaging, UserManag
 		return Page();
 	}
 
+	/// <summary>Renders a private draft without creating a conversation or resolving public mentions.</summary>
+	/// <param name="Message">Only the draft body, shared by new messages and replies.</param>
+	/// <param name="Markdown">The same restricted renderer used to read private messages.</param>
+	/// <returns>Sanitized markup as JSON, or a bad request for an invalid body.</returns>
+	public IActionResult OnPostPreview([FromForm] string? Message, [FromServices] IMarkdownPipelineFactory Markdown)
+	{
+		if (string.IsNullOrWhiteSpace(Message) || Message.Length > PrivateMessagingService.MaxMessageLength)
+			return BadRequest();
+
+		return new JsonResult(Markdown.RenderUserContentMarkdown(Message));
+	}
+
 	/// <summary>Starts a conversation for the authenticated sender, retaining invalid drafts.</summary>
 	/// <param name="CancellationToken">Cancels lookups and persistence.</param>
 	/// <returns>A local conversation redirect after commit, or the form with its validation errors.</returns>

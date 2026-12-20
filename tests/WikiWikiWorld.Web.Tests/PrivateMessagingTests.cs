@@ -26,7 +26,7 @@ public sealed class PrivateMessagingTests : IDisposable
 	private readonly WikiWikiWorldDbContext Context;
 	private readonly UserManager<User> Users;
 	private readonly PrivateMessagingService Messaging;
-	private readonly User Sender = new() { Id = Guid.NewGuid(), UserName = "Sender", NormalizedUserName = "SENDER" };
+	private readonly User Sender = new() { Id = Guid.NewGuid(), UserName = "Sender", NormalizedUserName = "SENDER", ProfilePicGuid = Guid.NewGuid() };
 	private readonly User First = new() { Id = Guid.NewGuid(), UserName = "First", NormalizedUserName = "FIRST" };
 	private readonly User Second = new() { Id = Guid.NewGuid(), UserName = "Second", NormalizedUserName = "SECOND" };
 	private readonly User Outsider = new() { Id = Guid.NewGuid(), UserName = "Outsider", NormalizedUserName = "OUTSIDER" };
@@ -73,10 +73,12 @@ public sealed class PrivateMessagingTests : IDisposable
 			Assert.Equal("Private subject", Thread.Subject);
 			Assert.Equal("Secret body", Assert.Single(Thread.Messages).Text);
 			Assert.Equal(3, Thread.Participants.Count);
+			Assert.Equal(Sender.ProfilePicGuid, Thread.Messages[0].Author.Picture);
+			Assert.Contains(Thread.Messages[0].Author, Thread.Participants);
 		}
 		Assert.Single((await Messaging.GetFolderAsync(1, "en", Sender.Id, true, 1, default)).Items);
 		Assert.Empty((await Messaging.GetFolderAsync(1, "en", Sender.Id, false, 1, default)).Items);
-		Assert.Single((await Messaging.GetFolderAsync(1, "en", First.Id, false, 1, default)).Items);
+		Assert.Equal(Sender.ProfilePicGuid, Assert.Single((await Messaging.GetFolderAsync(1, "en", First.Id, false, 1, default)).Items).Creator.Picture);
 		ProfileService Profiles = new(Context, Users, new MarkdownPipelineFactory(new TrustedLinkDomainList()));
 		ProfileHeader Header = (await Profiles.GetHeaderAsync(Sender.UserName!, new(new ClaimsIdentity()), 1, default))!;
 		ProfileOverview Overview = await Profiles.GetOverviewAsync(Header, default);

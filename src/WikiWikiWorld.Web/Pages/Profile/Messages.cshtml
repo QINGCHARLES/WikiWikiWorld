@@ -6,60 +6,61 @@
 	string BasePath = $"/@{Model.Header.UserName}/messages";
 	bool IsSentFolder = Model.Tab == "sent";
 	string FolderPath = IsSentFolder ? $"{BasePath}/sent" : BasePath;
-	DateTimeOffset Now = DateTimeOffset.UtcNow;
+	string Icons = Url.Asset("icons.svg");
 }
 
 @section PageHead {
-	<link rel="stylesheet" href="~/css/pages/profile.css" />
+	<link rel="stylesheet" href="~/css/pages/talk.css" />
+	<link rel="stylesheet" href="~/css/pages/messages.css" />
 }
-<div class="profile">
-	<partial name="_ProfileBack" model="Model.Header" />
-	<h1>@L["Messages"]</h1>
-	<div class="profile-stack">
-		<section class="profile-card" aria-label="@L["Private messages"]">
-			<nav class="message-toolbar" aria-label="@L["Message folders"]">
-				<div class="profile-segments">
-					<a href="@BasePath" aria-current="@(IsSentFolder ? null : "page")">@L["Inbox"]</a>
-					<a href="@BasePath/sent" aria-current="@(IsSentFolder ? "page" : null)">@L["Started by you"]</a>
-				</div>
-				<a href="/message/new" class="profile-action-accent">@L["New conversation"]</a>
-			</nav>
-			@if (Model.Folder.Items.Count == 0)
-			{
-				<p class="profile-card-empty message-empty">@(IsSentFolder ? L["You haven't started any conversations yet."] : L["Nobody has started a conversation with you yet."])</p>
-			}
-			else
-			{
-				<ul class="profile-list">
-					@foreach (PrivateConversationItem Conversation in Model.Folder.Items)
-					{
-						string Initial = Conversation.CreatorName.Length > 0 ? Conversation.CreatorName[..1] : "?";
-						<li class="profile-list-row message-row">
-							<span class="avatar" aria-hidden="true"><span>@Initial</span></span>
-							<div class="profile-list-main">
-								<a class="profile-list-title" href="/message/@Conversation.Id.ToString("D")">@Conversation.Subject</a>
-								<p class="profile-list-meta">@(IsSentFolder ? L["Started by you"] : L["Started by {0}", Conversation.CreatorName])</p>
-							</div>
-							<time class="profile-list-time" datetime="@Conversation.LastMessageDate.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)" title="@UiFormat.Format(Conversation.LastMessageDate.UtcDateTime, "f", CultureInfo.CurrentCulture, "f") UTC">@ProfileFormatting.ToRelativeTime(Conversation.LastMessageDate, Now)</time>
-						</li>
-					}
-				</ul>
-			}
-			@if (Model.Folder.PageCount > 1)
-			{
-				<nav class="profile-pager" aria-label="@L["Message folder pages"]">
-					@if (Model.Folder.PageNumber > 1)
-					{
-						<a href="@FolderPath?pagenumber=@(Model.Folder.PageNumber - 1)" rel="prev">@L["Previous"]</a>
-					}
-					<span class="profile-pager-current">@L["Page {0} of {1}", Model.Folder.PageNumber, Model.Folder.PageCount]</span>
-					@if (Model.Folder.PageNumber < Model.Folder.PageCount)
-					{
-						<a href="@FolderPath?pagenumber=@(Model.Folder.PageNumber + 1)" rel="next">@L["Next"]</a>
-					}
-				</nav>
-			}
-			<p class="message-footnote">@L["Only participants can open a conversation. Public user-page discussions are separate."]</p>
-		</section>
+<div class="talk-page messages">
+	<header>
+		<a class="talk-back" href="@Model.Header.ProfilePath">
+			<svg aria-hidden="true"><use href="@Icons#ChevronRight" /></svg><bdi>@Model.Header.UserName</bdi>
+		</a>
+		<h1>@L["Messages"]</h1>
+	</header>
+	<div class="talk-tools">
+		<nav aria-label="@L["Message folders"]">
+			<a href="@BasePath" aria-current="@(IsSentFolder ? null : "page")">@L["Inbox"]</a>
+			<a href="@BasePath/sent" aria-current="@(IsSentFolder ? "page" : null)">@L["Started by you"]</a>
+		</nav>
+		<a href="/message/new" class="talk-primary"><svg aria-hidden="true"><use href="@Icons#Add" /></svg>@L["New conversation"]</a>
 	</div>
+	@if (Model.Folder.Items.Count == 0)
+	{
+		<p class="talk-empty">@(IsSentFolder ? L["You haven't started any conversations yet."] : L["Nobody has started a conversation with you yet."])</p>
+	}
+	else
+	{
+		<ul class="talk-index" role="list">
+			@foreach (PrivateConversationItem Conversation in Model.Folder.Items)
+			{
+				PrivateParticipant Creator = Conversation.Creator;
+				<li>
+					<span class="talk-person"><partial name="../Article/_TalkAvatar" model="((Guid?)Creator.UserId, Creator.UserName, Creator.Picture, Model.SiteId)" /></span>
+					<a class="talk-topic" href="/message/@Conversation.Id.ToString("D")">
+						<bdi class="talk-title">@Conversation.Subject</bdi>
+						<span class="talk-excerpt">@(IsSentFolder ? L["Started by you"] : L["Started by {0}", Creator.UserName])</span>
+						<partial name="../Article/_TalkTime" model="Conversation.LastMessageDate" />
+					</a>
+				</li>
+			}
+		</ul>
+	}
+	@if (Model.Folder.PageCount > 1)
+	{
+		<nav class="message-pager" aria-label="@L["Message folder pages"]">
+			@if (Model.Folder.PageNumber > 1)
+			{
+				<a href="@FolderPath?pagenumber=@(Model.Folder.PageNumber - 1)" rel="prev">@L["Previous"]</a>
+			}
+			<span class="message-pager-current">@L["Page {0} of {1}", Model.Folder.PageNumber, Model.Folder.PageCount]</span>
+			@if (Model.Folder.PageNumber < Model.Folder.PageCount)
+			{
+				<a href="@FolderPath?pagenumber=@(Model.Folder.PageNumber + 1)" rel="next">@L["Next"]</a>
+			}
+		</nav>
+	}
+	<p class="audience"><svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["Only participants can open a conversation. Public user-page discussions are separate."]</p>
 </div>

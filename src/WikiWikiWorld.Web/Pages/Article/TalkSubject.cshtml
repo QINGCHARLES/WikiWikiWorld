@@ -61,7 +61,7 @@
 				<textarea asp-for="Input.Text" rows="3" maxlength="10000" required
 						  aria-label="@L["Message"]" placeholder="@L["Write a reply…"]"></textarea>
 			</div>
-			<partial name="_TalkToolbar" model="false" />
+			<partial name="_TalkToolbar" model="(false, (string?)null)" />
 		</form>
 		<partial name="_TalkLinkDialog" />
 		<script type="module" src="~/js/talk.js"></script>

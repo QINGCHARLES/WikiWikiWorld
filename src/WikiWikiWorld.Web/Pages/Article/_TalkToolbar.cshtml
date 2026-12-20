@@ -1,9 +1,12 @@
-@model bool
+@model (bool NewTopic, string? PrivateAction)
 @{
-	bool NewTopic = Model;
+	bool NewTopic = Model.NewTopic;
 	string Icons = Url.Asset("icons.svg");
 }
-<div id="mention-options" role="listbox" aria-label="@L["Suggested contributors"]" hidden></div>
+@if (Model.PrivateAction is null)
+{
+	<div id="mention-options" role="listbox" aria-label="@L["Suggested contributors"]" hidden></div>
+}
 <div class="composer-preview" tabindex="0" hidden>
 	<div class="talk-body" data-ignore="true"></div>
 </div>
@@ -21,7 +24,7 @@
 	</button>
 	<noscript>@L["Markdown supported"]</noscript>
 	<button type="submit" class="send">
-		<span>@(NewTopic ? L["Post topic"] : L["Post reply"])</span>
+		<span>@(Model.PrivateAction ?? (NewTopic ? L["Post topic"] : L["Post reply"]).Value)</span>
 		@if (!NewTopic)
 		{
 			<svg aria-hidden="true"><use href="@Icons#Send" /></svg>

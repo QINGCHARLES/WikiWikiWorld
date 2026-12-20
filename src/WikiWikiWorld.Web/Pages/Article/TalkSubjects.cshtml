@@ -101,7 +101,7 @@
 					<textarea asp-for="Input.Text" rows="5" maxlength="10000" required
 							  aria-label="@L["Message"]" placeholder="@L["What would you like to discuss?"]"></textarea>
 				</div>
-				<partial name="_TalkToolbar" model="true" />
+				<partial name="_TalkToolbar" model="(true, (string?)null)" />
 			</form>
 		</dialog>
 		<partial name="_TalkLinkDialog" />

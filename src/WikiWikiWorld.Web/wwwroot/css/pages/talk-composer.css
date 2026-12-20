@@ -1,4 +1,4 @@
-/* Only signed-in Talk pages load these controls. The non-modal form is the no-script fallback. */
+/* Talk and private message pages load these controls. The non-modal form is the no-script fallback. */
 .talk-page dialog {
 	inline-size: min(41rem, 100%);
 	max-inline-size: none;
@@ -103,7 +103,7 @@
 		overscroll-behavior: contain;
 	}
 	.composer-preview, .composer-bar, .composer-error { margin-inline-start: var(--indent, 0px); }
-	[role=listbox]:not([hidden]) {
+	#mention-options:not([hidden]) {
 		display: flex;
 		flex: none;
 		overflow-x: auto;
@@ -125,7 +125,7 @@
 	}
 	/* Leave room for the focus mark beside the text. */
 	.draft { margin-inline-start: calc(var(--indent, 0px) - .65rem); }
-	textarea {
+	textarea, input[name="Input.Subject"] {
 		box-sizing: border-box;
 		inline-size: 100%;
 		min-inline-size: 0;
@@ -145,7 +145,7 @@
 			&:dir(rtl) { background-position: right top; }
 		}
 	}
-	textarea[name="Input.Subject"], .composer-preview h2 {
+	[name="Input.Subject"], .composer-preview h2 {
 		font: 680 2rem/1.2 var(--font-family-wide-grotesque);
 		letter-spacing: -.042em;
 		overflow-wrap: anywhere;
@@ -156,7 +156,7 @@
 	}
 	.composer-preview h2 { max-block-size: none; }
 	.composer-preview h2:empty { display: none; }
-	textarea[name="Input.Text"] {
+	textarea:is([name="Input.Text"], [name="Input.Message"]) {
 		font: 1.13rem/1.52 var(--font-family-san-serif);
 		letter-spacing: -.018em;
 		flex: 1 1 9.5rem;
@@ -184,6 +184,7 @@
 		font-size: .9rem;
 	}
 	.send {
+		&:disabled { opacity: .55; cursor: wait; }
 		padding-inline: 1.35rem;
 		background: var(--color-brand-lime);
 		font-weight: 670;
@@ -252,7 +253,7 @@
 	--indent: 4.05rem;
 	.draft, .composer-preview { margin-block: .95rem 0; }
 	.composer-preview { min-block-size: 6rem; max-block-size: 45dvh; }
-	textarea[name="Input.Text"] { flex-basis: 6rem; font-size: 1.05rem; }
+	textarea:is([name="Input.Text"], [name="Input.Message"]) { flex-basis: 6rem; font-size: 1.05rem; }
 	.composer-bar { padding-block: .6rem 0; border: none; }
 	.send, .send:hover {
 		background: var(--ink);
@@ -334,7 +335,7 @@
 		&[data-compact] {
 			.composer-author { display: none; }
 			.draft, .composer-preview { margin-block: .8rem; gap: .5rem; }
-			textarea[name="Input.Subject"], .composer-preview h2 { font-size: 1.5rem; }
+			[name="Input.Subject"], .composer-preview h2 { font-size: 1.5rem; }
 		}
 	}
 }

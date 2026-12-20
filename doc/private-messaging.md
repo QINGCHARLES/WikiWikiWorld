@@ -21,7 +21,12 @@ and are explicitly labelled public.
 - Subjects are encoded plain text. Bodies use the restricted discussion Markdown
   pipeline: raw HTML disabled, no article directives/event attributes, and a
   `data-ignore` rendering container. Forms work without JavaScript; autocomplete
-  enhances the final comma-separated recipient token.
+  enhances the final comma-separated recipient token. The shared Talk toolbar
+  posts only the draft body and antiforgery token to `/message/new?handler=Preview`.
+  Private drafts never trigger public mention lookups. With JavaScript, a valid
+  submission locks Send until navigation. This does not deduplicate HTTP retries.
+- In Development on English Magazedia, `/prototypes/messages` compares three layouts
+  with fictional participants. Sample replies disappear on reload.
 - Private pages use `no-store,no-cache` and `noindex`. Razor antiforgery protects
   writes. Sender/site/culture come from the authenticated request, not form fields.
 

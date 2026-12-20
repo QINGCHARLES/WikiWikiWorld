@@ -88,8 +88,8 @@ public sealed class PrivateMessagingService(WikiWikiWorldDbContext Context, User
 			.Skip((PageNumber - 1) * PageSize).Take(PageSize)
 			.Select(c => new { c.Id, c.Subject, c.CreatedByUserId, LastMessageDate = c.Messages.OrderByDescending(m => m.Id).Select(m => m.DateCreated).First() })
 			.ToListAsync(CancellationToken);
-		Dictionary<Guid, string> Names = await GetNamesAsync(Rows.Select(c => c.CreatedByUserId), CancellationToken);
-		return new([.. Rows.Select(c => new PrivateConversationItem(c.Id, c.Subject, Names.GetValueOrDefault(c.CreatedByUserId, "Unavailable account"), c.LastMessageDate))], PageNumber, Pages);
+		Dictionary<Guid, PrivateParticipant> People = await GetParticipantsAsync(Rows.Select(c => c.CreatedByUserId), CancellationToken);
+		return new([.. Rows.Select(c => new PrivateConversationItem(c.Id, c.Subject, People[c.CreatedByUserId], c.LastMessageDate))], PageNumber, Pages);
 	}
 
 	/// <summary>Checks membership before loading any private body; the default page shows the latest messages.</summary>
@@ -106,7 +106,7 @@ public sealed class PrivateMessagingService(WikiWikiWorldDbContext Context, User
 			.Select(c => new { c.Id, c.Subject }).SingleOrDefaultAsync(CancellationToken);
 		if (Conversation is null) return null;
 		List<Guid> Members = await Context.PrivateConversationParticipants.Where(p => p.ConversationId == ConversationId).Select(p => p.UserId).ToListAsync(CancellationToken);
-		Dictionary<Guid, string> Names = await GetNamesAsync(Members, CancellationToken);
+		Dictionary<Guid, PrivateParticipant> People = await GetParticipantsAsync(Members, CancellationToken);
 		IQueryable<PrivateMessage> Query = Context.PrivateMessages.AsNoTracking().Where(m => m.ConversationId == ConversationId);
 		int Total = await Query.CountAsync(CancellationToken);
 		int Pages = Total == 0 ? 1 : (Total - 1) / PageSize + 1;
@@ -114,8 +114,8 @@ public sealed class PrivateMessagingService(WikiWikiWorldDbContext Context, User
 		var Rows = await Query.OrderBy(m => m.Id).Skip((Page - 1) * PageSize).Take(PageSize)
 			.Select(m => new { m.Id, m.AuthorUserId, m.Text, m.DateCreated }).ToListAsync(CancellationToken);
 		return new(Conversation.Id, Conversation.Subject,
-			[.. Members.Select(Id => new PrivateParticipant(Id, Names.GetValueOrDefault(Id, "Unavailable account"))).OrderBy(p => p.UserName, StringComparer.OrdinalIgnoreCase)],
-			[.. Rows.Select(m => new PrivateMessageItem(m.Id, Names.GetValueOrDefault(m.AuthorUserId, "Unavailable account"), m.Text, m.DateCreated))], Page, Pages);
+			[.. Members.Select(Id => People[Id]).OrderBy(p => p.UserName, StringComparer.OrdinalIgnoreCase)],
+			[.. Rows.Select(m => new PrivateMessageItem(m.Id, People[m.AuthorUserId], m.Text, m.DateCreated))], Page, Pages);
 	}
 
 	/// <summary>Posts only for a current participant in the resolved scope, with the membership checked inside the write transaction.</summary>
@@ -149,14 +149,25 @@ public sealed class PrivateMessagingService(WikiWikiWorldDbContext Context, User
 	private IQueryable<PrivateConversation> AccessibleConversations(int SiteId, string Culture, Guid ViewerId) =>
 		Context.PrivateConversations.AsNoTracking().Where(c => c.SiteId == SiteId && c.Culture == Culture && c.Participants.Any(p => p.UserId == ViewerId));
 
-	/// <summary>Resolves public account names only after the owning conversation has been authorized.</summary>
+	/// <summary>Resolves public names and profile pictures only after the owning conversation has been authorized.</summary>
 	/// <param name="UserIds">Distinct participants or folder creators to display.</param>
 	/// <param name="CancellationToken">Cancels account lookup.</param>
-	/// <returns>Names of accounts still available through the normal user filters.</returns>
-	private Task<Dictionary<Guid, string>> GetNamesAsync(IEnumerable<Guid> UserIds, CancellationToken CancellationToken)
+	/// <returns>Participants keyed by ID, with placeholders for accounts excluded by user filters.</returns>
+	private async Task<Dictionary<Guid, PrivateParticipant>> GetParticipantsAsync(IEnumerable<Guid> UserIds, CancellationToken CancellationToken)
 	{
 		Guid[] Ids = [.. UserIds.Distinct()];
-		return Context.Users.AsNoTracking().Where(u => Ids.Contains(u.Id) && u.UserName != null).ToDictionaryAsync(u => u.Id, u => u.UserName!, CancellationToken);
+		Dictionary<Guid, PrivateParticipant> People = await Context.Users
+			.Where(u => Ids.Contains(u.Id) && u.UserName != null)
+			.Select(u => new PrivateParticipant(u.Id, u.UserName!, u.ProfilePicGuid))
+			.ToDictionaryAsync(p => p.UserId, CancellationToken);
+		foreach (Guid Id in Ids)
+		{
+			if (!People.ContainsKey(Id))
+			{
+				People.Add(Id, new(Id, "Unavailable account", null));
+			}
+		}
+		return People;
 	}
 
 	/// <summary>Rejects invalid text at the service boundary, including callers that bypass form validation.</summary>

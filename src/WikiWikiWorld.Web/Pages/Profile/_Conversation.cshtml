@@ -1,0 +1,36 @@
+@model (PrivateConversationThread Thread, string ViewerName, int SiteId)
+@inject IMarkdownPipelineFactory Markdown
+@{
+	bool IsViewer(PrivateParticipant Person) => string.Equals(Person.UserName, Model.ViewerName, StringComparison.OrdinalIgnoreCase);
+}
+<header>
+	<h1><bdi>@Model.Thread.Subject</bdi></h1>
+	<div class="audience">
+		<svg aria-hidden="true"><use href="@Url.Asset("icons.svg")#Lock" /></svg>
+		@L["Private conversation"]
+		<ul aria-label="@L["Participants"]">
+			@foreach (PrivateParticipant Person in Model.Thread.Participants)
+			{
+				<li>
+					<partial name="../Article/_TalkAvatar" model="((Guid?)Person.UserId, Person.UserName, Person.Picture, Model.SiteId)" />
+					<bdi>@(IsViewer(Person) ? L["You"].Value : Person.UserName)</bdi>
+				</li>
+			}
+		</ul>
+	</div>
+</header>
+@foreach (PrivateMessageItem Message in Model.Thread.Messages)
+{
+	PrivateParticipant Author = Message.Author;
+	bool Own = IsViewer(Author);
+	<article class="talk-response" id="message-@Message.Id" data-own="@(Own ? "true" : "false")">
+		<header>
+			<a class="talk-person" href="@(Model.Thread.Id == Guid.Empty ? null : $"/@{Uri.EscapeDataString(Author.UserName)}")">
+				<partial name="../Article/_TalkAvatar" model="((Guid?)Author.UserId, Author.UserName, Author.Picture, Model.SiteId)" />
+				<bdi>@(Own ? L["You"].Value : Author.UserName)</bdi>
+			</a>
+			<a class="talk-permalink" href="#message-@Message.Id"><partial name="../Article/_TalkTime" model="Message.DateCreated" /></a>
+		</header>
+		<div class="talk-body" data-ignore="true">@Html.Raw(Markdown.RenderUserContentMarkdown(Message.Text))</div>
+	</article>
+}

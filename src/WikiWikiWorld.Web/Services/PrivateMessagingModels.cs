@@ -3,21 +3,22 @@ namespace WikiWikiWorld.Web.Services;
 /// <summary>Identifies one participant for a participant-only conversation header.</summary>
 /// <param name="UserId">The stable membership account.</param>
 /// <param name="UserName">The current name, or a placeholder for an unavailable account.</param>
-public sealed record class PrivateParticipant(Guid UserId, string UserName);
+/// <param name="Picture">Current profile picture, or null for the shared initials fallback.</param>
+public sealed record class PrivateParticipant(Guid UserId, string UserName, Guid? Picture);
 
 /// <summary>Contains the authorized message body and attribution without exposing a tracked entity.</summary>
 /// <param name="Id">The chronological message anchor.</param>
-/// <param name="AuthorName">Current author name, or an unavailable-account placeholder.</param>
+/// <param name="Author">Current author name, or an unavailable-account placeholder.</param>
 /// <param name="Text">Markdown body for the minimal talk renderer.</param>
 /// <param name="DateCreated">UTC posting instant.</param>
-public sealed record class PrivateMessageItem(int Id, string AuthorName, string Text, DateTimeOffset DateCreated);
+public sealed record class PrivateMessageItem(int Id, PrivateParticipant Author, string Text, DateTimeOffset DateCreated);
 
 /// <summary>Contains only the subject and activity metadata needed by a member's folder.</summary>
 /// <param name="Id">Private conversation route identity.</param>
 /// <param name="Subject">Plain-text subject.</param>
-/// <param name="CreatorName">Account that started the conversation.</param>
+/// <param name="Creator">Account that started the conversation.</param>
 /// <param name="LastMessageDate">UTC time of its most recent message.</param>
-public sealed record class PrivateConversationItem(Guid Id, string Subject, string CreatorName, DateTimeOffset LastMessageDate);
+public sealed record class PrivateConversationItem(Guid Id, string Subject, PrivateParticipant Creator, DateTimeOffset LastMessageDate);
 
 /// <summary>A bounded member-only inbox or started-conversation folder.</summary>
 /// <param name="Items">At most one page of authorized conversations.</param>
