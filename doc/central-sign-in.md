@@ -43,6 +43,10 @@ OpenID Connect authorization code flow with PKCE. [OpenIddict](https://documenta
 | `CentralSignIn__Clients__0__BaseUrl` | `https://magazedia.org` |
 | `CentralSignIn__Clients__0__MayReadCatalogueAccess` | `true` |
 | `CentralSignIn__Clients__0__Secret` | Host secrets file only; the same value is `SignIn__ClientSecret` on the magazedia.org server |
+| `Email__Sites__0__FromAddress` | The login site's sender, for example `accounts@wikiwikiworld.org` |
+| `Email__Sites__0__ApiKey` | Host secrets file only: the Zoho CPaaS Agent key for that sender |
+
+Every sign-up and password reset happens on the login site, which is site 0. Account email is sent per site, so the login site needs its own `Email:Sites:0` sender, or it reports "Registration is currently unavailable on this site." Set it only at launch: in production, every configured sender must have a key or the app won't start. The sender's display name is `CentralSignIn:SiteName` (WikiWikiWorld). For local testing, set `Email__Sites__0__FromAddress` to any address; development writes the mail to files.
 
 ## Launch checklist
 
@@ -51,7 +55,7 @@ Each step needs the owner's approval. Steps 1–3 change nothing visitors can se
 1. Apply `AddCentralSignIn.sql` with `CheckCentralSignInBefore.sql` and `VerifyCentralSignIn.sql` through the [maintenance runner](database-maintenance.md). It adds two roles and four tables.
 2. Release this build with the feature off. Logins work as before.
 3. Add `wikiwikiworld.org` and `www.wikiwikiworld.org` to the certificate (the app already answers the HTTP challenge for any host), and add `wikiwikiworld.org` to the Cloudflare Turnstile widget's hostnames. Without the second, registration and password reset fail.
-4. Add the settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
+4. Set up the login site's Zoho sender, then add the settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
 5. Add the secret to `/home/deploy/magazedia.env` on the magazedia.org server and release that site.
 
 **Rollback:** remove `CentralSignIn__Authority` and restart. The tables and roles can stay.
@@ -62,6 +66,6 @@ Before step 4, check whether the [DMCA agent registration](../PROJECT.md) should
 
 `create-dev-cert.ps1` now includes `wikiwikiworld.org.localhost`. It replaces the trusted development certificate, so run it yourself when convenient. Until then, `https://ar.localhost:<port>` works as the login site because the existing certificate covers it.
 
-`tests/e2e/central-sign-in.mjs` drives headless Chromium through 28 checks in about a minute: registration with the emailed code, every site, both roles, role removal, logout, a lost login cookie, Remember me, password reset and a disabled account. It creates accounts and edits them directly, so run it only on a disposable copy of the development database. Its header lists the environment variables; run magazedia.org with `SignIn__CheckIntervalSeconds=3` so role changes appear quickly.
+`tests/e2e/central-sign-in.mjs` drives headless Chromium through 28 checks in about a minute: registration with the emailed code, every site, both roles, role removal, logout, a lost login cookie, Remember me, password reset and a disabled account. It creates accounts and edits them directly, so run it only on a disposable copy of the development database. Its header lists the environment variables; run the wiki with `Email__Sites__0__FromAddress` set, and magazedia.org with `SignIn__CheckIntervalSeconds=3` so role changes appear quickly.
 
-Not covered locally: the production certificate, real Turnstile hostname checks, Postmark delivery and Safari or Firefox.
+Not covered locally: the production certificate, real Turnstile hostname checks, Zoho delivery and Safari or Firefox.

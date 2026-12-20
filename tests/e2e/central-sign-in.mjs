@@ -2,7 +2,8 @@
 // It registers its own throwaway account, so use a disposable copy of the database. See doc/central-sign-in.md.
 //
 // Environment: CHROME (browser executable), DATA (the app's data folder), WEB_DLL (built WikiWikiWorld.Web.dll),
-// LOGIN, WIKI, WIKI_JA, OTHER_WIKI, ORG (site origins). ORG must run with SignIn__CheckIntervalSeconds=3.
+// LOGIN, WIKI, WIKI_JA, OTHER_WIKI, ORG (site origins). The wiki needs a login-site sender, Email__Sites__0__FromAddress;
+// ORG must run with SignIn__CheckIntervalSeconds=3.
 import { spawn, execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
