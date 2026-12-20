@@ -43,10 +43,10 @@ OpenID Connect authorization code flow with PKCE. [OpenIddict](https://documenta
 | `CentralSignIn__Clients__0__BaseUrl` | `https://magazedia.org` |
 | `CentralSignIn__Clients__0__MayReadCatalogueAccess` | `true` |
 | `CentralSignIn__Clients__0__Secret` | Host secrets file only; the same value is `SignIn__ClientSecret` on the magazedia.org server |
-| `Email__Sites__0__FromAddress` | The login site's sender, for example `accounts@wikiwikiworld.org` |
-| `Email__Sites__0__ApiKey` | Host secrets file only: the Zoho CPaaS Agent key for that sender |
+| `Email__Sites__0__FromAddress` | `accounts@magazedia.com` (already in the host secrets file) |
+| `Email__Sites__0__ApiKey` | Host secrets file only: the same Zoho Agent key as `Email__Sites__1__ApiKey` (already there) |
 
-Every sign-up and password reset happens on the login site, which is site 0. Account email is sent per site, so the login site needs its own `Email:Sites:0` sender, or it reports "Registration is currently unavailable on this site." Set it only at launch: in production, every configured sender must have a key or the app won't start. The sender's display name is `CentralSignIn:SiteName` (WikiWikiWorld). For local testing, set `Email__Sites__0__FromAddress` to any address; development writes the mail to files.
+Every sign-up and password reset happens on the login site, which is site 0. Account email is sent per site, so the login site needs its own `Email:Sites:0` sender, or it reports "Registration is currently unavailable on this site." The owner chose on 2026-12-20 to reuse Magazedia's Zoho sender rather than set up `wikiwikiworld.org` in Zoho, so emails come from `accounts@magazedia.com` under the name WikiWikiWorld. Both settings were added to the host secrets file that day; they take effect at the next restart and are unused while the login is off. Keep them out of `appsettings.Production.json`: in production, every configured sender must have a key or the app won't start. The sender's display name is `CentralSignIn:SiteName` (WikiWikiWorld). For local testing, set `Email__Sites__0__FromAddress` to any address; development writes the mail to files.
 
 ## Launch checklist
 
@@ -55,7 +55,7 @@ Each step needs the owner's approval. Steps 1–3 change nothing visitors can se
 1. Apply `AddCentralSignIn.sql` with `CheckCentralSignInBefore.sql` and `VerifyCentralSignIn.sql` through the [maintenance runner](database-maintenance.md). It adds two roles and four tables.
 2. Release this build with the feature off. Logins work as before.
 3. Add `wikiwikiworld.org` and `www.wikiwikiworld.org` to the certificate (the app already answers the HTTP challenge for any host), and add `wikiwikiworld.org` to the Cloudflare Turnstile widget's hostnames. Without the second, registration and password reset fail.
-4. Set up the login site's Zoho sender, then add the settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
+4. Add the remaining settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
 5. Add the secret to `/home/deploy/magazedia.env` on the magazedia.org server and release that site.
 
 **Rollback:** remove `CentralSignIn__Authority` and restart. The tables and roles can stay.
