@@ -269,6 +269,7 @@ public sealed class IssueCreditsExtension(IReadOnlyList<string> ApprovedDomains)
 		if (Renderer is HtmlRenderer Html && !Html.ObjectRenderers.Contains<IssueCreditsRenderer>())
 		{
 			MarkdownPipeline Names = new MarkdownPipelineBuilder()
+				.Use(new MarkdownSafetyExtension())
 				.Use(new ApprovedNoFollowLinksExtension(ApprovedDomains))
 				.DisableHtml()
 				.Build();

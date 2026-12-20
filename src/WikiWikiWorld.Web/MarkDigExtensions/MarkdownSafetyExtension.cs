@@ -32,17 +32,28 @@ public sealed class MarkdownSafetyExtension : IMarkdownExtension
 		// Keep Markdig's normal renderers; only authored AST values are restricted.
 	}
 
-	/// <summary>Restricts parsed authored values before application extensions add their trusted rendering attributes.</summary>
+	/// <summary>
+	/// Restricts parsed authored values before application extensions add their trusted rendering attributes.
+	/// An unsafe link or image keeps its text with an empty destination; an unsafe <c>&lt;scheme:…&gt;</c> autolink,
+	/// whose text is its destination, becomes plain text.
+	/// </summary>
 	/// <param name="Document">A freshly parsed article, talk post, or nested Markdown document.</param>
 	private static void Apply(MarkdownDocument Document)
 	{
+		List<AutolinkInline> UnsafeAutolinks = [];
 		foreach (MarkdownObject Node in Document.Descendants().Prepend(Document))
 		{
 			HtmlAttributes? Attributes = Node.TryGetAttributes();
 			Attributes?.Properties?.RemoveAll(p => !AllowedProperties.Contains(p.Key) && !p.Key.StartsWith("aria-", StringComparison.OrdinalIgnoreCase));
 			if (Node is LinkInline Link && !IsAllowedDestination(Link.Url, Link.IsImage))
 				Link.Url = string.Empty;
+			else if (Node is AutolinkInline Autolink && !IsAllowedDestination(Autolink.Url, false))
+				UnsafeAutolinks.Add(Autolink);
 		}
+
+		// Replacing a node would disturb the walk above.
+		foreach (AutolinkInline Autolink in UnsafeAutolinks)
+			Autolink.ReplaceBy(new LiteralInline(Autolink.Url));
 	}
 
 	/// <summary>Allows internal URLs and documented non-executable schemes, with a narrower scheme set for images.</summary>

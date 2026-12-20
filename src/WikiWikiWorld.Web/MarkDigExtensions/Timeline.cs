@@ -128,6 +128,7 @@ public class TimelineBlockRenderer : HtmlObjectRenderer<TimelineBlock>
 	private static readonly Lazy<MarkdownPipeline> DescriptionPipeline = new(() =>
 		new MarkdownPipelineBuilder()
 			.UseAutoLinks()
+			.Use(new MarkdownSafetyExtension())
 			.Use(new BareWwwTextExtension())
 			.Use(new YouTubeLinkExtension())
 			.UseEmphasisExtras()

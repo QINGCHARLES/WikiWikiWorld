@@ -13,7 +13,7 @@ WikiWikiWorld has two Markdown pipelines:
 
 Raw HTML is disabled in both pipelines. An author-written `<script>`, `<iframe>`, or other HTML element is displayed as text rather than executed. The full article pipeline removes Markdig's built-in media-link extension. Use `{{Video file:slug}}` for an uploaded clip or `{{YouTube ...}}` for a YouTube video.
 
-Both pipelines apply `MarkdownSafetyExtension` to parsed destinations, including nested custom footnotes and infobox facts. Ordinary links allow relative/internal URLs, HTTP, HTTPS, FTP, `mailto:` and `tel:`. Images allow relative/internal URLs and HTTP/HTTPS. Unsupported schemes (including `javascript:`, `data:` and `file:`) and control characters clear the destination while preserving visible text or image alt text. Citation URLs have their own narrower HTTP/HTTPS-only policy below.
+Both pipelines apply `MarkdownSafetyExtension` to parsed destinations, including nested custom footnotes, infobox facts, timeline descriptions and issue-credit names. Ordinary links allow relative/internal URLs, HTTP, HTTPS, FTP, `mailto:` and `tel:`. Images allow relative/internal URLs and HTTP/HTTPS. Unsupported schemes (including `javascript:`, `data:` and `file:`) and control characters clear the destination while preserving visible text or image alt text; an angle-bracket autolink such as `<javascript:…>` becomes plain text. Citation URLs have their own narrower HTTP/HTTPS-only policy below.
 
 Custom `{{...}}` directives are available only in the full article pipeline. The user-content pipeline displays them literally.
 
