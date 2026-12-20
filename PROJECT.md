@@ -156,9 +156,11 @@ Follow the [account security release procedure](doc/account-security-plan.md#pha
 - **Turnstile** (`Services/TurnstileVerifier.cs`, settings `Turnstile`): fails closed. Development uses Cloudflare's always-pass test keys with the hostname check off. Production loads the public widget key from appsettings.Production.json and requires Turnstile__SecretKey in the host secrets file. Siteverify must confirm the exact configured host and action (signup or password_reset). The CSP's `frame-src` allows `https://challenges.cloudflare.com`.
 - **Auth log:** adds event 7004 (wrong or expired code) and 7005 (captcha failed).
 
-## Central login (built, not deployed)
+## Central login (deployed switched off)
 
 One login for every wiki and magazedia.org, on `wikiwikiworld.org`, served by this application through OpenIddict. It is off until `CentralSignIn:Authority` is set; off, each host keeps its own login form. Databases need `AddCentralSignIn.sql` before it is turned on. The roles Catalogue Viewer and Catalogue Editor control access to the magazedia.org catalogue. See [design, settings, launch checklist and testing](doc/central-sign-in.md).
+
+Deployed 2026-12-20 switched off, with `AddCentralSignIn.sql` applied, as `release-20261220T220903Z-066dfd118389`; see [verification and rollback](doc/release-central-sign-in-off-2026-12-20.md).
 
 ## API tokens
 
