@@ -1,6 +1,6 @@
 # Sign-up abuse, email verification and password reset: plan
 
-Drafted 2026-12-13. **Phase 1 deployed 2026-12-13** ([release note](release-auth-rate-limits-2026-12-13.md)); see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–4 are **built and tested in development, not committed or deployed** (2026-12-14); see [what was built and what the release needs](#phases-24-as-built). Phases 5–6 are not started.
+Drafted 2026-12-13. **Phase 1 deployed 2026-12-13** ([release note](release-auth-rate-limits-2026-12-13.md)); see [PROJECT.md](../PROJECT.md#sign-up-and-sign-in-abuse-limits). Phases 2–4 are **built and tested in development, not deployed** (2026-12-14); see [what was built and what the release needs](#phases-24-as-built). Phases 5–6 are not started.
 
 ## Goal
 
@@ -12,7 +12,7 @@ Stop bots creating accounts and using them, without making sign-up painful for r
 4. Repeated attempts from one place are slowed down and, if needed, blocked at the server's firewall.
 5. Accounts that never finish verifying are cleaned up.
 
-## What exists today
+## Before implementation
 
 Checked in the code on 2026-12-13:
 
@@ -33,7 +33,7 @@ Each has a default and a date. If you haven't answered by the date, work goes ah
 
 | # | Decision | Default | By | Why it matters |
 |---|---|---|---|---|
-| D1 | **Email provider.** Transactional services: Postmark, Amazon SES, Resend, Brevo, Mailgun, or your own SMTP server. | **Postmark**, called through its HTTP API with `HttpClient` (no new package). Second choice: Amazon SES (cheaper, but setup is fiddlier and new accounts start in a sandbox). | 2026-12-20 | **Phases 2–4 are blocked until you open the account, add the DNS records and set the key.** Nothing proceeds on this default without you. Hetzner may block outbound port 25 (it does on new Cloud servers), so running our own mail server is the hard road. |
+| D1 | **Email provider** | Zoho CPaaS (ZeptoMail), Magazedia Agent | Selected | Domain, DKIM and return path verified. Use the per-site secret below. |
 | D2 | **Captcha provider.** Cloudflare Turnstile, hCaptcha, Google reCAPTCHA. | **Cloudflare Turnstile.** Free, usually no puzzle for people, no Google tracking, and published test keys for development. | 2026-12-20 | Changes the Privacy page wording and the CSP. reCAPTCHA sends visitor data to Google, which the Privacy page would have to say. |
 | D3 | **Existing accounts.** All of them currently have `EmailConfirmed = 0`, including MaggieTheBot. | **Treat them as verified.** First list them for you to eyeball for spam; then a `db-update.sh` script sets `EmailConfirmed = 1` for every account created before the release (see the ordering in Phase 3). | Before Phase 3 ships | Otherwise every existing editor, and Maggie's API access, is locked out the moment verification is required. |
 | D4 | **Unverified account clean-up.** | **List only; delete nothing.** A daily job logs unverified accounts older than 7 days with no revisions, posts, messages or uploads. Deleting them waits for your yes. | Before Phase 5 ships | Deleting accounts deletes data and frees their usernames. |
@@ -59,10 +59,10 @@ Each phase is its own release, with a release record under `doc/` and a line in 
 ### Phase 0: owner tasks (no code)
 
 - Answer D1–D5, or let the defaults stand.
-- Open the email provider account (D1).
-- Add the provider's SPF, DKIM and a DMARC record to the DNS of each **sending** domain. Suggested: send all mail from `magazedia.com` (`no-reply@magazedia.com`) to start with, and add per-site senders (`no-reply@cinepedia.wiki`…) later. Each site domain still needs a DMARC record of its own if it's to send.
+- Magazedia uses the configured Zoho CPaaS Agent.
+- Use a verified domain and monitored mailbox or forwarding alias for each site. Magazedia uses accounts@magazedia.com. Follow the [project-wide reply policy](../PROJECT.md#transactional-email-across-wikiwikiworld).
 - Create the Turnstile site (D2) with all five site domains plus their culture subdomains as allowed hostnames.
-- Put the secrets in `/home/deploy/secrets/wikiwikiworld.env` (`Email__ApiKey`, `Turnstile__SecretKey`), using a masked-prompt script like `deploy/set-logweb-api-key.ps1`. The Turnstile *site* key is public and can live in `appsettings.Production.json`.
+- Put the secrets in `/home/deploy/secrets/wikiwikiworld.env` (`Email__Sites__1__ApiKey`, `Turnstile__SecretKey`), using a masked-prompt script like `deploy/set-logweb-api-key.ps1`. The Turnstile *site* key is public and can live in `appsettings.Production.json`.
 
 ### Phase 1: rate limiting and the real client IP (no dependencies; can start now)
 
@@ -85,7 +85,7 @@ Done in development on 2026-12-13, with these differences from the steps below: 
 
 ### Phase 2: sending email (needs D1)
 
-1. An `IEmailSender`-style service, `TransactionalEmailService`, that sends one message through the provider's HTTP API with a typed `HttpClient` (standard resilience handler, retries off for the send POST since a retry could double-send unless the provider takes an idempotency key).
+1. `TransactionalEmailService` sends one POST via the named Zoho client. Database retries end before HTTP delivery.
 2. **Templates:** plain-text plus simple HTML, localized through `SharedResource` (en, ja, ar), branded with the site's name, and linking back to **the domain and culture the person signed up on** (store that site and culture on the account at sign-up, or put it in the verification record).
 3. **Development must never mail real people.** The dev database is a copy of live and holds real addresses. In Development the service writes each message as an `.eml` file to `data/dev-mail/` instead of sending. An `Email__RedirectAllTo` setting can send everything to one test inbox for end-to-end checks on staging.
 4. **Send caps per recipient**, so nobody can use our forms to flood a stranger's inbox: at most 3 verification or reset emails per address per hour and 10 per day, regardless of IP.
@@ -104,7 +104,7 @@ Done in development on 2026-12-13, with these differences from the steps below: 
 
 - **The link's GET changes nothing.** Outlook Safe Links, Gmail and corporate scanners open links in emails before the person does. If the GET verified the account, a scanner would do it and the "one human check" would be skipped. So the GET only shows the captcha page; the **POST** after the captcha does the verifying. This is the reason the captcha sits after the link, as you suggested.
 - **The code works on another device.** The "Check your email" page knows which account is waiting from a short-lived encrypted cookie (Data Protection) set at registration. On a different device, the person clicks the link instead, or goes to "Enter a code" and gives their username or email plus the code.
-- **Storage:** a new table `EmailVerifications` (manual SQL via `db-update.sh`): `UserId`, `Purpose` (Verify / Reset / ChangeEmail), `Email` it was sent to, `LinkTokenHash` (32 random bytes, SHA-256), `CodeHash` (6 digits, HMAC with a server key), `CreatedUtc`, `ExpiresUtc` (link 24 hours, code 15 minutes), `FailedAttempts`, `ConsumedUtc`. Both link and code are single-use; sending a new one voids the old one. Five wrong codes voids it and the person must resend. Identity's built-in email-code provider is not used because it can't count failed tries or be voided after use.
+- **Storage** uses the manual SQLite scripts below. Each row binds the account, normalized address and purpose (Verify or Reset) to a hashed link token, salted code hash, expiry times, failed attempts and consumption time. A new verification voids the old one. Five wrong guesses invalidate both methods. Both registration credentials expire after 15 minutes.
 - **Gate sign-in on verification:** set `IdentityOptions.SignIn.RequireConfirmedEmail = true`. Identity's `PreSignInCheck` applies it to both `PasswordSignInAsync` (the Login page) and `CheckPasswordSignInAsync` (`api/auth/token`), which then return `IsNotAllowed`. Login shows "Verify your email first" with a resend button; the token API returns 403 with a clear message.
 - **Turnstile:** verify the token server-side against Cloudflare's `siteverify` endpoint with `HttpClient`, checking `success`, `hostname` and that the token hasn't been used. Add `https://challenges.cloudflare.com` to `script-src` (if a script-src is ever added) and to `frame-src` in the CSP. Development uses Cloudflare's published always-pass test keys. If Cloudflare is unreachable, fail **closed** with "Try again in a minute", because the whole point is the check.
 - **Accessibility:** Turnstile supports keyboard and screen readers; the page also says which address the email went to and offers the resend.
@@ -140,12 +140,12 @@ Built 2026-12-14 and checked end to end in development (Files delivery, Turnstil
 
 **What the release needs, in order:**
 
-1. **D1:** the Postmark server token in `/home/deploy/secrets/wikiwikiworld.env` as `Email__ApiKey`, and the sending domain verified in Postmark (DKIM and Return-Path DNS records). Change `Email:FromAddress` in `appsettings.Production.json` if the address differs.
+1. **D1** — Put `Email__Sites__1__ApiKey=<Magazedia Agent key>` in `/home/deploy/secrets/wikiwikiworld.env`. Use the raw key or the full `Zoho-enczapikey …` value, without quotes in the Docker env file. Never put it in Git, the image or a command line. Each additional site uses its own numeric ID and Agent.
 2. **D2:** a Turnstile widget covering every production hostname (check Cloudflare's per-widget hostname limit against every site and language host), with `Turnstile__SiteKey` and `Turnstile__SecretKey` in the same secrets file. **The new image refuses to start without them** (options are validated at startup); this is deliberate, so a missing key shows up at deploy rather than as a broken sign-up page.
 3. **Schema:** `AddEmailVerifications.sql` through `deploy/db-update.sh`, with `CheckEmailVerificationsBefore.sql` and `VerifyEmailVerifications.sql`. The table and column are unused by the running image, so this can go first.
-4. **D3:** review the current account list, then run `MarkExistingAccountsVerified.sql` (check with `VerifyExistingAccountsVerified.sql`) **just before** starting the new image, and note the time in the release record.
-5. The Postmark request has only been tested against the file sink. Postmark's test server token accepts a request without delivering it; use it once to check the payload before the real token goes in.
-6. Deploy the image, then sign up a test account on production, verify it by link and by code, reset its password, and delete it.
+4. **D3** — For the first cutover only, review existing accounts and duplicate normalized addresses. Stop registration writes before running `MarkExistingAccountsVerified.sql` through the runner with `VerifyExistingAccountsVerified.sql`. Record the cutoff and start the gated image before allowing new accounts. Never repeat the backfill after verification starts. It would approve pending accounts. The additive schema can remain on rollback.
+5. On isolated HTTPS staging with a disposable database, configure the staging site domains, Turnstile, `Email__Delivery=Zoho`, the Agent key above and `Email__RedirectAllTo` pointing to your test inbox. Register at `/register:`. Open the link in another browser, check that GET leaves the account pending, then complete the human check and submit. Repeat with a second username and distinct address using the code at `/verify-email:`. Confirm only one message per issuance, the other method no longer works, and a direct reply reaches the monitored mailbox. Remove the redirect and staging credentials afterward.
+6. Deploy only with production approval. Confirm the inbox redirect is absent in production.
 
 ### Phase 5: account settings and clean-up (after Phase 3)
 
@@ -170,7 +170,7 @@ Phase 1 (rate limits, IP check) ───────────► Phase 3
 Phase 6: only on evidence
 ```
 
-Phase 1 can start today. Phases 2–4 wait on the email provider account and DNS records.
+The delivery and release checklist above supersedes the original phase schedule.
 
 ## Checks for each phase
 

@@ -103,6 +103,12 @@ public sealed class RegisterModel(
 			return Page();
 		}
 
+		if (!AccountEmailService.CanSend)
+		{
+			ModelState.AddModelError(string.Empty, SharedResource.Text("Registration is currently unavailable on this site."));
+			return Page();
+		}
+
 		if (DevelopmentAccountPolicy.IsBlocked(Environment.EnvironmentName, Input.UserName, Input.Email))
 		{
 			AuthEventLog.RegistrationRejected(HttpContext.Connection.RemoteIpAddress, RegistrationRejectionReason.ReservedAccount);
@@ -116,7 +122,7 @@ public sealed class RegisterModel(
 		if (Result.Succeeded)
 		{
 			EmailSendStatus Status = await AccountEmailService.SendAsync(NewUser, EmailVerificationPurpose.Verify, SiteName,
-				Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", new { token = Token }),
+				Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", null) + "#token=" + Token,
 				CancellationToken);
 			AccountFlowTokens.SetPending(HttpContext, new PendingAccount(NewUser.Id, EmailVerificationPurpose.Verify));
 			if (Status != EmailSendStatus.Sent)
@@ -126,7 +132,8 @@ public sealed class RegisterModel(
 
 		foreach (IdentityError Error in Result.Errors)
 		{
-			ModelState.AddModelError(string.Empty, Error.Description);
+			ModelState.AddModelError(string.Empty, Error.Code is "DuplicateEmail" or "DuplicateUserName"
+				? SharedResource.Text("This username or email is unavailable.") : Error.Description);
 		}
 
 		return Page();
@@ -177,6 +184,7 @@ public sealed class RegisterModel(
 		/// Gets or sets the email address.
 		/// </summary>
 		[Required(ErrorMessage = "The {0} field is required.")]
+		[MaxLength(256)]
 		[EmailAddress(ErrorMessage = "The {0} field is not a valid e-mail address.")]
 		[Display(Name = "Email")]
 		public required string Email { get; set; }

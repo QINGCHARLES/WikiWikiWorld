@@ -322,7 +322,8 @@ Builder.Services.AddOptions<TurnstileOptions>()
 	.ValidateDataAnnotations()
 	.ValidateOnStart();
 Builder.Services.AddHttpClient(TransactionalEmailService.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(15))
-	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
+	.RemoveAllLoggers();
 Builder.Services.AddHttpClient(TurnstileVerifier.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(10))
 	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
 Builder.Services.AddSingleton(Services =>

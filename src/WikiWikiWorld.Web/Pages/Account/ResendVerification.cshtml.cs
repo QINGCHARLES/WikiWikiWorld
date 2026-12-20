@@ -39,7 +39,7 @@ public sealed class ResendVerificationModel(
 	/// <returns>A redirect to the check-your-email page, which reports what happened.</returns>
 	public async Task<IActionResult> OnPostAsync(CancellationToken CancellationToken)
 	{
-		if (AccountFlowTokens.GetPending(HttpContext) is not { Purpose: EmailVerificationPurpose.Verify, UserId: Guid UserId }
+		if (!AccountEmailService.CanSend || AccountFlowTokens.GetPending(HttpContext) is not { Purpose: EmailVerificationPurpose.Verify, UserId: Guid UserId }
 			|| await UserManager.FindByIdAsync(UserId.ToString()) is not User Account
 			|| Account.EmailConfirmed || Account.IsDisabled)
 		{
@@ -62,13 +62,13 @@ public sealed class ResendVerificationModel(
 				// unconfirmed and updates its security stamp. Emails sent to the old address stop working.
 				IdentityResult Changed = await UserManager.SetEmailAsync(Account, Address);
 				if (!Changed.Succeeded)
-					return Refuse(string.Join(" ", Changed.Errors.Select(e => e.Description)));
+					return Refuse(SharedResource.Text("This username or email is unavailable."));
 				AddressChanged = true;
 			}
 		}
 
 		EmailSendStatus Status = await AccountEmailService.SendAsync(Account, EmailVerificationPurpose.Verify, SiteName,
-			Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", new { token = Token }),
+			Token => AccountFlow.AbsolutePageUrl(this, "/Account/ConfirmEmail", null) + "#token=" + Token,
 			CancellationToken, SkipCooldown: AddressChanged);
 		TempData[AccountFlow.SendStatusKey] = Status.ToString();
 		return RedirectToPage("/Account/VerifyEmail");

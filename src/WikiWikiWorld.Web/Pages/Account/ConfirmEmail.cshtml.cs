@@ -7,7 +7,7 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <summary>
 /// "One last check": the captcha that completes email verification, reached from the email's link or after its code
 /// was accepted. Passing it verifies the account, records the human check, creates the person's @page and signs
-/// them in on this device.
+/// them in on this device if it has no active session.
 /// </summary>
 /// <param name="UserManager">Loads and updates the account.</param>
 /// <param name="SignInManager">Signs the person in.</param>
@@ -33,21 +33,18 @@ public sealed class ConfirmEmailModel(
 	SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
 {
 	/// <summary>Gets or sets the link token from the email, when the person followed the link.</summary>
-	[BindProperty(SupportsGet = true, Name = "token")]
+	[BindProperty(Name = "token")]
 	public string? Token { get; set; }
 
 	/// <summary>Gets or sets the ticket issued when the person's code was accepted.</summary>
-	[BindProperty(SupportsGet = true, Name = "ticket")]
+	[BindProperty(Name = "ticket")]
 	public string? Ticket { get; set; }
 
-	/// <summary>Gets a value indicating whether the link or ticket still works.</summary>
-	public bool IsUsable { get; private set; }
+	/// <summary>Show the confirmation form until a submitted credential proves unusable.</summary>
+	public bool IsUsable { get; private set; } = true;
 
-	/// <summary>Shows the captcha if the link or ticket works, or explains that it doesn't.</summary>
-	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>A task that completes when the page model is ready.</returns>
-	public async Task OnGetAsync(CancellationToken CancellationToken) =>
-		IsUsable = (await FindVerificationAsync(CancellationToken)).Verification is not null;
+	/// <summary>Display only. Credentials arrive in the URL fragment and are submitted only by explicit POST.</summary>
+	public void OnGet() { }
 
 	/// <summary>Checks the captcha, then verifies the account and signs the person in.</summary>
 	/// <param name="CancellationToken">The cancellation token.</param>
@@ -70,18 +67,21 @@ public sealed class ConfirmEmailModel(
 			return Page();
 		}
 
-		await AccountEmailService.ConsumeAsync(Verification, CancellationToken);
-		Account.EmailConfirmed = true;
-		Account.DateHumanChecked ??= DateTimeOffset.UtcNow;
-		IdentityResult Updated = await UserManager.UpdateAsync(Account);
-		if (!Updated.Succeeded)
-			throw new InvalidOperationException($"Could not mark account {Account.Id} verified: {string.Join("; ", Updated.Errors.Select(e => e.Code))}");
+		if (!await AccountEmailService.ConfirmAsync(Verification, Account, CancellationToken))
+		{
+			IsUsable = false;
+			return Page();
+		}
 
 		// Best-effort: a failure here must never block verification; the @page is recreated on demand when viewed.
 		await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
 
-		AccountFlowTokens.ClearPending(HttpContext);
-		await SignInManager.SignInAsync(Account, isPersistent: false);
+		if (AccountFlowTokens.GetPending(HttpContext)?.UserId == Account.Id)
+			AccountFlowTokens.ClearPending(HttpContext);
+		if (User.Identity?.IsAuthenticated != true)
+		{
+			await SignInManager.SignInAsync(Account, isPersistent: false);
+		}
 		return RedirectToPage("/Index");
 	}
 
