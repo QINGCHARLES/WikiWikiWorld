@@ -8,7 +8,7 @@
 	<header class="auth-header">
 		@if (Model.IsUsable)
 		{
-			<p class="auth-eyebrow">@L["Email address confirmed"]</p>
+			<p class="auth-eyebrow">@L["Verify my email address"]</p>
 			<h1 id="AuthTitle">@L["One last check"]</h1>
 			<p class="auth-lede">@L["Show us you're a person, and your account is ready."]</p>
 		}
@@ -24,14 +24,25 @@
 			<div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
 			<input type="hidden" name="token" value="@Model.Token" />
 			<input type="hidden" name="ticket" value="@Model.Ticket" />
-			<partial name="_Turnstile" />
+			@* Keep credentials out of HTTP URLs and access logs, including on a scanner GET. *@
+			<script>
+				{
+					const form = document.currentScript.closest("form");
+					const fields = new URLSearchParams(location.hash.slice(1));
+					for (const name of ["token", "ticket"]) {
+						if (fields.has(name)) form.elements.namedItem(name).value = fields.get(name);
+					}
+					if (location.hash) history.replaceState(null, "", location.pathname);
+				}
+			</script>
+			<partial name="_Turnstile" model="WikiWikiWorld.Web.Configuration.TurnstileOptions.SignupAction" />
 			<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Continue"]</button>
 		</form>
 	}
 	else
 	{
 		<div class="auth-card">
-			<p class="auth-alert" role="alert">@L["This link has expired or has already been used."]</p>
+			<p class="auth-alert" role="alert">@L["This link or code is invalid, expired or already used."]</p>
 			<p>@L["If you've already finished signing up, log in. Otherwise log in and we'll offer to send a new email."]</p>
 			<a class="button auth-submit" data-button-variant="primary" asp-page="/Account/Login">@L["Log In"]</a>
 		</div>

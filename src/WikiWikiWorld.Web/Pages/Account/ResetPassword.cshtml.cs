@@ -149,7 +149,7 @@ public sealed class ResetPasswordModel(
 		if (NeedsHumanCheck)
 		{
 			TurnstileOutcome Outcome = await TurnstileVerifier.VerifyAsync(Request.Form[TurnstileVerifier.ResponseFieldName],
-				HttpContext.Connection.RemoteIpAddress, Request.Host.Host, CancellationToken);
+				HttpContext.Connection.RemoteIpAddress, Request.Host.Host, Configuration.TurnstileOptions.ResetAction, CancellationToken);
 			if (Outcome != TurnstileOutcome.Passed)
 			{
 				AuthEventLog.CaptchaFailed("reset-password", HttpContext.Connection.RemoteIpAddress, Outcome.ToString());

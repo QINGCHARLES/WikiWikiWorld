@@ -323,12 +323,18 @@ Builder.Services.AddOptions<EmailOptions>()
 	.ValidateOnStart();
 Builder.Services.AddOptions<TurnstileOptions>()
 	.Bind(Builder.Configuration.GetSection(TurnstileOptions.SectionName))
+	.Validate(Settings => Builder.Environment.IsDevelopment() || (Settings.VerifyHostname
+		&& Settings.VerifyEndpoint == TurnstileOptions.Origin + "/turnstile/v0/siteverify"
+		&& !Settings.SecretKey.StartsWith("1x000000", StringComparison.Ordinal)),
+		"Turnstile requires production credentials, hostname verification and Cloudflare Siteverify outside Development.")
 	.ValidateDataAnnotations()
 	.ValidateOnStart();
 Builder.Services.AddHttpClient(TransactionalEmailService.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(15))
-	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
+	.RemoveAllLoggers();
 Builder.Services.AddHttpClient(TurnstileVerifier.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(10))
-	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false });
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
+	.RemoveAllLoggers();
 Builder.Services.AddSingleton(Services =>
 {
 	EmailOptions EmailSettings = Services.GetRequiredService<IOptions<EmailOptions>>().Value;

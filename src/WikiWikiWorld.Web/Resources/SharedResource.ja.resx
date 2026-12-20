@@ -1482,4 +1482,18 @@
   <data name="We couldn't log you in" xml:space="preserve"><value>ログインできませんでした</value></data>
   <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>ブラウザーでこのサイトの Cookie が許可されていることを確認して、もう一度お試しください。</value></data>
   <data name="Try again" xml:space="preserve"><value>もう一度試す</value></data>
+  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>アカウントとコードを確認してください。期限切れまたは使用済みの場合は、ログインして続行してください。</value></data>
+  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>ご質問があれば、このメールにご返信ください。</value></data>
+  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>{0} のアカウント作成に心当たりがない場合は、このメールを無視してください。</value></data>
+  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>メールのリンクを開くか、下に6桁のコードを入力してください。どちらも15分間有効です。</value></data>
+  <data name="Or enter this code on the verification page." xml:space="preserve"><value>または、認証ページで次のコードを入力してください。</value></data>
+  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>アカウントの作成を完了するには、メールアドレスを認証してください。</value></data>
+  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>このサイトでは現在、新規登録を受け付けていません。</value></data>
+  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>リンクとコードの有効期限は15分です。</value></data>
+  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>リンクまたはコードが無効、期限切れ、または使用済みです。</value></data>
+  <data name="Verify my email address" xml:space="preserve"><value>メールアドレスを認証する</value></data>
+  <data name="Verify your email address for {0}" xml:space="preserve"><value>{0} のメールアドレス認証</value></data>
+  <data name="Welcome to {0}!" xml:space="preserve"><value>{0} へようこそ！</value></data>
+  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>60秒後に再送信をリクエストできます。最新のメールのみ有効です。</value></data>
+  <data name="— The {0} team" xml:space="preserve"><value>— {0} チーム</value></data>
 </root>

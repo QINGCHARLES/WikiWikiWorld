@@ -1677,4 +1677,18 @@
   <data name="We couldn't log you in" xml:space="preserve"><value>تعذّر تسجيل دخولك</value></data>
   <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>تأكد من أن متصفحك يسمح بملفات تعريف الارتباط لهذا الموقع، ثم حاول مرة أخرى.</value></data>
   <data name="Try again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>تحقق من الحساب والرمز. إذا انتهت صلاحية الرمز أو استُخدم من قبل، فسجّل الدخول للمتابعة.</value></data>
+  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>لديك سؤال؟ ما عليك سوى الرد على هذه الرسالة.</value></data>
+  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>إذا لم تنشئ حسابًا في {0}، يمكنك تجاهل هذه الرسالة.</value></data>
+  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>افتح الرابط في بريدك الإلكتروني أو أدخل الرمز المكوّن من 6 أرقام أدناه. كلاهما صالح لمدة 15 دقيقة.</value></data>
+  <data name="Or enter this code on the verification page." xml:space="preserve"><value>أو أدخل هذا الرمز في صفحة التأكيد.</value></data>
+  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>يرجى تأكيد عنوان بريدك الإلكتروني لإكمال إنشاء حسابك.</value></data>
+  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>التسجيل غير متاح حاليًا على هذا الموقع.</value></data>
+  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>تنتهي صلاحية الرابط والرمز بعد 15 دقيقة.</value></data>
+  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>الرابط أو الرمز غير صالح أو منتهي الصلاحية أو استُخدم من قبل.</value></data>
+  <data name="Verify my email address" xml:space="preserve"><value>تأكيد بريدي الإلكتروني</value></data>
+  <data name="Verify your email address for {0}" xml:space="preserve"><value>تأكيد عنوان بريدك الإلكتروني في {0}</value></data>
+  <data name="Welcome to {0}!" xml:space="preserve"><value>مرحبًا بك في {0}!</value></data>
+  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>يمكنك طلب رسالة جديدة بعد 60 ثانية. لا تعمل إلا الرسالة الأخيرة.</value></data>
+  <data name="— The {0} team" xml:space="preserve"><value>— فريق {0}</value></data>
 </root>

@@ -73,12 +73,15 @@ public sealed class VerifyEmailModel(
 		{
 			case CodeAccepted Accepted:
 				string Ticket = AccountFlowTokens.IssueTicket(new CodeTicket(Accepted.Verification.Id, Accepted.Verification.UserId, EmailVerificationPurpose.Verify));
-				return RedirectToPage("/Account/ConfirmEmail", new { ticket = Ticket });
+				return RedirectToPage("/Account/ConfirmEmail", pageHandler: null, routeValues: null, fragment: "ticket=" + Ticket);
 			case CodeRejected Rejected:
 				AuthEventLog.CodeRejected(nameof(EmailVerificationPurpose.Verify), HttpContext.Connection.RemoteIpAddress, Rejected.Reason);
-				ModelState.AddModelError(string.Empty, Rejected.Reason == CodeRejectionReason.WrongCode
-					? SharedResource.Text("That code isn't right. Check the email and try again.")
-					: SharedResource.Text("That code has expired or has been tried too many times. Ask for a new email."));
+				ModelState.AddModelError(string.Empty, Rejected.Reason switch
+				{
+					_ when PendingEmail is null => SharedResource.Text("Check the account and code. If the code expired or was already used, log in to continue."),
+					CodeRejectionReason.WrongCode => SharedResource.Text("That code isn't right. Check the email and try again."),
+					_ => SharedResource.Text("That code has expired or has been tried too many times. Ask for a new email."),
+				});
 				return Page();
 			case null:
 				throw new InvalidOperationException("No code check result.");
