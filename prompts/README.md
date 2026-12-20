@@ -4,12 +4,12 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 37 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 38 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 36 | An article about a whole publication and its issue grid |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 37 | An article about one issue, including links to verified neighboring issues and the publication grid update |
 | [write-issue.md](write-issue.md) | 11 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 12 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 13 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 4 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **20 December 2026 — common 38, batch-handoff 13.** Language categories had three competing names ("English-language magazines", "Magazines in English", "Publications in English"). Common section 10 now gives every publication one `X-language magazines` category per infobox language, alongside its country category. Production magazines were moved to these names the same day. The batch example uses the new common version.
 
 - **18 December 2026 — issue 37.** Back-to-back three-panel fold-outs (such as `70-72,73-75`, an even range immediately followed by an odd range with no facing regular page) share one six-page `IssuePages` mat closed on its center spread with independent left and right pull-out tabs.
 

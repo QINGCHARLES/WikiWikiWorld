@@ -147,7 +147,7 @@ indexes work unchanged), marked as generated so they never need writing:
 | Facet | Source | Example categories |
 | --- | --- | --- |
 | Country | Publication infobox `Country` | American magazines, British magazines |
-| Language | `Language` | Publications in English |
+| Language | `Language` | English-language magazines |
 | Frequency | `Frequency` | Monthly magazines, Quarterly magazines |
 | Founded | `FirstIssue` year | Magazines founded in the 1990s |
 | Status | `FinalIssue` present | Defunct magazines |

@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 37, 17 December 2026 (pull quotes never decide what an article covers, section 6). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 38, 20 December 2026 (one naming pattern for language categories, section 10). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -380,6 +380,8 @@ It supplies its own heading. Do not add a Notes or Footnotes heading.
 ### Categories and Stub
 
 **Categories.** Add `{{Category [Category name]}}` for each category that fits the subject and is supported by the article, using existing Magazedia categories where they fit; do not infer nationality, genre, or audience from thin evidence.
+
+**Language.** Give every publication article one category for each language in its infobox `Language`, always named `{{Category X-language magazines}}`: `{{Category English-language magazines}}`, `{{Category Japanese-language magazines}}`. A bilingual magazine gets one for each. Never use "Magazines in X" or "Publications in X"; those names were replaced on 20 December 2026. Language and country are separate facts, so add the country category too: *Vogue Japan* is in Japanese magazines and Japanese-language magazines. Issue articles do not need a language category.
 
 **Topics.** What a publication or issue is about is recorded only with the topics below, the same list as the home page's topic buttons, written exactly as shown, for example `{{Category Fashion & Beauty}}` and `{{Category Film, TV & Radio}}`. Add every topic that fits, usually one to three; *Playboy* is Men's Interest and Adult. Do not invent other subject categories such as "Fashion magazines", "Men's magazines" or "Automotive magazines": those were replaced by topics on 3 December 2026. An issue carries its publication's topics, plus any its own contents clearly add. Adult covers erotic, explicit, glamour and pin-up, fetish, contact and naturist or nudist titles. Facts such as country, language, frequency, founding year or defunct, and publication groups such as "Vogue magazines", are other kinds of category and stay as before.
 
