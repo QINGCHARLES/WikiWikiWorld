@@ -14,6 +14,12 @@ public sealed class TurnstileOptions
 	/// <summary>The configuration section these settings bind to.</summary>
 	public const string SectionName = "Turnstile";
 
+	/// <summary>Bind account activation to its own challenge.</summary>
+	public const string SignupAction = "signup";
+
+	/// <summary>Keep password-reset challenges separate from new account activation.</summary>
+	public const string ResetAction = "password_reset";
+
 	/// <summary>The script that renders the widget.</summary>
 	public const string ScriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 
@@ -35,7 +41,7 @@ public sealed class TurnstileOptions
 
 	/// <summary>
 	/// Gets or sets whether the hostname Cloudflare reports for a solved widget must match the request's host. On in
-	/// production; off in development, where the test keys report <c>example.com</c>.
+	/// production. Only development test keys may omit the action and report <c>example.com</c>.
 	/// </summary>
 	public bool VerifyHostname { get; set; } = true;
 }

@@ -35,7 +35,7 @@
 					if (location.hash) history.replaceState(null, "", location.pathname);
 				}
 			</script>
-			<partial name="_Turnstile" />
+			<partial name="_Turnstile" model="WikiWikiWorld.Web.Configuration.TurnstileOptions.SignupAction" />
 			<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Continue"]</button>
 		</form>
 	}

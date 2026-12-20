@@ -7,7 +7,6 @@ $ErrorActionPreference = 'Stop'
 $SshPath = (Get-Command ssh.exe -CommandType Application -TotalCount 1).Source
 $Names = [ordered]@{
     'Email__Sites__1__ApiKey' = 'Zoho CPaaS Magazedia Agent API key'
-    'Turnstile__SiteKey' = 'Cloudflare Turnstile site key'
     'Turnstile__SecretKey' = 'Cloudflare Turnstile secret key'
 }
 
@@ -38,13 +37,17 @@ umask 077
 file=/home/deploy/secrets/wikiwikiworld.env
 [[ "$(id -un)" == deploy && -f "$file" && ! -L "$file" && -O "$file" ]]
 grep -q '^JwtSettings__Secret=.\{32,\}' "$file"
+if grep -iq '^Turnstile__SiteKey=' "$file" && ! grep -qx 'Turnstile__SiteKey=0x4AAAAAAG5ceKE0u5yfPqcp' "$file"; then
+    echo "Existing Turnstile site key override conflicts with the production widget." >&2
+    exit 1
+fi
 if grep -Eiq '^Email__RedirectAllTo=.+|^Email__Delivery=([^Zz]|$)|^Turnstile__VerifyHostname=false' "$file"; then
     echo "Check production mail overrides and hostname verification before continuing." >&2
     exit 1
 fi
 '@
 $Check = $Preflight + "`n" + @'
-for name in Email__Sites__1__ApiKey Turnstile__SiteKey Turnstile__SecretKey; do
+for name in Email__Sites__1__ApiKey Turnstile__SecretKey; do
     count=$(grep -ic "^$name=" "$file" || true)
     if (( count > 1 )); then echo "Duplicate setting $name" >&2; exit 1; fi
     if grep -Eiq "^$name=[^[:space:]]+" "$file"; then echo "$name"; fi
@@ -97,7 +100,7 @@ install_key() {
 '@
 try {
     $Apply = $Preflight + "`n" + $Install + "`n" + $Assignments + @'
-for name in Email__Sites__1__ApiKey Turnstile__SiteKey Turnstile__SecretKey; do
+for name in Email__Sites__1__ApiKey Turnstile__SecretKey; do
     grep -Eiq "^$name=[^[:space:]]+" "$temp"
 done
 chmod 600 "$temp"
@@ -107,4 +110,4 @@ echo installed
     if ((Invoke-RegistrationHost $Apply) -ne 'installed') { throw 'Check installation with -CheckOnly.' }
 }
 finally { $Assignments = $null; $Apply = $null }
-Write-Host 'All three settings are present. The next deployment will load them. The running site is unchanged.'
+Write-Host 'Both secrets are present. The next deployment will load them. The running site is unchanged.'

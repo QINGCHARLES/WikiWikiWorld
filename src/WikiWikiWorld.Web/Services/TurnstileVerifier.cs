@@ -23,10 +23,12 @@ public enum TurnstileOutcome
 /// only once, so a replayed token fails.
 /// </summary>
 /// <param name="Options">The Turnstile settings.</param>
+/// <param name="Sites">Configured public hosts for this deployment.</param>
 /// <param name="HttpClientFactory">Creates the <see cref="ClientName"/> client.</param>
 /// <param name="Logger">Logs an unreachable verifier.</param>
 public sealed partial class TurnstileVerifier(
 	IOptions<TurnstileOptions> Options,
+	IOptions<SiteConfiguration> Sites,
 	IHttpClientFactory HttpClientFactory,
 	ILogger<TurnstileVerifier> Logger)
 {
@@ -42,9 +44,10 @@ public sealed partial class TurnstileVerifier(
 	/// <param name="Token">The token the widget posted, if any.</param>
 	/// <param name="ClientAddress">The visitor's address, passed on as Cloudflare recommends.</param>
 	/// <param name="ExpectedHostname">The host the page was served from.</param>
+	/// <param name="ExpectedAction">Action assigned to this handler, independent of the submitted form.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
 	/// <returns>Whether the token passed, failed, or could not be checked.</returns>
-	public async Task<TurnstileOutcome> VerifyAsync(string? Token, IPAddress? ClientAddress, string ExpectedHostname, CancellationToken CancellationToken)
+	public async Task<TurnstileOutcome> VerifyAsync(string? Token, IPAddress? ClientAddress, string ExpectedHostname, string ExpectedAction, CancellationToken CancellationToken)
 	{
 		if (string.IsNullOrWhiteSpace(Token) || Token.Length > 2048)
 			return TurnstileOutcome.Failed;
@@ -61,7 +64,7 @@ public sealed partial class TurnstileVerifier(
 		SiteVerifyResponse? Result;
 		try
 		{
-			HttpClient Client = HttpClientFactory.CreateClient(ClientName);
+			using HttpClient Client = HttpClientFactory.CreateClient(ClientName);
 			using FormUrlEncodedContent Content = new(Form);
 			using HttpResponseMessage Response = await Client.PostAsync(Settings.VerifyEndpoint, Content, CancellationToken);
 			if (!Response.IsSuccessStatusCode)
@@ -75,7 +78,7 @@ public sealed partial class TurnstileVerifier(
 		catch (Exception Error) when (Error is HttpRequestException or System.Text.Json.JsonException
 			|| (Error is TaskCanceledException && !CancellationToken.IsCancellationRequested))
 		{
-			LogUnavailable(Logger, Error.Message);
+			LogUnavailable(Logger, Error.GetType().Name);
 			return TurnstileOutcome.Unavailable;
 		}
 
@@ -88,7 +91,16 @@ public sealed partial class TurnstileVerifier(
 		if (!Result.Success)
 			return TurnstileOutcome.Failed;
 
-		return !Settings.VerifyHostname || string.Equals(Result.Hostname, ExpectedHostname, StringComparison.OrdinalIgnoreCase)
+		// Cloudflare's development keys return example.com without an action.
+		if (!Settings.VerifyHostname)
+			return Result.Hostname == "example.com" && Result.Action is null ? TurnstileOutcome.Passed : TurnstileOutcome.Failed;
+
+		return string.Equals(Result.Action, ExpectedAction, StringComparison.Ordinal)
+			&& string.Equals(Result.Hostname, ExpectedHostname, StringComparison.OrdinalIgnoreCase)
+			&& !ExpectedHostname.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+			&& !ExpectedHostname.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+			&& !IPAddress.TryParse(ExpectedHostname, out _)
+			&& Sites.Value.Sites.Any(Site => Site.Domains.Contains(ExpectedHostname, StringComparer.OrdinalIgnoreCase))
 			? TurnstileOutcome.Passed
 			: TurnstileOutcome.Failed;
 	}
@@ -96,10 +108,12 @@ public sealed partial class TurnstileVerifier(
 	/// <summary>The parts of Cloudflare's <c>siteverify</c> answer that are checked.</summary>
 	/// <param name="Success">Whether the token is valid.</param>
 	/// <param name="Hostname">The hostname the widget was solved on.</param>
+	/// <param name="Action">The action Cloudflare associated with this token.</param>
 	/// <param name="ErrorCodes">Cloudflare's error codes, if any.</param>
 	private sealed record class SiteVerifyResponse(
 		[property: JsonPropertyName("success")] bool Success,
 		[property: JsonPropertyName("hostname")] string? Hostname,
+		[property: JsonPropertyName("action")] string? Action,
 		[property: JsonPropertyName("error-codes")] string[]? ErrorCodes);
 
 	/// <summary>Logs a verifier that could not be reached.</summary>

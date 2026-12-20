@@ -61,8 +61,8 @@ Each phase is its own release, with a release record under `doc/` and a line in 
 - Answer D1–D5, or let the defaults stand.
 - Magazedia uses the configured Zoho CPaaS Agent.
 - Use a verified domain and monitored mailbox or forwarding alias for each site. Magazedia uses accounts@magazedia.com. Follow the [project-wide reply policy](../PROJECT.md#transactional-email-across-wikiwikiworld).
-- Create the Turnstile site (D2) with all five site domains plus their culture subdomains as allowed hostnames.
-- Put the secrets in `/home/deploy/secrets/wikiwikiworld.env` (`Email__Sites__1__ApiKey`, `Turnstile__SecretKey`), using a masked-prompt script like `deploy/set-logweb-api-key.ps1`. The Turnstile *site* key is public and can live in `appsettings.Production.json`.
+- Check the existing Turnstile widget (D2) with all five site domains plus their culture subdomains as allowed hostnames.
+- Put the secrets in `/home/deploy/secrets/wikiwikiworld.env` (`Email__Sites__1__ApiKey`, `Turnstile__SecretKey`), using a masked-prompt script like `deploy/set-registration-keys.ps1`. The Turnstile *site* key is public and can live in `appsettings.Production.json`.
 
 ### Phase 1: rate limiting and the real client IP (no dependencies; can start now)
 
@@ -141,7 +141,7 @@ Built 2026-12-14 and checked end to end in development (Files delivery, Turnstil
 **What the release needs, in order:**
 
 1. **D1** — Put `Email__Sites__1__ApiKey=<Magazedia Agent key>` in `/home/deploy/secrets/wikiwikiworld.env`. Use the raw key or the full `Zoho-enczapikey …` value, without quotes in the Docker env file. Never put it in Git, the image or a command line. Each additional site uses its own numeric ID and Agent.
-2. **D2:** a Turnstile widget covering every production hostname (check Cloudflare's per-widget hostname limit against every site and language host), with `Turnstile__SiteKey` and `Turnstile__SecretKey` in the same secrets file. **The new image refuses to start without them** (options are validated at startup); this is deliberate, so a missing key shows up at deploy rather than as a broken sign-up page.
+2. **D2** — Use the existing widget configured in appsettings.Production.json. Check its domain list against the enabled sites. Install Turnstile__SecretKey and the Zoho key via deploy/set-registration-keys.ps1. Verify a fresh production token succeeds once and replay fails. Development uses separate test keys.
 3. **Schema:** `AddEmailVerifications.sql` through `deploy/db-update.sh`, with `CheckEmailVerificationsBefore.sql` and `VerifyEmailVerifications.sql`. The table and column are unused by the running image, so this can go first.
 4. **D3** — For the first cutover only, review existing accounts and duplicate normalized addresses. Stop registration writes before running `MarkExistingAccountsVerified.sql` through the runner with `VerifyExistingAccountsVerified.sql`. Record the cutoff and start the gated image before allowing new accounts. Never repeat the backfill after verification starts. It would approve pending accounts. The additive schema can remain on rollback.
 5. On isolated HTTPS staging with a disposable database, configure the staging site domains, Turnstile, `Email__Delivery=Zoho`, the Agent key above and `Email__RedirectAllTo` pointing to your test inbox. Register at `/register:`. Open the link in another browser, check that GET leaves the account pending, then complete the human check and submit. Repeat with a second username and distinct address using the code at `/verify-email:`. Confirm only one message per issuance, the other method no longer works, and a direct reply reaches the monitored mailbox. Remove the redirect and staging credentials afterward.

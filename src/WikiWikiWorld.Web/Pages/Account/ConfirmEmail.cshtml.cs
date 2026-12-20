@@ -57,7 +57,7 @@ public sealed class ConfirmEmailModel(
 			return Page();
 
 		TurnstileOutcome Outcome = await TurnstileVerifier.VerifyAsync(Request.Form[TurnstileVerifier.ResponseFieldName],
-			HttpContext.Connection.RemoteIpAddress, Request.Host.Host, CancellationToken);
+			HttpContext.Connection.RemoteIpAddress, Request.Host.Host, Configuration.TurnstileOptions.SignupAction, CancellationToken);
 		if (Outcome != TurnstileOutcome.Passed)
 		{
 			AuthEventLog.CaptchaFailed("confirm-email", HttpContext.Connection.RemoteIpAddress, Outcome.ToString());

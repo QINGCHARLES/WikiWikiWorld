@@ -151,7 +151,7 @@ Follow the [account security release procedure](doc/account-security-plan.md#pha
 
 - **Pages:** `register:` → `verify-email:` (code box, resend, "Wrong address?") → `confirm-email:` (Turnstile, then verified, signed in, @page created). `forgot-password:` → `reset-password:`. Link GETs change nothing, because mail scanners open links. The browser that started a flow is remembered by the Data Protection cookie `wiki_account_pending`; a verification code works on any device (with a username or email), a reset code only in the browser that asked.
 - **Gate:** `RequireConfirmedEmail` is on, so Login tells an unverified account to verify (and offers a new email) and `api/auth/token` returns 403. `Users.DateHumanChecked` records the one-off captcha; a reset on an account without it shows the captcha too.
-- **Turnstile** (`Services/TurnstileVerifier.cs`, settings `Turnstile`): fails closed. Development uses Cloudflare's always-pass test keys with the hostname check off. Production has no keys in tracked config, so the app refuses to start until `Turnstile__SiteKey` and `Turnstile__SecretKey` are in the secrets file. The CSP's `frame-src` allows `https://challenges.cloudflare.com`.
+- **Turnstile** (`Services/TurnstileVerifier.cs`, settings `Turnstile`): fails closed. Development uses Cloudflare's always-pass test keys with the hostname check off. Production loads the public widget key from appsettings.Production.json and requires Turnstile__SecretKey in the host secrets file. Siteverify must confirm the exact configured host and action (signup or password_reset). The CSP's `frame-src` allows `https://challenges.cloudflare.com`.
 - **Auth log:** adds event 7004 (wrong or expired code) and 7005 (captcha failed).
 
 ## API tokens
