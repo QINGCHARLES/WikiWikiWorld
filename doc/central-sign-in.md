@@ -55,6 +55,8 @@ Each step needs the owner's approval. Steps 1–3 change nothing visitors can se
 1. Apply `AddCentralSignIn.sql` with `CheckCentralSignInBefore.sql` and `VerifyCentralSignIn.sql` through the [maintenance runner](database-maintenance.md). It adds two roles and four tables.
 2. Release this build with the feature off. Logins work as before.
 3. Add `wikiwikiworld.org` and `www.wikiwikiworld.org` to the certificate (the app already answers the HTTP challenge for any host), and add `wikiwikiworld.org` to the Cloudflare Turnstile widget's hostnames. Without the second, registration and password reset fail.
+
+   **Steps 1–3 done 2026-12-20:** the database script and the switched-off release ([record](release-central-sign-in-off-2026-12-20.md)), the certificate (valid to 2027-03-20, 25 names) and the Turnstile hostname. The login site's email sender is in the host secrets file. Step 4 is next.
 4. Add the remaining settings above to `/home/deploy/secrets/wikiwikiworld.env` and restart. Check login, registration, logout and reset on Magazedia and Cinepedia.
 5. Add the secret to `/home/deploy/magazedia.env` on the magazedia.org server and release that site.
 

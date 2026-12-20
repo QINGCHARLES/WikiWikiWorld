@@ -111,7 +111,7 @@ challenges are not 308-redirected.
 > `/app/wwwroot/.well-known/acme-challenge`, a path the app never reads. That mount has
 > been removed and the webroot corrected. Do not reintroduce it.
 
-**Live certificate** (`CN=magazedia.com`, lineage `en.magazedia.wiki`, valid 2026-12-10 → 2027-03-10), 23 SANs:
+**Live certificate** (`CN=magazedia.com`, lineage `en.magazedia.wiki`, valid 2026-12-20 → 2027-03-20), 25 SANs:
 
 ```
 magazedia.com          www.magazedia.com      en.magazedia.com
@@ -122,10 +122,12 @@ fanfare.wiki           www.fanfare.wiki       en.fanfare.wiki
 crtr.world             www.crtr.world         en.crtr.world
 cinepedia.wiki         www.cinepedia.wiki     en.cinepedia.wiki
 makers.wiki            www.makers.wiki
+wikiwikiworld.org      www.wikiwikiworld.org
 ```
 
 Every hostname in `SiteConfiguration.Sites` is covered, plus the `.wiki` redirect
-sources and `www.` variants. That coverage matters because TLS completes **before**
+sources, `www.` variants and the central login site, `wikiwikiworld.org` (added
+2026-12-20; see [central-sign-in.md](central-sign-in.md)). That coverage matters because TLS completes **before**
 `CanonicalDomainMiddleware` can redirect — a hostname missing from this list gets a
 certificate warning rather than a redirect.
 
