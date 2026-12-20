@@ -10,6 +10,7 @@ One login covers every wiki, every language edition, and magazedia.org. Login, r
 - Editions of one wiki (`en.`, `ja.`, `ar.magazedia.com`) share a session cookie, so a login on one is a login on all at once. A separate domain, such as Cinepedia, needs one click on Log in, with no password. Browsers do not let one domain read another's cookies.
 - **Log out** ends that wiki's session and the login site's. Sessions already open on other domains stay until they expire or are logged out there. A password change or disabled account ends all of them (within 15 minutes on magazedia.org).
 - The login site uses the language of the wiki the visitor came from.
+- A "Remember me" session older than 14 days asks "Log out?" on the login site before finishing, because the daily cleanup has removed the record its logout relies on. Checked locally on 2026-12-20, as was an ordinary logout with an expired ID token, which returns straight to the wiki.
 
 Turning the feature on changes the session cookie's name and domain, so **everyone logs in once more**. Turning it off again does the same.
 
