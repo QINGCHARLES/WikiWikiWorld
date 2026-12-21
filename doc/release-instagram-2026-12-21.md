@@ -16,6 +16,12 @@ Production started `85ce4807e1932a627d9b04af10936e44ba6b5f6e` at 06:20:52 UTC on
 - [Playboy (USA) - Spring 2026](https://en.magazedia.com/playboy-usa-spring-2026) gained an `InstagramLink` to Playboy's reel of Miss March Taylor Hale's Bunny-suit fitting, cited, in the Miss March paragraph. The reel is age-restricted, so it is linked rather than embedded. The first save attempt got a 408 (Kestrel timed out reading the request body) and changed nothing; the retry from revision 92739 returned 200 with only the article's two existing PullQuote warnings. The live page renders `a.post-link` with its Instagram mark.
 - No `{{Instagram}}` embed is in use on production yet, so the click-to-load embed was checked only on the scratch build.
 
+## Help pages
+
+As MaggieTheBot through the API after the release: `wiki:formatting` was Behind (published from the seed as of `6394537`; the only later seed change was this release's two added Media & Embeds lines) and was updated with `check_wiki_docs.py prod --publish`; `wiki:instagram` was created from its seed entry (Type `Info`). A second `python scripts/check_wiki_docs.py prod` reported every page Current. Both pages return 200, and `wiki:formatting` links to `wiki:instagram` and its "Linking to Instagram in text" section.
+
+The same day the two pull quotes in the Spring 2026 article, which had drawn a save warning on every edit, were given bold phrases ("No more crying." and "I can never be a victim of my circumstances.") on production and in the development copy; both saves returned no warnings.
+
 ## Rollback
 
 The previous build shows `{{Instagram…}}` directives as raw text; remove the Spring 2026 link first if rolling back for long.
