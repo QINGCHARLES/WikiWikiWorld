@@ -166,6 +166,8 @@ One login for every wiki and magazedia.org, on `wikiwikiworld.org`, served by th
 
 Deployed 2026-12-20 switched off, with `AddCentralSignIn.sql` applied, as `release-20261220T220903Z-066dfd118389`; see [verification and rollback](doc/release-central-sign-in-off-2026-12-20.md). Switched on 2026-12-20 at 22:29 UTC; see steps 4–5 in [central-sign-in.md](doc/central-sign-in.md).
 
+A login form sent twice, or again after Back, goes on to the return address when the browser is already signed in, and asks for the password again when it is not, instead of an empty 400. Deployed 2026-12-20 as `release-20261221T040902Z-45260ffffee9`; see [verification and rollback](doc/release-login-resubmit-2026-12-20.md).
+
 ## API tokens
 
 - `POST /api/auth/token` exchanges a username and password for a JWT: 24 hours by default, or `ExpiresInDays` (1–365) for a longer one. Each token carries the account's Identity security stamp, and the JWT bearer handler (`OnTokenValidated` in `Program.cs`) rejects it unless the account still exists, is not deleted, and still has that stamp. **To revoke all of an account's tokens, change its security stamp**: a password change does this, as does `UserManager.UpdateSecurityStampAsync`, or a reviewed `UPDATE Users SET SecurityStamp = …` through `deploy/db-update.sh`. Tokens issued before this check existed carry no stamp and are refused. Rotating the signing secret still revokes every token at once.
