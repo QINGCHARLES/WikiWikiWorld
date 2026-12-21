@@ -1,6 +1,6 @@
 # Magazedia magazine article prompt
 
-Version 36, 11 December 2026 (publication CoverGrid and individual issue navigation; section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
+Version 37, 21 December 2026 (known issues without an article in the CoverGrid, and the Complete runs categories; section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about a whole publication. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **[MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -193,16 +193,35 @@ Use internal links (common rules, section 6) for closely related subjects: a pre
 
 ### CoverGrid
 
-List verified issue articles in the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid). When a publication article is created after some of its issue articles, include those verified issues in its grid. Each newly published issue belongs in the grid even if it has no cover.
+List verified issue articles in the publication's [CoverGrid](../MARKDIG_EXTENSIONS.md#covergrid). When a publication article is created after some of its issue articles, include those verified issues in its grid. Each newly published issue belongs in the grid even if it has no cover. The grid shows the publication's run, not only what Magazedia has, so issues known to exist get a tile even with no article (“Known issues without an article,” below).
 
 - **Heading and grids.** Put the grids under `## Issues`, before External links or the article's end matter. Rename an existing `## Issue covers` heading to `## Issues` when you edit its grid, because tiles can be placeholders. An article that covers a significant name change (common rules, section 2) gives each name its own grid under a `###` subheading with the name and the years the article gives for it: `### *Intelligent Life* (2007–2016)`, then `### *1843* (2016–present)`. A minor change keeps one grid. A distinct edition or run covered by the same article also gets its own subheaded grid. Use the grid for the issue's edition, name or run.
 - **Order.** Keep each grid in publication order and insert the issue in its place. Work out the place from the issue's number, volume and cover date and those of its neighbors; follow the publication's own sequence for seasons, double issues and specials.
 - **Entries.** Add one line with the current issue slug. A bare slug uses the issue article's title and primary cover and shows a placeholder when no cover resolves. Use `|#| Title=...` only for a caption the title cannot give. When every tile's caption starts with the same publication name before ` - `, the grid shows only the designations (`Autumn 2007`) and keeps the full title as the image's alternative text, so do not shorten captions yourself.
 - **Existing tiles.** If the issue already has a title-only or cover-only tile, add the slug at the start of that line followed by `|#|`. Preserve the curated caption and any explicit cover reference. Match the issue by edition and verified date, number or cover file before reusing the entry. If the issue is already linked in the right grid, leave its entry in place.
-- For a verified issue that still has no article, use `Title=... |#| CoverImage=file:...` when an uploaded cover exists, or `Title=...` to show a missing-cover tile.
+- **Known issues without an article.** Give every issue the publication is known to have published a tile in its place, even when Magazedia has no article and no cover for it: a run missing two issues shows two empty tiles among the others, so readers can see the gap. Use a title-only tile, `Title=Dazed & Confused - № 2`, with the title the issue would have under the issue prompt's title convention (section 2, leaving out the parts you cannot establish), or `Title=... |#| CoverImage=file:...` when an uploaded cover exists. Never write a slug for an issue that has no article. An issue is known when a source the article could cite names it (a publisher's or library's list of issues, the Husni guide, an archive or dealer listing with its number or date), or when the run's own numbering proves it: a run with № 1 and № 4 also had № 2 and № 3. Do not add an issue that is only likely, such as a month a monthly may have skipped, and do not guess a date or number the evidence does not give. For a long run of which Magazedia has little, add the known issues between and around those it has; the full list matters most for runs that are complete or nearly so.
+- **Completeness categories.** After changing a grid, check the publication's Complete runs categories (“Complete runs,” below) in the same revision.
 - **Long grids.** A grid of more than 100 tiles folds: each group shows its first row of covers above a "Show all" button. When a grid passes 100 tiles, divide it into periods with `Group=` lines, each alone on its line with a plain-text label: decades for a monthly (`Group=1970s`), single years for a weekly (`Group=1987`), or volumes for a publication that numbers by volume (`Group=Volume 12`). Every tile after a `Group=` line belongs to that group until the next one. Put a new issue in its period's group, and add a `Group=` line when it opens a new period. Grids of 100 tiles or fewer need no groups.
 
 Use `IssueNavigation` on individual issues only (issue prompt, section 8). Its editor-selected links can cross a verified rename even when the publication displays separate grids for the two names. Grid placement alone cannot verify a neighboring issue.
+
+### Complete runs
+
+Four categories record how much of a publication's run Magazedia holds. They go on the publication article only, never on issue articles, and only when its grids list the whole run as described under CoverGrid, so a reader can check the claim at a glance.
+
+| Category | Add it when |
+| --- | --- |
+| `{{Category Complete runs: covers}}` | Every issue in the run has an issue article showing its cover: no grid has a title-only tile or a missing-cover placeholder. |
+| `{{Category Complete runs: articles}}` | Complete runs: covers applies, and no issue article in the run is a stub (`{{Stub}}`). |
+| `{{Category Complete runs: downloads}}` | Complete runs: covers applies, and every issue article in the run has a `{{DownloadsBox}}`. |
+| `{{Category Nearly complete runs}}` | The grids list the whole run, and only one to five of its issues lack an article or a cover. |
+
+- **Covers come first.** Articles and downloads each need Complete runs: covers, but not each other: a run can be fully written up with no downloads, or fully downloadable with every issue a stub. A publication with everything carries all three.
+- **Nearly complete runs** never appears with any Complete runs category. When the last gap fills, replace it with Complete runs: covers, and add articles or downloads if they now apply.
+- **The run** is every regular issue in the publication's numbered or dated sequence, across all the names and editions the article's grids cover. Specials, supplements and one-offs count only when the publication numbered them in that sequence. A publication still being published is complete only up to its latest issue: when a newer issue is missing from the grid, change Complete runs: covers to Nearly complete runs, or remove it.
+- **The extent must be established**: the first issue, the last issue of a closed run, and the sequence between, from cited sources or the run's own numbering. When the extent is uncertain (no known final issue, unexplained gaps in the dates), add none of these categories.
+- **Check, never assume.** Open the issue articles to check stubs and download boxes; a grid tile shows a cover, but not whether its article is a stub or has a download. A wrong "complete" misleads readers and collectors, so leave a category off when in doubt.
+- **Keep them true.** Whoever adds or removes an issue, a cover or a download, or changes a grid, adds or removes these categories in the publication's next revision.
 
 ### Infobox Publication — optional publication facts
 
@@ -302,5 +321,6 @@ Use these items, together with the common items (section 12):
 - **Left out:** notable claims you omitted for lack of eligible evidence, including claims common on Wikipedia or fan sites, so the editor knows they were checked rather than missed.
 - **Unverified readings:** names in non-Latin scripts whose romanization you could not verify.
 - **Related articles:** linked articles, and related subjects that have no article yet and could be added.
+- **Run:** any Complete runs or Nearly complete runs category added or removed (section 4, "Complete runs"), and the known issues added to the grid without an article, with the source that names them.
 
 Now produce and publish the finished article about **[MAGAZINE_NAME]** following all rules above and in the common rules.

@@ -1,6 +1,6 @@
 # Antigravity procedure: add issue CoverGrids to publication articles
 
-Version 4, 11 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 5, 21 December 2026. How an agent in Antigravity adds the `## Issues` CoverGrid to every Magazedia publication article that has issue articles, or brings an existing grid up to date. The article rules are in `magazedia-common.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 This run edits only the `## Issues` section of publication articles. It never edits issue articles, never creates a publication article, and never rewrites any other part of a publication article, even one that breaks a rule.
 
@@ -49,7 +49,7 @@ After the user approves the pilot, work through the remaining publications in wo
 6. **Place the section.** Put `## Issues` after the body text and any other content sections, and before `## External links`, `{{Citations}}` and the rest of the end matter (common rules, section 10). If the article already has `## Issue covers`, rename it to `## Issues` in place. If it already has `## Issues`, update the grids inside it.
 7. **Long grids.** A grid of more than 100 tiles gets `Group=` lines (magazine prompt section 4, "Long grids"). Grids of 100 tiles or fewer get none.
 
-This pass edits publication grids only. Individual issue navigation is a separate editorial edit under issue prompt section 8, "Issue navigation."
+This pass edits publication grids only. Individual issue navigation is a separate editorial edit under issue prompt section 8, "Issue navigation." It adds no tiles for issues that have no article (magazine prompt section 4, "Known issues without an article"), since finding them is research, and it never adds or removes the Complete runs categories (magazine prompt section 4, "Complete runs"), which sit outside the Issues section. List in the report any publication whose grid has no title-only tiles or missing-cover placeholders and whose run looks complete, so an editor can check it.
 
 ## 5. Check, save and verify
 
