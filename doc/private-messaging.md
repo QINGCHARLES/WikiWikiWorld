@@ -199,4 +199,5 @@ The header needs the column, so apply it before deploying the build that reads i
 
 Applied to development `data/app.db` on 2026-12-21 at 02:32 UTC. Backup
 `data/.db-backups/app.db-20261221T023212Z-djkd2n6o.db`; integrity, foreign-key and
-verification checks passed. Not yet applied to production.
+verification checks passed. Applied to production on 2026-12-21 at 04:29 UTC; see
+[the release record](release-unread-messages-2026-12-21.md).
