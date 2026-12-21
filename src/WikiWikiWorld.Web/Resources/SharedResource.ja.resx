@@ -411,6 +411,7 @@
   <data name="Email '{0}' is invalid." xml:space="preserve"><value>メールアドレス「{0}」は無効です。</value></data>
   <data name="Email address confirmed" xml:space="preserve"><value>メールアドレスを確認しました</value></data>
   <data name="Embed a YouTube video with {0}." xml:space="preserve"><value>YouTube 動画を埋め込むには {0} を使います。</value></data>
+  <data name="Embed an Instagram post with {0}." xml:space="preserve"><value>Instagram の投稿を埋め込むには {0} を使います。</value></data>
   <data name="Embed an uploaded video with {0}." xml:space="preserve"><value>アップロードした動画を埋め込むには {0} を使います。</value></data>
   <data name="Enable" xml:space="preserve"><value>有効にする</value></data>
   <data name="Enable {0}" xml:space="preserve"><value>{0} を有効にする</value></data>
@@ -562,6 +563,7 @@
   <data name="Info" xml:space="preserve"><value>情報</value></data>
   <data name="Info Pages" xml:space="preserve"><value>情報ページ</value></data>
   <data name="Insert link" xml:space="preserve"><value>リンクを挿入</value></data>
+  <data name="Instagram post: {0}" xml:space="preserve"><value>Instagram の投稿：{0}</value></data>
   <data name="Introduce this list" xml:space="preserve"><value>このリストを紹介</value></data>
   <data name="Introduce yourself: your collection, the eras and titles you know best, and what you are working on. It uses the same wiki syntax as every article; add {0} for a masthead epigraph and {1} for a one-line bio." xml:space="preserve"><value>自己紹介を書きましょう。コレクション、詳しい時代やタイトル、取り組んでいることなど。どの記事とも同じウィキ記法が使えます。{0} で見出しのエピグラフ、{1} で1行の紹介文を設定できます。</value></data>
   <data name="Introduction" xml:space="preserve"><value>紹介文</value></data>
@@ -1360,6 +1362,7 @@
   <data name="View history" xml:space="preserve"><value>履歴を表示</value></data>
   <data name="View my profile" xml:space="preserve"><value>プロフィールを見る</value></data>
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
+  <data name="View {0} from Instagram" xml:space="preserve"><value>Instagram で {0} を表示</value></data>
   <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>

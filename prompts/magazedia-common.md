@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 38, 20 December 2026 (one naming pattern for language categories, section 10). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 39, 20 December 2026 (Instagram posts and accounts, section 6). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -222,6 +222,19 @@ An article never tells readers where to get or read copies of a publication, unl
 
 - Give exactly one of `Video`, `Channel`, or `Handle`, and always `Label`. Verify the ID or handle by opening it; never guess one. An invalid directive shows as raw text and the save reports why.
 - Cite a YouTube source as an ordinary `{{Citation … |#| url=…}}`. Embed a playable video only with the `{{YouTube}}` block where the magazine or issue prompt allows it.
+
+### Instagram
+
+- Name an Instagram post, reel, or account in the text with `{{InstagramLink}}`, never by pasting its address. It renders an ordinary link with a small Instagram mark and works in paragraphs, tables, and infobox values:
+
+```text
+{{InstagramLink Post=[instagram.com post or reel URL] |#| Label=[What the post shows]}}
+{{InstagramLink Account=[@username] |#| Label=[Account or person's name]}}
+```
+
+- Give exactly one of `Post` or `Account`, and always `Label`. Use the post's own address; tracking parameters such as `igsh` are dropped. Verify the post by opening it; never guess a shortcode. An invalid directive shows as raw text and the save reports why.
+- Embed a post only with the `{{Instagram}}` block where the issue prompt allows it, and only when the post opens in a logged-out private window. Instagram will not embed private, age-restricted, or region-restricted posts (for adult magazines, often every post from the publisher's account), and readers would see only Instagram's "post may have been removed" notice. Use `{{InstagramLink}}` for those.
+- Cite an Instagram post as an ordinary `{{Citation … |#| url=…}}` when it supports a fact.
 
 ### Email addresses and contact details
 

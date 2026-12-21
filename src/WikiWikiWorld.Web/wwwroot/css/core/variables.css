@@ -135,6 +135,7 @@ html[data-theme="light"] { color-scheme: light; }
     --color-badge-text: oklch(42% 0.15 262);
 
     --color-youtube: #ff0000;
+    --gradient-instagram: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888);
     --color-checker-mid: oklch(85% 0 0);
     --color-checker-mid-alt: oklch(88% 0 0);
     --color-checker-light: oklch(95% 0 0);

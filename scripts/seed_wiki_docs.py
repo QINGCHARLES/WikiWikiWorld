@@ -220,6 +220,8 @@ Directives that embed interactive or rich media into article content:
 * [**Uploaded Video** `{{Video}}`](/wiki:video) — MP4 upload requirements and inline playback from a File article.
 * [**YouTube Video Player** `{{YouTube}}`](/wiki:youtube) — Privacy-preserving click-to-load responsive video player.
 * [**YouTube Link** `{{YouTubeLink}}`](/wiki:youtube#linking-to-youtube-in-text) — Names a YouTube video, channel or handle in running text.
+* [**Instagram Post** `{{Instagram}}`](/wiki:instagram) — Click-to-load embed of a public Instagram post or reel.
+* [**Instagram Link** `{{InstagramLink}}`](/wiki:instagram#linking-to-instagram-in-text) — Names an Instagram post or account in running text.
 * [**Downloads Box** `{{DownloadsBox}}`](/wiki:downloads) — Digital issue download card with file size and SHA-256 hash lookup.
 
 ### Publication Displays
@@ -716,6 +718,70 @@ The publisher posted the {{YouTubeLink Video=M7lc1UVf-VE |#| Label=launch traile
 | **`Label=`** | Yes | The text readers see, usually the video's title or the channel's name. |
 
 It works in paragraphs, tables, infobox values (such as `Website=`) and timeline descriptions. If a value is invalid the directive shows as text, and saving reports why. Cite a YouTube source with `{{Citation ... |#| url=...}}`.
+
+---
+*Return to the [Formatting Guide](/wiki:formatting).*"""
+    },
+    {
+        "slug": "wiki:instagram",
+        "title": "Wiki: Instagram Directive",
+        "display_title": "Wiki: Instagram Directive",
+        "text": """The `{{Instagram}}` directive embeds a public Instagram post, reel or video. Nothing loads from Instagram until the reader asks for it. To name a post or account in a sentence instead, use [`{{InstagramLink}}`](#linking-to-instagram-in-text).
+
+## Syntax
+
+```markdown
+{{Instagram POST_URL |#| Title=Descriptive title |#| Caption=Optional caption}}
+```
+
+## Parameters
+
+| Parameter | Required | Description |
+| :--- | :--- | :--- |
+| **Post Reference** | Yes | The post's instagram.com address, or its bare shortcode. |
+| **`Title=`** | Yes | Plain text shown on the placeholder and used as the frame's accessible title. |
+| **`Caption=`** | No | Optional caption rendered in a `<figcaption>` beneath the post. |
+
+## Accepted URL Formats
+
+* **Post:** `https://www.instagram.com/p/DgqQpN8GCOh/`
+* **Reel:** `https://www.instagram.com/reel/DhGk5h5NZun/` (also `/reels/`)
+* **Older IGTV video:** `https://www.instagram.com/tv/CODE/` (shown as a `/p/` post)
+* **From a profile grid:** `https://www.instagram.com/instagram/reel/DhGk5h5NZun/`
+* **Shared links:** sharing parameters such as `?igsh=…` and `utm_…` are accepted and dropped.
+
+## Which posts can be embedded
+
+Instagram embeds only **public posts from public accounts that allow embedding**. Private, deleted, age-restricted and region-restricted posts show Instagram's "may be broken, or the post may have been removed" notice instead, and that is what readers would see. Before embedding, open the post in a logged-out private window. If it does not open there, name it with `{{InstagramLink}}` instead.
+
+## Privacy & Performance Design
+
+* **Zero Upfront Tracking:** No Instagram frames, scripts, images or cookies load when the page opens. Instagram's `embed.js` is never used.
+* **Click-to-Load:** The placeholder renders from local markup and CSS. Instagram's embed frame is created only when the reader clicks it, and then sizes itself to the post.
+* **Accessible Fallback:** Without JavaScript, the placeholder opens the post on Instagram in a new tab.
+
+## Example
+
+```markdown
+{{Instagram https://www.instagram.com/reel/DhGk5h5NZun/ |#| Title=Skiing with a husky |#| Caption=A reel from Instagram's own account.}}
+```
+
+## Linking to Instagram in text
+
+To name a post, reel or account in a sentence, use `{{InstagramLink}}` instead of pasting an Instagram address. It renders an ordinary link with a small Instagram mark, and it works for every post, including ones Instagram will not embed.
+
+```markdown
+Playboy posted a {{InstagramLink Post=https://www.instagram.com/reel/DZp4Z49Ap6R/ |#| Label=reel of her Bunny-suit fitting}} from
+{{InstagramLink Account=@playboy |#| Label=its official account}}.
+```
+
+| Parameter | Required | Description |
+| :--- | :--- | :--- |
+| **`Post=`** | One of these two | Any post address or shortcode `{{Instagram}}` accepts. |
+| **`Account=`** | One of these two | Username, with or without `@`. |
+| **`Label=`** | Yes | The text readers see. |
+
+It works in paragraphs, tables, infobox values and timeline descriptions. If a value is invalid the directive shows as text, and saving reports why. Cite an Instagram source with `{{Citation ... |#| url=...}}`.
 
 ---
 *Return to the [Formatting Guide](/wiki:formatting).*"""

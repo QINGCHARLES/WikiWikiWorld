@@ -254,6 +254,9 @@ public sealed class HeadingAnchorExtension : IMarkdownExtension
 				case YouTubeLinkInline YouTubeLink:
 					Builder.Append(YouTubeLink.Label);
 					break;
+				case InstagramLinkInline InstagramLink:
+					Builder.Append(InstagramLink.Label);
+					break;
 				case CitationInline or FootnoteInline or CategoryInline:
 					break;
 				case ContainerInline Nested:

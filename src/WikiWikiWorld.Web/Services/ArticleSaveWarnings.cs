@@ -26,8 +26,9 @@ namespace WikiWikiWorld.Web.Services;
 /// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
 /// email addresses (which
 /// articles include only when the address itself is notable), YouTube addresses and raw channel IDs written into the
-/// text instead of <c>{{YouTubeLink}}</c>, and <c>{{YouTubeLink}}</c> directives that do not validate. Fenced code,
-/// code spans and the payloads of <c>{{Citation}}</c>, <c>{{Source}}</c> and <c>{{YouTube}}</c>, where addresses
+/// text instead of <c>{{YouTubeLink}}</c>, and <c>{{YouTubeLink}}</c> and <c>{{InstagramLink}}</c> directives that do
+/// not validate. Fenced code, code spans and the payloads of <c>{{Citation}}</c>, <c>{{Source}}</c>, <c>{{YouTube}}</c>
+/// and <c>{{Instagram}}</c>, where addresses
 /// belong, are not checked.
 /// </remarks>
 public static partial class ArticleSaveWarnings
@@ -55,7 +56,7 @@ public static partial class ArticleSaveWarnings
 	}
 
 	/// <summary>Directives whose payloads may legitimately hold web addresses.</summary>
-	private static readonly string[] AddressDirectiveMarkers = ["{{Citation ", "{{Source ", "{{YouTube "];
+	private static readonly string[] AddressDirectiveMarkers = ["{{Citation ", "{{Source ", "{{YouTube ", "{{Instagram "];
 
 	/// <summary>
 	/// Lists every save warning for an article's text.
@@ -104,22 +105,10 @@ public static partial class ArticleSaveWarnings
 
 		Current = new string(Prose);
 		Warnings.AddRange(FindMediaWikiSyntax(Current, Text));
-		for (int Start = Current.IndexOf(YouTubeLinkParser.MarkerStart, StringComparison.Ordinal); Start >= 0;
-			Start = Current.IndexOf(YouTubeLinkParser.MarkerStart, Start + 1, StringComparison.Ordinal))
-		{
-			int PayloadStart = Start + YouTubeLinkParser.MarkerStart.Length;
-			int End = DirectiveSyntax.FindClosingDelimiter(Current, PayloadStart);
-			if (End < 0)
-			{
-				Warnings.Add($"Line {LineOf(Text, Start)}: {{{{YouTubeLink is not closed with }}}}, so it shows as text.");
-				continue;
-			}
-			if (!YouTubeLinkParser.TryParsePayload(Current[PayloadStart..End], out _, out string? Problem))
-			{
-				Warnings.Add($"Line {LineOf(Text, Start)}: this {{{{YouTubeLink}}}} shows as text. {Problem}");
-			}
-			Mask(Prose, Start, End + 2 - Start);
-		}
+		Warnings.AddRange(FindInvalidLinkDirectives(Prose, Current, Text, YouTubeLinkParser.MarkerStart,
+			static Payload => YouTubeLinkParser.TryParsePayload(Payload, out _, out string? Problem) ? null : Problem));
+		Warnings.AddRange(FindInvalidLinkDirectives(Prose, Current, Text, InstagramLinkParser.MarkerStart,
+			static Payload => InstagramLinkParser.TryParsePayload(Payload, out _, out string? Problem) ? null : Problem));
 
 		Current = new string(Prose);
 		foreach (Match Address in YouTubeAddressRegex().Matches(Current))
@@ -213,6 +202,41 @@ public static partial class ArticleSaveWarnings
 			yield return $"Line {LineOf(OriginalText, Emphasis.Index)}: {Emphasis.Value} is MediaWiki emphasis, which shows "
 				+ $"the apostrophes here. Write {Marker}{Emphasis.Groups["text"].Value}{Marker}.";
 		}
+	}
+
+	/// <summary>
+	/// Reports inline link directives such as <c>{{YouTubeLink}}</c> that are unclosed or do not validate, and blanks out
+	/// each closed one so its address is not reported again as an address written into the text.
+	/// </summary>
+	/// <param name="Prose">The characters being masked, changed in place.</param>
+	/// <param name="Current">The masked text as a string, for searching.</param>
+	/// <param name="Text">The original Markdown, for line numbers.</param>
+	/// <param name="MarkerStart">The directive's opening marker, such as <c>{{YouTubeLink </c>.</param>
+	/// <param name="FindProblem">Returns why a payload is invalid, or <see langword="null"/> when it is valid.</param>
+	/// <returns>One message per unclosed or invalid directive, in source order.</returns>
+	private static List<string> FindInvalidLinkDirectives(char[] Prose, string Current, string Text, string MarkerStart,
+		Func<string, string?> FindProblem)
+	{
+		List<string> Warnings = [];
+		string Name = MarkerStart[2..].TrimEnd();
+		for (int Start = Current.IndexOf(MarkerStart, StringComparison.Ordinal); Start >= 0;
+			Start = Current.IndexOf(MarkerStart, Start + 1, StringComparison.Ordinal))
+		{
+			int PayloadStart = Start + MarkerStart.Length;
+			int End = DirectiveSyntax.FindClosingDelimiter(Current, PayloadStart);
+			if (End < 0)
+			{
+				Warnings.Add($"Line {LineOf(Text, Start)}: {{{{{Name} is not closed with }}}}, so it shows as text.");
+				continue;
+			}
+			if (FindProblem(Current[PayloadStart..End]) is string Problem)
+			{
+				Warnings.Add($"Line {LineOf(Text, Start)}: this {{{{{Name}}}}} shows as text. {Problem}");
+			}
+			Mask(Prose, Start, End + 2 - Start);
+		}
+
+		return Warnings;
 	}
 
 	/// <summary>

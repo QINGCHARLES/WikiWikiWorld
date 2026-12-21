@@ -466,6 +466,7 @@
   <data name="Email '{0}' is invalid." xml:space="preserve"><value>البريد الإلكتروني ‎'{0}'‎ غير صالح.</value></data>
   <data name="Email address confirmed" xml:space="preserve"><value>تم تأكيد عنوان البريد الإلكتروني</value></data>
   <data name="Embed a YouTube video with {0}." xml:space="preserve"><value>أدرج فيديو من يوتيوب باستخدام {0}.</value></data>
+  <data name="Embed an Instagram post with {0}." xml:space="preserve"><value>أدرج منشورًا من إنستغرام باستخدام {0}.</value></data>
   <data name="Embed an uploaded video with {0}." xml:space="preserve"><value>أدرج فيديو مرفوعًا باستخدام {0}.</value></data>
   <data name="Enable" xml:space="preserve"><value>تمكين</value></data>
   <data name="Enable {0}" xml:space="preserve"><value>تمكين حساب {0}</value></data>
@@ -657,6 +658,7 @@
   <data name="Info" xml:space="preserve"><value>معلومات</value></data>
   <data name="Info Pages" xml:space="preserve"><value>صفحات المعلومات</value></data>
   <data name="Insert link" xml:space="preserve"><value>إدراج رابط</value></data>
+  <data name="Instagram post: {0}" xml:space="preserve"><value>منشور إنستغرام: {0}</value></data>
   <data name="Introduce this list" xml:space="preserve"><value>قدّم هذه القائمة</value></data>
   <data name="Introduce yourself: your collection, the eras and titles you know best, and what you are working on. It uses the same wiki syntax as every article; add {0} for a masthead epigraph and {1} for a one-line bio." xml:space="preserve"><value>عرّف بنفسك: مجموعتك، والحقب والعناوين التي تعرفها جيدًا، وما تعمل عليه. تستخدم الصفحة صياغة الويكي نفسها المستخدمة في كل مقالة؛ أضف {0} لعبارة الترويسة و{1} لنبذة من سطر واحد.</value></data>
   <data name="Introduction" xml:space="preserve"><value>المقدمة</value></data>
@@ -1560,6 +1562,7 @@
   <data name="View history" xml:space="preserve"><value>عرض السجل</value></data>
   <data name="View my profile" xml:space="preserve"><value>عرض ملفي الشخصي</value></data>
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
+  <data name="View {0} from Instagram" xml:space="preserve"><value>عرض {0} من إنستغرام</value></data>
   <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>بانتظار المراجعة</value></data>

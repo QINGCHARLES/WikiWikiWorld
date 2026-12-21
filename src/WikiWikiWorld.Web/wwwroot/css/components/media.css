@@ -250,6 +250,94 @@ a.youtube-link::before {
 	font-size: var(--step--1);
 }
 
+/*
+ * {{Instagram}}: a click-to-load post. Class names avoid the provider's name, because social-annoyance blocker
+ * lists hide elements such as .instagram-link on every site. Instagram renders posts 326-540px wide.
+ */
+.post-embed {
+	inline-size: 100%;
+	max-inline-size: 540px;
+	margin-block: 1.5rem;
+	margin-inline: auto;
+}
+
+.post-embed__open {
+	display: grid;
+	place-content: center;
+	place-items: center;
+	gap: 0.6rem;
+	inline-size: 100%;
+	min-block-size: 200px;
+	aspect-ratio: 4 / 5;
+	padding: clamp(1rem, 5vw, 3rem);
+	overflow: hidden;
+	border-radius: 0.75rem;
+	background: var(--color-surface-strong);
+	color: var(--color-white);
+	text-align: center;
+	text-decoration: none;
+}
+
+.post-embed__open:hover {
+	background: var(--color-surface-strong-hover);
+	color: var(--color-white);
+}
+
+.post-embed__open:focus-visible {
+	outline: 0.25rem solid var(--color-primary);
+	outline-offset: 0.2rem;
+}
+
+.post-embed__icon {
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	border-radius: 1rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='4' y='4' width='16' height='16' rx='4.5'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3Ccircle cx='17' cy='7' r='0.5' fill='white'/%3E%3C/svg%3E") center / 62% no-repeat, var(--gradient-instagram);
+}
+
+.post-embed__title {
+	max-inline-size: 26rem;
+	font-size: clamp(1rem, 3vw, 1.35rem);
+	font-weight: 700;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+.post-embed__provider {
+	font-size: 0.8rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-text-on-dark-muted);
+}
+
+/* Until Instagram reports its content height (article-view.js), the frame fits a portrait post with its header and footer. */
+.post-embed__frame {
+	display: block;
+	inline-size: 100%;
+	block-size: 720px;
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background: var(--color-white);
+}
+
+.post-embed > figcaption {
+	margin-block-start: 0.5rem;
+	color: var(--color-text-muted);
+	font-size: var(--step--1);
+}
+
+/* {{InstagramLink}}: an ordinary text link with a small Instagram mark before the label. */
+a.post-link::before {
+	content: "";
+	display: inline-block;
+	inline-size: 0.95em;
+	block-size: 0.95em;
+	margin-inline-end: 0.25em;
+	vertical-align: -0.12em;
+	border-radius: 0.25em;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='4' y='4' width='16' height='16' rx='4.5'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3Ccircle cx='17' cy='7' r='0.5' fill='white'/%3E%3C/svg%3E") center / 80% no-repeat, var(--gradient-instagram);
+}
+
 /* {{Image ...}} standalone figures: layouts, width presets, specimen frames, and editorial captions. */
 .article-image {
 	display: flex;

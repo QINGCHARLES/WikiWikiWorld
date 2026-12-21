@@ -379,6 +379,13 @@
 			return;
 		}
 
+		const PostLink = Event.target.closest("a.post-embed__open");
+		if (PostLink instanceof HTMLAnchorElement)
+		{
+			HandleInstagramActivation(Event, PostLink);
+			return;
+		}
+
 		const VideoLink = Event.target.closest("a.video-embed__play");
 		if (VideoLink instanceof HTMLAnchorElement && VideoLink.dataset.inlineUnavailable !== "true")
 		{
@@ -709,6 +716,93 @@
 		}, { once: true });
 
 		ActivationLink.replaceWith(Iframe);
+	}
+
+	/** The origin of Instagram's embed frames and of the height messages they post. */
+	const InstagramOrigin = "https://www.instagram.com";
+
+	/** Whether the listener that sizes Instagram frames from their height messages is installed. */
+	let InstagramSizingInstalled = false;
+
+	/**
+	 * Replaces an {{Instagram}} placeholder with Instagram's embed frame. Nothing loads from Instagram before this
+	 * click; without JavaScript the placeholder is a plain link to the post.
+	 * @param {MouseEvent} Event The click on the placeholder.
+	 * @param {HTMLAnchorElement} PostLink The placeholder link carrying the validated post path.
+	 */
+	function HandleInstagramActivation(Event, PostLink)
+	{
+		const PostPath = PostLink.getAttribute("data-post-path");
+		if (!PostPath || !/^(?:p|reel)\/[A-Za-z0-9_-]{5,64}$/.test(PostPath))
+		{
+			return;
+		}
+
+		Event.preventDefault();
+		InstallInstagramSizing();
+
+		const TitleElement = PostLink.querySelector(".post-embed__title");
+		const PostTitle = TitleElement?.textContent?.trim() || "Instagram post";
+		const Iframe = document.createElement("iframe");
+
+		Iframe.className = "post-embed__frame";
+		Iframe.title = PostLink.dataset.frameTitle || `Instagram post: ${PostTitle}`;
+		Iframe.referrerPolicy = "strict-origin-when-cross-origin";
+		Iframe.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+		Iframe.setAttribute("allowfullscreen", "");
+		Iframe.setAttribute("scrolling", "no");
+		Iframe.src = `${InstagramOrigin}/${PostPath}/embed/`;
+		Iframe.addEventListener("load", function ()
+		{
+			Iframe.focus();
+		}, { once: true });
+
+		PostLink.replaceWith(Iframe);
+	}
+
+	/**
+	 * Sizes each loaded Instagram frame to the height its content reports. Instagram's frames post
+	 * {"type":"MEASURE","details":{"height":N}} as a JSON string; only messages from Instagram's origin that come from
+	 * one of this page's Instagram frames are used, and the frame keeps its CSS height until one arrives.
+	 */
+	function InstallInstagramSizing()
+	{
+		if (InstagramSizingInstalled)
+		{
+			return;
+		}
+
+		InstagramSizingInstalled = true;
+		window.addEventListener("message", function (Message)
+		{
+			if (Message.origin !== InstagramOrigin || typeof Message.data !== "string")
+			{
+				return;
+			}
+
+			const Frame = Array.from(document.querySelectorAll("iframe.post-embed__frame"))
+				.find(Candidate => Candidate.contentWindow === Message.source);
+			if (!(Frame instanceof HTMLIFrameElement))
+			{
+				return;
+			}
+
+			let Data;
+			try
+			{
+				Data = JSON.parse(Message.data);
+			}
+			catch
+			{
+				return;
+			}
+
+			const HeightPixels = Data?.type === "MEASURE" ? Data.details?.height : undefined;
+			if (Number.isFinite(HeightPixels) && HeightPixels >= 100 && HeightPixels <= 5000)
+			{
+				Frame.style.blockSize = `${Math.ceil(HeightPixels)}px`;
+			}
+		});
 	}
 
 	/**

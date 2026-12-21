@@ -11,7 +11,7 @@ WikiWikiWorld has two Markdown pipelines:
 | Full article | Article revisions and article-derived metadata | CommonMark, all custom WikiWikiWorld extensions, and Markdig's advanced extensions except media links |
 | User content | Short discussions, private messages and notes | CommonMark, automatic links, extra emphasis, extended lists, pipe tables, and hard line breaks |
 
-Raw HTML is disabled in both pipelines. An author-written `<script>`, `<iframe>`, or other HTML element is displayed as text rather than executed. The full article pipeline removes Markdig's built-in media-link extension. Use `{{Video file:slug}}` for an uploaded clip or `{{YouTube ...}}` for a YouTube video.
+Raw HTML is disabled in both pipelines. An author-written `<script>`, `<iframe>`, or other HTML element is displayed as text rather than executed. The full article pipeline removes Markdig's built-in media-link extension. Use `{{Video file:slug}}` for an uploaded clip, `{{YouTube ...}}` for a YouTube video or `{{Instagram ...}}` for an Instagram post.
 
 Both pipelines apply `MarkdownSafetyExtension` to parsed destinations, including nested custom footnotes, infobox facts, timeline descriptions and issue-credit names. Ordinary links allow relative/internal URLs, HTTP, HTTPS, FTP, `mailto:` and `tel:`. Images allow relative/internal URLs and HTTP/HTTPS. Unsupported schemes (including `javascript:`, `data:` and `file:`) and control characters clear the destination while preserving visible text or image alt text; an angle-bracket autolink such as `<javascript:…>` becomes plain text. Citation URLs have their own narrower HTTP/HTTPS-only policy below.
 
@@ -47,6 +47,8 @@ Directive names are case-sensitive. Named properties are generally case-insensit
 | `Image` | `ImageExtension` | Inline | Wiki-hosted image |
 | `YouTube` | `YouTubeExtension` | Block | Controlled click-to-load YouTube video |
 | `YouTubeLink` | `YouTubeLinkExtension` | Inline | Text link to a YouTube video, channel or handle |
+| `Instagram` | `InstagramExtension` | Block | Controlled click-to-load Instagram post |
+| `InstagramLink` | `InstagramLinkExtension` | Inline | Text link to an Instagram post or account |
 | `DownloadsBox` | `DownloadsBoxExtension` | Block | Download information and link |
 | `PullQuote` | `PullQuoteExtension` | Inline | Display pull quote |
 | `Footnote` / `Footnotes` | `FootnoteExtension` | Inline + block | Inline notes and collected note list |
@@ -340,6 +342,57 @@ Later uploads are on {{YouTubeLink Handle=@example |#| Label=the publisher's cha
 - Property names are case-insensitive. Unknown or repeated properties, a missing label, or zero or several targets leave the directive as visible text, and the save reports why (see [Save warnings](#save-warnings)).
 - It works in paragraphs, table cells, infobox values (such as `Website=`) and `{{Timeline}}` descriptions.
 - Cite a YouTube source with `{{Citation … |#| url=…}}`, and embed a playable video with `{{YouTube}}`; `YouTubeLink` is for naming one in the text.
+
+### `Instagram`
+
+Renders a local click-to-load placeholder for an Instagram post, reel or video. No Instagram image, frame, script or network request is created before the reader activates it. Activation replaces the placeholder with Instagram's own embed frame (`https://www.instagram.com/{p|reel}/CODE/embed/`). Instagram's `embed.js` is never loaded.
+
+```markdown
+{{Instagram https://www.instagram.com/reel/DhGk5h5NZun/ |#| Title=Skiing with a husky |#| Caption=A reel from Instagram's own account}}
+```
+
+| Parameter | Required | Allowed values or behavior |
+| --- | --- | --- |
+| Post reference | Yes | An instagram.com post address, or a bare shortcode (treated as `/p/`) |
+| `Title` | Yes | Non-empty plain text used for the visible label and accessible frame title |
+| `Caption` | No | Plain text rendered in `<figcaption>` |
+
+Accepted references:
+
+- `instagram.com/p/CODE/`, `/reel/CODE/`, `/reels/CODE/` (stored as `reel`) and `/tv/CODE/` (stored as `p`, because Instagram's `/tv/` embed frame is empty), on `instagram.com`, `www.instagram.com` or `m.instagram.com`.
+- The same paths after an account name, as profile grids link them: `instagram.com/account/reel/CODE/`.
+- A shortcode is 5 to 64 ASCII letters, digits, `_` or `-`.
+- The sharing parameters `igsh`, `igshid`, `img_index`, `hl` and `utm_*` are accepted and dropped; any other parameter, a repeated parameter, a fragment, user information or a non-default port is rejected.
+- Duplicate or unknown directive properties are rejected, and an invalid directive remains visible as text.
+
+Behaviour:
+
+- The no-JavaScript fallback opens the canonical post address with no tracking parameters, in a new tab, with `rel="nofollow noopener"`.
+- The frame starts 720 px tall, then takes the height Instagram reports in its `MEASURE` message. Only messages from `https://www.instagram.com` that come from one of the page's Instagram frames are used.
+- Posts are at most 540 px wide and centred, matching Instagram's own embed widths.
+- **Instagram embeds only public posts from public accounts that allow embedding.** A private, deleted, age-restricted or region-restricted post shows Instagram's "may be broken, or the post may have been removed" notice instead. Check the post in a logged-out private window first; if it does not open there, use `{{InstagramLink}}`.
+- Class names are `post-embed*`, not anything containing "instagram": social-annoyance blocker lists (Fanboy's Social) hide elements such as `.instagram-link` on every site.
+- The site's `frame-src` policy allows `https://www.instagram.com` for this frame.
+
+### `InstagramLink`
+
+Names an Instagram post or account in running text, so authors never paste an Instagram address into prose. It renders an ordinary link with a small Instagram mark before the label. Unlike `{{Instagram}}`, it works for posts Instagram shows only to signed-in or adult viewers.
+
+```markdown
+Playboy's {{InstagramLink Post=https://www.instagram.com/reel/DZp4Z49Ap6R/ |#| Label=reel of her Bunny-suit fitting}} accompanied the issue.
+The magazine posts as {{InstagramLink Account=@playboy |#| Label=@playboy}}.
+```
+
+| Property | Required | Value |
+| --- | --- | --- |
+| `Post` | One of the two | Any post reference `{{Instagram}}` accepts |
+| `Account` | One of the two | A username, with or without `@`: 1 to 30 letters, digits, `.` or `_` |
+| `Label` | Yes | Plain-text link text |
+
+- The link goes to `https://www.instagram.com/{p|reel}/CODE/` or `https://www.instagram.com/USERNAME/`, always with `rel="nofollow noopener"`.
+- The mark is CSS (`a.post-link`); screen readers hear a visually hidden "(Instagram)" after the label.
+- Property names are case-insensitive. Unknown or repeated properties, a missing label, or zero or two targets leave the directive as visible text, and the save reports why (see [Save warnings](#save-warnings)).
+- It works in paragraphs, table cells, infobox values and `{{Timeline}}` descriptions.
 
 ### `DownloadsBox`
 
@@ -732,9 +785,9 @@ Saving an article never fails because of these checks, but `ArticleSaveWarnings`
 - catalogue numbers written into the text: `ISSN`, `ISBN`, `USPS`, `LCCN` or `OCLC` followed by its number, or `Company No.` with one (infobox keys such as `ISSN=` do not count);
 - email addresses, which articles include only when the address itself is notable;
 - YouTube addresses and raw channel IDs written into the text, which belong in `{{YouTubeLink}}` (or a citation's `url=`);
-- `{{YouTubeLink}}` directives that do not validate, with the reason.
+- `{{YouTubeLink}}` and `{{InstagramLink}}` directives that do not validate, with the reason.
 
-Fenced code, code spans and the payloads of `{{Citation}}`, `{{Source}}` and `{{YouTube}}` are not checked for addresses. The API returns the messages in `Warnings` on a successful POST or PUT (`{"Message": "...", "Warnings": [...]}`). The web editor shows them once, on the saved article, to the person who saved it.
+Fenced code, code spans and the payloads of `{{Citation}}`, `{{Source}}`, `{{YouTube}}` and `{{Instagram}}` are not checked for addresses. The API returns the messages in `Warnings` on a successful POST or PUT (`{"Message": "...", "Warnings": [...]}`). The web editor shows them once, on the saved article, to the person who saved it.
 
 ## Link processing
 
@@ -1026,3 +1079,4 @@ Only a new post can send a [mention notification](doc/notifications-plan.md#2-ad
 - Markdig's media-link syntax is disabled. An image-style YouTube link such as `![Video](https://youtube.com/watch?v=...)` remains an ordinary image rather than producing an iframe.
 - Emoji, SmartyPants typography, Bootstrap classes, and the advanced pipeline's soft-line-as-hard-line-break option are not enabled for articles.
 - YouTube playlists, channel embeds, and arbitrary iframe providers are not supported by the custom YouTube directive.
+- Instagram profiles, stories and highlights cannot be embedded; only posts, reels and videos through `{{Instagram}}`.

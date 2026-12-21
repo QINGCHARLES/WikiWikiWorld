@@ -131,6 +131,7 @@ public class TimelineBlockRenderer : HtmlObjectRenderer<TimelineBlock>
 			.Use(new MarkdownSafetyExtension())
 			.Use(new BareWwwTextExtension())
 			.Use(new YouTubeLinkExtension())
+			.Use(new InstagramLinkExtension())
 			.UseEmphasisExtras()
 			.UsePipeTables()
 			.DisableHtml()

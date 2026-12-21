@@ -698,7 +698,7 @@ App.Use(async (Context, Next) =>
     {
         if (!Context.Response.Headers.ContainsKey(HeaderNames.ContentSecurityPolicy))
         {
-            Context.Response.Headers[HeaderNames.ContentSecurityPolicy] = $"frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com {TurnstileOptions.Origin}";
+            Context.Response.Headers[HeaderNames.ContentSecurityPolicy] = $"frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com https://www.instagram.com {TurnstileOptions.Origin}";
         }
         Context.Response.Headers[HeaderNames.XFrameOptions] = "DENY";
         return Task.CompletedTask;
