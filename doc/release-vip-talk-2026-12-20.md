@@ -6,7 +6,7 @@ Production started `f2490372667f7bdf7f1b9633ae4a5b4240beccd0` at 01:02:19 UTC on
 
 `AddVipTalk.sql` was applied to `/opt/wiki/data/app.db` at 00:56 UTC through `/home/deploy/db-maintenance/db-update.sh production`, with `CheckVipTalkBefore.sql` as the precheck and `VerifyVipTalk.sql` as the verification. The runner reported that the SQL applied and that integrity, foreign-key and verification checks passed. Backup: `/opt/wiki/data/.db-backups/app.db-20261221T005657Z-u3hszwxi.db`.
 
-Before the change, the live roles ran `…2a01` to `…2a06`, with Catalogue Viewer at `…2a05` and Catalogue Editor at `…2a06` from `AddCentralSignIn.sql`. The new VIP role is `3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a07`. `ArticleTalkSubjects` gained the nullable `DateRestricted` and `RestrictedByUserId`. No topic is restricted and no one holds VIP yet.
+Before the change, the live roles ran `…2a01` to `…2a06`, with Catalogue Viewer at `…2a05` and Catalogue Editor at `…2a06` from `AddCentralSignIn.sql`. The new VIP role is `3b6f5a0e-6d1c-4c59-9a43-0d5f7c1e2a07`. `ArticleTalkSubjects` gained the nullable `DateRestricted` and `RestrictedByUserId`. No topic was restricted and no one held VIP at release. On 2026-12-21 at 06:09 UTC, with the owner's approval, `grant-role` was run in the release image (by digest) for MaggieTheBot, QINGCHARLES and Magzilla; each exited 0, and the `UserRoles` query then listed exactly those three VIP holders.
 
 | Image | Tag in `ghcr.io/qingcharles/wikiwikiworld` | Registry digest |
 | --- | --- | --- |
