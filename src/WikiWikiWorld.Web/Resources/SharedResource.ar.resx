@@ -30,6 +30,7 @@
   <data name="Account menu for {0}" xml:space="preserve"><value>قائمة حساب {0}</value></data>
   <data name="Account menu for {0}, {1}" xml:space="preserve"><value>قائمة حساب {0}، {1}</value></data>
   <data name="Account menu for {0}, {1}, {2}" xml:space="preserve"><value>قائمة حساب {0}، {1}، {2}</value></data>
+  <data name="Account menu for {0}, {1}, {2}, {3}" xml:space="preserve"><value>قائمة حساب {0}، {1}، {2}، {3}</value></data>
   <data name="Account status" xml:space="preserve"><value>حالة الحساب</value></data>
   <data name="AccountMenu.PendingTrustedDomains|few" xml:space="preserve"><value>{0} مقترحات نطاقات موثوقة بانتظار المراجعة</value></data>
   <data name="AccountMenu.PendingTrustedDomains|many" xml:space="preserve"><value>{0} اقتراحًا لنطاقات موثوقة بانتظار المراجعة</value></data>
@@ -37,6 +38,12 @@
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>{0} اقتراح نطاق موثوق بانتظار المراجعة</value></data>
   <data name="AccountMenu.PendingTrustedDomains|two" xml:space="preserve"><value>اقتراحا نطاقين موثوقين بانتظار المراجعة</value></data>
   <data name="AccountMenu.PendingTrustedDomains|zero" xml:space="preserve"><value>لا توجد مقترحات نطاقات موثوقة بانتظار المراجعة</value></data>
+  <data name="AccountMenu.UnreadConversations|few" xml:space="preserve"><value>{0} محادثات فيها رسائل غير مقروءة</value></data>
+  <data name="AccountMenu.UnreadConversations|many" xml:space="preserve"><value>{0} محادثة فيها رسائل غير مقروءة</value></data>
+  <data name="AccountMenu.UnreadConversations|one" xml:space="preserve"><value>محادثة واحدة فيها رسائل غير مقروءة</value></data>
+  <data name="AccountMenu.UnreadConversations|other" xml:space="preserve"><value>{0} محادثة فيها رسائل غير مقروءة</value></data>
+  <data name="AccountMenu.UnreadConversations|two" xml:space="preserve"><value>محادثتان فيهما رسائل غير مقروءة</value></data>
+  <data name="AccountMenu.UnreadConversations|zero" xml:space="preserve"><value>لا توجد محادثات فيها رسائل غير مقروءة</value></data>
   <data name="AccountMenu.Unread|few" xml:space="preserve"><value>{0} إشعارات غير مقروءة</value></data>
   <data name="AccountMenu.Unread|many" xml:space="preserve"><value>{0} إشعارًا غير مقروء</value></data>
   <data name="AccountMenu.Unread|one" xml:space="preserve"><value>إشعار واحد غير مقروء</value></data>
@@ -221,6 +228,8 @@
   <data name="Changed passages" xml:space="preserve"><value>المقاطع المعدّلة</value></data>
   <data name="Changes" xml:space="preserve"><value>التعديلات</value></data>
   <data name="Check files submitted for download." xml:space="preserve"><value>تحقق من الملفات المقدمة للتنزيل.</value></data>
+  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>تأكد من أن متصفحك يسمح بملفات تعريف الارتباط لهذا الموقع، ثم حاول مرة أخرى.</value></data>
+  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>تحقق من الحساب والرمز. إذا انتهت صلاحية الرمز أو استُخدم من قبل، فسجّل الدخول للمتابعة.</value></data>
   <data name="Check your email" xml:space="preserve"><value>تحقّق من بريدك الإلكتروني</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>آخر فحص {0} · يُفحص كل 30 ثانية</value></data>
   <data name="Checker" xml:space="preserve"><value>شبكة الشفافية</value></data>
@@ -580,6 +589,7 @@
   <data name="Go to New URL" xml:space="preserve"><value>انتقل إلى العنوان الجديد</value></data>
   <data name="Hashes with no download ({0})" xml:space="preserve"><value>بصمات بلا تنزيل ({0})</value></data>
   <data name="Have a copy of this publication you can legally share?" xml:space="preserve"><value>هل لديك نسخة من هذا الإصدار يمكنك مشاركتها قانونيًا؟</value></data>
+  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>لديك سؤال؟ ما عليك سوى الرد على هذه الرسالة.</value></data>
   <data name="Header helper" xml:space="preserve"><value>مساعد الترويسة</value></data>
   <data name="Header image" xml:space="preserve"><value>صورة الترويسة</value></data>
   <data name="Header ready · {0}." xml:space="preserve"><value>الترويسة جاهزة · {0}.</value></data>
@@ -630,6 +640,7 @@
   <data name="If an account matches, we've sent it an email with a link and a 6-digit code." xml:space="preserve"><value>إذا كان هناك حساب مطابق، فقد أرسلنا إليه رسالة تحتوي على رابط ورمز من 6 أرقام.</value></data>
   <data name="If this wasn't you, reset your password now:" xml:space="preserve"><value>إذا لم تكن أنت من فعل ذلك، فأعد تعيين كلمة المرور الآن:</value></data>
   <data name="If you didn't ask, ignore this email. Your password hasn't changed." xml:space="preserve"><value>إذا لم تطلب ذلك، فتجاهل هذه الرسالة. لم تتغيّر كلمة المرور.</value></data>
+  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>إذا لم تنشئ حسابًا في {0}، يمكنك تجاهل هذه الرسالة.</value></data>
   <data name="If you didn't create this account, ignore this email and it won't be activated." xml:space="preserve"><value>إذا لم تنشئ هذا الحساب، فتجاهل هذه الرسالة ولن يُفعَّل.</value></data>
   <data name="If you've already finished signing up, log in. Otherwise log in and we'll offer to send a new email." xml:space="preserve"><value>إذا أكملت التسجيل بالفعل، فسجّل الدخول. وإلا فسجّل الدخول وسنعرض عليك إرسال رسالة جديدة.</value></data>
   <data name="Image" xml:space="preserve"><value>صورة</value></data>
@@ -655,7 +666,6 @@
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value>. قائمة خاصة، لا يراها أحد سواك حتى تجعلها عامة.</value></data>
   <data name="Invalid redirect target directive." xml:space="preserve"><value>توجيه التحويل غير صالح.</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
-  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>انتهت صلاحية نموذج تسجيل الدخول. يُرجى إدخال كلمة المرور مرة أخرى.</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>لا يمكن توثيق عناوين IP. أدخل اسم نطاق الموقع.</value></data>
   <data name="Issue pages" xml:space="preserve"><value>صفحات العدد</value></data>
   <data name="IssuePages.ShowAllPages|few" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
@@ -749,6 +759,7 @@
   <data name="Make public" xml:space="preserve"><value>جعلها عامة</value></data>
   <data name="Make public…" xml:space="preserve"><value>جعلها عامة…</value></data>
   <data name="Make this list public?" xml:space="preserve"><value>جعل هذه القائمة عامة؟</value></data>
+  <data name="Make VIP only" xml:space="preserve"><value>قصره على أعضاء VIP</value></data>
   <data name="Making your header on your device… Large pictures can take a while." xml:space="preserve"><value>جارٍ إعداد ترويستك على جهازك… قد تستغرق الصور الكبيرة بعض الوقت.</value></data>
   <data name="Manage" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>إدارة الحسابات وعمليات المواقع في شبكة الويكي.</value></data>
@@ -901,11 +912,13 @@
   <data name="On Deadline" xml:space="preserve"><value>على الموعد</value></data>
   <data name="On this device" xml:space="preserve"><value>على هذا الجهاز</value></data>
   <data name="on {0}" xml:space="preserve"><value>في {0}</value></data>
+  <data name="One account for all of these sites." xml:space="preserve"><value>حساب واحد لكل هذه المواقع.</value></data>
   <data name="One last check" xml:space="preserve"><value>تحقّق أخير</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>موضوع واحد لكل نقاش — افتح نقاشًا جديدًا إن تشعّب الموضوع.</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>لا يفتح المحادثة إلا المشاركون فيها. نقاشات صفحات المستخدمين العامة منفصلة.</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>لا يقرأ هذا إلا المشاركون.</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>لا يقرأ هذا إلا من تذكرهم.</value></data>
+  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>لا يرى هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
   <data name="Only you" xml:space="preserve"><value>أنت فقط</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>هذه الرسالة تظهر لك وحدك.</value></data>
   <data name="Open a picture" xml:space="preserve"><value>افتح صورة</value></data>
@@ -913,6 +926,8 @@
   <data name="Open image" xml:space="preserve"><value>فتح صورة</value></data>
   <data name="Open link" xml:space="preserve"><value>فتح الرابط</value></data>
   <data name="Open original video" xml:space="preserve"><value>افتح الفيديو الأصلي</value></data>
+  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>افتح الرابط في بريدك الإلكتروني أو أدخل الرمز المكوّن من 6 أرقام أدناه. كلاهما صالح لمدة 15 دقيقة.</value></data>
+  <data name="Open to everyone" xml:space="preserve"><value>فتحه للجميع</value></data>
   <data name="Open, drop, or paste a picture to begin. Pictures stay on your device." xml:space="preserve"><value>افتح صورة أو أفلتها أو الصقها للبدء. تبقى الصور على جهازك.</value></data>
   <data name="Opening cancelled or timed out. Try a local file." xml:space="preserve"><value>أُلغي الفتح أو انتهت مهلته. جرّب ملفًا محليًا.</value></data>
   <data name="Opening picture…" xml:space="preserve"><value>جارٍ فتح الصورة…</value></data>
@@ -920,6 +935,7 @@
   <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 25 MiB.</value></data>
   <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB. The previous version stays in the file history." xml:space="preserve"><value>اختياري. يمكنك اختيار صورة بتنسيق JPG أو PNG أو GIF أو WebP أو AVIF أو SVG، بحجم لا يتجاوز 25 MiB. تبقى النسخة السابقة في سجل الملف.</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>أو أفلت صورة هنا، أو الصق صورة منسوخة بـ Ctrl+V / ⌘V. حتى 50 ميبيبايت؛ وقد تتجاوز الصور الكبيرة ذاكرة جهازك.</value></data>
+  <data name="Or enter this code on the verification page." xml:space="preserve"><value>أو أدخل هذا الرمز في صفحة التأكيد.</value></data>
   <data name="Or enter this code:" xml:space="preserve"><value>أو أدخل هذا الرمز:</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>أو افتح رابط صورة</value></data>
   <data name="Organization" xml:space="preserve"><value>منظمة</value></data>
@@ -964,6 +980,7 @@
   <data name="Play {0}" xml:space="preserve"><value>تشغيل {0}</value></data>
   <data name="Play {0} on YouTube" xml:space="preserve"><value>تشغيل {0} على يوتيوب</value></data>
   <data name="Please choose the copyright exemption that applies." xml:space="preserve"><value>يرجى اختيار استثناء حقوق النشر المنطبق.</value></data>
+  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>يرجى تأكيد عنوان بريدك الإلكتروني لإكمال إنشاء حسابك.</value></data>
   <data name="Please enter a valid http or https download URL." xml:space="preserve"><value>يرجى إدخال رابط تنزيل صالح يبدأ بـ http أو https.</value></data>
   <data name="Please wait a minute before asking for another email." xml:space="preserve"><value>يُرجى الانتظار دقيقة قبل طلب رسالة أخرى.</value></data>
   <data name="Point a domain to a specific article." xml:space="preserve"><value>وجّه نطاقًا إلى مقالة محددة.</value></data>
@@ -1038,6 +1055,7 @@
   <data name="Registered" xml:space="preserve"><value>تاريخ التسجيل</value></data>
   <data name="Registered accounts across all sites" xml:space="preserve"><value>الحسابات المسجّلة في جميع المواقع</value></data>
   <data name="Registered users" xml:space="preserve"><value>المستخدمون المسجّلون</value></data>
+  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>التسجيل غير متاح حاليًا على هذا الموقع.</value></data>
   <data name="Regular" xml:space="preserve"><value>منتظم</value></data>
   <data name="Rejected" xml:space="preserve"><value>مرفوض</value></data>
   <data name="Religion &amp; Belief" xml:space="preserve"><value>الدين والمعتقد</value></data>
@@ -1321,6 +1339,7 @@
   <data name="The link in the email works too, on any device." xml:space="preserve"><value>يعمل الرابط الموجود في الرسالة أيضًا، على أي جهاز.</value></data>
   <data name="The link works for 1 hour and the code for 15 minutes." xml:space="preserve"><value>يعمل الرابط لمدة ساعة واحدة والرمز لمدة 15 دقيقة.</value></data>
   <data name="The link works for 24 hours and the code for 15 minutes." xml:space="preserve"><value>يعمل الرابط لمدة 24 ساعة والرمز لمدة 15 دقيقة.</value></data>
+  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>انتهت صلاحية نموذج تسجيل الدخول. يُرجى إدخال كلمة المرور مرة أخرى.</value></data>
   <data name="The Magazine Encyclopedia" xml:space="preserve"><value>موسوعة المجلات</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>يُلغى ربط الأخرى بكل اللغات. يمكنك ربطها مجددًا لاحقًا.</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>كلمة المرور وتأكيدها غير متطابقين.</value></data>
@@ -1373,8 +1392,10 @@
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>تعذّر فك ترميز صورة HEIC/HEIF هذه. جرّب حفظها بصيغة PNG أو JPEG.</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>هذه {0}، أول ما يراه القراء هنا. يصبح {1} فيها عبارة ترويستك، و{2} نبذتك ذات السطر الواحد.</value></data>
   <data name="This item is no longer available." xml:space="preserve"><value>لم يعد هذا العنصر متاحًا.</value></data>
+  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>تنتهي صلاحية الرابط والرمز بعد 15 دقيقة.</value></data>
   <data name="This link has expired or has already been used." xml:space="preserve"><value>انتهت صلاحية هذا الرابط أو سبق استخدامه.</value></data>
   <data name="This link or code has expired or has already been used." xml:space="preserve"><value>انتهت صلاحية هذا الرابط أو الرمز أو سبق استخدامه.</value></data>
+  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>الرابط أو الرمز غير صالح أو منتهي الصلاحية أو استُخدم من قبل.</value></data>
   <data name="This link would make your message too long." xml:space="preserve"><value>سيجعل هذا الرابط رسالتك أطول من الحد المسموح به.</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>لا توجد في هذه القائمة مقالات بهذه اللغة.</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>تُحوِّل هذه الصفحة إلى {0} (الهدف صفحة تحويل أيضًا ولا يمكن تسلسل التحويلات).</value></data>
@@ -1477,6 +1498,7 @@
   <data name="Trusted domains" xml:space="preserve"><value>النطاقات الموثوقة</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>النطاقات الموثوقة ({0})</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>نطاقات الروابط الموثوقة</value></data>
+  <data name="Try again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>إيقاف إشعارات الإشارات إليّ</value></data>
   <data name="Turn off reply notifications" xml:space="preserve"><value>إيقاف إشعارات الردود</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>تفعيل إشعارات الإشارات إليّ</value></data>
@@ -1490,10 +1512,6 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>إلغاء ربط هذه المقالة بكل اللغات</value></data>
   <data name="Unmute" xml:space="preserve"><value>إلغاء الكتم</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>إلغاء تثبيت الموضوع</value></data>
-  <data name="Make VIP only" xml:space="preserve"><value>قصره على أعضاء VIP</value></data>
-  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>لا يرى هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
-  <data name="Open to everyone" xml:space="preserve"><value>فتحه للجميع</value></data>
-  <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
   <data name="Unread" xml:space="preserve"><value>غير مقروءة</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>حتى {0} أشخاص. يمكن لكل المذكورين القراءة والرد، ولا يمكن تغيير المشاركين لاحقًا.</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>حُدِّث {0}</value></data>
@@ -1527,7 +1545,9 @@
   <data name="Usernames, separated by commas" xml:space="preserve"><value>أسماء المستخدمين، مفصولة بفواصل</value></data>
   <data name="Users" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Verified" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Verify my email address" xml:space="preserve"><value>تأكيد بريدي الإلكتروني</value></data>
   <data name="Verify your email address first. Use the link or code in the email we sent." xml:space="preserve"><value>أكّد عنوان بريدك الإلكتروني أولًا. استخدم الرابط أو الرمز الموجود في الرسالة التي أرسلناها.</value></data>
+  <data name="Verify your email address for {0}" xml:space="preserve"><value>تأكيد عنوان بريدك الإلكتروني في {0}</value></data>
   <data name="Veteran" xml:space="preserve"><value>مخضرم</value></data>
   <data name="Video" xml:space="preserve"><value>فيديو</value></data>
   <data name="Video Games" xml:space="preserve"><value>ألعاب الفيديو</value></data>
@@ -1540,6 +1560,7 @@
   <data name="View history" xml:space="preserve"><value>عرض السجل</value></data>
   <data name="View my profile" xml:space="preserve"><value>عرض ملفي الشخصي</value></data>
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
+  <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>بانتظار المراجعة ({0})</value></data>
@@ -1549,12 +1570,14 @@
   <data name="Watchlist alerts" xml:space="preserve"><value>تنبيهات قائمة المتابعة</value></data>
   <data name="Watchlists are coming soon" xml:space="preserve"><value>قوائم المتابعة قادمة قريبًا</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>تعذّر إنشاء حسابك. يُرجى المحاولة مرة أخرى.</value></data>
+  <data name="We couldn't log you in" xml:space="preserve"><value>تعذّر تسجيل دخولك</value></data>
   <data name="We couldn't run the check just now. Please try again in a minute." xml:space="preserve"><value>تعذّر إجراء التحقّق الآن. يُرجى المحاولة بعد دقيقة.</value></data>
   <data name="We couldn't send the email just now. Please try again in a few minutes." xml:space="preserve"><value>تعذّر إرسال الرسالة الآن. يُرجى المحاولة بعد بضع دقائق.</value></data>
   <data name="We recommend {0} as a free, no-account-required transfer service. Other services (WeTransfer, MEGA, Google Drive share links, etc.) also work as long as the link is downloadable." xml:space="preserve"><value>نوصي بخدمة {0} المجانية التي لا تتطلب حسابًا. تعمل الخدمات الأخرى أيضًا (WeTransfer وMEGA وروابط مشاركة Google Drive وغيرها) ما دام الرابط قابلًا للتنزيل.</value></data>
   <data name="We've sent a new email." xml:space="preserve"><value>أرسلنا رسالة جديدة.</value></data>
   <data name="We've sent an email to {0} with a link and a 6-digit code." xml:space="preserve"><value>أرسلنا إلى {0} رسالة تحتوي على رابط ورمز من 6 أرقام.</value></data>
   <data name="Welcome back" xml:space="preserve"><value>مرحبًا بعودتك</value></data>
+  <data name="Welcome to {0}!" xml:space="preserve"><value>مرحبًا بك في {0}!</value></data>
   <data name="What changed?" xml:space="preserve"><value>ما الذي تغيّر؟</value></data>
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>ما الغرض من هذه القائمة؟ يرى القراء هذا فوق المداخل.</value></data>
   <data name="What links here" xml:space="preserve"><value>ما يربط هنا</value></data>
@@ -1593,11 +1616,13 @@
   <data name="You are viewing the current revision of this article." xml:space="preserve"><value>أنت تعرض النسخة الحالية من هذه المقالة.</value></data>
   <data name="You can have up to {0} lists." xml:space="preserve"><value>يمكنك إنشاء {0} قائمة كحد أقصى.</value></data>
   <data name="You can only submit one URL at a time. To send us multiple publications in one go, bundle them into a single archive (zip, rar, 7z, etc.) and submit the URL to that archive." xml:space="preserve"><value>يمكنك إرسال رابط واحد في كل مرة. لإرسال عدة إصدارات دفعة واحدة، اجمعها في أرشيف واحد (zip أو rar أو 7z أو غيرها) وأرسل رابط ذلك الأرشيف.</value></data>
+  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>يمكنك طلب رسالة جديدة بعد 60 ثانية. لا تعمل إلا الرسالة الأخيرة.</value></data>
   <data name="You cannot disable your own account." xml:space="preserve"><value>لا يمكنك تعطيل حسابك.</value></data>
   <data name="You haven't edited any articles yet." xml:space="preserve"><value>لم تحرر أي مقالة بعد.</value></data>
   <data name="You haven't started any conversations yet." xml:space="preserve"><value>لم تبدأ أي محادثة بعد.</value></data>
   <data name="You'll be signed out on every other device." xml:space="preserve"><value>سيتم تسجيل خروجك من جميع الأجهزة الأخرى.</value></data>
   <data name="You're all caught up." xml:space="preserve"><value>قرأت جميع الإشعارات.</value></data>
+  <data name="You're logged in as {0}." xml:space="preserve"><value>أنت مسجّل الدخول باسم {0}.</value></data>
   <data name="You're viewing a prior revision." xml:space="preserve"><value>أنت تعرض نسخة سابقة.</value></data>
   <data name="Your account" xml:space="preserve"><value>حسابك</value></data>
   <data name="Your account is locked out." xml:space="preserve"><value>حسابك مقفل.</value></data>
@@ -1669,6 +1694,7 @@
   <data name="{0}/s" xml:space="preserve"><value>{0}/ث</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
   <data name="{{CategoryMembers}} is available on category articles." xml:space="preserve"><value>يعمل {{CategoryMembers}} في مقالات التصنيفات فقط.</value></data>
+  <data name="— The {0} team" xml:space="preserve"><value>— فريق {0}</value></data>
   <data name="“{0}” is already linked as the {1} version." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بوصفها النسخة {1}.</value></data>
   <data name="“{0}” is already linked to other languages ({1}). Remove those links first, or use Add a language to merge the two groups." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بلغات أخرى ({1}). أزل تلك الروابط أولًا، أو استخدم «إضافة لغة» لدمج المجموعتين.</value></data>
   <data name="“{0}” is already linked to other languages. Linking will merge the two groups." xml:space="preserve"><value>«{0}» مرتبطة بالفعل بلغات أخرى. سيؤدي الربط إلى دمج المجموعتين.</value></data>
@@ -1677,23 +1703,4 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>«{0}» غير مرتبطة بأي لغة أخرى بعد.</value></data>
   <data name="← Back to article" xml:space="preserve"><value>→ العودة إلى المقالة</value></data>
   <data name="← Revision history" xml:space="preserve"><value>سجل التعديلات →</value></data>
-  <data name="One account for all of these sites." xml:space="preserve"><value>حساب واحد لكل هذه المواقع.</value></data>
-  <data name="You're logged in as {0}." xml:space="preserve"><value>أنت مسجّل الدخول باسم {0}.</value></data>
-  <data name="We couldn't log you in" xml:space="preserve"><value>تعذّر تسجيل دخولك</value></data>
-  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>تأكد من أن متصفحك يسمح بملفات تعريف الارتباط لهذا الموقع، ثم حاول مرة أخرى.</value></data>
-  <data name="Try again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
-  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>تحقق من الحساب والرمز. إذا انتهت صلاحية الرمز أو استُخدم من قبل، فسجّل الدخول للمتابعة.</value></data>
-  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>لديك سؤال؟ ما عليك سوى الرد على هذه الرسالة.</value></data>
-  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>إذا لم تنشئ حسابًا في {0}، يمكنك تجاهل هذه الرسالة.</value></data>
-  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>افتح الرابط في بريدك الإلكتروني أو أدخل الرمز المكوّن من 6 أرقام أدناه. كلاهما صالح لمدة 15 دقيقة.</value></data>
-  <data name="Or enter this code on the verification page." xml:space="preserve"><value>أو أدخل هذا الرمز في صفحة التأكيد.</value></data>
-  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>يرجى تأكيد عنوان بريدك الإلكتروني لإكمال إنشاء حسابك.</value></data>
-  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>التسجيل غير متاح حاليًا على هذا الموقع.</value></data>
-  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>تنتهي صلاحية الرابط والرمز بعد 15 دقيقة.</value></data>
-  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>الرابط أو الرمز غير صالح أو منتهي الصلاحية أو استُخدم من قبل.</value></data>
-  <data name="Verify my email address" xml:space="preserve"><value>تأكيد بريدي الإلكتروني</value></data>
-  <data name="Verify your email address for {0}" xml:space="preserve"><value>تأكيد عنوان بريدك الإلكتروني في {0}</value></data>
-  <data name="Welcome to {0}!" xml:space="preserve"><value>مرحبًا بك في {0}!</value></data>
-  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>يمكنك طلب رسالة جديدة بعد 60 ثانية. لا تعمل إلا الرسالة الأخيرة.</value></data>
-  <data name="— The {0} team" xml:space="preserve"><value>— فريق {0}</value></data>
 </root>

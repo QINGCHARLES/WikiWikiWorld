@@ -34,7 +34,11 @@ public sealed class PrivateMessagingSchemaTests
 			Assert.Equal(1L, Scalar(Connection, Script("CheckPrivateMessagingBefore.sql")));
 			Execute(Connection, Script("ReplacePrivateMessaging.sql"));
 			Assert.Equal(0L, Scalar(Connection, Script("CheckPrivateMessagingBefore.sql")));
+			Assert.Equal(1L, Scalar(Connection, Script("CheckPrivateMessageReadsBefore.sql")));
+			Execute(Connection, Script("AddPrivateMessageReads.sql"));
+			Assert.Equal(0L, Scalar(Connection, Script("CheckPrivateMessageReadsBefore.sql")));
 		}
+		if (Source != "Ef") Assert.Equal(1L, Scalar(Connection, Script("VerifyPrivateMessageReads.sql")));
 		if (Source != "Ef") Assert.Equal(1L, Scalar(Connection, Script("VerifyPrivateMessaging.sql")));
 		Assert.Equal(2, await Context.Users.CountAsync());
 		Assert.Equal(0L, Scalar(Connection, "SELECT count(*) FROM pragma_table_info('ArticleTalkSubjects') WHERE name IN ('HasBeenEdited','DateModified')"));

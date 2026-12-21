@@ -10,7 +10,15 @@ and are explicitly labelled public.
   recipients. Enter up to 20 other usernames separated by commas. Identity resolves
   names case-insensitively; duplicate accounts are collapsed and the sender is included.
 - Participants are fixed at creation. Everyone listed can read and reply. There is
-  no member management, edit/delete, read-receipt or per-user archive state yet.
+  no member management, edit/delete, read receipt shown to others or per-user
+  archive state yet.
+- **Unread count:** each participant row keeps `LastReadMessageId`. Opening a thread
+  page moves it forward to the newest message on that page (never backward), so the
+  header updates on the same response. The account menu shows, beside Messages and
+  in the avatar total, how many of the member's conversations (started or received,
+  in the current site and culture) hold a message by someone else after that marker.
+  The member's own messages never count. Rows from before the column existed are
+  null, so every conversation with a message from someone else counts once until opened.
 - `/message/{guid}` GET and reply POST require a live authenticated account and
   participant membership in the resolved site **and culture**. Unknown IDs, outsiders
   and foreign scopes return 404. Operators have no membership override.
@@ -42,7 +50,7 @@ enter public profile/activity/search queries, and sending never provisions artic
 `PrivateConversationParticipants` has primary key `(ConversationId, UserId)`.
 `PrivateMessages` has a composite foreign key `(ConversationId, AuthorUserId)` to
 membership, enforcing member authorship even for direct inserts. Message IDs
-provide stable ordering and anchors. Account foreign keys restrict physical account
+provide stable ordering, anchors and the read marker. Account foreign keys restrict physical account
 deletion; existing account soft deletion remains available.
 
 The old inbox/sent talk queries, recipient-article inference and three sole-use
@@ -180,3 +188,15 @@ migration did not alter upload files or file-revision rows:
 
 - `sitefiles/1/images/84e2f5ab-41d9-4025-923d-72459600024c/8.webp`
 - `sitefiles/1/images/9c3d1ef0-60f2-4d5f-a4a3-1f9b88c56e29/1.jpg`
+
+## Unread marker schema update
+
+`AddPrivateMessageReads.sql` adds nullable `PrivateConversationParticipants.LastReadMessageId`
+(no default, no backfill). Run it through the maintenance runner with
+`CheckPrivateMessageReadsBefore.sql` and `VerifyPrivateMessageReads.sql`. It is additive, so
+older builds keep working against the updated schema and rollback needs no schema change.
+The header needs the column, so apply it before deploying the build that reads it.
+
+Applied to development `data/app.db` on 2026-12-21 at 02:32 UTC. Backup
+`data/.db-backups/app.db-20261221T023212Z-djkd2n6o.db`; integrity, foreign-key and
+verification checks passed. Not yet applied to production.

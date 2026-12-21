@@ -6,6 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AccountMenu.PendingTrustedDomains|one" xml:space="preserve"><value>{0} trusted-domain proposal waiting</value></data>
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>{0} trusted-domain proposals waiting</value></data>
+  <data name="AccountMenu.UnreadConversations|one" xml:space="preserve"><value>{0} conversation with unread messages</value></data>
+  <data name="AccountMenu.UnreadConversations|other" xml:space="preserve"><value>{0} conversations with unread messages</value></data>
   <data name="AccountMenu.Unread|one" xml:space="preserve"><value>{0} unread notification</value></data>
   <data name="AccountMenu.Unread|other" xml:space="preserve"><value>{0} unread notifications</value></data>
   <data name="Admin.Pending|one" xml:space="preserve"><value>1 item needs review</value></data>

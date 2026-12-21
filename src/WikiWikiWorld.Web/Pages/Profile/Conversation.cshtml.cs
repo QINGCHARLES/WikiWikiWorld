@@ -56,15 +56,17 @@ public sealed class ConversationModel(PrivateMessagingService Messaging, UserMan
 		}
 	}
 
-	/// <summary>Loads private bodies only after the service has authorized this viewer and scope.</summary>
+	/// <summary>Loads private bodies only after the service has authorized this viewer and scope, then marks the page's messages read so the header's unread count drops on this same response.</summary>
 	/// <param name="Viewer">Live authenticated account.</param>
-	/// <param name="CancellationToken">Cancels database reads.</param>
+	/// <param name="CancellationToken">Cancels database reads and the read-marker update.</param>
 	/// <returns>The initialized page or 404 without private data.</returns>
 	private async Task<IActionResult> LoadAsync(User Viewer, CancellationToken CancellationToken)
 	{
 		AllowSearchEngineIndexingOfPage = false;
 		PrivateConversationThread? Loaded = await Messaging.GetThreadAsync(SiteId, Culture, Viewer.Id, ConversationId, PageNumber, CancellationToken);
 		if (Loaded is null) return NotFound();
+		if (Loaded.Messages.Count > 0)
+			await Messaging.MarkReadAsync(Viewer.Id, Loaded.Id, Loaded.Messages[^1].Id, CancellationToken);
 		Thread = Loaded;
 		ViewerName = Viewer.UserName ?? string.Empty;
 		return Page();

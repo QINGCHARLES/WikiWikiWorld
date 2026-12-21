@@ -331,6 +331,7 @@ CREATE INDEX IX_PrivateConversations_CreatedByUserId ON PrivateConversations (Cr
 CREATE TABLE PrivateConversationParticipants (
     ConversationId TEXT NOT NULL,
     UserId TEXT NOT NULL,
+    LastReadMessageId INTEGER NULL,
     CONSTRAINT PK_PrivateConversationParticipants PRIMARY KEY (ConversationId, UserId),
     CONSTRAINT FK_PrivateConversationParticipants_PrivateConversations_ConversationId FOREIGN KEY (ConversationId) REFERENCES PrivateConversations (Id) ON DELETE CASCADE,
     CONSTRAINT FK_PrivateConversationParticipants_Users_UserId FOREIGN KEY (UserId) REFERENCES Users (Id) ON DELETE RESTRICT

@@ -5,6 +5,7 @@
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @inject TrustedLinkDomainService TrustedDomains
 @inject NotificationService Notifications
+@inject PrivateMessagingService Messaging
 @{
 	string IconSpriteUrl = Url.Asset("icons.svg");
 	User? CurrentUser = await UserManager.GetUserAsync(User);
@@ -27,14 +28,21 @@
 	int PendingDomainCount = CanUseAdminTools && CanReviewDomains ? await TrustedDomains.CountPendingAsync(Context.RequestAborted) : 0;
 	int Unread = CurrentUser is null || Model.SiteId <= 0 || string.IsNullOrEmpty(Model.Culture)
 		? 0 : await Notifications.CountUnreadAsync(new(CurrentUser.Id, SiteId, Model.Culture), Context.RequestAborted);
-	int Total = Unread + PendingDomainCount;
+	int UnreadConversations = CurrentUser is null || Model.SiteId <= 0 || string.IsNullOrEmpty(Model.Culture)
+		? 0 : await Messaging.CountUnreadConversationsAsync(SiteId, Model.Culture, CurrentUser.Id, Context.RequestAborted);
+	int Total = Unread + PendingDomainCount + UnreadConversations;
 	string UnreadLabel = SharedResource.Plural("AccountMenu.Unread", Unread);
+	string UnreadConversationsLabel = SharedResource.Plural("AccountMenu.UnreadConversations", UnreadConversations);
 	string PendingLabel = SharedResource.Plural("AccountMenu.PendingTrustedDomains", PendingDomainCount);
-	string AccountMenuLabel = (Unread > 0, PendingDomainCount > 0) switch
+	List<string> CountLabels = [];
+	if (UnreadConversations > 0) CountLabels.Add(UnreadConversationsLabel);
+	if (Unread > 0) CountLabels.Add(UnreadLabel);
+	if (PendingDomainCount > 0) CountLabels.Add(PendingLabel);
+	string AccountMenuLabel = CountLabels switch
 	{
-		(true, true) => L["Account menu for {0}, {1}, {2}", UserName, UnreadLabel, PendingLabel],
-		(true, false) => L["Account menu for {0}, {1}", UserName, UnreadLabel],
-		(false, true) => L["Account menu for {0}, {1}", UserName, PendingLabel],
+		[string A, string B, string C] => L["Account menu for {0}, {1}, {2}, {3}", UserName, A, B, C],
+		[string A, string B] => L["Account menu for {0}, {1}, {2}", UserName, A, B],
+		[string A] => L["Account menu for {0}, {1}", UserName, A],
 		_ => L["Account menu for {0}", UserName]
 	};
 }
@@ -71,7 +79,15 @@
 		</a>
 		<hr />
 		<a href="@($"/@{UserName}/bookmarks")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Bookmarks"></use></svg><span>@L["Bookmarks"]</span></a>
-		<a href="@($"/@{UserName}/messages")"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Messages"></use></svg><span>@L["Messages"]</span></a>
+		<a href="@($"/@{UserName}/messages")">
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Messages"></use></svg>
+			<span>@L["Messages"]</span>
+			@if (UnreadConversations > 0)
+			{
+				<span class="account-menu-count" aria-hidden="true">@UnreadConversations</span>
+				<span class="visually-hidden">@UnreadConversationsLabel</span>
+			}
+		</a>
 		<a href="@($"/@{Uri.EscapeDataString(UserName)}/notifications")">
 			<svg width="24" height="24" aria-hidden="true"><use href="@IconSpriteUrl#Notifications"></use></svg>
 			<span>@L["Notifications"]</span>

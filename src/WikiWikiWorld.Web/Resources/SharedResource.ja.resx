@@ -30,8 +30,10 @@
   <data name="Account menu for {0}" xml:space="preserve"><value>{0} のアカウントメニュー</value></data>
   <data name="Account menu for {0}, {1}" xml:space="preserve"><value>{0} のアカウントメニュー、{1}</value></data>
   <data name="Account menu for {0}, {1}, {2}" xml:space="preserve"><value>{0} のアカウントメニュー、{1}、{2}</value></data>
+  <data name="Account menu for {0}, {1}, {2}, {3}" xml:space="preserve"><value>{0} のアカウントメニュー、{1}、{2}、{3}</value></data>
   <data name="Account status" xml:space="preserve"><value>アカウントの状態</value></data>
   <data name="AccountMenu.PendingTrustedDomains|other" xml:space="preserve"><value>信頼ドメインの提案 {0} 件が審査待ち</value></data>
+  <data name="AccountMenu.UnreadConversations|other" xml:space="preserve"><value>未読メッセージのある会話 {0} 件</value></data>
   <data name="AccountMenu.Unread|other" xml:space="preserve"><value>未読の通知 {0} 件</value></data>
   <data name="Actions" xml:space="preserve"><value>操作</value></data>
   <data name="Actions for notification from {0}" xml:space="preserve"><value>{0} さんからの通知の操作</value></data>
@@ -186,6 +188,8 @@
   <data name="Changed passages" xml:space="preserve"><value>変更箇所</value></data>
   <data name="Changes" xml:space="preserve"><value>変更</value></data>
   <data name="Check files submitted for download." xml:space="preserve"><value>ダウンロード用に提出されたファイルを確認します。</value></data>
+  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>ブラウザーでこのサイトの Cookie が許可されていることを確認して、もう一度お試しください。</value></data>
+  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>アカウントとコードを確認してください。期限切れまたは使用済みの場合は、ログインして続行してください。</value></data>
   <data name="Check your email" xml:space="preserve"><value>メールを確認してください</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>{0}に確認 · 30秒ごとに確認します</value></data>
   <data name="Checker" xml:space="preserve"><value>市松模様</value></data>
@@ -505,6 +509,7 @@
   <data name="Go to New URL" xml:space="preserve"><value>新しいURLへ移動</value></data>
   <data name="Hashes with no download ({0})" xml:space="preserve"><value>ダウンロードのないハッシュ（{0}）</value></data>
   <data name="Have a copy of this publication you can legally share?" xml:space="preserve"><value>合法的に共有できるこの刊行物のコピーをお持ちですか？</value></data>
+  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>ご質問があれば、このメールにご返信ください。</value></data>
   <data name="Header helper" xml:space="preserve"><value>ヘッダー作成ツール</value></data>
   <data name="Header image" xml:space="preserve"><value>ヘッダー画像</value></data>
   <data name="Header ready · {0}." xml:space="preserve"><value>ヘッダーができました · {0}。</value></data>
@@ -540,6 +545,7 @@
   <data name="If an account matches, we've sent it an email with a link and a 6-digit code." xml:space="preserve"><value>該当するアカウントがあれば、リンクと6桁のコードを記載したメールを送信しました。</value></data>
   <data name="If this wasn't you, reset your password now:" xml:space="preserve"><value>お心当たりがない場合は、今すぐパスワードを再設定してください：</value></data>
   <data name="If you didn't ask, ignore this email. Your password hasn't changed." xml:space="preserve"><value>お心当たりがない場合は、このメールを無視してください。パスワードは変更されていません。</value></data>
+  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>{0} のアカウント作成に心当たりがない場合は、このメールを無視してください。</value></data>
   <data name="If you didn't create this account, ignore this email and it won't be activated." xml:space="preserve"><value>このアカウントを作成した覚えがない場合は、このメールを無視してください。アカウントは有効になりません。</value></data>
   <data name="If you've already finished signing up, log in. Otherwise log in and we'll offer to send a new email." xml:space="preserve"><value>登録がすでに完了している場合はログインしてください。完了していない場合は、ログインすると新しいメールの送信をご案内します。</value></data>
   <data name="Image" xml:space="preserve"><value>画像</value></data>
@@ -565,7 +571,6 @@
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value>のリスト。リストを公開するまで、あなただけが見られます。</value></data>
   <data name="Invalid redirect target directive." xml:space="preserve"><value>リダイレクト先の指定が無効です。</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>ユーザー名またはパスワードが正しくありません。</value></data>
-  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>ログインフォームの有効期限が切れていました。パスワードをもう一度入力してください。</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>IP アドレスは信頼済みにできません。サイトのドメイン名を入力してください。</value></data>
   <data name="Issue pages" xml:space="preserve"><value>誌面ページ</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>全{0}ページを表示</value></data>
@@ -639,6 +644,7 @@
   <data name="Make public" xml:space="preserve"><value>公開する</value></data>
   <data name="Make public…" xml:space="preserve"><value>公開する…</value></data>
   <data name="Make this list public?" xml:space="preserve"><value>このリストを公開しますか？</value></data>
+  <data name="Make VIP only" xml:space="preserve"><value>VIP限定にする</value></data>
   <data name="Making your header on your device… Large pictures can take a while." xml:space="preserve"><value>端末上でヘッダーを作成しています… 大きな画像は時間がかかることがあります。</value></data>
   <data name="Manage" xml:space="preserve"><value>管理</value></data>
   <data name="Manage accounts and site operations across the wiki network." xml:space="preserve"><value>ウィキネットワーク全体のアカウントとサイト運用を管理します。</value></data>
@@ -791,11 +797,13 @@
   <data name="On Deadline" xml:space="preserve"><value>締め切り厳守</value></data>
   <data name="On this device" xml:space="preserve"><value>この端末</value></data>
   <data name="on {0}" xml:space="preserve"><value>{0} で</value></data>
+  <data name="One account for all of these sites." xml:space="preserve"><value>これらのすべてのサイトで使えるアカウントです。</value></data>
   <data name="One last check" xml:space="preserve"><value>最後の確認</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>1スレッド1話題。話がそれたら新しいスレッドに分けましょう。</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>会話を開けるのは参加者だけです。利用者ページの公開ディスカッションとは別です。</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>参加者だけが読めます。</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>宛先に指定した人だけが読めます。</value></data>
+  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
   <data name="Only you" xml:space="preserve"><value>自分だけ</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>このメッセージはあなたにだけ表示されています。</value></data>
   <data name="Open a picture" xml:space="preserve"><value>画像を開く</value></data>
@@ -803,6 +811,8 @@
   <data name="Open image" xml:space="preserve"><value>画像を開く</value></data>
   <data name="Open link" xml:space="preserve"><value>リンクを開く</value></data>
   <data name="Open original video" xml:space="preserve"><value>元の動画を開く</value></data>
+  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>メールのリンクを開くか、下に6桁のコードを入力してください。どちらも15分間有効です。</value></data>
+  <data name="Open to everyone" xml:space="preserve"><value>全員に公開</value></data>
   <data name="Open, drop, or paste a picture to begin. Pictures stay on your device." xml:space="preserve"><value>画像を開くか、ドロップするか、貼り付けて始めましょう。画像は端末から出ません。</value></data>
   <data name="Opening cancelled or timed out. Try a local file." xml:space="preserve"><value>読み込みが取り消されたか、時間切れになりました。端末内のファイルを試してください。</value></data>
   <data name="Opening picture…" xml:space="preserve"><value>画像を開いています…</value></data>
@@ -810,6 +820,7 @@
   <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、25 MiB まで。</value></data>
   <data name="Optional: JPG, PNG, GIF, WebP, AVIF, or SVG, up to 25 MiB. The previous version stays in the file history." xml:space="preserve"><value>任意。JPG、PNG、GIF、WebP、AVIF、SVG 形式で、25 MiB まで。以前のバージョンはファイル履歴に残ります。</value></data>
   <data name="Or drop a picture here, or paste a copied picture with Ctrl+V / ⌘V. Up to 50 MiB; large images may exceed your device’s memory." xml:space="preserve"><value>またはここに画像をドロップするか、コピーした画像を Ctrl+V / ⌘V で貼り付けます。最大50 MiB。大きな画像は端末のメモリを超えることがあります。</value></data>
+  <data name="Or enter this code on the verification page." xml:space="preserve"><value>または、認証ページで次のコードを入力してください。</value></data>
   <data name="Or enter this code:" xml:space="preserve"><value>または、次のコードを入力してください：</value></data>
   <data name="Or open an image URL" xml:space="preserve"><value>または画像のURLを開く</value></data>
   <data name="Organization" xml:space="preserve"><value>組織</value></data>
@@ -854,6 +865,7 @@
   <data name="Play {0}" xml:space="preserve"><value>{0} を再生</value></data>
   <data name="Play {0} on YouTube" xml:space="preserve"><value>YouTube で {0} を再生</value></data>
   <data name="Please choose the copyright exemption that applies." xml:space="preserve"><value>該当する著作権の例外を選んでください。</value></data>
+  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>アカウントの作成を完了するには、メールアドレスを認証してください。</value></data>
   <data name="Please enter a valid http or https download URL." xml:space="preserve"><value>有効な http または https のダウンロードURLを入力してください。</value></data>
   <data name="Please wait a minute before asking for another email." xml:space="preserve"><value>別のメールをリクエストするまで1分ほどお待ちください。</value></data>
   <data name="Point a domain to a specific article." xml:space="preserve"><value>ドメインの転送先に記事を指定します。</value></data>
@@ -928,6 +940,7 @@
   <data name="Registered" xml:space="preserve"><value>登録日</value></data>
   <data name="Registered accounts across all sites" xml:space="preserve"><value>全サイトの登録アカウント</value></data>
   <data name="Registered users" xml:space="preserve"><value>登録ユーザー</value></data>
+  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>このサイトでは現在、新規登録を受け付けていません。</value></data>
   <data name="Regular" xml:space="preserve"><value>常連</value></data>
   <data name="Rejected" xml:space="preserve"><value>却下</value></data>
   <data name="Religion &amp; Belief" xml:space="preserve"><value>宗教・信仰</value></data>
@@ -1161,6 +1174,7 @@
   <data name="The link in the email works too, on any device." xml:space="preserve"><value>メール内のリンクも、どの端末からでも使えます。</value></data>
   <data name="The link works for 1 hour and the code for 15 minutes." xml:space="preserve"><value>リンクの有効期限は1時間、コードは15分です。</value></data>
   <data name="The link works for 24 hours and the code for 15 minutes." xml:space="preserve"><value>リンクの有効期限は24時間、コードは15分です。</value></data>
+  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>ログインフォームの有効期限が切れていました。パスワードをもう一度入力してください。</value></data>
   <data name="The Magazine Encyclopedia" xml:space="preserve"><value>雑誌百科事典</value></data>
   <data name="The other one is unlinked from every language. You can link it again later." xml:space="preserve"><value>もう一方はすべての言語からリンクが解除されます。後でもう一度リンクできます。</value></data>
   <data name="The password and confirmation password do not match." xml:space="preserve"><value>パスワードと確認用パスワードが一致しません。</value></data>
@@ -1213,8 +1227,10 @@
   <data name="This HEIC/HEIF picture could not be decoded. Try saving it as PNG or JPEG." xml:space="preserve"><value>この HEIC/HEIF 画像をデコードできませんでした。PNG か JPEG で保存し直してください。</value></data>
   <data name="This is {0}, the first thing readers see here. Its {1} becomes your masthead epigraph and its {2} your one-line bio." xml:space="preserve"><value>これは{0}で、読者が最初に目にするものです。{1} が見出しのエピグラフに、{2} が1行の紹介文になります。</value></data>
   <data name="This item is no longer available." xml:space="preserve"><value>この項目は表示できなくなりました。</value></data>
+  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>リンクとコードの有効期限は15分です。</value></data>
   <data name="This link has expired or has already been used." xml:space="preserve"><value>このリンクは期限切れか、すでに使用されています。</value></data>
   <data name="This link or code has expired or has already been used." xml:space="preserve"><value>このリンクまたはコードは期限切れか、すでに使用されています。</value></data>
+  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>リンクまたはコードが無効、期限切れ、または使用済みです。</value></data>
   <data name="This link would make your message too long." xml:space="preserve"><value>このリンクを挿入すると、メッセージが長くなりすぎます。</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>このリストにはこの言語の記事がありません。</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先もリダイレクトのため、連鎖できません）。</value></data>
@@ -1282,6 +1298,7 @@
   <data name="Trusted domains" xml:space="preserve"><value>信頼ドメイン</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>信頼ドメイン（{0}）</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>信頼リンクドメイン</value></data>
+  <data name="Try again" xml:space="preserve"><value>もう一度試す</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>メンション通知をオフにする</value></data>
   <data name="Turn off reply notifications" xml:space="preserve"><value>返信の通知をオフにする</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>メンション通知をオンにする</value></data>
@@ -1295,10 +1312,6 @@
   <data name="Unlink this article from all languages" xml:space="preserve"><value>この記事をすべての言語からリンク解除</value></data>
   <data name="Unmute" xml:space="preserve"><value>ミュートを解除</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>固定を解除</value></data>
-  <data name="Make VIP only" xml:space="preserve"><value>VIP限定にする</value></data>
-  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
-  <data name="Open to everyone" xml:space="preserve"><value>全員に公開</value></data>
-  <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
   <data name="Unread" xml:space="preserve"><value>未読</value></data>
   <data name="Up to {0} people. Everyone listed can read and reply; participants cannot be changed later." xml:space="preserve"><value>最大{0}人まで。一覧の全員が読んで返信でき、参加者は後から変更できません。</value></data>
   <data name="Updated {0}" xml:space="preserve"><value>{0}に更新</value></data>
@@ -1332,7 +1345,9 @@
   <data name="Usernames, separated by commas" xml:space="preserve"><value>ユーザー名（カンマ区切り）</value></data>
   <data name="Users" xml:space="preserve"><value>ユーザー</value></data>
   <data name="Verified" xml:space="preserve"><value>確認済み</value></data>
+  <data name="Verify my email address" xml:space="preserve"><value>メールアドレスを認証する</value></data>
   <data name="Verify your email address first. Use the link or code in the email we sent." xml:space="preserve"><value>先にメールアドレスを確認してください。お送りしたメールのリンクまたはコードをご利用ください。</value></data>
+  <data name="Verify your email address for {0}" xml:space="preserve"><value>{0} のメールアドレス認証</value></data>
   <data name="Veteran" xml:space="preserve"><value>ベテラン</value></data>
   <data name="Video" xml:space="preserve"><value>動画</value></data>
   <data name="Video Games" xml:space="preserve"><value>ビデオゲーム</value></data>
@@ -1345,6 +1360,7 @@
   <data name="View history" xml:space="preserve"><value>履歴を表示</value></data>
   <data name="View my profile" xml:space="preserve"><value>プロフィールを見る</value></data>
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
+  <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>審査待ち（{0}）</value></data>
@@ -1354,12 +1370,14 @@
   <data name="Watchlist alerts" xml:space="preserve"><value>ウォッチリストの通知</value></data>
   <data name="Watchlists are coming soon" xml:space="preserve"><value>ウォッチリストは近日公開</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>アカウントを作成できませんでした。もう一度お試しください。</value></data>
+  <data name="We couldn't log you in" xml:space="preserve"><value>ログインできませんでした</value></data>
   <data name="We couldn't run the check just now. Please try again in a minute." xml:space="preserve"><value>現在、確認を実行できませんでした。1分ほどしてからもう一度お試しください。</value></data>
   <data name="We couldn't send the email just now. Please try again in a few minutes." xml:space="preserve"><value>現在、メールを送信できませんでした。数分後にもう一度お試しください。</value></data>
   <data name="We recommend {0} as a free, no-account-required transfer service. Other services (WeTransfer, MEGA, Google Drive share links, etc.) also work as long as the link is downloadable." xml:space="preserve"><value>無料でアカウント不要の転送サービスとして {0} をおすすめします。ダウンロードできるリンクであれば、ほかのサービス（WeTransfer、MEGA、Google ドライブの共有リンクなど）でもかまいません。</value></data>
   <data name="We've sent a new email." xml:space="preserve"><value>新しいメールを送信しました。</value></data>
   <data name="We've sent an email to {0} with a link and a 6-digit code." xml:space="preserve"><value>{0} 宛てに、リンクと6桁のコードを記載したメールを送信しました。</value></data>
   <data name="Welcome back" xml:space="preserve"><value>おかえりなさい</value></data>
+  <data name="Welcome to {0}!" xml:space="preserve"><value>{0} へようこそ！</value></data>
   <data name="What changed?" xml:space="preserve"><value>変更内容を入力</value></data>
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>このリストは何のためのものですか？ 読者には項目の上に表示されます。</value></data>
   <data name="What links here" xml:space="preserve"><value>リンク元</value></data>
@@ -1398,11 +1416,13 @@
   <data name="You are viewing the current revision of this article." xml:space="preserve"><value>この記事の現在の版を表示しています。</value></data>
   <data name="You can have up to {0} lists." xml:space="preserve"><value>リストは{0}件まで作成できます。</value></data>
   <data name="You can only submit one URL at a time. To send us multiple publications in one go, bundle them into a single archive (zip, rar, 7z, etc.) and submit the URL to that archive." xml:space="preserve"><value>一度に送れるURLは1つです。複数の刊行物をまとめて送るには、1つのアーカイブ（zip、rar、7z など）にまとめて、そのURLを送ってください。</value></data>
+  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>60秒後に再送信をリクエストできます。最新のメールのみ有効です。</value></data>
   <data name="You cannot disable your own account." xml:space="preserve"><value>自分のアカウントは無効にできません。</value></data>
   <data name="You haven't edited any articles yet." xml:space="preserve"><value>まだ記事を編集していません。</value></data>
   <data name="You haven't started any conversations yet." xml:space="preserve"><value>まだ会話を始めていません。</value></data>
   <data name="You'll be signed out on every other device." xml:space="preserve"><value>ほかのすべての端末からログアウトします。</value></data>
   <data name="You're all caught up." xml:space="preserve"><value>未読の通知はありません。</value></data>
+  <data name="You're logged in as {0}." xml:space="preserve"><value>{0} としてログインしています。</value></data>
   <data name="You're viewing a prior revision." xml:space="preserve"><value>以前の版を表示しています。</value></data>
   <data name="Your account" xml:space="preserve"><value>自分のアカウント</value></data>
   <data name="Your account is locked out." xml:space="preserve"><value>アカウントはロックされています。</value></data>
@@ -1474,6 +1494,7 @@
   <data name="{0}/s" xml:space="preserve"><value>{0}/秒</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}</value></data>
   <data name="{{CategoryMembers}} is available on category articles." xml:space="preserve"><value>{{CategoryMembers}} はカテゴリ記事でのみ使えます。</value></data>
+  <data name="— The {0} team" xml:space="preserve"><value>— {0} チーム</value></data>
   <data name="“{0}” is already linked as the {1} version." xml:space="preserve"><value>「{0}」はすでに{1}版としてリンクされています。</value></data>
   <data name="“{0}” is already linked to other languages ({1}). Remove those links first, or use Add a language to merge the two groups." xml:space="preserve"><value>「{0}」はすでに他の言語（{1}）にリンクされています。先にそれらのリンクを解除するか、「言語を追加」で2つのグループを統合してください。</value></data>
   <data name="“{0}” is already linked to other languages. Linking will merge the two groups." xml:space="preserve"><value>「{0}」はすでに他の言語にリンクされています。リンクすると2つのグループが統合されます。</value></data>
@@ -1482,23 +1503,4 @@
   <data name="“{0}” isn't linked to any other language yet." xml:space="preserve"><value>「{0}」はまだ他の言語にリンクされていません。</value></data>
   <data name="← Back to article" xml:space="preserve"><value>← 記事に戻る</value></data>
   <data name="← Revision history" xml:space="preserve"><value>← 変更履歴</value></data>
-  <data name="One account for all of these sites." xml:space="preserve"><value>これらのすべてのサイトで使えるアカウントです。</value></data>
-  <data name="You're logged in as {0}." xml:space="preserve"><value>{0} としてログインしています。</value></data>
-  <data name="We couldn't log you in" xml:space="preserve"><value>ログインできませんでした</value></data>
-  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>ブラウザーでこのサイトの Cookie が許可されていることを確認して、もう一度お試しください。</value></data>
-  <data name="Try again" xml:space="preserve"><value>もう一度試す</value></data>
-  <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>アカウントとコードを確認してください。期限切れまたは使用済みの場合は、ログインして続行してください。</value></data>
-  <data name="Have a question? Just reply to this email." xml:space="preserve"><value>ご質問があれば、このメールにご返信ください。</value></data>
-  <data name="If you didn't create a {0} account, you can safely ignore this email." xml:space="preserve"><value>{0} のアカウント作成に心当たりがない場合は、このメールを無視してください。</value></data>
-  <data name="Open the link in your email or enter the 6-digit code below. Either works for 15 minutes." xml:space="preserve"><value>メールのリンクを開くか、下に6桁のコードを入力してください。どちらも15分間有効です。</value></data>
-  <data name="Or enter this code on the verification page." xml:space="preserve"><value>または、認証ページで次のコードを入力してください。</value></data>
-  <data name="Please confirm your email address to finish creating your account." xml:space="preserve"><value>アカウントの作成を完了するには、メールアドレスを認証してください。</value></data>
-  <data name="Registration is currently unavailable on this site." xml:space="preserve"><value>このサイトでは現在、新規登録を受け付けていません。</value></data>
-  <data name="This link and code expire in 15 minutes." xml:space="preserve"><value>リンクとコードの有効期限は15分です。</value></data>
-  <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>リンクまたはコードが無効、期限切れ、または使用済みです。</value></data>
-  <data name="Verify my email address" xml:space="preserve"><value>メールアドレスを認証する</value></data>
-  <data name="Verify your email address for {0}" xml:space="preserve"><value>{0} のメールアドレス認証</value></data>
-  <data name="Welcome to {0}!" xml:space="preserve"><value>{0} へようこそ！</value></data>
-  <data name="You can request a new email after 60 seconds. Only the latest email works." xml:space="preserve"><value>60秒後に再送信をリクエストできます。最新のメールのみ有効です。</value></data>
-  <data name="— The {0} team" xml:space="preserve"><value>— {0} チーム</value></data>
 </root>

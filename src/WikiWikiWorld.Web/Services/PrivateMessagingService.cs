@@ -141,6 +141,29 @@ public sealed class PrivateMessagingService(WikiWikiWorldDbContext Context, User
 		}, CancellationToken);
 	}
 
+	/// <summary>Counts the viewer's conversations, started or received, that hold a message by someone else newer than the viewer's read marker.</summary>
+	/// <param name="SiteId">Resolved site.</param>
+	/// <param name="Culture">Resolved culture.</param>
+	/// <param name="ViewerId">Authenticated member.</param>
+	/// <param name="CancellationToken">Cancels the count.</param>
+	/// <returns>The number of conversations with unread messages; the viewer's own messages never count.</returns>
+	public Task<int> CountUnreadConversationsAsync(int SiteId, string Culture, Guid ViewerId, CancellationToken CancellationToken) =>
+		Context.PrivateConversationParticipants.AsNoTracking()
+			.Where(p => p.UserId == ViewerId && p.Conversation.SiteId == SiteId && p.Conversation.Culture == Culture
+				&& p.Conversation.Messages.Any(m => m.Id > (p.LastReadMessageId ?? 0) && m.AuthorUserId != ViewerId))
+			.CountAsync(CancellationToken);
+
+	/// <summary>Moves the viewer's read marker forward to a message shown to them; it never moves backward, so opening an older page leaves newer messages unread.</summary>
+	/// <param name="ViewerId">Participant whose marker moves; call only after <see cref="GetThreadAsync"/> has authorized them.</param>
+	/// <param name="ConversationId">Authorized conversation.</param>
+	/// <param name="MessageId">Newest message on the page shown.</param>
+	/// <param name="CancellationToken">Cancels the update.</param>
+	/// <returns>A task that completes once the marker is saved.</returns>
+	public Task MarkReadAsync(Guid ViewerId, Guid ConversationId, int MessageId, CancellationToken CancellationToken) =>
+		Context.PrivateConversationParticipants
+			.Where(p => p.ConversationId == ConversationId && p.UserId == ViewerId && (p.LastReadMessageId == null || p.LastReadMessageId < MessageId))
+			.ExecuteUpdateAsync(s => s.SetProperty(p => p.LastReadMessageId, MessageId), CancellationToken);
+
 	/// <summary>Starts every resource lookup at explicit scope and fixed participant membership, even for unfiltered contexts.</summary>
 	/// <param name="SiteId">Resolved site.</param>
 	/// <param name="Culture">Resolved culture.</param>

@@ -1,0 +1,3 @@
+BEGIN IMMEDIATE;
+ALTER TABLE PrivateConversationParticipants ADD COLUMN LastReadMessageId INTEGER NULL;
+COMMIT;
