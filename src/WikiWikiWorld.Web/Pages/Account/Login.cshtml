@@ -54,6 +54,23 @@
 		</div>
 
 		<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Log In"]</button>
+		@* Send the form once: a second click would cancel the first login's redirects and resubmit a used form. *@
+		<script>
+			{
+				const form = document.currentScript.closest("form");
+				const button = form.querySelector("button[type=submit]");
+				form.addEventListener("submit", event => {
+					if (form.dataset.sending) event.preventDefault();
+					form.dataset.sending = "true";
+					button.setAttribute("aria-disabled", "true");
+				});
+				// Back to this page restores it from the cache with the flag still set.
+				addEventListener("pageshow", () => {
+					delete form.dataset.sending;
+					button.removeAttribute("aria-disabled");
+				});
+			}
+		</script>
 	</form>
 
 	<p class="auth-switch">

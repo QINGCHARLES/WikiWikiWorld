@@ -655,6 +655,7 @@
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value>. قائمة خاصة، لا يراها أحد سواك حتى تجعلها عامة.</value></data>
   <data name="Invalid redirect target directive." xml:space="preserve"><value>توجيه التحويل غير صالح.</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
+  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>انتهت صلاحية نموذج تسجيل الدخول. يُرجى إدخال كلمة المرور مرة أخرى.</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>لا يمكن توثيق عناوين IP. أدخل اسم نطاق الموقع.</value></data>
   <data name="Issue pages" xml:space="preserve"><value>صفحات العدد</value></data>
   <data name="IssuePages.ShowAllPages|few" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>

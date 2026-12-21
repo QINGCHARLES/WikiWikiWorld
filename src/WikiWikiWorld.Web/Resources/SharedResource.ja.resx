@@ -565,6 +565,7 @@
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value>のリスト。リストを公開するまで、あなただけが見られます。</value></data>
   <data name="Invalid redirect target directive." xml:space="preserve"><value>リダイレクト先の指定が無効です。</value></data>
   <data name="Invalid username or password." xml:space="preserve"><value>ユーザー名またはパスワードが正しくありません。</value></data>
+  <data name="The login form had expired. Please enter your password again." xml:space="preserve"><value>ログインフォームの有効期限が切れていました。パスワードをもう一度入力してください。</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>IP アドレスは信頼済みにできません。サイトのドメイン名を入力してください。</value></data>
   <data name="Issue pages" xml:space="preserve"><value>誌面ページ</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>全{0}ページを表示</value></data>

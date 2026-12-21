@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
@@ -16,15 +17,22 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="Environment">The web host environment.</param>
 /// <param name="AuthEventLog">Records refused sign-ins for abuse monitoring.</param>
 /// <param name="AccountFlowTokens">Remembers an unverified account so the check-your-email page can resend to it.</param>
-/// <remarks>Sign-in POSTs share the <see cref="AuthRateLimiting.SignInPolicy"/> per-client limit with the API token endpoint.</remarks>
+/// <param name="Antiforgery">Checks the form's antiforgery token, which this page validates itself.</param>
+/// <remarks>
+/// Sign-in POSTs share the <see cref="AuthRateLimiting.SignInPolicy"/> per-client limit with the API token endpoint.
+/// The automatic antiforgery check is replaced by <see cref="OnPostAsync"/>'s own, because the automatic one answers a
+/// repeated submit (a double click, or Back after logging in) with an empty 400 page although the first submit worked.
+/// </remarks>
 [EnableRateLimiting(AuthRateLimiting.SignInPolicy)]
+[IgnoreAntiforgeryToken]
 public sealed class LoginModel(
 	SignInManager<User> SignInManager,
 	UserManager<User> UserManager,
 	SiteResolverService SiteResolverService,
 	IWebHostEnvironment Environment,
 	AuthEventLog AuthEventLog,
-	AccountFlowTokens AccountFlowTokens) : BasePageModel(SiteResolverService)
+	AccountFlowTokens AccountFlowTokens,
+	IAntiforgery Antiforgery) : BasePageModel(SiteResolverService)
 {
 	private readonly SignInManager<User> SignInManager = SignInManager;
 	private readonly UserManager<User> UserManager = UserManager;
@@ -62,9 +70,21 @@ public sealed class LoginModel(
 	/// <summary>
 	/// Handles the POST request to authenticate an enabled account.
 	/// </summary>
-	/// <returns>A redirect to <see cref="ReturnUrl"/> (or the home page) on success, or the page with errors on failure.</returns>
+	/// <returns>
+	/// A redirect to <see cref="ReturnUrl"/> (or the home page) on success, or the page with errors on failure.
+	/// A form whose antiforgery token is refused signs no one in: a visitor who is already logged in is sent on as if the
+	/// login had just succeeded, and anyone else sees the form again with a fresh token and a request to retry.
+	/// </returns>
 	public async Task<IActionResult> OnPostAsync()
 	{
+		if (!await Antiforgery.IsRequestValidAsync(HttpContext))
+		{
+			if (User.Identity?.IsAuthenticated == true)
+				return RedirectAfterLogin();
+			ModelState.AddModelError(string.Empty, SharedResource.Text("The login form had expired. Please enter your password again."));
+			return Page();
+		}
+
 		if (!ModelState.IsValid)
 		{
 			return Page();
@@ -96,9 +116,7 @@ public sealed class LoginModel(
 			// The user's @page (their home page) is no longer ensured here: it exists from registration and is
 			// otherwise created on demand when its public article is viewed. Keeping login off this
 			// write avoids turning a successful sign-in into a 500 if the write were to fail.
-			if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
-				return LocalRedirect(ReturnUrl);
-			return RedirectToPage("/Index");
+			return RedirectAfterLogin();
 		}
 		else if (Result.IsLockedOut)
 		{
@@ -122,6 +140,11 @@ public sealed class LoginModel(
 
 		return Page();
 	}
+
+	/// <summary>Sends a logged-in visitor to <see cref="ReturnUrl"/> when it is a path on this site, or else to the home page.</summary>
+	/// <returns>The redirect.</returns>
+	private IActionResult RedirectAfterLogin()
+		=> !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl) : RedirectToPage("/Index");
 
 	/// <summary>
 	/// Input model for the login form.
