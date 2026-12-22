@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 38, 20 December 2026 (Instagram embeds in the directive table, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 39, 20 December 2026 (replacing an existing cover with a better copy, section 8). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -460,7 +460,17 @@ When you write from a copy of the issue (page images, a PDF, or a supplied cover
    **The front cover is PDF page 1.** Use another page only after looking at page 1 and seeing that it is not the front cover, as when a scan opens with a blank or wrapper page, or for an alternate or flip-book cover. Never choose a page from its extracted text: a cover is often all image with no text at all, while the contents page carries a small copy of the cover captioned "On the cover". On 12 December 2026 an agent uploaded the contents pages of two *Every Day With Rachael Ray* issues as their covers this way.
 
    **Look at each image before uploading it.** Open the file in the image viewer and confirm that it shows the masthead and every cover line you described from the page. A page headed "Contents", an advertisement or an inside page is not a cover, even when it shows a small picture of one. A blank panel, or a title you know only from the filename, means a layer is missing: do not upload it.
-2. **Check for an existing file.** `GET api/article/cover-of-[issue slug]`, and the `-alternate-no-1` slugs and so on. When the File article exists and shows this cover, use it and upload nothing. When the slug holds a different image, upload nothing under it and report the clash in the Notes for the editor.
+2. **Check for an existing file.** `GET api/article/cover-of-[issue slug]`, and the `-alternate-no-1` slugs and so on. When the slug holds a different image, upload nothing under it and report the clash in the Notes for the editor. When the File article exists and shows this cover, compare your copy with the stored one before reusing it: `GET api/file/[slug]` gives its pixel size, byte size and format, and its `Url` is the stored image. Open both images side by side.
+
+   - **Yours is better** when it shows the same cover and is clearly ahead on at least one count without falling behind on another: more pixels on both sides; visibly less JPEG blocking, banding or smearing at the same size; lossless where the stored file is lossy; or complete where the stored image is cropped, watermarked, sideways or missing a layer. Upload it as a new revision of that file, which keeps the old image in the file's history:
+
+     ```text
+     python scripts/wiki_api.py request prod POST api/file/[slug] --file File=.local/issue-work/<run-id>/cover.jpg --form Source="Scan of the printed issue" --form RevisionReason="Replace with a larger, sharper scan" --form Culture=en --prompts skip
+     ```
+
+     Make the `RevisionReason` say what improved. Then check the stored image as in step 3.
+   - **A larger file is not by itself better.** An upscaled or re-saved copy of the stored image is bigger but shows no more detail; compare fine print, halftone dots and edges at the same zoom. Never replace a complete cover with a sharper but cropped one.
+   - **Otherwise reuse the stored file** and upload nothing. When the two are close, or each is better in a different way, keep the stored file and say so in the Notes for the editor.
 3. **Upload** each image as a File article titled under section 2 ("Cover of [issue title]", then "(Alternate №1)" and so on). Its text is one sentence identifying the image from the same evidence as the article, without links, because the issue article does not exist yet: `The front cover of *Playboy* (Macedonia) № 1, dated October 2010, featuring Karolina Gočeva.` Send it with the image file, a `Source` saying what the image is (`Scan of the printed issue`, `Page from the issue's PDF`; never a local path or filename), and `--prompts skip`, because a file upload is not article writing:
 
    ```text
@@ -753,7 +763,7 @@ Use these items, together with the common items (section 12):
 
 - **Title and slug:** the article title and URL slug you chose under section 2. If they differ from the user's request or the issue's special title, say why in one sentence.
 - **Mode:** whether the article was written from full page images or in cover-and-listing mode, and, for the latter, what material would allow a full article. If the supplied copy was a fragment, say so with its page count and the evidence of the issue's real size (section 1, Fragmentary copies).
-- **Files:** the cover File articles you uploaded or reused, by slug; any slug that already held a different image; and proposed titles and slugs, under section 2's patterns, for covers you could not extract.
+- **Files:** the cover File articles you uploaded or reused, by slug; each one you replaced with a better copy, with the old and new pixel sizes and what improved; any slug that already held a different image; and proposed titles and slugs, under section 2's patterns, for covers you could not extract.
 - **Issue navigation:** say which directions were linked and flag any plausible neighbors you left out because their sequence or article could not be confirmed.
 - **Publication grid:** link to the publication and say whether the issue tile was added, replaced a placeholder, or was already present. If the update is pending, give the reason.
 - **Conflicts:** material disagreements between the issue, its contents page, cover lines, and external sources, and which you followed.
