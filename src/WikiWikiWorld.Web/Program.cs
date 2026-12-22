@@ -557,14 +557,17 @@ App.MapControllers();
 App.MapOpenApi();
 App.MapScalarApiReference("/wiki:api-docs");
 
-App.MapGet("/sitemap.xml", async (ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
+// MapGet does not match HEAD, so HEAD requests would fall through to the article catch-all and return 404.
+string[] ReadMethods = [HttpMethods.Get, HttpMethods.Head];
+
+App.MapMethods("/sitemap.xml", ReadMethods, async (ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
 {
     string Sitemap = await SitemapService.GenerateSitemapAsync(CancellationToken);
     HttpContext.Response.Headers.CacheControl = "public, max-age=3600";
     return Results.Content(Sitemap, "application/xml; charset=utf-8");
 }).ExcludeFromDescription();
 
-App.MapGet("/sitemaps/static.xml", async (ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
+App.MapMethods("/sitemaps/static.xml", ReadMethods, async (ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
 {
     string? Sitemap = await SitemapService.GenerateStaticSitemapAsync(CancellationToken);
     if (Sitemap is null)
@@ -576,7 +579,7 @@ App.MapGet("/sitemaps/static.xml", async (ISitemapService SitemapService, HttpCo
     return Results.Content(Sitemap, "application/xml; charset=utf-8");
 }).ExcludeFromDescription();
 
-App.MapGet("/sitemaps/{section}-{pageNumber:int}.xml", async (string Section, int PageNumber, ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
+App.MapMethods("/sitemaps/{section}-{pageNumber:int}.xml", ReadMethods, async (string Section, int PageNumber, ISitemapService SitemapService, HttpContext HttpContext, CancellationToken CancellationToken) =>
 {
     string? Sitemap = await SitemapService.GenerateSectionSitemapAsync(Section, PageNumber, CancellationToken);
     if (Sitemap is null)
@@ -593,10 +596,10 @@ App.MapGet("/sitemaps/{section}-{pageNumber:int}.xml", async (string Section, in
 string? IndexNowKey = App.Services.GetRequiredService<IOptions<IndexNowOptions>>().Value.Key;
 if (!string.IsNullOrWhiteSpace(IndexNowKey))
 {
-	App.MapGet($"/{IndexNowKey}.txt", () => Results.Text(IndexNowKey, "text/plain", Encoding.UTF8)).ExcludeFromDescription();
+	App.MapMethods($"/{IndexNowKey}.txt", ReadMethods, () => Results.Text(IndexNowKey, "text/plain", Encoding.UTF8)).ExcludeFromDescription();
 }
 
-App.MapGet("/robots.txt", (SiteResolverService SiteResolver, HttpContext Context) =>
+App.MapMethods("/robots.txt", ReadMethods, (SiteResolverService SiteResolver, HttpContext Context) =>
 {
     string BaseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
 
