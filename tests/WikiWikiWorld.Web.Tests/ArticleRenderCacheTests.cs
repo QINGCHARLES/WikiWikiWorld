@@ -74,6 +74,22 @@ public sealed class ArticleRenderCacheTests : IDisposable
 		Assert.DoesNotContain("nofollow", (await Next.RenderAsync(Revision, 1, "en", "/edit", default)).Html);
 	}
 
+	/// <summary>Two editors read the same revision. Only the first conditional edit may commit.</summary>
+	/// <returns>Completes after checking the winning revision remains current.</returns>
+	[Fact]
+	public async Task StaleEditLeavesWinningRevisionIntact()
+	{
+		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance, Versions);
+		ArticleRevisionUpdateCommand Edit = new(Revision.UrlSlug, Revision.UrlSlug, 1, "en", Revision.Title,
+			null, ArticleType.Article, null, "Winner", "Edit", Revision.CreatedByUserId, Revision.Id);
+		ArticleRevision Winner = await Service.UpdateArticleAsync(Edit, default);
+		ArticleRevisionWorkflowException Error = await Assert.ThrowsAsync<ArticleRevisionWorkflowException>(
+			() => Service.UpdateArticleAsync(Edit with { Text = "Stale" }, default));
+		Assert.Equal(ArticleRevisionWorkflowFailureKind.Conflict, Error.Kind);
+		Assert.Equal(Winner.Id, await Context.EditionArticles.Where(x => x.IsCurrent && x.UrlSlug == Edit.OriginalUrlSlug)
+			.Select(x => x.Id).SingleAsync());
+	}
+
 	/// <summary>Checks the revision key on ordinary edits and edition invalidation on moves, reverts and deletion.</summary>
 	/// <returns>Completes after confirming old entries are unreachable following committed changes.</returns>
 	[Fact]

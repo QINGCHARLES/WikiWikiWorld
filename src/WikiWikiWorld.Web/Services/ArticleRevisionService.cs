@@ -370,6 +370,11 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 				throw ArticleRevisionWorkflowException.NotFound("Article not found.");
 			}
 
+			if (Command.ExpectedRevisionId is int Expected && CurrentArticle.Id != Expected)
+			{
+				throw ArticleRevisionWorkflowException.Conflict("The article changed. Read the current revision and merge your changes.");
+			}
+
 			// A user page stays at its owner's address with the User type; no other page may move onto an
 			// @ address or take that type.
 			if (IsUserPageSlug(CurrentArticle.UrlSlug))
@@ -581,6 +586,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 /// <param name="Text">The article text.</param>
 /// <param name="RevisionReason">The reason for the revision.</param>
 /// <param name="CreatedByUserId">The user creating the revision.</param>
+/// <param name="ExpectedRevisionId">When supplied, reject a different current revision inside the write transaction.</param>
 public sealed record ArticleRevisionUpdateCommand(
 	string OriginalUrlSlug,
 	string NewUrlSlug,
@@ -592,7 +598,8 @@ public sealed record ArticleRevisionUpdateCommand(
 	Guid? CanonicalFileId,
 	string Text,
 	string RevisionReason,
-	Guid CreatedByUserId);
+	Guid CreatedByUserId,
+	int? ExpectedRevisionId = null);
 
 /// <summary>
 /// Represents a known article revision workflow failure.

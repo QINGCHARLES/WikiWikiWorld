@@ -85,7 +85,7 @@ public class ArticleApiController(
     /// <param name="UrlSlug">The current URL slug of the article.</param>
     /// <param name="Model">The update model.</param>
     /// <param name="CancellationToken">The cancellation token.</param>
-    /// <returns>The result of the update operation; 409 when the new slug is already used by another current article.</returns>
+    /// <returns>409 for a stale base revision or occupied destination slug, otherwise the update result.</returns>
     [HttpPut("{UrlSlug}")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [Consumes("application/json")]
@@ -146,7 +146,8 @@ public class ArticleApiController(
                 CanonicalFileId: Model.CanonicalFileId,
                 Text: Model.Text,
                 RevisionReason: Model.RevisionReason,
-                CreatedByUserId: ParsedUserId);
+                CreatedByUserId: ParsedUserId,
+                ExpectedRevisionId: Model.ExpectedRevisionId);
 
             await ArticleRevisionService.UpdateArticleAsync(Command, CancellationToken);
         }
@@ -543,6 +544,9 @@ public sealed record ArticleRevisionHistoryDto(
 /// </summary>
 public class UpdateArticleRevisionModel
 {
+    /// <summary>Reject the edit if the revision read by the caller is no longer current.</summary>
+    public int? ExpectedRevisionId { get; set; }
+
     /// <summary>
     /// Gets or sets the canonical article identifier.
     /// </summary>

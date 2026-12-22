@@ -133,7 +133,7 @@ For an issue with a confirmed neighbor, put one [IssueNavigation](../MARKDIG_EXT
   - `400 Bad Request`: Missing slug or invalid parameters, `Title`, `Text` or `RevisionReason` empty or only whitespace, or `NewUrlSlug` is a reserved system path or contains `?`, `#` or `%`.
   - `401 Unauthorized`: Missing or invalid token.
   - `404 Not Found`: Article does not exist.
-  - `409 Conflict`: `NewUrlSlug` is already used by another current article.
+  - `409 Conflict`: `NewUrlSlug` is occupied or the optional integer `ExpectedRevisionId` differs from the current revision's `Id`. Read and merge before resubmitting. Omitting it preserves unconditional updates.
 
 ### Display titles
 `DisplayTitle` exists for the article's header, where a title can spread over several lines or show a logo. Write it for that place only. Everywhere else, including the browser tab, search results, the HTML sitemap and the upload page, the article is named by `Title`. The only other page that shows it is the article's Links page, which reuses the header.
