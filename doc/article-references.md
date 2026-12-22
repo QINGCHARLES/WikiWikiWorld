@@ -2,7 +2,7 @@
 
 `ArticleReferences` records what each current page points at, so **What links here** (`/links`) and **What uses this file** (`/uses`) look it up instead of searching every article's text. That search let a crawler stop the site on December 22, 2026 ([record](release-text-search-limit-2026-12-22.md)).
 
-Built and tested locally on 2026-12-22. **Not applied to any shared database and not deployed yet.**
+Live since 2026-12-22; see the [release record](release-article-references-2026-12-22.md).
 
 ## What is stored
 
@@ -27,9 +27,7 @@ That only reports. Add `--apply` to save. It repairs missing and stale rows, wor
 
 ## Release order
 
-The new code cannot save articles without the table, so the table goes first. **Keep this branch off `main` until the table is in production**: otherwise the next unrelated deploy would make every article save fail. When merging, also apply the table and backfill to the development `data/app.db`, which every local session shares.
-
-Before starting, bring the branch up to date with `origin/main` and check which revision is live.
+The new code cannot save articles without the table, so the table goes first. This order was followed on 2026-12-22 and applies to any other existing database.
 
 1. Apply `AddArticleReferences.sql` with `CheckArticleReferencesBefore.sql` and `VerifyArticleReferences.sql` through [`deploy/db-update.sh`](database-maintenance.md), which takes a backup. The running site ignores the new table.
 2. Build the image, then fill the table from it while the old version still serves:
