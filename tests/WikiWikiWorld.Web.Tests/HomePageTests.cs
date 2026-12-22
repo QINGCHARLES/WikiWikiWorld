@@ -72,20 +72,20 @@ public sealed class HomePageTests : IDisposable
 		await Context.SaveChangesAsync();
 
 		IndexModel First = CreateHomePage("en.magazedia.test");
-		await First.OnGetAsync(null, 0, 0, null);
+		await First.OnGetAsync(0, 0, null);
 		Assert.NotNull(First.NextPageQuery);
 		AddArticle(1, "en", "newest-issue", "Newest issue", Cover, Created.AddDays(1));
 		await Context.SaveChangesAsync();
 
 		IndexModel Repeat = CreateHomePage("en.magazedia.test");
-		await Repeat.OnGetAsync(null, 0, 0, null);
+		await Repeat.OnGetAsync(0, 0, null);
 		Assert.Equal(First.ArticlesWithCovers.ToArray(), Repeat.ArticlesWithCovers.ToArray());
 		Assert.Equal(First.NextPageQuery, Repeat.NextPageQuery);
 
 		foreach (string Host in new[] { "fr.magazedia.test", "other.test" })
 		{
 			IndexModel OtherEdition = CreateHomePage(Host);
-			await OtherEdition.OnGetAsync(null, 0, 0, null);
+			await OtherEdition.OnGetAsync(0, 0, null);
 			Assert.Empty(OtherEdition.ArticlesWithCovers);
 			Assert.Null(OtherEdition.NextPageQuery);
 		}
@@ -108,18 +108,18 @@ public sealed class HomePageTests : IDisposable
 	[InlineData("computing", null, false, 100, false)]
 	public async Task RepeatRequestsCacheOnlyButtonFiltersOnTheFirstPage(string? Category, string? Downloads, bool UseCursor, int Offset, bool ExpectCached)
 	{
-		DateTimeOffset? Before = UseCursor ? DateTimeOffset.UtcNow : null;
+		int BeforeId = UseCursor ? 1 : 0;
 		int BeforeFirst = ExecutedCommands;
-		await CreateHomePage("en.magazedia.test").OnGetAsync(Before, 1, Offset, Category, Downloads);
+		await CreateHomePage("en.magazedia.test").OnGetAsync(BeforeId, Offset, Category, Downloads);
 		int AfterFirst = ExecutedCommands;
 		Assert.True(AfterFirst > BeforeFirst);
-		await CreateHomePage("en.magazedia.test").OnGetAsync(Before, 1, Offset, Category, Downloads);
+		await CreateHomePage("en.magazedia.test").OnGetAsync(BeforeId, Offset, Category, Downloads);
 		Assert.Equal(ExpectCached, AfterFirst == ExecutedCommands);
 	}
 
 	/// <summary>
 	/// Verifies that the home page shows only articles whose cover resolves (a header image is never used instead,
-	/// and an article whose cover is missing is left out), orders by revision creation date, and scopes strictly to
+	/// and an article whose cover is missing is left out), puts the most recently added first, and scopes strictly to
 	/// current standard articles in the active site and culture. Checks that grid entries are classified separately
 	/// from their artwork and receive the configured logo or fitted text.
 	/// </summary>
@@ -220,7 +220,7 @@ public sealed class HomePageTests : IDisposable
 		await Context.SaveChangesAsync();
 
 		IndexModel Page = CreateHomePage("en.magazedia.test");
-		await Page.OnGetAsync(null, 0, 0, null, null, CancellationToken.None);
+		await Page.OnGetAsync(0, 0, null, null, CancellationToken.None);
 
 		Assert.Collection(
 			Page.ArticlesWithCovers,
@@ -389,7 +389,7 @@ public sealed class HomePageTests : IDisposable
 
 		// 1. Downloads-only across all categories:
 		IndexModel AllDownloadsPage = CreateHomePage("en.magazedia.test");
-		await AllDownloadsPage.OnGetAsync(null, 0, 0, null, "1", CancellationToken.None);
+		await AllDownloadsPage.OnGetAsync(0, 0, null, "1", CancellationToken.None);
 
 		Assert.True(AllDownloadsPage.DownloadsOnly);
 		Assert.False(AllDownloadsPage.AllowSearchEngineIndexingOfPage);
@@ -408,7 +408,7 @@ public sealed class HomePageTests : IDisposable
 
 		// 2. Downloads-only combined with category filter:
 		IndexModel ComputingDownloadsPage = CreateHomePage("en.magazedia.test");
-		await ComputingDownloadsPage.OnGetAsync(null, 0, 0, "computing", "true", CancellationToken.None);
+		await ComputingDownloadsPage.OnGetAsync(0, 0, "computing", "true", CancellationToken.None);
 
 		Assert.True(ComputingDownloadsPage.DownloadsOnly);
 		Assert.Equal("computing", ComputingDownloadsPage.SelectedCategory);
@@ -424,10 +424,10 @@ public sealed class HomePageTests : IDisposable
 		ArticleRevisionService Revisions = new(Context, NullLogger<ArticleRevisionService>.Instance, GridVersions);
 		await Revisions.DeleteArticleAsync(TechIssue.UrlSlug, EditorId, MayDeleteArticles: true, CancellationToken.None);
 		IndexModel AfterDelete = CreateHomePage("en.magazedia.test");
-		await AfterDelete.OnGetAsync(null, 0, 0, null, "1");
+		await AfterDelete.OnGetAsync(0, 0, null, "1");
 		Assert.Equal(FoodIssue.UrlSlug, Assert.Single(AfterDelete.ArticlesWithCovers).UrlSlug);
 		IndexModel CategoryAfterDelete = CreateHomePage("en.magazedia.test");
-		await CategoryAfterDelete.OnGetAsync(null, 0, 0, "computing", "1");
+		await CategoryAfterDelete.OnGetAsync(0, 0, "computing", "1");
 		Assert.Empty(CategoryAfterDelete.ArticlesWithCovers);
 	}
 
@@ -530,10 +530,13 @@ public sealed class HomePageTests : IDisposable
 		Http.Request.Scheme = "https";
 		Http.Request.Host = new HostString(Host);
 		SiteResolverService Resolver = new(Configuration, new HttpContextAccessor { HttpContext = Http });
-		// Never started, so the page sees no counts, as before the first background round.
+		// Never started, so the page sees no counts or sections, as before the first background round.
 		CatalogueCountsRefresher Counts = new(new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
 			NullLogger<CatalogueCountsRefresher>.Instance);
-		IndexModel Page = new(Context, Resolver, GridCache, GridVersions, Counts)
+		HomeFeaturesRefresher Features = new(new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+			new ServiceCollection().AddOptions().BuildServiceProvider().GetRequiredService<IOptionsMonitor<HomePageOptions>>(),
+			NullLogger<HomeFeaturesRefresher>.Instance);
+		IndexModel Page = new(Context, Resolver, GridCache, GridVersions, Counts, Features)
 		{
 			PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() }
 		};

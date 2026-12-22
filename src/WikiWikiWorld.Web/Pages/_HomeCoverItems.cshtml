@@ -6,12 +6,14 @@
 *@
 @{
 	// One full row at the grid's maximum width. Each new batch starts at the reader's position.
-	const int EagerCoverCount = 7;
+	// None when the charts and other sections come first: the grid is then well below the first screen.
+	int EagerCoverCount = Model.Features is null ? 7 : 0;
 	// The picture's width, from home.css and matted-covers.css: the grid is 100vw less two --grid-gutter
 	// (clamp(1rem, 0.5625rem + 2.5vw, 2.5rem)), up to 115rem, in 13.4rem-minimum columns 1.5rem apart, and the frame
-	// is 74% of a cell (13% mat margins). One column (below 31rem) is 0.74 × (95vw - 1.125rem); two columns reach at
+	// is 74% of a cell (13% mat margins). Two columns reach at
 	// most 15.43rem; three to seven at most 13.6rem. Claiming 100vw on a phone fetched about twice the pixels needed.
-	const string CoverSizes = "(max-width: 31rem) calc(70.3vw - 0.83rem), (max-width: 46.7rem) 15.5rem, 13.6rem";
+	// Below 31rem the grid has two columns 0.7rem apart, and the picture is 82% of a cell.
+	const string CoverSizes = "(max-width: 31rem) calc(39vw - 0.75rem), (max-width: 46.7rem) 15.5rem, 13.6rem";
 	// A Datastar fragment is appended below the grid; a page load (with or without script) shows its batch at the
 	// top, where the first cover is the largest contentful paint on phones and starts the first row elsewhere.
 	bool IsPageLoad = Context.Request.Headers["Datastar-Request"] != "true";
@@ -32,14 +34,15 @@
 		<span class="cover-frame">
 			<img src="@Article.ImageUrl" srcset="@Article.SrcSet" sizes="@(Article.SrcSet is null ? null : CoverSizes)"
 				 loading="@(IsDeferred ? "lazy" : "eager")" decoding="@(IsDeferred ? "async" : null)"
-				 fetchpriority="@(IsPageLoad && Index == 0 ? "high" : null)" alt="" />
+				 fetchpriority="@(IsPageLoad && Index == 0 && Index < EagerCoverCount ? "high" : null)" alt="" />
 			<span class="cover-title display-title @TitleVariant" style="@Article.TitleFitStyle" aria-hidden="true" data-ignore="true">@Html.Raw(Article.TitleHtml)</span>
 		</span>
-		@* Touch screens only (home.css): the title written on the mat's bottom margin, since they have no hover label.
+		@* Touch screens and phone-width windows only (home.css): the title written on the mat, since they have no hover
+		   label. Two columns show only the publication and the last part.
 		   Issue parts ("Vol. 48 Issue 2", "6 December 2012") are each kept on one line (nowrap spans; the response's
 		   HTML prettifier turns no-break spaces into plain ones), so a wrapped line breaks between parts or inside
 		   the publication's name, never mid-part. *@
-		<span class="cover-inscription" aria-hidden="true"><span>@Parts[0]@foreach (string Part in Parts.Skip(1)){<text> · </text><span>@Part</span>}</span></span>
+		<span class="cover-inscription" aria-hidden="true"><span><b>@Parts[0]</b>@foreach (string Part in Parts.Skip(1)){<i> · </i><span>@Part</span>}</span></span>
 	</a>
 }
 @if (Model.NextPageQuery is string NextPageQuery)
@@ -52,5 +55,15 @@
 			<span>@L["Show more"]</span>
 			<svg aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
 		</a>
+	</div>
+}
+else if (Model.ArticlesWithCovers.Count > IndexModel.PhoneBatchSize)
+{
+	@* The last batch: phones still hold some of it back, so home-grid.js shows this there. *@
+	<div id="home-more" hidden>
+		<button type="button" class="show-more">
+			<span>@L["Show more"]</span>
+			<svg aria-hidden="true"><use href="@Url.Asset("icons.svg")#ChevronDown"></use></svg>
+		</button>
 	</div>
 }

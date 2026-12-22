@@ -6,10 +6,16 @@
 //
 // The number of columns depends on the viewport, so the server cannot size a batch to fill whole rows; instead the
 // cards of an incomplete last row are hidden (data-row-overflow) and shown again, at the start of the next batch, once
-// it loads. After the last batch everything shows, and without JavaScript the grid simply ends with a short row.
+// it loads. Phones hold back everything past their limit in the same way. After the last batch everything shows, and without JavaScript the grid simply ends with a short row.
 const Results = document.getElementById("home-results");
 const Pills = document.querySelector(".home-category-list");
 const DownloadsToggle = document.querySelector(".home-downloads-toggle");
+const RackHeading = document.getElementById("home-rack-heading");
+
+// Phones show this many covers at a time, so the grid does not scroll on for ever. Matches IndexModel.PhoneBatchSize
+// and the two-column width in home.css. The rest of a batch waits, and "Show more" brings it out before fetching.
+const PhoneBatchSize = 24;
+const PhoneWidth = matchMedia("(width <= 31rem)");
 
 /**
  * Keeps one grid's last row full. Shows every card, then, while another batch exists, hides the cards of the last row
@@ -19,13 +25,36 @@ const DownloadsToggle = document.querySelector(".home-downloads-toggle");
  * grid is replaced.
  */
 function WatchGrid(Grid) {
+	let PhoneLimit = PhoneBatchSize;
+
+	/** Brings out the next covers a phone is holding back, without a request. */
+	function ShowHeldBack(Event) {
+		if (!Event.target.closest("#home-more :is(a, button)")) return;
+		const Held = Grid.querySelectorAll(":scope > .cover-item[data-row-overflow]");
+		const HasNextBatch = Grid.querySelector(":scope > #home-more a") !== null;
+		PhoneLimit += PhoneBatchSize;
+		// Too few left to fill a step: they lead the next batch instead, so the link goes ahead.
+		if (!PhoneWidth.matches || !Held.length || (HasNextBatch && Held.length < PhoneBatchSize)) return;
+		Event.preventDefault();
+		Event.stopImmediatePropagation();
+		TrimLastRow();
+		Held[0].focus({ preventScroll: true });
+	}
+
+	// Captured on the way down, before Datastar's own handler on the link.
+	Grid.addEventListener("click", ShowHeldBack, true);
+
 	function TrimLastRow() {
 		const Cards = [...Grid.querySelectorAll(":scope > .cover-item")];
-		const HasMore = Grid.querySelector(":scope > #home-more") !== null;
+		const More = Grid.querySelector(":scope > #home-more");
+		const HasMore = Boolean(More?.querySelector("a"));
 		const Columns = getComputedStyle(Grid).gridTemplateColumns.split(" ").filter(Boolean).length;
 		const Overflow = HasMore && Cards.length > Columns ? Cards.length % Columns : 0;
-		const VisibleCount = Cards.length - Overflow;
-		const Fades = HasMore && Columns > 0 && VisibleCount > Columns;
+		const IsHeldBack = PhoneWidth.matches && Cards.length - Overflow > PhoneLimit;
+		const VisibleCount = IsHeldBack ? PhoneLimit : Cards.length - Overflow;
+		const Fades = HasMore && !PhoneWidth.matches && Columns > 0 && VisibleCount > Columns;
+		// After the last batch there is no link to follow, only a button for the covers a phone is still holding back.
+		if (More && !HasMore) More.hidden = !IsHeldBack;
 		for (const [Index, Card] of Cards.entries()) {
 			Card.toggleAttribute("data-row-overflow", Index >= VisibleCount);
 			Card.toggleAttribute("data-row-preview", Fades && Index >= VisibleCount - Columns && Index < VisibleCount);
@@ -156,6 +185,8 @@ async function ShowResults(Url) {
 		function SwapResults() {
 			if (Controller.signal.aborted) return;
 			Results.replaceChildren(...NewResults.childNodes);
+			const NewHeading = Page.getElementById("home-rack-heading");
+			if (RackHeading && NewHeading) RackHeading.textContent = NewHeading.textContent;
 			SyncFilterControls(Url);
 			WatchResults();
 		}

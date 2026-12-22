@@ -2,10 +2,18 @@
 @model IndexModel
 @{
 	ViewData["Title"] = L["Home page"];
-	string IconSpriteUrl = Url.Asset("icons.svg");
+	// The bands and the grid set their own widths, so the page is not held to the reading column.
+	ViewData["WideContent"] = true;
+	bool IsMagazedia = Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId;
+	string? SelectedLabel = Model.SelectedCategory is { } SelectedSlug
+		? IndexModel.Categories.FirstOrDefault(c => c.Slug == SelectedSlug) is { } SelectedPill ? L[SelectedPill.Title] : SelectedSlug
+		: null;
+	HomeShelf? Shelf = Model.Features?.Shelf;
+	bool IsSignedIn = User.Identity?.IsAuthenticated == true;
 }
 @section PageHead {
 	<link rel="stylesheet" href="~/css/pages/home.css" />
+	<link rel="stylesheet" href="~/css/pages/home-features.css" />
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
 	{
 		<script type="application/ld+json">@Html.Raw(HomeJsonLd)</script>
@@ -17,7 +25,7 @@
 }
 
 <hgroup class="home-masthead">
-	@if (Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId)
+	@if (IsMagazedia)
 	{
 		<h1><img src="~/images/magazedia-wordmark.svg" width="701" height="132" alt="@Model.SiteName" /></h1>
 		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
@@ -36,6 +44,16 @@
 	}
 </hgroup>
 
+@if (Model.Features is { } Features)
+{
+	<partial name="_HomeFeatures" model="Features" />
+}
+
+@if (IsMagazedia)
+{
+	@* home-grid.js replaces this text along with the results. *@
+	<h2 id="home-rack-heading">@(SelectedLabel is null ? L["Fresh on the rack"] : L["Fresh on the {0} rack", SelectedLabel])</h2>
+}
 <nav class="home-categories" aria-label="@L["Categories"]">
 	<ul class="home-category-list" role="list">
 		@* Pills filter the grid below: a plain link (/?category=…) without JavaScript, swapped in place by home-grid.js. *@
@@ -71,9 +89,8 @@
 				<partial name="_HomeCoverItems" model="Model" />
 			</div>
 		}
-		else if (Model.SelectedCategory is string Selected)
+		else if (SelectedLabel is { } Label)
 		{
-			string Label = IndexModel.Categories.FirstOrDefault(c => c.Slug == Selected) is { } Pill ? L[Pill.Title] : Selected;
 			if (Model.DownloadsOnly)
 			{
 				<p>@HL["Nothing in {0} has a download yet.", UiFormat.Strong(Label)]</p>
@@ -93,46 +110,52 @@
 		}
 	</div>
 
-	<section class="home-create-cta" aria-labelledby="home-create-heading">
-		<div class="home-create-copy">
-			<h2 id="home-create-heading">@L["Help catalogue print history"]</h2>
-			<p>@L["If a magazine is missing, start its page. Add a publication, an issue, or an obscure fanzine so others can find it. Upload a cover, note the details, and grow the collection."]</p>
-			<a class="button home-create-button" data-button-variant="primary" href="/create:">
-				<svg aria-hidden="true"><use href="@IconSpriteUrl#Add"></use></svg>
-				<span>@L["Create New Article"]</span>
-			</a>
+	<section class="home-shelf" aria-labelledby="home-shelf-heading">
+		@if (Shelf is not null)
+		{
+			<div class="home-shelf-row">
+				@foreach (HomeIssue Issue in Shelf.Before)
+				{
+					<a href="/@Issue.UrlSlug" aria-label="@Issue.Title"><img src="@Issue.Cover!.Url" srcset="@Issue.Cover.SrcSet" sizes="@(Issue.Cover.SrcSet is null ? null : "14rem")" loading="lazy" alt="" /></a>
+				}
+				<div><span>@Shelf.Before[^1].Publication</span><strong>@Shelf.MissingNumber</strong><span>@Shelf.MissingDate</span></div>
+				@foreach (HomeIssue Issue in Shelf.After)
+				{
+					<a href="/@Issue.UrlSlug" aria-label="@Issue.Title"><img src="@Issue.Cover!.Url" srcset="@Issue.Cover.SrcSet" sizes="@(Issue.Cover.SrcSet is null ? null : "14rem")" loading="lazy" alt="" /></a>
+				}
+			</div>
+		}
+		<div class="home-shelf-invitation">
+			<div>
+				<h2 id="home-shelf-heading">@L["Is there a gap on our shelf?"]</h2>
+				<p>
+					@if (Shelf is not null)
+					{
+						@L["We have {0} for {1} and {2}, but not {3}.", Shelf.Before[^1].Publication, Shelf.Before[^1].LastPart, Shelf.After[0].LastPart, Shelf.MissingDate]
+					}
+					@L["If you know a magazine we don’t have, add its page."]
+				</p>
+			</div>
+			<div>
+				@if (IsSignedIn)
+				{
+					<a class="button" data-button-variant="primary" href="/create:">@L["Create an article"]</a>
+				}
+				else
+				{
+					@* Says what the button does: a visitor has to join before the editor opens, and then goes straight to it. *@
+					<a class="button" data-button-variant="primary" href="/Account/Register?ReturnUrl=%2Fcreate%3A">@L["Join and add a magazine"]</a>
+					<small>@L["Free account. You’ll need to confirm your email."]<br />@L["Already a member?"] <a href="/Account/Login?ReturnUrl=%2Fcreate%3A">@L["Link.LogIn"]</a></small>
+				}
+			</div>
 		</div>
-		<a class="home-create-stack" href="/create:" aria-label="@L["Create New Article"]">
-			<span class="home-create-issue home-create-issue--back" aria-hidden="true">
-				<span class="home-create-spine"></span>
-				<span class="home-create-bar"></span>
-				<span class="home-create-folio"><span>№ 14</span></span>
-			</span>
-			<span class="home-create-issue home-create-issue--mid" aria-hidden="true">
-				<span class="home-create-spine"></span>
-				<span class="home-create-bar"></span>
-				<span class="home-create-folio">
-					<span>VOL. 3</span>
-					<span class="home-create-barcode">
-						<span style="inline-size:2px"></span><span style="inline-size:1px"></span><span style="inline-size:3px"></span><span style="inline-size:1px"></span><span style="inline-size:2px"></span>
-					</span>
-				</span>
-			</span>
-			<span class="home-create-issue home-create-issue--front" aria-hidden="true">
-				<span class="home-create-spine"></span>
-				<span class="home-create-bar"></span>
-				<span class="home-create-mark">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-				</span>
-				<span class="home-create-folio">
-					<span>NEW ISSUE</span>
-					<span>+</span>
-				</span>
-			</span>
-		</a>
 	</section>
 </article>
 
 @section Scripts {
 	<script src="~/js/home-grid.js"></script>
+	@if (Model.Features is not null)
+	{
+		<script defer src="~/js/home-features.js"></script>
+	}
 }

@@ -5,13 +5,17 @@ namespace WikiWikiWorld.Data.Specifications;
 
 /// <summary>
 /// Retrieves recent standard articles for a site and culture that contain a <c>{{CoverCarousel}}</c> directive,
-/// newest current revision first. Articles with only a <c>{{HeaderImage}}</c> are not candidates: the home grid
+/// most recently added first. Articles with only a <c>{{HeaderImage}}</c> are not candidates: the home grid
 /// shows covers alone.
 /// </summary>
 /// <remarks>
-/// Pages continue from a cursor (the last revision shown, by timestamp and ID) rather than an offset, so an
-/// article created or edited after the first page loaded moves to the top without shifting later pages and
-/// repeating cards the reader already has. An offset is still accepted for old no-script links.
+/// An article's place is the ID of its first visible revision, which grows as pages are added and which later edits
+/// never change, so a typo fix does not move an old article to the top. SQLite reads it from the
+/// <c>IX_ArticleRevisions_ArticleContributors</c> index. Pages continue from that ID rather than an offset, so an
+/// article added after the first page loaded does not shift later pages and repeat cards the reader already has. An
+/// offset is still accepted for old no-script links.
+/// The query must ignore the context's site and culture filters: they would make SQLite read every revision's row
+/// instead of the index. The site and culture are matched here directly.
 /// </remarks>
 public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 {
@@ -20,15 +24,15 @@ public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 	/// </summary>
 	/// <param name="SiteId">The site identifier to filter by.</param>
 	/// <param name="Culture">The culture code to filter by.</param>
-	/// <param name="Before">The timestamp of the last revision already shown, or <see langword="null"/> for the first page.</param>
-	/// <param name="BeforeId">The ID of the last revision already shown, the tie-breaker for equal timestamps.</param>
+	/// <param name="Revisions">Every revision, from the same context as the query, to find when each article was added.</param>
+	/// <param name="BeforeId">The first revision ID of the last article already shown, or 0 for the first page.</param>
 	/// <param name="Skip">A legacy offset applied after the cursor; 0 for cursor paging.</param>
 	/// <param name="Take">The maximum number of candidate articles to retrieve.</param>
 	/// <param name="CategorySlug">When set, only articles whose current revision belongs to this category (slug without
 	/// the <c>category:</c> prefix); <see langword="null"/> for every article.</param>
 	/// <param name="DownloadsOnly">When <see langword="true"/>, restricts candidates to articles containing a
 	/// <c>{{DownloadsBox …}}</c> directive so the caller can verify active download records.</param>
-	public LatestArticlesWithCoverSpec(int SiteId, string Culture, DateTimeOffset? Before, int BeforeId, int Skip, int Take,
+	public LatestArticlesWithCoverSpec(int SiteId, string Culture, IQueryable<ArticleRevision> Revisions, int BeforeId, int Skip, int Take,
 		string? CategorySlug = null, bool DownloadsOnly = false)
 	{
 		Query.AsNoTracking()
@@ -49,13 +53,12 @@ public sealed class LatestArticlesWithCoverSpec : Specification<ArticleRevision>
 			Query.Where(x => x.CategoryMemberships.Any(m => m.CategorySlug == CategorySlug));
 		}
 
-		if (Before is not null)
+		if (BeforeId > 0)
 		{
-			Query.Where(x => x.DateCreated < Before || (x.DateCreated == Before && x.Id < BeforeId));
+			Query.Where(x => Revisions.Where(r => r.CanonicalArticleId == x.CanonicalArticleId && r.DateDeleted == null).Min(r => r.Id) < BeforeId);
 		}
 
-		Query.OrderByDescending(x => x.DateCreated)
-			.ThenByDescending(x => x.Id)
+		Query.OrderByDescending(x => Revisions.Where(r => r.CanonicalArticleId == x.CanonicalArticleId && r.DateDeleted == null).Min(r => r.Id))
 			.Skip(Skip)
 			.Take(Take);
 	}

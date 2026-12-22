@@ -124,6 +124,9 @@ Builder.Services.AddOptions<ArticleRenderCacheOptions>()
 Builder.Services.AddKeyedSingleton(ArticleRenderCacheOptions.SectionName, CachedArticleRenderer.CreateCache);
 Builder.Services.AddSingleton<CatalogueCountsRefresher>();
 Builder.Services.AddHostedService(Services => Services.GetRequiredService<CatalogueCountsRefresher>());
+Builder.Services.Configure<HomePageOptions>(Builder.Configuration.GetSection(HomePageOptions.SectionName));
+Builder.Services.AddSingleton<HomeFeaturesRefresher>();
+Builder.Services.AddHostedService(Services => Services.GetRequiredService<HomeFeaturesRefresher>());
 
 // Configured Static File Path
 string DataPath = string.IsNullOrWhiteSpace(StartupOptions.DataPath)

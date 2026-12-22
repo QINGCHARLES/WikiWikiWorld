@@ -156,7 +156,8 @@ body:has(.hero-image) > header {
     color: var(--color-brand-ink);
 }
 .home-downloads-toggle[aria-checked="true"] .home-downloads-track { background: var(--color-surface-alt); }
-.home-create-cta { background: var(--color-surface); }
+:is(.home-band, .home-shelf) h2, .home-band :is(p, li) a:not(.button) { color: inherit; }
+.home-anniversary { background: #9c2c1a; }
 .search-result-item a, .auth-switch a { color: var(--color-hyperlinks); }
 
 .auth {

@@ -1,0 +1,187 @@
+@model HomeFeatures
+@*
+	The bands above the home grid: the top ten, "This week in" and the Talk carousel. Each is left out when it has
+	nothing to show. The chart buttons are radio inputs and need no script; home-features.js runs the year slider and
+	the carousel. Styles are in css/pages/home-features.css.
+*@
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@functions {
+	/// <summary>Writes an issue's cover, or the "18+" tile standing in for one.</summary>
+	/// <param name="Issue">The issue.</param>
+	/// <param name="Sizes">The image's displayed width for the browser's choice of file.</param>
+	/// <param name="IsFirst">Whether it is the first thing on the page, to load straight away.</param>
+	/// <returns>The markup, with empty alternative text because the issue's name is always beside it.</returns>
+	private static IHtmlContent Cover(HomeIssue Issue, string Sizes, bool IsFirst = false)
+	{
+		if (Issue.Cover is not { } Image)
+		{
+			return new HtmlString("<span class=\"home-adult\">18+</span>");
+		}
+
+		TagBuilder Tag = new("img") { TagRenderMode = TagRenderMode.SelfClosing };
+		Tag.Attributes["src"] = Image.Url;
+		Tag.Attributes["alt"] = "";
+		Tag.Attributes["loading"] = IsFirst ? "eager" : "lazy";
+		if (Image is { SrcSet: { } SrcSet })
+		{
+			Tag.Attributes["srcset"] = SrcSet;
+			Tag.Attributes["sizes"] = Sizes;
+		}
+
+		if (Image is { WidthPixels: { } WidthPixels, HeightPixels: { } HeightPixels })
+		{
+			Tag.Attributes["width"] = WidthPixels.ToString(CultureInfo.InvariantCulture);
+			Tag.Attributes["height"] = HeightPixels.ToString(CultureInfo.InvariantCulture);
+		}
+
+		if (IsFirst)
+		{
+			Tag.Attributes["fetchpriority"] = "high";
+		}
+
+		return Tag;
+	}
+}
+@{
+	(string Id, string Label, string Heading, IReadOnlyList<HomeIssue> Issues)[] Charts =
+	[
+		.. new[]
+		{
+			(Id: "home-chart-read", Label: L["Chart.Read"].Value, Heading: L["Most read of {0}", Model.ChartYear].Value, Issues: Model.MostRead),
+			(Id: "home-chart-downloaded", Label: L["Chart.Downloaded"].Value, Heading: L["Most downloaded of {0}", Model.ChartYear].Value, Issues: Model.MostDownloaded)
+		}.Where(x => x.Issues.Count > 0)
+	];
+}
+@if (Charts.Length > 0)
+{
+	<section class="home-band home-charts" aria-label="@L["Charts"]">
+		<div>
+			@if (Charts.Length > 1)
+			{
+				<fieldset>
+					<legend class="visually-hidden">@L["What to rank"]</legend>
+					@foreach ((int Index, var Chart) in Charts.Index())
+					{
+						<label><input type="radio" name="home-chart" id="@Chart.Id" checked="@(Index == 0)" autocomplete="off" />@Chart.Label</label>
+					}
+				</fieldset>
+			}
+			@foreach ((int ChartIndex, var Chart) in Charts.Index())
+			{
+				HomeIssue Top = Chart.Issues[0];
+				bool IsLandscape = Top.Cover is { WidthPixels: { } WidthPixels, HeightPixels: { } HeightPixels } && WidthPixels > HeightPixels;
+				<div class="home-chart">
+					<h2>@Chart.Heading</h2>
+					<a class="home-chart-top" href="/@Top.UrlSlug" data-landscape="@(IsLandscape ? "true" : "false")">
+						@Cover(Top, "(max-width: 30rem) 55vw, 20rem", IsFirst: ChartIndex == 0)
+						<span><strong>1</strong><b>@Top.Publication</b>@Top.Issue</span>
+					</a>
+					<ol start="2">
+						@foreach ((int Index, HomeIssue Issue) in Chart.Issues.Skip(1).Index())
+						{
+							<li>
+								<a href="/@Issue.UrlSlug">
+									<span aria-hidden="true">@(Index + 2)</span>
+									@Cover(Issue, "3rem")
+									<span><b>@Issue.Publication</b><small>@Issue.Issue</small></span>
+								</a>
+							</li>
+						}
+					</ol>
+				</div>
+			}
+		</div>
+	</section>
+}
+
+@if (Model.Anniversaries.Count > 0)
+{
+	<section class="home-band home-anniversary" aria-label="@L["From this week in an earlier year"]">
+		<div>
+			@foreach ((int Index, HomeAnniversary Entry) in Model.Anniversaries.Index())
+			{
+				int YearsAgo = DateTime.UtcNow.Year - Entry.Year;
+				<article hidden="@(Index != Model.FeaturedAnniversary)" data-year="@Entry.Year">
+					<div>
+						<h2>@(Entry.IsWholeMonth ? L["This month in"] : L["This week in"]) <span>@Entry.Year</span></h2>
+						<p><b>@Entry.Issue.Publication</b><a href="/@Entry.Issue.UrlSlug">@Entry.Issue.Issue</a> <small>@SharedResource.Plural("Home.YearsAgo", YearsAgo)</small></p>
+					</div>
+					<a href="/@Entry.Issue.UrlSlug" aria-label="@Entry.Issue.Title" tabindex="-1">@Cover(Entry.Issue, "(max-width: 47.5rem) 18rem, 24rem")</a>
+				</article>
+			}
+			@if (Model.Anniversaries.Count > 1)
+			{
+				@* Shown by home-features.js, which it needs. *@
+				<div class="home-years" hidden>
+					<input type="range" min="0" max="@(Model.Anniversaries.Count - 1)" value="@Model.FeaturedAnniversary" step="1" aria-label="@L["Year"]" autocomplete="off" />
+					<div aria-hidden="true">
+						@foreach (HomeAnniversary Entry in Model.Anniversaries)
+						{
+							<span>@Entry.Year</span>
+						}
+					</div>
+				</div>
+			}
+		</div>
+	</section>
+}
+
+@if (Model.Conversations.Count > 0)
+{
+	Dictionary<string, string> UiText = new()
+	{
+		["Pause"] = L["Pause"].Value,
+		["Play"] = L["Play"].Value
+	};
+	<section class="home-band home-talk" aria-roledescription="@L["carousel"]" aria-label="@L["Conversations"]" data-ui-text="@System.Text.Json.JsonSerializer.Serialize(UiText)">
+		<div class="home-talk-slides">
+			@foreach ((int Index, HomeConversation Conversation) in Model.Conversations.Index())
+			{
+				<div role="group" aria-roledescription="@L["slide"]" aria-label="@L["{0} of {1}", Index + 1, Model.Conversations.Count]">
+					<a href="@Conversation.Url">
+						<span>@Cover(Conversation.Issue, "(max-width: 43.75rem) 12rem, 24rem")</span>
+						<div>
+							<p><b>@Conversation.Issue.Publication</b>@Conversation.Issue.Issue</p>
+							<h2>“@Conversation.Quote”</h2>
+							@if (Conversation.ReplyQuote is { Length: > 0 } ReplyQuote)
+							{
+								<blockquote><small>@Conversation.ReplyAuthor</small>@ReplyQuote</blockquote>
+							}
+							<p class="home-talk-meta">
+								<strong>@L["Read the thread"]</strong>
+								<span>
+									@if (Conversation.StartedBy is { } StartedBy)
+									{
+										<span>@L["Started by {0}", StartedBy]</span>
+									}
+									@if (Conversation.ReplyCount > 0)
+									{
+										<span>@SharedResource.Plural("Home.ReplyCount", Conversation.ReplyCount)</span>
+									}
+								</span>
+							</p>
+						</div>
+					</a>
+				</div>
+			}
+		</div>
+		@if (Model.Conversations.Count > 1)
+		{
+			@* Shown by home-features.js; without it the slides still swipe and scroll. *@
+			<div class="home-talk-controls" hidden>
+				<button type="button" data-step="-1" aria-label="@L["Previous conversation"]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 15l-3 -3l3 -3" /></svg></button>
+				<button type="button" data-step="1" aria-label="@L["Next conversation"]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9l3 3l-3 3" /></svg></button>
+				<div>
+					<button type="button" class="home-talk-play" aria-label="@L["Pause"]"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.500h3v11H9z" /><path d="M4 2.5v11l9-5.5z" /></svg></button>
+					@foreach ((int Index, HomeConversation Conversation) in Model.Conversations.Index())
+					{
+						<button type="button" class="home-talk-dot" aria-label="@L["Go to conversation {0}, {1}", Index + 1, Conversation.Issue.Publication]"></button>
+					}
+				</div>
+			</div>
+			@* A span, because the HTML formatter drops empty paragraphs. *@
+			<span class="visually-hidden" role="status"></span>
+		}
+	</section>
+}

@@ -1,0 +1,790 @@
+/* Home - the bands above the grid (top ten, "This week in", Talk) and the shelf below it. Markup: Pages/_HomeFeatures.cshtml
+   and Pages/Index.cshtml. */
+
+/* Every band runs edge to edge. Its content lines up with a centred 90rem column: --band-edge is the distance from the
+   band's side to that column's text. */
+.home-band,
+.home-shelf {
+    --band-edge: max(var(--grid-gutter), (100cqi - 90rem) / 2 + var(--grid-gutter));
+    --band-space: clamp(1.75rem, 3.4vw, 3rem);
+    --heading-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.1rem);
+
+    container-type: inline-size;
+    font-family: var(--font-family-wide-grotesque);
+
+    & :is(h2, p, ol, blockquote, fieldset) {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-family: inherit;
+    }
+
+    & p {
+        line-height: 1.4;
+    }
+
+    & h2 {
+        font-size: var(--heading-size);
+        font-weight: 750;
+        font-stretch: 90%;
+        letter-spacing: -0.015em;
+        line-height: 1.02;
+        color: inherit;
+    }
+
+    & a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    & img {
+        display: block;
+    }
+
+    & small {
+        font-size: 0.92rem;
+    }
+}
+
+/* An explicit cover is never shown here; the tile says why. */
+.home-adult {
+    display: grid;
+    place-items: center;
+    background: var(--color-brand-ink);
+    color: var(--color-brand-lime);
+    font-weight: 700;
+}
+
+/* Top ten. The Read and Downloaded buttons are radio inputs; the checked one picks the chart to show. */
+.home-charts {
+    background: var(--color-brand-lime);
+    color: var(--color-brand-ink);
+
+    & > div {
+        position: relative;
+        padding: var(--band-space) var(--band-edge);
+    }
+
+    & fieldset {
+        position: absolute;
+        inset-block-start: calc(var(--band-space) - 0.1rem);
+        inset-inline-end: var(--band-edge);
+        display: flex;
+        padding: 0.2rem;
+        border-radius: 999px;
+        background: rgb(16 18 24 / 0.13);
+    }
+
+    & label {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 1;
+        min-block-size: 44px;
+        padding-inline: 1rem;
+        border-radius: 999px;
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:has(:checked) {
+            background: var(--color-brand-ink);
+            color: var(--color-brand-lime);
+        }
+
+        &:has(:focus-visible) {
+            outline: 2px solid var(--color-brand-ink);
+            outline-offset: 3px;
+        }
+
+        & input {
+            appearance: none;
+            position: absolute;
+            inset: 0;
+            margin: 0;
+            border: 0;
+            outline: none;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
+
+    & a:focus-visible {
+        outline: 2px solid var(--color-brand-ink);
+        outline-offset: 3px;
+    }
+
+    & h2 {
+        min-block-size: 3rem;
+        align-content: center;
+        padding-inline-end: 17rem;
+        margin-block-end: 1.6rem;
+    }
+}
+
+.home-charts:has(#home-chart-read:checked) .home-chart:nth-of-type(2),
+.home-charts:has(#home-chart-downloaded:checked) .home-chart:nth-of-type(1) {
+    display: none;
+}
+
+.home-chart {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(1.25rem, 3vw, 3rem);
+
+    & h2 {
+        grid-column: 1 / -1;
+    }
+
+    & b {
+        font-weight: 700;
+    }
+
+    & ol {
+        display: grid;
+        align-content: space-between;
+        list-style: none;
+    }
+
+    & li a {
+        display: grid;
+        grid-template-columns: 2.4rem 2.6rem minmax(0, 1fr);
+        gap: 0.9rem;
+        align-items: center;
+        padding-block: 0.42rem;
+        border-block-start: 1px solid rgb(16 18 24 / 0.22);
+        font-size: 1rem;
+        line-height: 1.2;
+
+        &:hover b {
+            text-decoration: underline;
+        }
+
+        & > span:first-child {
+            font-size: 1.6rem;
+            font-weight: 750;
+            font-stretch: 80%;
+        }
+
+        & :is(img, .home-adult) {
+            inline-size: 2.6rem;
+            block-size: 2.6rem;
+            object-fit: cover;
+            object-position: top;
+            font-size: 0.9rem;
+        }
+
+        & small {
+            display: block;
+            font-size: 0.87rem;
+        }
+    }
+}
+
+.home-chart-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.3rem;
+    align-items: end;
+    font-size: 1rem;
+    line-height: 1.35;
+
+    & :is(img, .home-adult) {
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: min(27rem, 60vw);
+        object-fit: contain;
+        object-position: left bottom;
+        filter: drop-shadow(-6px 8px 10px rgb(16 18 24 / 0.42));
+    }
+
+    & .home-adult {
+        aspect-ratio: 0.75;
+        font-size: 3rem;
+    }
+
+    /* The figure's own side bearing is wide at this size; pull its ink into line with the title beneath. */
+    & strong {
+        display: block;
+        margin-inline-start: calc(0.1rem - 0.051em);
+        font-size: clamp(4.5rem, 9vw, 8.5rem);
+        font-weight: 850;
+        font-stretch: 75%;
+        line-height: 0.8;
+    }
+
+    & b {
+        display: block;
+        margin-block: 1rem 0.3rem;
+        font-size: 1.3rem;
+        line-height: 1.15;
+    }
+
+    &[data-landscape="true"] {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+
+        & img {
+            inline-size: 100%;
+            block-size: auto;
+        }
+    }
+}
+
+@media (width <= 50rem) {
+    .home-chart {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 1.5rem;
+
+        & h2 {
+            margin-block-end: 0;
+        }
+
+        & li a {
+            grid-template-columns: 2.1rem 2.6rem minmax(0, 1fr);
+            gap: 0.7rem;
+        }
+    }
+}
+
+/* The buttons move under the title and fill the row. */
+@media (width <= 37.5rem) {
+    .home-charts > div {
+        --switch-size: calc(44px + 0.4rem);
+    }
+
+    .home-charts fieldset {
+        inset-inline-start: var(--band-edge);
+        inset-block-start: calc(var(--band-space) + 3rem + 0.75rem);
+    }
+
+    .home-charts h2 {
+        padding-inline-end: 0;
+        margin-block-end: calc(var(--switch-size) + 0.75rem);
+    }
+}
+
+@media (width <= 30rem) {
+    .home-chart-top:not([data-landscape="true"]) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+        & :is(img, .home-adult) {
+            inline-size: 100%;
+            block-size: auto;
+        }
+    }
+}
+
+/* "This week in" a past year. The entries share one grid, so the slider sits under whichever is showing. */
+.home-anniversary {
+    background: oklch(54.5% 0.175 31);
+    color: var(--color-white);
+    overflow: clip;
+
+    & > div {
+        display: grid;
+        grid-template: "words cover" 1fr "years cover" auto / minmax(0, 7fr) minmax(0, 5fr);
+        column-gap: clamp(1.5rem, 5vw, 5rem);
+        padding: var(--band-space) var(--band-edge);
+    }
+
+    & article:not([hidden]) {
+        display: contents;
+    }
+
+    & article > div {
+        grid-area: words;
+        align-self: end;
+    }
+
+    & h2 {
+        font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem);
+        font-weight: 650;
+        font-stretch: 100%;
+        letter-spacing: 0;
+        line-height: 1.1;
+
+        & > span {
+            display: block;
+            margin-block: 0.12em 0.1em;
+            margin-inline-start: -0.03em;
+            font-size: clamp(6.2rem, 19vw, 17rem);
+            font-weight: 850;
+            font-stretch: 72%;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.025em;
+            line-height: 0.8;
+        }
+    }
+
+    & p {
+        font-size: 1.15rem;
+        line-height: 1.35;
+
+        & b {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        & a {
+            text-decoration: underline;
+            text-decoration-color: currentColor;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.2em;
+        }
+
+        & small {
+            display: block;
+            font-size: 1rem;
+        }
+    }
+
+    & article > a {
+        grid-area: cover;
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        place-items: center;
+        block-size: clamp(19rem, 34vw, 29rem);
+
+        & img {
+            inline-size: auto;
+            max-inline-size: 100%;
+            block-size: auto;
+            max-block-size: 100%;
+            filter: drop-shadow(-8px 10px 14px rgb(0 0 0 / 0.45));
+        }
+    }
+
+    & :focus-visible {
+        outline: 2px solid var(--color-white);
+        outline-offset: 3px;
+    }
+}
+
+.home-years {
+    grid-area: years;
+
+    & input {
+        --thumb-size: 1.7rem;
+
+        appearance: none;
+        display: block;
+        inline-size: 100%;
+        block-size: 2.75rem;
+        margin: 1rem 0 0;
+        background: none;
+        cursor: pointer;
+
+        &::-webkit-slider-runnable-track {
+            block-size: 3px;
+            background: rgb(255 255 255 / 0.55);
+        }
+
+        &::-moz-range-track {
+            block-size: 3px;
+            background: rgb(255 255 255 / 0.55);
+        }
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            inline-size: var(--thumb-size);
+            block-size: var(--thumb-size);
+            margin-block-start: calc((3px - var(--thumb-size)) / 2);
+            border: 0;
+            border-radius: 50%;
+            background: var(--color-white);
+        }
+
+        &::-moz-range-thumb {
+            inline-size: var(--thumb-size);
+            block-size: var(--thumb-size);
+            border: 0;
+            border-radius: 50%;
+            background: var(--color-white);
+        }
+    }
+
+    & > div {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media (width <= 47.5rem) {
+    .home-anniversary {
+        & > div {
+            grid-template: "words" auto "years" auto "cover" auto / minmax(0, 1fr);
+        }
+
+        & h2 > span {
+            font-size: 36vw;
+        }
+
+        & article > a {
+            block-size: 21rem;
+            margin-block-start: 1.5rem;
+        }
+    }
+
+    .home-years > div span:nth-child(even) {
+        display: none;
+    }
+}
+
+/* Talk carousel: native scroll snapping, with the cover carousel's glass arrows (components/carousel.css). */
+.home-talk {
+    position: relative;
+    background: var(--color-brand-lime);
+    color: var(--color-brand-ink);
+
+    & a {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        block-size: 100%;
+
+        & > span {
+            display: grid;
+            place-items: center start;
+            padding: clamp(1.25rem, 3.4vw, 2.75rem);
+            padding-inline-start: var(--band-edge);
+            background: var(--color-paper-well);
+        }
+
+        & > div {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(1rem, 1.8vw, 1.6rem);
+            padding-block: clamp(1.6rem, 4.4vw, 4.25rem);
+            padding-inline: clamp(1rem, 4.5vw, 4.5rem) var(--band-edge);
+            font-size: 1rem;
+        }
+
+        &:focus-visible {
+            outline: 4px solid var(--color-brand-ink);
+            outline-offset: -6px;
+        }
+    }
+
+    & img {
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: auto;
+        max-block-size: 31rem;
+        filter: drop-shadow(-7px 9px 14px rgb(0 0 0 / 0.4));
+    }
+
+    & p b {
+        display: block;
+        font-size: 1.2rem;
+        line-height: 1.2;
+    }
+
+    & h2 {
+        font-family: var(--font-family-serif);
+        font-size: clamp(1.85rem, 1rem + 2.9vw, 3.5rem);
+        font-weight: 400;
+        font-stretch: 100%;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+    }
+
+    & blockquote {
+        max-inline-size: 36rem;
+        padding-inline-start: 1rem;
+        border-inline-start: 2px solid var(--color-brand-ink);
+        font-family: var(--font-family-serif);
+        font-size: 1.15rem;
+        line-height: 1.4;
+
+        & small {
+            display: block;
+            font-family: var(--font-family-wide-grotesque);
+            font-weight: 600;
+        }
+    }
+}
+
+.home-talk-slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    & > div {
+        flex: 0 0 100%;
+        min-inline-size: 0;
+        scroll-snap-align: start;
+    }
+}
+
+.home-talk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+
+    & strong {
+        padding: 0.6rem 1.4rem;
+        border-radius: 999px;
+        background: var(--color-brand-ink);
+        color: var(--color-white);
+        font-weight: 650;
+    }
+
+    & span > span + span {
+        margin-inline-start: 0.75rem;
+    }
+}
+
+.home-talk-controls {
+    & button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+
+        &:focus-visible {
+            outline: 3px solid var(--color-brand-ink);
+            outline-offset: 1px;
+        }
+    }
+
+    & > button {
+        position: absolute;
+        inset-block-start: calc(50% - 22px);
+        z-index: 2;
+        inline-size: 44px;
+        block-size: 44px;
+        border: 1px solid rgb(255 255 255 / 0.25);
+        border-radius: 50%;
+        background: rgb(0 0 0 / 0.6);
+        backdrop-filter: blur(6px) saturate(140%);
+        box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+        color: var(--color-white);
+
+        &:is(:hover, :focus-visible) {
+            background: rgb(0 0 0 / 0.8);
+        }
+
+        &:first-child {
+            inset-inline-start: 10px;
+        }
+
+        &:nth-child(2) {
+            inset-inline-end: 10px;
+        }
+
+        & svg {
+            inline-size: 24px;
+            block-size: 24px;
+            scale: 1.45;
+
+            &:dir(rtl) {
+                transform: scaleX(-1);
+            }
+        }
+    }
+
+    /* Play, then a dot for each conversation. */
+    & > div {
+        position: absolute;
+        inset-block-end: 0.7rem;
+        inset-inline-end: var(--band-edge);
+        z-index: 2;
+        display: flex;
+        align-items: center;
+
+        & button {
+            inline-size: 26px;
+            block-size: 26px;
+        }
+    }
+}
+
+.home-talk-dot::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: 10px;
+    block-size: 10px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+}
+
+.home-talk-dot[aria-current]::before {
+    inline-size: 20px;
+    background: currentColor;
+}
+
+/* Two pictures, pause and play; data-playing on the band picks one. */
+.home-talk-play svg {
+    inline-size: 15px;
+    block-size: 15px;
+}
+
+.home-talk[data-playing="true"] .home-talk-play path:nth-child(2),
+.home-talk:not([data-playing="true"]) .home-talk-play path:nth-child(1) {
+    display: none;
+}
+
+@media (width <= 43.75rem) {
+    .home-talk {
+        --cover-space: clamp(1.25rem, 3.4vw, 2.75rem);
+
+        & a {
+            grid-template: auto 1fr / minmax(0, 1fr);
+
+            & > span {
+                place-items: center;
+                block-size: calc(15rem + 2 * var(--cover-space));
+                box-sizing: border-box;
+                padding: var(--cover-space);
+            }
+
+            & > div {
+                justify-content: start;
+                padding-block-end: 3.4rem;
+            }
+        }
+
+        & img {
+            max-block-size: 15rem;
+        }
+    }
+
+    .home-talk-controls > button {
+        inset-block-start: calc(var(--cover-space) + 7.5rem - 22px);
+    }
+
+    .home-talk-controls > div {
+        inset-inline: 0;
+        justify-content: center;
+    }
+}
+
+/* The shelf with a gap, and the invitation to fill one. */
+.home-shelf {
+    margin-block-start: clamp(2.75rem, 2rem + 3vw, 4.75rem);
+    background: var(--color-surface);
+}
+
+.home-shelf-row {
+    --book-size: clamp(10.5rem, 19vw, 18rem);
+
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    gap: clamp(0.45rem, 0.9vw, 0.9rem);
+    overflow: clip;
+    padding-block-start: clamp(2rem, 4vw, 3.5rem);
+    border-block-end: 0.95rem solid color-mix(in oklab, var(--color-surface), var(--color-muted) 45%);
+
+    & > * {
+        flex: none;
+        box-sizing: border-box;
+        block-size: var(--book-size);
+        aspect-ratio: 0.755;
+    }
+
+    & img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        box-shadow: -3px 0 9px rgb(0 0 0 / 0.4);
+    }
+
+    & a:focus-visible {
+        outline: 2px solid var(--color-hyperlinks);
+        outline-offset: 3px;
+    }
+
+    & > div {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 0.15rem;
+        padding: 0.5rem;
+        border: 2px dashed currentColor;
+        border-block-end: 0;
+        color: var(--color-hyperlinks);
+        font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+
+        & strong {
+            margin-block: 0.2rem;
+            font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+            font-weight: 850;
+            font-stretch: 75%;
+            line-height: 0.9;
+        }
+    }
+}
+
+.home-shelf-invitation {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 1.2rem clamp(1.5rem, 5vw, 5rem);
+    padding: var(--band-space) var(--band-edge);
+
+    & p {
+        max-inline-size: 38rem;
+        margin-block-start: 0.6rem;
+        color: var(--color-muted);
+        font-size: 1rem;
+    }
+
+    & a.button {
+        --button-padding: 0.8rem 1.7rem;
+        --button-font-size: 1.1rem;
+
+        color: var(--color-brand-ink);
+        font-family: inherit;
+        letter-spacing: 0;
+    }
+
+    & small {
+        display: block;
+        margin-block-start: 0.7rem;
+        color: var(--color-muted);
+        line-height: 1.4;
+
+        & a {
+            color: var(--color-foreground);
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.2em;
+        }
+    }
+}
+
+@media (width <= 47.5rem) {
+    .home-shelf-invitation {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-anniversary article > a img,
+    .home-talk a img,
+    .home-shelf-row a {
+        transition: translate 0.2s ease-in-out;
+    }
+
+    .home-anniversary article > a:hover img,
+    .home-talk a:hover img,
+    .home-shelf-row a:hover {
+        translate: 0 -5px;
+    }
+}

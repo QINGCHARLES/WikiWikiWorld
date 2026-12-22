@@ -28,6 +28,8 @@
   <data name="Bookmarks.Entries|other" xml:space="preserve"><value>{0} entries</value></data>
   <data name="Bookmarks.Notes|one" xml:space="preserve"><value>{0} note</value></data>
   <data name="Bookmarks.Notes|other" xml:space="preserve"><value>{0} notes</value></data>
+  <data name="Chart.Downloaded" xml:space="preserve"><value>Downloaded</value></data>
+  <data name="Chart.Read" xml:space="preserve"><value>Read</value></data>
   <data name="CoverGrid.ShowAllIssues|one" xml:space="preserve"><value>Show {0} issue</value></data>
   <data name="CoverGrid.ShowAllIssues|other" xml:space="preserve"><value>Show all {0} issues</value></data>
   <data name="Crop.Height" xml:space="preserve"><value>Height</value></data>
@@ -63,6 +65,10 @@
   <data name="Home.IssueCount|other" xml:space="preserve"><value>{0} issues</value></data>
   <data name="Home.PublicationCount|one" xml:space="preserve"><value>{0} publication</value></data>
   <data name="Home.PublicationCount|other" xml:space="preserve"><value>{0} publications</value></data>
+  <data name="Home.ReplyCount|one" xml:space="preserve"><value>{0} reply</value></data>
+  <data name="Home.ReplyCount|other" xml:space="preserve"><value>{0} replies</value></data>
+  <data name="Home.YearsAgo|one" xml:space="preserve"><value>{0} year ago</value></data>
+  <data name="Home.YearsAgo|other" xml:space="preserve"><value>{0} years ago</value></data>
   <data name="IntroEditor.PrivateSuffix" xml:space="preserve"><value> list. Only you can see this, until you make the list public.</value></data>
   <data name="IssuePages.ShowAllPages|one" xml:space="preserve"><value>Show {0} page</value></data>
   <data name="IssuePages.ShowAllPages|other" xml:space="preserve"><value>Show all {0} pages</value></data>

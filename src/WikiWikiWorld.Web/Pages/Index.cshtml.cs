@@ -17,12 +17,14 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="MemoryCache">Shares first-page grids for the edition's category buttons and downloads toggle.</param>
 /// <param name="GridVersions">Identifies the edition's current snapshots after changes to linked content.</param>
 /// <param name="CatalogueCountsRefresher">Supplies the masthead's publication and issue counts, counted in the background.</param>
+/// <param name="HomeFeaturesRefresher">Supplies the charts, anniversaries, Talk topics and shelf, prepared in the background.</param>
 public sealed class IndexModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
 	IMemoryCache MemoryCache,
 	EditionCacheVersions GridVersions,
-	CatalogueCountsRefresher CatalogueCountsRefresher) : BasePageModel(SiteResolverService)
+	CatalogueCountsRefresher CatalogueCountsRefresher,
+	HomeFeaturesRefresher HomeFeaturesRefresher) : BasePageModel(SiteResolverService)
 {
 	/// <summary>Pairs the finished public cards with the continuation cursor from the same database read.</summary>
 	/// <param name="Cards">A snapshot of the resolved cards in display order.</param>
@@ -108,14 +110,19 @@ public sealed class IndexModel(
 	/// </summary>
 	public const int BatchSize = 100;
 
+	/// <summary>The covers a phone shows before "Show more"; <c>home-grid.js</c> keeps the rest of the batch back.</summary>
+	public const int PhoneBatchSize = 24;
+
+	/// <summary>The most covers of one magazine shown in a row while the batch has others.</summary>
+	private const int MaxConsecutiveIssues = 2;
+
 	/// <summary>
-	/// Gets the query string ("before=…&amp;beforeid=…", led by "category=…&amp;" and/or "downloads=1&amp;" when filtered) that loads the next batch, or <see langword="null"/>
+	/// Gets the query string ("beforeid=…", led by "category=…&amp;" and/or "downloads=1&amp;" when filtered) that loads the next batch, or <see langword="null"/>
 	/// when no older candidates remain.
 	/// </summary>
 	/// <remarks>
-	/// The cursor is the last candidate of this batch (its revision timestamp and ID), not an offset: an
-	/// article created or edited after this page loaded moves to the top, and an offset would then repeat
-	/// cards already shown. A candidate whose artwork cannot be resolved is skipped, so a batch can show
+	/// The cursor is the first revision ID of this batch's last candidate, not an offset: an article added after this
+	/// page loaded goes to the top, and an offset would then repeat cards already shown. A candidate whose artwork cannot be resolved is skipped, so a batch can show
 	/// fewer than <see cref="BatchSize"/> cards.
 	/// </remarks>
 	public string? NextPageQuery { get; private set; }
@@ -183,27 +190,29 @@ public sealed class IndexModel(
 	public CatalogueCounts? Catalogue { get; private set; }
 
 	/// <summary>
+	/// Gets the charts, "This week in" issues, Talk topics and shelf for Magazedia's unfiltered home page;
+	/// <see langword="null"/> on other sites, on filtered or later batches, on editions that have none, and until
+	/// <see cref="Services.HomeFeaturesRefresher"/> has first prepared them.
+	/// </summary>
+	public HomeFeatures? Features { get; private set; }
+
+	/// <summary>
 	/// Handles the GET request for the home page or, for a Datastar "Show more" request, the next batch of
 	/// grid cards. The fragment carries Datastar headers that replace the old "Show more" button with the new
 	/// cards and, while older candidates remain, a new button.
 	/// </summary>
-	/// <param name="Before">The timestamp of the last card already shown (query <c>before</c>), or <see langword="null"/> for the newest batch.</param>
-	/// <param name="BeforeId">The revision ID of the last card already shown (query <c>beforeid</c>).</param>
+	/// <param name="BeforeId">The first revision ID of the last candidate already shown (query <c>beforeid</c>), or 0 for the newest batch.</param>
 	/// <param name="Offset">A legacy offset from older no-script links; negative values are treated as 0.</param>
 	/// <param name="Category">The category slug to filter the grid to (query <c>category</c>), or <see langword="null"/>.</param>
 	/// <param name="Downloads">When <c>1</c> or <c>true</c> (query <c>downloads</c>), shows only articles with an active download.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The full page, or the <c>_HomeCoverItems</c> fragment for Datastar requests.</returns>
-	public async Task<IActionResult> OnGetAsync(DateTimeOffset? Before, int BeforeId, int Offset, string? Category, string? Downloads = null, CancellationToken CancellationToken = default)
+	public async Task<IActionResult> OnGetAsync(int BeforeId, int Offset, string? Category, string? Downloads = null, CancellationToken CancellationToken = default)
 	{
 		Offset = Math.Max(0, Offset);
-		if (Before is not null && BeforeId <= 0)
-		{
-			Before = null;
-		}
 		SelectedCategory = string.IsNullOrWhiteSpace(Category) ? null : Category.Trim();
 		DownloadsOnly = IsTruthyQueryFlag(Downloads);
-		bool IsFirstBatch = Before is null && Offset == 0;
+		bool IsFirstBatch = BeforeId <= 0 && Offset == 0;
 		bool Cacheable = IsFirstBatch && (SelectedCategory is null || Categories.Any(c => c.Slug == SelectedCategory));
 		var CacheKey = (typeof(GridSnapshot), SiteId, Culture, GridVersions.GetVersion(SiteId, Culture), SelectedCategory, DownloadsOnly);
 		if (Cacheable && MemoryCache.TryGetValue(CacheKey, out GridSnapshot? Snapshot) && Snapshot is not null)
@@ -213,7 +222,7 @@ public sealed class IndexModel(
 		}
 		else
 		{
-			await LoadBatchAsync(Before, BeforeId, Offset, CancellationToken);
+			await LoadBatchAsync(BeforeId, Offset, CancellationToken);
 			if (Cacheable)
 			{
 				MemoryCache.Set(CacheKey, new GridSnapshot([.. ArticlesWithCovers], NextPageQuery), TimeSpan.FromMinutes(1));
@@ -233,7 +242,7 @@ public sealed class IndexModel(
 			Catalogue = CatalogueCountsRefresher.GetCounts(Culture);
 		}
 
-		// The no-script fallback pages through ?before=; only the newest, unfiltered batch is the indexable home page.
+		// The no-script fallback pages through ?beforeid=; only the newest, unfiltered batch is the indexable home page.
 		// A filtered grid repeats what the category's own page lists.
 		if (!IsFirstBatch || SelectedCategory is not null || DownloadsOnly)
 		{
@@ -241,6 +250,7 @@ public sealed class IndexModel(
 		}
 		else if (SiteResolverService.GetSite(SiteId) is { } Site)
 		{
+			Features = SiteId == MagazediaIdentity.SiteId ? HomeFeaturesRefresher.GetFeatures(Culture) : null;
 			SharePreview Preview = SharePreview.ForHome(Site, Request);
 			MetaDescription = Preview.Description;
 			SetShareCard(Preview);
@@ -260,27 +270,32 @@ public sealed class IndexModel(
 	/// never used instead, since the grid mounts covers on mats.
 	/// Resolves display titles for both publications and issues.
 	/// </summary>
-	/// <param name="Before">The timestamp of the last card already shown, or <see langword="null"/> for the newest batch.</param>
-	/// <param name="BeforeId">The revision ID of the last card already shown.</param>
+	/// <param name="BeforeId">The first revision ID of the last candidate already shown, or 0 for the newest batch.</param>
 	/// <param name="Offset">A legacy offset applied after the cursor.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>A task that completes after the grid artwork and titles are resolved.</returns>
-	private async Task LoadBatchAsync(DateTimeOffset? Before, int BeforeId, int Offset, CancellationToken CancellationToken)
+	private async Task LoadBatchAsync(int BeforeId, int Offset, CancellationToken CancellationToken)
 	{
 		// One extra candidate reveals whether another batch exists without a separate count query.
-		LatestArticlesWithCoverSpec LatestSpec = new(SiteId, Culture, Before, BeforeId, Offset, BatchSize + 1, SelectedCategory, DownloadsOnly);
+		LatestArticlesWithCoverSpec LatestSpec = new(SiteId, Culture, Context.ArticleRevisions, BeforeId, Offset, BatchSize + 1, SelectedCategory, DownloadsOnly);
 		var Articles = await Context.ArticleRevisions
+			.IgnoreQueryFilters()
 			.WithSpecification(LatestSpec)
-			.Select(x => new { x.Id, x.Title, x.DisplayTitle, x.UrlSlug, x.Text, x.DateCreated })
+			.Select(x => new
+			{
+				x.Title,
+				x.DisplayTitle,
+				x.UrlSlug,
+				x.Text,
+				x.DateCreated,
+				FirstRevisionId = Context.ArticleRevisions.Where(r => r.CanonicalArticleId == x.CanonicalArticleId && r.DateDeleted == null).Min(r => r.Id)
+			})
 			.ToListAsync(CancellationToken);
 
 		if (Articles.Count > BatchSize)
 		{
 			Articles.RemoveAt(BatchSize);
-			var Last = Articles[^1];
-			string Timestamp = Last.DateCreated.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
-			NextPageQuery = string.Create(CultureInfo.InvariantCulture,
-				$"before={Uri.EscapeDataString(Timestamp)}&beforeid={Last.Id}");
+			NextPageQuery = string.Create(CultureInfo.InvariantCulture, $"beforeid={Articles[^1].FirstRevisionId}");
 			if (DownloadsOnly)
 			{
 				NextPageQuery = $"downloads=1&{NextPageQuery}";
@@ -346,52 +361,31 @@ public sealed class IndexModel(
 			return;
 		}
 
-		var ImageArticles = await Context.ArticleRevisions
-			.AsNoTracking()
-			.Where(x => x.SiteId == SiteId && x.Culture == Culture && ImageSlugs.Contains(x.UrlSlug) && x.IsCurrent && x.DateDeleted == null && x.CanonicalFileId.HasValue)
-			.Select(x => new { x.UrlSlug, CanonicalFileId = x.CanonicalFileId!.Value })
-			.ToListAsync(CancellationToken);
-
-		List<Guid> FileIds = [.. ImageArticles
-			.Select(c => c.CanonicalFileId)
-			.Distinct()];
-
-		if (FileIds.Count == 0)
+		Dictionary<string, CoverImage> Covers = await CoverImageLookup.LoadAsync(Context, SiteId, Culture, ImageSlugs, CancellationToken);
+		if (Covers.Count == 0)
 		{
 			return;
 		}
-
-		var Files = await Context.FileRevisions
-			.AsNoTracking()
-			.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true && f.DateDeleted == null)
-			.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels })
-			.ToListAsync(CancellationToken);
-
-		Dictionary<string, Guid> ImageArticleLookup = ImageArticles.ToDictionary(
-			a => a.UrlSlug,
-			a => a.CanonicalFileId,
-			StringComparer.OrdinalIgnoreCase);
-		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = Files.ToDictionary(
-			f => f.CanonicalFileId,
-			f => (f.Id, f.Filename, f.ImageWidthPixels));
 
 		Dictionary<string, DisplayTitleHelper.ResolvedLogoFile> Logos = await DisplayTitleHelper.LoadLogosAsync(
 			Candidates.Select(c => c.DisplayTitle), Context, SiteId, Culture, CancellationToken);
 		foreach (var Candidate in Candidates)
 		{
-			if (TryResolveImageUrl(SiteId, Candidate.CoverSlug, ImageArticleLookup, FileLookup, out string? CoverUrl, out string? CoverSrcSet))
+			if (Candidate.CoverSlug is { Length: > 0 } CoverSlug && Covers.TryGetValue(CoverSlug, out CoverImage? Cover))
 			{
 				ArticlesWithCovers.Add(new ArticleWithCover(
 					Candidate.Title,
 					Candidate.UrlSlug,
-					CoverUrl,
+					Cover.Url,
 					Candidate.DateCreated,
 					Candidate.Kind,
 					DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos),
 					DisplayTitleHelper.BuildFitStyle(Candidate.DisplayTitle, Candidate.Title),
-					SrcSet: CoverSrcSet));
+					SrcSet: Cover.SrcSet));
 			}
 		}
+
+		ArticlesWithCovers = SpreadPublications(ArticlesWithCovers);
 	}
 
 	/// <summary>
@@ -472,35 +466,41 @@ public sealed class IndexModel(
 	}
 
 	/// <summary>
-	/// Resolves a normalized file-article slug to its public sitefiles URL when both the file article and its current file revision exist.
+	/// Keeps one magazine's run of new issues from filling the grid: after <see cref="MaxConsecutiveIssues"/> in a row
+	/// the next different magazine moves up, while there is one. Otherwise the order is unchanged.
 	/// </summary>
-	/// <param name="SiteId">The current site identifier.</param>
-	/// <param name="NormalizedSlug">The normalized file-article slug, or <see langword="null"/>.</param>
-	/// <param name="ImageArticleLookup">Lookup from file-article slug to canonical file ID.</param>
-	/// <param name="FileLookup">Lookup from canonical file ID to current file revision ID, filename and recorded width.</param>
-	/// <param name="ImageUrl">Receives the resolved image URL when found.</param>
-	/// <param name="SrcSet">Receives the image's <c>srcset</c> of display sizes, or <see langword="null"/> when it has none.</param>
-	/// <returns><see langword="true"/> when the image resolved; otherwise <see langword="false"/>.</returns>
-	private static bool TryResolveImageUrl(
-		int SiteId,
-		string? NormalizedSlug,
-		Dictionary<string, Guid> ImageArticleLookup,
-		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup,
-		[System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? ImageUrl,
-		out string? SrcSet)
+	/// <param name="Cards">One batch, newest first.</param>
+	/// <returns>The same cards.</returns>
+	private static List<ArticleWithCover> SpreadPublications(List<ArticleWithCover> Cards)
 	{
-		if (!string.IsNullOrEmpty(NormalizedSlug) &&
-			ImageArticleLookup.TryGetValue(NormalizedSlug, out Guid CanonicalFileId) &&
-			FileLookup.TryGetValue(CanonicalFileId, out (int Id, string Filename, int? WidthPixels) File))
+		LinkedList<ArticleWithCover> Remaining = new(Cards);
+		List<ArticleWithCover> Result = [with(capacity: Cards.Count)];
+		string? LastPublication = null;
+		int RunLength = 0;
+		while (Remaining.First is { } Next)
 		{
-			ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, CanonicalFileId, File.Id, File.Filename);
-			SrcSet = ImageUrlHelper.BuildSrcSet(SiteId, CanonicalFileId, File.Id, File.Filename, File.WidthPixels);
-			return true;
+			if (RunLength == MaxConsecutiveIssues)
+			{
+				for (LinkedListNode<ArticleWithCover>? Node = Next; Node is not null; Node = Node.Next)
+				{
+					if (PublicationOf(Node.Value) != LastPublication)
+					{
+						Next = Node;
+						break;
+					}
+				}
+			}
+
+			string Publication = PublicationOf(Next.Value);
+			RunLength = Publication == LastPublication ? Math.Min(RunLength + 1, MaxConsecutiveIssues) : 1;
+			LastPublication = Publication;
+			Result.Add(Next.Value);
+			Remaining.Remove(Next);
 		}
 
-		ImageUrl = null;
-		SrcSet = null;
-		return false;
+		return Result;
+
+		static string PublicationOf(ArticleWithCover Card) => Card.Title.Split(" - ")[0];
 	}
 }
 
