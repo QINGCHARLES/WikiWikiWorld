@@ -84,7 +84,7 @@ public static partial class ArticleReferenceExtractor
 	{
 		string Value = Reference.Trim();
 		if (Value.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) Value = Value["file:".Length..];
-		return SlugHelper.GenerateSlug(Value);
+		return SlugHelper.NormalizeReference(Value);
 	}
 
 	/// <summary>

@@ -543,7 +543,7 @@ public sealed partial class DownloadAdminService(WikiWikiWorldDbContext Context)
 		IEnumerable<DownloadUsage> Articles, int SiteId, string Culture, CancellationToken CancellationToken)
 	{
 		Dictionary<DownloadUsage, string> Slugs = Articles.Where(a => a.Culture == Culture && a.CoverSlug is not null)
-			.Distinct().ToDictionary(a => a, a => SlugHelper.GenerateSlug(a.CoverSlug!));
+			.Distinct().ToDictionary(a => a, a => SlugHelper.NormalizeReference(a.CoverSlug!));
 		Dictionary<string, CoverArticleLookup.Cover> Covers = await CoverArticleLookup.FindCoversAsync(
 			Context, SiteId, Culture, [with(StringComparer.OrdinalIgnoreCase), .. Slugs.Values], CancellationToken);
 		Dictionary<DownloadUsage, CoverArticleLookup.Image> Result = [];

@@ -219,7 +219,7 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 				{
 					S = S["file:".Length..];
 				}
-				return SlugHelper.GenerateSlug(S);
+				return SlugHelper.NormalizeReference(S);
 			})
 			.Distinct()];
 
@@ -262,7 +262,7 @@ public sealed class HeaderImageExtension : IMarkdownExtension
 			{
 				Slug = Slug["file:".Length..];
 			}
-			Slug = SlugHelper.GenerateSlug(Slug);
+			Slug = SlugHelper.NormalizeReference(Slug);
 
 			if (ArticleLookup.TryGetValue(Slug, out var Article) &&
 				Article.CanonicalFileId is { } CanonicalFileId &&

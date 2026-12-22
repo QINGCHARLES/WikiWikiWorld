@@ -351,7 +351,7 @@ public static partial class IssuePagesSyntax
 			{
 				SlugRead = true;
 				string Value = Line.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ? Line["file:".Length..] : Line;
-				string Normalised = SlugHelper.GenerateSlug(Value.Trim());
+				string Normalised = SlugHelper.NormalizeReference(Value.Trim());
 				Slug = Normalised.Length == 0 ? null : Normalised;
 				continue;
 			}

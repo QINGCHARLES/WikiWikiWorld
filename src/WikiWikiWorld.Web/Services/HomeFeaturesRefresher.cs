@@ -241,7 +241,7 @@ public sealed class HomeFeaturesRefresher(
 		{
 			if (ArticleCoverReference.Extract(Row.Text) is { Length: > 0 } CoverSlug)
 			{
-				CoverSlugs[Row.UrlSlug] = SlugHelper.GenerateSlug(CoverSlug);
+				CoverSlugs[Row.UrlSlug] = SlugHelper.NormalizeReference(CoverSlug);
 			}
 		}
 

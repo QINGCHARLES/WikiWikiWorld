@@ -17,7 +17,7 @@ Production started `46f611c03639f61d6d16298cf0fb99c891491c82` at 22:40:57 UTC on
 
 ## Known issue, not caused by this release
 
-`/grøss-vol-1` shows a missing cover. The carousel turns `cover-of-grøss-vol-1` into `cover-of-grss-vol-1`, which does not match the file's address.
+`/grøss-vol-1` shows a missing cover. The carousel turns `cover-of-grøss-vol-1` into `cover-of-grss-vol-1`, which does not match the file's address. Fixed in code by `SlugHelper.NormalizeReference`, which keeps letters of every script in image and page references. After deploying that fix, rerun `backfill-references --apply` once to correct the stored row.
 
 ## Rollback
 

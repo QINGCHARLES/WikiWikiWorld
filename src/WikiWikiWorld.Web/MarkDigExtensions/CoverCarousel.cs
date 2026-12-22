@@ -313,7 +313,7 @@ public sealed partial class CoverCarouselExtension : IMarkdownExtension
 				if (Key.Equals("CoverImage", StringComparison.OrdinalIgnoreCase))
 				{
 					string RawSlug = Value.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ? Value["file:".Length..] : Value;
-					string NormalizedSlug = SlugHelper.GenerateSlug(RawSlug);
+					string NormalizedSlug = SlugHelper.NormalizeReference(RawSlug);
 					if (!string.IsNullOrEmpty(NormalizedSlug)) Slug = NormalizedSlug;
 				}
 				else if (Key.Equals("AltText", StringComparison.OrdinalIgnoreCase))

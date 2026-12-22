@@ -320,7 +320,7 @@ public sealed class IndexModel(
 		{
 			string? RawCoverSlug = ArticleCoverReference.Extract(Article.Text);
 			string? NormalizedCoverSlug = !string.IsNullOrEmpty(RawCoverSlug)
-				? SlugHelper.GenerateSlug(RawCoverSlug)
+				? SlugHelper.NormalizeReference(RawCoverSlug)
 				: null;
 			if (!string.IsNullOrEmpty(NormalizedCoverSlug))
 			{

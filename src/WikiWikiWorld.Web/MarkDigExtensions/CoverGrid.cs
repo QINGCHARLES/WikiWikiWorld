@@ -364,7 +364,7 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 		Dictionary<string, string> ArticleCoverSlugs = new(StringComparer.OrdinalIgnoreCase);
 		foreach (CoverArticleLookup.Article Article in ArticleLookup.Values.DistinctBy(Article => Article.Slug, StringComparer.OrdinalIgnoreCase))
 		{
-			string CoverSlug = SlugHelper.GenerateSlug(ArticleCoverReference.Extract(Article.Text) ?? "");
+			string CoverSlug = SlugHelper.NormalizeReference(ArticleCoverReference.Extract(Article.Text) ?? "");
 			if (CoverSlug.Length == 0) continue;
 			ArticleCoverSlugs.Add(Article.Slug, CoverSlug);
 			CoverSlugs.Add(CoverSlug);
@@ -455,13 +455,13 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 						{
 							Value = Value["file:".Length..].Trim();
 						}
-						string NormalizedSlug = SlugHelper.GenerateSlug(Value);
+						string NormalizedSlug = SlugHelper.NormalizeReference(Value);
 						if (NormalizedSlug.Length > 0) CoverSlug = NormalizedSlug;
 					}
 				}
 				else if (IsFirst)
 				{
-					string NormalizedSlug = SlugHelper.GenerateSlug(Segment.Trim());
+					string NormalizedSlug = SlugHelper.NormalizeReference(Segment.Trim());
 					if (NormalizedSlug.Length > 0) ArticleSlug = NormalizedSlug;
 				}
 				IsFirst = false;
