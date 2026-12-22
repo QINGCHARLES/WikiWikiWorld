@@ -1,6 +1,6 @@
 # Central login (wikiwikiworld.org)
 
-Built December 20, 2026, and live since then with its forms on `wikiwikiworld.org`. **The version described here, with the forms on each site, was built on December 22, 2026 and is not deployed.** The reasons are in [the plan](sign-in-on-each-site-plan.md).
+Live since December 20, 2026, at first with its forms on `wikiwikiworld.org`. The version described here, with the forms on each site, was [deployed on December 22, 2026](release-sign-in-on-each-site-2026-12-22.md). The reasons are in [the plan](sign-in-on-each-site-plan.md).
 
 One login covers every wiki, every language edition, and magazedia.org. Visitors log in, register, confirm their email and reset their password on the site they are using. `https://wikiwikiworld.org`, the platform's own address, is the SSO site: browsers are redirected through it, and it shows no page on the way. It is served by this same application and is not a wiki. It answers the login endpoints, a short home page and static files, sends old account addresses to Magazedia, and answers 404 for everything else.
 

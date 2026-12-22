@@ -1,6 +1,6 @@
 # Plan: account forms on the site you're on, one login behind them
 
-Drafted 2026-12-22. **Phase 1 was built and tested locally on 2026-12-22, and is not deployed.** Phase 3's redirects and home page were built with it. How it works now is described in [central-sign-in.md](central-sign-in.md); this page keeps the reasons and what is left.
+Drafted 2026-12-22. **Phase 1 was [deployed on 2026-12-22](release-sign-in-on-each-site-2026-12-22.md).** Phase 0's separate captcha fix was never released, because phase 1 includes the repair. Phase 3's redirects and home page were built with it. How it works now is described in [central-sign-in.md](central-sign-in.md); this page keeps the reasons and what is left.
 
 Two things differ from the plan below: the check before showing a form is a plain redirect rather than an OpenID Connect request, which would have logged an error and left cookies behind on every logged-out click; and wikis without an email sender use Magazedia's forms automatically.
 

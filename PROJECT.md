@@ -163,7 +163,7 @@ Follow the [account security release procedure](doc/account-security-plan.md#pha
 
 ## Central login (live)
 
-One login for every wiki and magazedia.org. Account forms are on the site the visitor is using; `wikiwikiworld.org` is the SSO address browsers pass through, served by this application through OpenIddict (**built 2026-12-22, not deployed:** production still shows the forms on `wikiwikiworld.org`). It is off until `CentralSignIn:Authority` is set; off, sessions are not shared. Databases need `AddCentralSignIn.sql` before it is turned on. The roles Catalogue Viewer and Catalogue Editor control access to the magazedia.org catalogue. See [design, settings, launch checklist and testing](doc/central-sign-in.md).
+One login for every wiki and magazedia.org. Account forms are on the site the visitor is using; `wikiwikiworld.org` is the SSO address browsers pass through, served by this application through OpenIddict (deployed 2026-12-22 as `release-20261222T192857Z-566dfdb527b5`; see [verification and rollback](doc/release-sign-in-on-each-site-2026-12-22.md)). It is off until `CentralSignIn:Authority` is set; off, sessions are not shared. Databases need `AddCentralSignIn.sql` before it is turned on. The roles Catalogue Viewer and Catalogue Editor control access to the magazedia.org catalogue. See [design, settings, launch checklist and testing](doc/central-sign-in.md).
 
 Deployed 2026-12-20 switched off, with `AddCentralSignIn.sql` applied, as `release-20261220T220903Z-066dfd118389`; see [verification and rollback](doc/release-central-sign-in-off-2026-12-20.md). Switched on 2026-12-20 at 22:29 UTC; see steps 4–5 in [central-sign-in.md](doc/central-sign-in.md).
 
