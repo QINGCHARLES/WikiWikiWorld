@@ -1,6 +1,6 @@
 # Move `sitefiles` to a Hetzner volume
 
-Status: **steps 1 to 3 were run on 2026-12-21 or 22** (the volume is mounted over `sitefiles`). Before the move the server had 4.8 GB free of 38 GB,
+Status: **done.** The volume is mounted over `sitefiles`, and the old copy was deleted on 2026-12-22 after all 82,681 files matched byte for byte. The reboot in step 4 and the mount check under "Afterwards" are not recorded as done. Before the move the server had 4.8 GB free of 38 GB,
 `sitefiles` was 20 GB (16.9 GB of originals) and was growing by about 3 GB a day. Pause bulk uploads
 until this is done.
 

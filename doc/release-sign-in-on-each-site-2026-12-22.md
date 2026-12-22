@@ -23,7 +23,7 @@ It also repairs registration. From December 20 at 22:29 UTC the forms were on `w
 
 ## Disk space
 
-The build left 1.6 GB free on the root disk, too little for the nightly backup, so the build cache was pruned afterwards. `/opt/wiki/data/sitefiles.old`, the 20 GB copy left from moving `sitefiles` to a volume, is still there.
+The build left 1.6 GB free on the root disk, too little for the nightly backup, so the build cache was pruned afterwards. The old 20 GB copy of `sitefiles` was deleted later that day, which left 22 GB free.
 
 ## Rollback
 
