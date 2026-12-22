@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.SignIn;
 
@@ -12,8 +10,8 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// </summary>
 /// <param name="SignInManager">Clears the Identity application cookie.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
-/// <param name="Settings">The central login settings.</param>
-public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverService SiteResolverService, IOptions<CentralSignInOptions> Settings)
+/// <param name="Handoff">Ends the session shared with the other sites.</param>
+public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverService SiteResolverService, SessionHandoff Handoff)
 	: BasePageModel(SiteResolverService)
 {
 	/// <summary>
@@ -23,15 +21,14 @@ public sealed class LogoutModel(SignInManager<User> SignInManager, SiteResolverS
 	public IActionResult OnGet() => User.Identity?.IsAuthenticated == true ? Page() : Redirect("/");
 
 	/// <summary>
-	/// Removes this browser's sign-in cookie, ends the central login when a wiki uses one, and returns to the home page.
+	/// Removes this browser's sign-in cookie, ends the session shared with the other sites, and returns to the home page.
 	/// API bearer tokens and sessions already open on other sites are unaffected.
 	/// </summary>
 	/// <returns>A redirect to the home page.</returns>
 	public async Task<IActionResult> OnPostAsync()
 	{
+		string NextUrl = Handoff.GetLoggedOutUrl(Request, SignInManager.UserManager.GetUserId(User));
 		await SignInManager.SignOutAsync();
-		return Settings.Value.IsEnabled && !Settings.Value.IsSignInHost(Request.Host.Host)
-			? SignOut(new AuthenticationProperties { RedirectUri = "/" }, SignInDefaults.CentralScheme)
-			: Redirect("/");
+		return Redirect(NextUrl);
 	}
 }

@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Configuration;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace WikiWikiWorld.Web.SignIn;
@@ -19,7 +21,7 @@ public static partial class CentralSignInSetup
 {
 	/// <summary>
 	/// How long a visitor may take to log in or register before the wiki has to start again. It covers waiting for a
-	/// verification email; a login that takes longer is retried once without the visitor noticing.
+	/// verification email; a login that takes longer starts again without the visitor noticing.
 	/// </summary>
 	private static readonly TimeSpan AttemptLifetime = TimeSpan.FromHours(1);
 
@@ -31,7 +33,11 @@ public static partial class CentralSignInSetup
 	public static void AddCentralSignIn(this WebApplicationBuilder Builder, string ConnectionString, string DataPath, params IInterceptor[] Interceptors)
 	{
 		IConfigurationSection Section = Builder.Configuration.GetSection(CentralSignInOptions.SectionName);
-		Builder.Services.AddOptions<CentralSignInOptions>().Bind(Section).ValidateDataAnnotations().ValidateOnStart();
+		Builder.Services.AddOptions<CentralSignInOptions>().Bind(Section).ValidateDataAnnotations()
+			.Validate<IOptions<SiteConfiguration>>((Settings, Sites) => !Settings.IsEnabled
+				|| Sites.Value.Sites.Any(s => s.Domains.Contains(Settings.FormsHost ?? string.Empty, StringComparer.OrdinalIgnoreCase)),
+				"CentralSignIn:FormsHost must be one of the configured wikis' domains.")
+			.ValidateOnStart();
 		CentralSignInOptions Settings = Section.Get<CentralSignInOptions>() ?? new();
 		if (!Settings.IsEnabled)
 			return;
@@ -59,7 +65,6 @@ public static partial class CentralSignInSetup
 					.SetAuthorizationEndpointUris(SignInDefaults.AuthorizePath)
 					.SetTokenEndpointUris(SignInDefaults.TokenPath)
 					.SetUserInfoEndpointUris(SignInDefaults.UserInfoPath)
-					.SetEndSessionEndpointUris(SignInDefaults.EndSessionPath)
 					.AllowAuthorizationCodeFlow()
 					.RequireProofKeyForCodeExchange()
 					.RegisterScopes(Scopes.Profile, SignInDefaults.CatalogueScope)
@@ -70,13 +75,17 @@ public static partial class CentralSignInSetup
 					.AddEncryptionKey(new RsaSecurityKey(SignInKeys.LoadOrCreate(KeyFolder, "encryption")));
 				// Hashed challenges only; the plain method gives no protection if a request is read by someone else.
 				Options.Configure(o => o.CodeChallengeMethods.Remove(CodeChallengeMethods.Plain));
-				// Lets a wiki's Contribute button open registration instead of the login form.
-				Options.Configure(o => o.PromptValues.Add(PromptValues.Create));
+				// Lets a client open registration instead of the login form. A client cannot demand the password again:
+				// a wiki that already knows the visitor passes them on without a form.
+				Options.Configure(o =>
+				{
+					o.PromptValues.Add(PromptValues.Create);
+					o.PromptValues.Remove(PromptValues.Login);
+				});
 				Options.UseAspNetCore()
 					.EnableAuthorizationEndpointPassthrough()
 					.EnableTokenEndpointPassthrough()
-					.EnableUserInfoEndpointPassthrough()
-					.EnableEndSessionEndpointPassthrough();
+					.EnableUserInfoEndpointPassthrough();
 			});
 		Services.AddHostedService<SignInStorageService>();
 	}
@@ -107,9 +116,7 @@ public static partial class CentralSignInSetup
 			Options.NonceCookie.SameSite = SameSiteMode.Lax;
 			Options.UsePkce = true;
 			Options.CallbackPath = SignInDefaults.CallbackPath;
-			Options.SignedOutCallbackPath = SignInDefaults.SignedOutCallbackPath;
 			Options.SignInScheme = IdentityConstants.ExternalScheme;
-			Options.SignOutScheme = IdentityConstants.ApplicationScheme;
 			Options.MapInboundClaims = false;
 			Options.RemoteAuthenticationTimeout = AttemptLifetime;
 			Options.ProtocolValidator.NonceLifetime = AttemptLifetime;
@@ -120,10 +127,8 @@ public static partial class CentralSignInSetup
 				Options.BackchannelHttpHandler = new SocketsHttpHandler { ConnectCallback = ConnectToLoopbackAsync, UseCookies = false, UseProxy = false };
 			Options.Events = new OpenIdConnectEvents
 			{
-				OnRedirectToIdentityProvider = AddLanguageAsync,
-				OnTokenValidated = KeepIdentityTokenAsync,
 				OnTicketReceived = StartSessionAsync,
-				OnRemoteFailure = RetryOnceAsync,
+				OnRemoteFailure = ShowFormAsync,
 			};
 		});
 	}
@@ -147,25 +152,6 @@ public static partial class CentralSignInSetup
 		}
 	}
 
-	/// <summary>Asks the login site to show the wiki's own language.</summary>
-	/// <param name="Context">The outgoing login request.</param>
-	/// <returns>A completed task.</returns>
-	private static Task AddLanguageAsync(RedirectContext Context)
-	{
-		Context.ProtocolMessage.UiLocales = CultureInfo.CurrentUICulture.Name;
-		return Task.CompletedTask;
-	}
-
-	/// <summary>Keeps the identity token in the session; logging out sends it back to prove the request is the visitor's own.</summary>
-	/// <param name="Context">The validated login.</param>
-	/// <returns>A completed task.</returns>
-	private static Task KeepIdentityTokenAsync(TokenValidatedContext Context)
-	{
-		if (Context.TokenEndpointResponse?.IdToken is string IdentityToken)
-			Context.Properties!.StoreTokens([new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = IdentityToken }]);
-		return Task.CompletedTask;
-	}
-
 	/// <summary>Turns a completed central login into the ordinary Identity session the rest of the wiki expects.</summary>
 	/// <param name="Context">The completed login.</param>
 	/// <returns>A task that completes when the session has been started.</returns>
@@ -179,39 +165,39 @@ public static partial class CentralSignInSetup
 		User? Account = Subject is null ? null : await SignInManager.UserManager.FindByIdAsync(Subject);
 		if (Account is null || Account.IsDisabled)
 		{
-			Context.Response.Redirect("/Account/SignInFailed");
+			Context.Response.Redirect(BuildLoginUrl(Context.ReturnUri, ShowForm: true));
 			return;
 		}
 
-		AuthenticationProperties Session = new() { IsPersistent = Context.Principal!.FindFirstValue(SignInDefaults.PersistentClaim) == "true" };
-		Session.StoreTokens(Context.Properties!.GetTokens());
-		await SignInManager.SignInAsync(Account, Session);
+		await SignInManager.SignInAsync(Account, isPersistent: Context.Principal!.FindFirstValue(SignInDefaults.PersistentClaim) == "true");
 		Context.Response.Redirect(Context.ReturnUri ?? "/");
 	}
 
 	/// <summary>
-	/// Starts a failed login again, once. The usual cause is a visitor who took longer than <see cref="AttemptLifetime"/>,
-	/// and by then the login site knows them. A second failure shows a page instead, so blocked cookies cannot cause a loop.
+	/// Sends a visitor whose login through the SSO site failed to this wiki's own form, which always works. A login that
+	/// included a form elsewhere is first checked again: usually the visitor took longer than <see cref="AttemptLifetime"/>
+	/// to register, and by then the SSO site knows them. That check ends at the form, so this cannot loop.
 	/// </summary>
 	/// <param name="Context">The failed login.</param>
 	/// <returns>A completed task.</returns>
-	private static Task RetryOnceAsync(RemoteFailureContext Context)
+	private static Task ShowFormAsync(RemoteFailureContext Context)
 	{
 		Context.HandleResponse();
-		if (Context.Properties is null || Context.Properties.Items.ContainsKey(SignInDefaults.RetryParameter))
-		{
-			LogFailed(Context.HttpContext.RequestServices.GetRequiredService<ILogger<CentralSignInOptions>>(), Context.Failure);
-			Context.Response.Redirect("/Account/SignInFailed");
-			return Task.CompletedTask;
-		}
-
-		Context.Response.Redirect($"/Account/Login{QueryString.Create(
-		[
-			new KeyValuePair<string, string?>("returnurl", Context.Properties.RedirectUri ?? "/"),
-			new KeyValuePair<string, string?>(SignInDefaults.RetryParameter, "1"),
-		])}");
+		LogFailed(Context.HttpContext.RequestServices.GetRequiredService<ILogger<CentralSignInOptions>>(), Context.Failure);
+		bool WasSilent = Context.Properties?.Items.ContainsKey(SignInDefaults.SilentKey) != false;
+		Context.Response.Redirect(BuildLoginUrl(Context.Properties?.RedirectUri, ShowForm: WasSilent));
 		return Task.CompletedTask;
 	}
+
+	/// <summary>Builds the address of this wiki's login page.</summary>
+	/// <param name="ReturnUrl">The page wanted afterwards.</param>
+	/// <param name="ShowForm">Whether to show the form without asking the SSO site first.</param>
+	/// <returns>The local address.</returns>
+	private static string BuildLoginUrl(string? ReturnUrl, bool ShowForm) => "/Account/Login" + QueryString.Create(
+	[
+		new KeyValuePair<string, string?>(SignInDefaults.ReturnUrlParameter, SessionHandoff.KeepLocal(ReturnUrl)),
+		.. ShowForm ? [new KeyValuePair<string, string?>(SignInDefaults.CheckedParameter, SignInDefaults.CheckedNone)] : Array.Empty<KeyValuePair<string, string?>>(),
+	]);
 
 	/// <summary>Reports a login that could not be completed.</summary>
 	/// <param name="Logger">The logger.</param>

@@ -233,7 +233,6 @@
   <data name="Chart.Read" xml:space="preserve"><value>قراءة</value></data>
   <data name="Charts" xml:space="preserve"><value>قوائم الترتيب</value></data>
   <data name="Check files submitted for download." xml:space="preserve"><value>تحقق من الملفات المقدمة للتنزيل.</value></data>
-  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>تأكد من أن متصفحك يسمح بملفات تعريف الارتباط لهذا الموقع، ثم حاول مرة أخرى.</value></data>
   <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>تحقق من الحساب والرمز. إذا انتهت صلاحية الرمز أو استُخدم من قبل، فسجّل الدخول للمتابعة.</value></data>
   <data name="Check your email" xml:space="preserve"><value>تحقّق من بريدك الإلكتروني</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>آخر فحص {0} · يُفحص كل 30 ثانية</value></data>
@@ -941,8 +940,8 @@
   <data name="Oldest registrations" xml:space="preserve"><value>الأقدم تسجيلًا</value></data>
   <data name="On Deadline" xml:space="preserve"><value>على الموعد</value></data>
   <data name="On this device" xml:space="preserve"><value>على هذا الجهاز</value></data>
+  <data name="One account for every site" xml:space="preserve"><value>حساب واحد لكل المواقع</value></data>
   <data name="on {0}" xml:space="preserve"><value>في {0}</value></data>
-  <data name="One account for all of these sites." xml:space="preserve"><value>حساب واحد لكل هذه المواقع.</value></data>
   <data name="One last check" xml:space="preserve"><value>تحقّق أخير</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>موضوع واحد لكل نقاش — افتح نقاشًا جديدًا إن تشعّب الموضوع.</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>لا يفتح المحادثة إلا المشاركون فيها. نقاشات صفحات المستخدمين العامة منفصلة.</value></data>
@@ -1535,7 +1534,6 @@
   <data name="Trusted domains" xml:space="preserve"><value>النطاقات الموثوقة</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>النطاقات الموثوقة ({0})</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>نطاقات الروابط الموثوقة</value></data>
-  <data name="Try again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>إيقاف إشعارات الإشارات إليّ</value></data>
   <data name="Turn off reply notifications" xml:space="preserve"><value>إيقاف إشعارات الردود</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>تفعيل إشعارات الإشارات إليّ</value></data>
@@ -1599,6 +1597,7 @@
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
   <data name="View {0} from Instagram" xml:space="preserve"><value>عرض {0} من إنستغرام</value></data>
   <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
+  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>‏WikiWikiWorld هي المنصة التي تعمل عليها هذه المواقع، ويعمل حساب واحد عليها جميعًا.</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>بانتظار المراجعة ({0})</value></data>
@@ -1608,7 +1607,6 @@
   <data name="Watchlist alerts" xml:space="preserve"><value>تنبيهات قائمة المتابعة</value></data>
   <data name="Watchlists are coming soon" xml:space="preserve"><value>قوائم المتابعة قادمة قريبًا</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>تعذّر إنشاء حسابك. يُرجى المحاولة مرة أخرى.</value></data>
-  <data name="We couldn't log you in" xml:space="preserve"><value>تعذّر تسجيل دخولك</value></data>
   <data name="We couldn't run the check just now. Please try again in a minute." xml:space="preserve"><value>تعذّر إجراء التحقّق الآن. يُرجى المحاولة بعد دقيقة.</value></data>
   <data name="We couldn't send the email just now. Please try again in a few minutes." xml:space="preserve"><value>تعذّر إرسال الرسالة الآن. يُرجى المحاولة بعد بضع دقائق.</value></data>
   <data name="We have {0} for {1} and {2}, but not {3}." xml:space="preserve"><value>لدينا {0} لعددي {1} و{2}، لكن ليس {3}.</value></data>
@@ -1663,7 +1661,6 @@
   <data name="You haven't started any conversations yet." xml:space="preserve"><value>لم تبدأ أي محادثة بعد.</value></data>
   <data name="You'll be signed out on every other device." xml:space="preserve"><value>سيتم تسجيل خروجك من جميع الأجهزة الأخرى.</value></data>
   <data name="You're all caught up." xml:space="preserve"><value>قرأت جميع الإشعارات.</value></data>
-  <data name="You're logged in as {0}." xml:space="preserve"><value>أنت مسجّل الدخول باسم {0}.</value></data>
   <data name="You're viewing a prior revision." xml:space="preserve"><value>أنت تعرض نسخة سابقة.</value></data>
   <data name="Your account" xml:space="preserve"><value>حسابك</value></data>
   <data name="Your account is locked out." xml:space="preserve"><value>حسابك مقفل.</value></data>

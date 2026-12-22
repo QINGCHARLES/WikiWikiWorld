@@ -4,7 +4,7 @@ using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Pages.Account;
 
-/// <summary>The front page of the central login site: who is signed in, and the sites the account works on.</summary>
+/// <summary>The SSO site's only page, for anyone who looks its address up: what it is, and the sites an account works on.</summary>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Settings">The central login settings.</param>
 /// <param name="SiteConfiguration">The wikis to list.</param>

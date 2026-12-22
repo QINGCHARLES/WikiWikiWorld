@@ -23,9 +23,9 @@ public enum TurnstileOutcome
 /// only once, so a replayed token fails.
 /// </summary>
 /// <param name="Options">The Turnstile settings.</param>
-/// <param name="Sites">Configured public hosts for this deployment.</param>
+/// <param name="Sites">The wikis' public hosts.</param>
 /// <param name="HttpClientFactory">Creates the <see cref="ClientName"/> client.</param>
-/// <param name="Logger">Logs an unreachable verifier.</param>
+/// <param name="Logger">Logs an unreachable verifier, and solved challenges refused by this site's own checks.</param>
 public sealed partial class TurnstileVerifier(
 	IOptions<TurnstileOptions> Options,
 	IOptions<SiteConfiguration> Sites,
@@ -95,14 +95,16 @@ public sealed partial class TurnstileVerifier(
 		if (!Settings.VerifyHostname)
 			return Result.Hostname == "example.com" && Result.Action is null ? TurnstileOutcome.Passed : TurnstileOutcome.Failed;
 
-		return string.Equals(Result.Action, ExpectedAction, StringComparison.Ordinal)
+		bool IsExpected = string.Equals(Result.Action, ExpectedAction, StringComparison.Ordinal)
 			&& string.Equals(Result.Hostname, ExpectedHostname, StringComparison.OrdinalIgnoreCase)
 			&& !ExpectedHostname.Equals("localhost", StringComparison.OrdinalIgnoreCase)
 			&& !ExpectedHostname.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
 			&& !IPAddress.TryParse(ExpectedHostname, out _)
-			&& Sites.Value.Sites.Any(Site => Site.Domains.Contains(ExpectedHostname, StringComparer.OrdinalIgnoreCase))
-			? TurnstileOutcome.Passed
-			: TurnstileOutcome.Failed;
+			&& Sites.Value.Sites.Any(Site => Site.Domains.Contains(ExpectedHostname, StringComparer.OrdinalIgnoreCase));
+		if (!IsExpected)
+			LogMismatch(Logger, Result.Hostname, Result.Action, ExpectedHostname, ExpectedAction);
+
+		return IsExpected ? TurnstileOutcome.Passed : TurnstileOutcome.Failed;
 	}
 
 	/// <summary>The parts of Cloudflare's <c>siteverify</c> answer that are checked.</summary>
@@ -121,4 +123,16 @@ public sealed partial class TurnstileVerifier(
 	/// <param name="Reason">What went wrong.</param>
 	[LoggerMessage(EventId = 7011, Level = LogLevel.Warning, Message = "Turnstile siteverify unavailable: {Reason}")]
 	private static partial void LogUnavailable(ILogger Logger, string Reason);
+
+	/// <summary>
+	/// Logs a challenge that Cloudflare accepted but this site refused. People who see "Success!" are being turned away,
+	/// which usually means a host is missing from the configuration.
+	/// </summary>
+	/// <param name="Logger">The logger.</param>
+	/// <param name="Hostname">The hostname Cloudflare reported.</param>
+	/// <param name="Action">The action Cloudflare reported.</param>
+	/// <param name="ExpectedHostname">The host the form was posted to.</param>
+	/// <param name="ExpectedAction">The action the form requires.</param>
+	[LoggerMessage(EventId = 7012, Level = LogLevel.Warning, Message = "Turnstile challenge solved on {Hostname} for {Action} but refused: expected a configured host matching {ExpectedHostname} and action {ExpectedAction}")]
+	private static partial void LogMismatch(ILogger Logger, string? Hostname, string? Action, string ExpectedHostname, string ExpectedAction);
 }

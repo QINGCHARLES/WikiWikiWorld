@@ -30,8 +30,11 @@ public sealed class AccountFlowTokens(IDataProtectionProvider DataProtectionProv
 	/// <summary>The name of the pending account cookie.</summary>
 	public const string PendingCookieName = "wiki_account_pending";
 
-	/// <summary>The longest return address remembered.</summary>
-	private const int MaxReturnUrlLength = 1500;
+	/// <summary>
+	/// The longest return address remembered. Protected, it still fits the 4096 bytes browsers allow a cookie. A login waiting
+	/// for another site carries that whole request: about 900 characters, or 1700 when the page there has a long encoded title.
+	/// </summary>
+	private const int MaxReturnUrlLength = 2500;
 
 	/// <summary>How long an accepted code's ticket lasts.</summary>
 	public static readonly TimeSpan TicketLifetime = TimeSpan.FromMinutes(30);

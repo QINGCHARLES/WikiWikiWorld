@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace WikiWikiWorld.Web.SignIn;
 
 /// <summary>
-/// Settings for the central login that every wiki and magazedia.org share. With no <see cref="Authority"/> the feature
-/// is off and each host shows its own login form, as it did before the central login existed.
+/// Settings for the central login that every wiki and magazedia.org share. Each wiki shows its own
+/// forms and shares the session through the SSO site at <see cref="Authority"/>. With no authority, sessions are not shared.
 /// </summary>
 public sealed class CentralSignInOptions : IValidatableObject
 {
@@ -17,6 +17,12 @@ public sealed class CentralSignInOptions : IValidatableObject
 	/// <summary>Gets or sets the login site's name, used in its pages and as the sender of account emails.</summary>
 	[Required]
 	public string SiteName { get; set; } = "WikiWikiWorld";
+
+	/// <summary>
+	/// Gets or sets the wiki host whose account forms are used when the visitor's own site has none: for the clients in
+	/// <see cref="Clients"/>, and for registration on a wiki that cannot send email.
+	/// </summary>
+	public string? FormsHost { get; set; }
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the wikis reach the login site over the loopback address. They run in the
@@ -36,6 +42,11 @@ public sealed class CentralSignInOptions : IValidatableObject
 	/// <exception cref="InvalidOperationException">The central login is turned off.</exception>
 	public Uri GetAuthorityUri() => IsEnabled ? new Uri(Authority!) : throw new InvalidOperationException("The central login is not configured.");
 
+	/// <summary>Builds the address of one of this application's hosts. They all use the port of <see cref="Authority"/>.</summary>
+	/// <param name="Host">The host, without port.</param>
+	/// <returns>The HTTPS origin, without a trailing slash.</returns>
+	public string GetOrigin(string Host) => new UriBuilder(GetAuthorityUri()) { Host = Host }.Uri.GetLeftPart(UriPartial.Authority);
+
 	/// <summary>Determines whether a request host is the login site.</summary>
 	/// <param name="Host">The request host, without port.</param>
 	/// <returns>True for the login site's host; always false when the feature is off.</returns>
@@ -51,6 +62,9 @@ public sealed class CentralSignInOptions : IValidatableObject
 
 		if (!IsHttpsOrigin(Authority))
 			yield return new ValidationResult("CentralSignIn:Authority must be an HTTPS origin without a path.", [nameof(Authority)]);
+
+		if (string.IsNullOrWhiteSpace(FormsHost))
+			yield return new ValidationResult("CentralSignIn:FormsHost must name the wiki whose account forms other sites use.", [nameof(FormsHost)]);
 
 		foreach (ExternalSignInClient Client in Clients)
 		{

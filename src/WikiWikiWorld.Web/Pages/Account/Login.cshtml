@@ -23,7 +23,7 @@
 		{
 			<div class="auth-alert" role="alert">
 				<p>@L["Verify your email address first. Use the link or code in the email we sent."]</p>
-				<p><a asp-page="/Account/VerifyEmail">@L["Enter the code or send a new email"]</a></p>
+				<p><a asp-page="/Account/VerifyEmail" asp-route-returnurl="@Model.ReturnUrl">@L["Enter the code or send a new email"]</a></p>
 			</div>
 		}
 

@@ -17,6 +17,7 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="TurnstileVerifier">Checks the captcha.</param>
 /// <param name="ArticleRevisionService">Creates the person's @page.</param>
 /// <param name="AuthEventLog">Records failed captchas.</param>
+/// <param name="Handoff">Shares the new session with the other sites.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <remarks>
 /// The GET changes nothing, because mail scanners open links before people do; only the POST, which needs the
@@ -31,6 +32,7 @@ public sealed class ConfirmEmailModel(
 	TurnstileVerifier TurnstileVerifier,
 	ArticleRevisionService ArticleRevisionService,
 	AuthEventLog AuthEventLog,
+	SessionHandoff Handoff,
 	SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
 {
 	/// <summary>Gets or sets the link token from the email, when the person followed the link.</summary>
@@ -75,9 +77,7 @@ public sealed class ConfirmEmailModel(
 		}
 
 		// Best-effort: a failure here must never block verification; the @page is recreated on demand when viewed.
-		// The login site has no articles, so there it is always left to that.
-		if (SiteId != SignInDefaults.SignInSiteId)
-			await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
+		await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
 
 		// The return address belongs to this browser's own sign-up, so it is used only when the pending flow is this account's.
 		string? ReturnUrl = null;
@@ -90,7 +90,7 @@ public sealed class ConfirmEmailModel(
 		{
 			await SignInManager.SignInAsync(Account, isPersistent: false);
 		}
-		return Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl) : RedirectToPage("/Index");
+		return Redirect(Handoff.GetLoggedInUrl(Request, ReturnUrl));
 	}
 
 	/// <summary>

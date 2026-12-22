@@ -18,42 +18,45 @@ namespace WikiWikiWorld.Web.SignIn;
 /// (client, return address, PKCE, tokens); these actions decide who is signed in and what the client may learn.
 /// </summary>
 /// <param name="UserManager">Loads accounts.</param>
-/// <param name="SignInManager">Ends the central session.</param>
+/// <param name="Handoff">Checks that an account may still be used.</param>
 /// <param name="PermissionService">Reads an account's current roles.</param>
 /// <param name="SiteResolver">Supplies the address profile pictures are served from.</param>
 /// <param name="Settings">The central login settings.</param>
-/// <param name="Environment">Keeps development accounts out of other environments.</param>
 [ApiExplorerSettings(IgnoreApi = true)]
 public sealed class ConnectController(
 	UserManager<User> UserManager,
-	SignInManager<User> SignInManager,
+	SessionHandoff Handoff,
 	PermissionService PermissionService,
 	SiteResolverService SiteResolver,
-	IOptions<CentralSignInOptions> Settings,
-	IWebHostEnvironment Environment) : Controller
+	IOptions<CentralSignInOptions> Settings) : Controller
 {
-	/// <summary>Sends a signed-in visitor straight back to the client, and anyone else to the login or registration form first.</summary>
-	/// <returns>A redirect to the client or to an account page.</returns>
+	/// <summary>Sends a signed-in visitor straight back to the client, and anyone else to a wiki's login or registration form first.</summary>
+	/// <returns>A redirect to the client or to a form.</returns>
 	[HttpGet(SignInDefaults.AuthorizePath)]
 	[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 	public async Task<IActionResult> AuthorizeAsync()
 	{
 		OpenIddictRequest Message = ReadMessage();
-		SignInLanguage.Remember(HttpContext, Message.UiLocales);
-
 		AuthenticateResult Session = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
 		User? Account = Session.Succeeded ? await UserManager.GetUserAsync(Session.Principal) : null;
-		if (Account is null || Message.HasPromptValue(PromptValues.Login))
+		if (Account is null)
 		{
-			if (Message.HasPromptValue(PromptValues.None))
+			// Back from the form and still unknown: the browser is not keeping this site's cookies, and asking again would loop.
+			if (Message.HasPromptValue(PromptValues.None) || Request.Query.ContainsKey(SignInDefaults.ResumedParameter))
 				return Refuse(Errors.LoginRequired, "The visitor is not signed in.");
 
 			// Without the prompt, or the form would be shown again after it had been completed.
-			IEnumerable<KeyValuePair<string, string?>> Query = Request.Query
+			string Waiting = Request.Path + QueryString.Create(Request.Query
 				.Where(p => p.Key != Parameters.Prompt)
-				.SelectMany(p => p.Value, (p, v) => new KeyValuePair<string, string?>(p.Key, v));
-			string ReturnUrl = Request.Path + QueryString.Create(Query);
-			return RedirectToPage(Message.HasPromptValue(PromptValues.Create) ? "/Account/Register" : "/Account/Login", new { returnurl = ReturnUrl });
+				.SelectMany(p => p.Value, (p, v) => new KeyValuePair<string, string?>(p.Key, v)));
+			string ReturnUrl = SignInDefaults.ResumePath + QueryString.Create(SignInDefaults.RequestParameter, Waiting);
+			string Page = Message.HasPromptValue(PromptValues.Create) ? "/Account/Register" : "/Account/Login";
+			// This site has just looked for a session, so the wiki need not ask it again.
+			return Redirect(Settings.Value.GetOrigin(Settings.Value.FormsHost!) + Page + QueryString.Create(
+			[
+				new KeyValuePair<string, string?>(SignInDefaults.ReturnUrlParameter, ReturnUrl),
+				new KeyValuePair<string, string?>(SignInDefaults.CheckedParameter, SignInDefaults.CheckedNone),
+			]));
 		}
 
 		ClaimsIdentity Identity = new(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, Claims.Name, Claims.Role);
@@ -98,27 +101,6 @@ public sealed class ConnectController(
 			: Ok(await DescribeAccountAsync(Account, Token.Principal!.GetScopes()));
 	}
 
-	/// <summary>
-	/// Ends the central session and returns to the client. A request without proof that it comes from the visitor's own
-	/// client gets the logout page instead, so another website cannot log people out with a link.
-	/// </summary>
-	/// <returns>A redirect to the client or to the logout page.</returns>
-	[HttpGet(SignInDefaults.EndSessionPath)]
-	[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-	public async Task<IActionResult> EndSessionAsync()
-	{
-		AuthenticateResult Session = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
-		if (Session.Succeeded)
-		{
-			AuthenticateResult Hint = await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-			if (Hint.Principal?.GetClaim(Claims.Subject) is not string Subject || Subject != UserManager.GetUserId(Session.Principal))
-				return RedirectToPage("/Account/Logout");
-			await SignInManager.SignOutAsync();
-		}
-
-		return SignOut(new AuthenticationProperties { RedirectUri = "/" }, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-	}
-
 	/// <summary>Reads the validated OpenID Connect request.</summary>
 	/// <returns>The request.</returns>
 	/// <exception cref="InvalidOperationException">OpenIddict did not handle this request.</exception>
@@ -128,17 +110,10 @@ public sealed class ConnectController(
 	/// <summary>Loads the account a code or token was issued to, if it may still be used.</summary>
 	/// <param name="Principal">The principal from the code or token.</param>
 	/// <returns>The account, or <see langword="null"/> when it is gone, disabled or has a new security stamp.</returns>
-	private async Task<User?> FindCurrentAccountAsync(ClaimsPrincipal? Principal)
-	{
-		if (Principal?.GetClaim(Claims.Subject) is not string Subject || await UserManager.FindByIdAsync(Subject) is not User Account)
-			return null;
-
-		return !Account.IsDisabled && Account.DateDeleted is null
-			&& !DevelopmentAccountPolicy.IsBlocked(Environment.EnvironmentName, Account.UserName, Account.Email)
-			&& string.Equals(Principal.GetClaim(SignInDefaults.SecurityStampClaim), await UserManager.GetSecurityStampAsync(Account), StringComparison.Ordinal)
-			? Account
+	private async Task<User?> FindCurrentAccountAsync(ClaimsPrincipal? Principal) =>
+		Principal?.GetClaim(Claims.Subject) is string Subject
+			? await Handoff.FindActiveAccountAsync(Subject, Principal.GetClaim(SignInDefaults.SecurityStampClaim))
 			: null;
-	}
 
 	/// <summary>Lists what a client may learn about an account. Email addresses are never included.</summary>
 	/// <param name="Account">The account.</param>

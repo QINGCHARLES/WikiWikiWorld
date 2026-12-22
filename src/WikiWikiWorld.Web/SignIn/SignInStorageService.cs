@@ -109,7 +109,6 @@ public sealed partial class SignInStorageService(
 			{
 				Permissions.Endpoints.Authorization,
 				Permissions.Endpoints.Token,
-				Permissions.Endpoints.EndSession,
 				Permissions.GrantTypes.AuthorizationCode,
 				Permissions.ResponseTypes.Code,
 				Permissions.Scopes.Profile,
@@ -117,10 +116,7 @@ public sealed partial class SignInStorageService(
 			Requirements = { Requirements.Features.ProofKeyForCodeExchange },
 		};
 		foreach (Uri Origin in Origins)
-		{
 			Descriptor.RedirectUris.Add(new Uri(Origin, SignInDefaults.CallbackPath));
-			Descriptor.PostLogoutRedirectUris.Add(new Uri(Origin, SignInDefaults.SignedOutCallbackPath));
-		}
 
 		return Descriptor;
 	}

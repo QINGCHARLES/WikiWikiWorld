@@ -180,7 +180,7 @@ public sealed class ResetPasswordModel(
 		await UserManager.ResetAccessFailedCountAsync(Account);
 		await UserManager.SetLockoutEndDateAsync(Account, null);
 
-		if (NewlyVerified && SiteId != SignInDefaults.SignInSiteId)
+		if (NewlyVerified)
 			await ArticleRevisionService.TryEnsureUserArticleAsync(SiteId, Culture, Account, CancellationToken);
 
 		await AccountEmailService.SendPasswordChangedNoticeAsync(Account, SiteName,

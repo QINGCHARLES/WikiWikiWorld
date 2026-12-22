@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Infrastructure;
+using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Pages.Account;
 
@@ -17,6 +18,7 @@ namespace WikiWikiWorld.Web.Pages.Account;
 /// <param name="Environment">The web host environment.</param>
 /// <param name="AuthEventLog">Records refused sign-ins for abuse monitoring.</param>
 /// <param name="AccountFlowTokens">Remembers an unverified account so the check-your-email page can resend to it.</param>
+/// <param name="Handoff">Shares the new session with the other sites.</param>
 /// <param name="Antiforgery">Checks the form's antiforgery token, which this page validates itself.</param>
 /// <remarks>
 /// Sign-in POSTs share the <see cref="AuthRateLimiting.SignInPolicy"/> per-client limit with the API token endpoint.
@@ -32,6 +34,7 @@ public sealed class LoginModel(
 	IWebHostEnvironment Environment,
 	AuthEventLog AuthEventLog,
 	AccountFlowTokens AccountFlowTokens,
+	SessionHandoff Handoff,
 	IAntiforgery Antiforgery) : BasePageModel(SiteResolverService)
 {
 	private readonly SignInManager<User> SignInManager = SignInManager;
@@ -141,10 +144,9 @@ public sealed class LoginModel(
 		return Page();
 	}
 
-	/// <summary>Sends a logged-in visitor to <see cref="ReturnUrl"/> when it is a path on this site, or else to the home page.</summary>
+	/// <summary>Shares a logged-in visitor's session, then sends them to <see cref="ReturnUrl"/> when it is a path on this site, or else to the home page.</summary>
 	/// <returns>The redirect.</returns>
-	private IActionResult RedirectAfterLogin()
-		=> !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl) : RedirectToPage("/Index");
+	private RedirectResult RedirectAfterLogin() => Redirect(Handoff.GetLoggedInUrl(Request, ReturnUrl));
 
 	/// <summary>
 	/// Input model for the login form.

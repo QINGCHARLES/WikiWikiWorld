@@ -193,7 +193,6 @@
   <data name="Chart.Read" xml:space="preserve"><value>閲覧</value></data>
   <data name="Charts" xml:space="preserve"><value>ランキング</value></data>
   <data name="Check files submitted for download." xml:space="preserve"><value>ダウンロード用に提出されたファイルを確認します。</value></data>
-  <data name="Check that your browser allows cookies for this site, then try again." xml:space="preserve"><value>ブラウザーでこのサイトの Cookie が許可されていることを確認して、もう一度お試しください。</value></data>
   <data name="Check the account and code. If the code expired or was already used, log in to continue." xml:space="preserve"><value>アカウントとコードを確認してください。期限切れまたは使用済みの場合は、ログインして続行してください。</value></data>
   <data name="Check your email" xml:space="preserve"><value>メールを確認してください</value></data>
   <data name="Checked {0} · checks every 30 seconds" xml:space="preserve"><value>{0}に確認 · 30秒ごとに確認します</value></data>
@@ -816,8 +815,8 @@
   <data name="Oldest registrations" xml:space="preserve"><value>登録が古い順</value></data>
   <data name="On Deadline" xml:space="preserve"><value>締め切り厳守</value></data>
   <data name="On this device" xml:space="preserve"><value>この端末</value></data>
+  <data name="One account for every site" xml:space="preserve"><value>すべてのサイトで使えるアカウント</value></data>
   <data name="on {0}" xml:space="preserve"><value>{0} で</value></data>
-  <data name="One account for all of these sites." xml:space="preserve"><value>これらのすべてのサイトで使えるアカウントです。</value></data>
   <data name="One last check" xml:space="preserve"><value>最後の確認</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>1スレッド1話題。話がそれたら新しいスレッドに分けましょう。</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>会話を開けるのは参加者だけです。利用者ページの公開ディスカッションとは別です。</value></data>
@@ -1325,7 +1324,6 @@
   <data name="Trusted domains" xml:space="preserve"><value>信頼ドメイン</value></data>
   <data name="Trusted domains ({0})" xml:space="preserve"><value>信頼ドメイン（{0}）</value></data>
   <data name="Trusted link domains" xml:space="preserve"><value>信頼リンクドメイン</value></data>
-  <data name="Try again" xml:space="preserve"><value>もう一度試す</value></data>
   <data name="Turn off mention notifications" xml:space="preserve"><value>メンション通知をオフにする</value></data>
   <data name="Turn off reply notifications" xml:space="preserve"><value>返信の通知をオフにする</value></data>
   <data name="Turn on mention notifications" xml:space="preserve"><value>メンション通知をオンにする</value></data>
@@ -1389,6 +1387,7 @@
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
   <data name="View {0} from Instagram" xml:space="preserve"><value>Instagram で {0} を表示</value></data>
   <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
+  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>WikiWikiWorld はこれらのサイトを支えるプラットフォームです。1つのアカウントですべてのサイトを利用できます。</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>審査待ち（{0}）</value></data>
@@ -1398,7 +1397,6 @@
   <data name="Watchlist alerts" xml:space="preserve"><value>ウォッチリストの通知</value></data>
   <data name="Watchlists are coming soon" xml:space="preserve"><value>ウォッチリストは近日公開</value></data>
   <data name="We couldn't create your account. Please try again." xml:space="preserve"><value>アカウントを作成できませんでした。もう一度お試しください。</value></data>
-  <data name="We couldn't log you in" xml:space="preserve"><value>ログインできませんでした</value></data>
   <data name="We couldn't run the check just now. Please try again in a minute." xml:space="preserve"><value>現在、確認を実行できませんでした。1分ほどしてからもう一度お試しください。</value></data>
   <data name="We couldn't send the email just now. Please try again in a few minutes." xml:space="preserve"><value>現在、メールを送信できませんでした。数分後にもう一度お試しください。</value></data>
   <data name="We have {0} for {1} and {2}, but not {3}." xml:space="preserve"><value>{0}の{1}号と{2}号はありますが、{3}号がありません。</value></data>
@@ -1453,7 +1451,6 @@
   <data name="You haven't started any conversations yet." xml:space="preserve"><value>まだ会話を始めていません。</value></data>
   <data name="You'll be signed out on every other device." xml:space="preserve"><value>ほかのすべての端末からログアウトします。</value></data>
   <data name="You're all caught up." xml:space="preserve"><value>未読の通知はありません。</value></data>
-  <data name="You're logged in as {0}." xml:space="preserve"><value>{0} としてログインしています。</value></data>
   <data name="You're viewing a prior revision." xml:space="preserve"><value>以前の版を表示しています。</value></data>
   <data name="Your account" xml:space="preserve"><value>自分のアカウント</value></data>
   <data name="Your account is locked out." xml:space="preserve"><value>アカウントはロックされています。</value></data>

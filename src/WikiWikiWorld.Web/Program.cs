@@ -309,6 +309,7 @@ Builder.Services.ConfigureApplicationCookie(Options =>
 });
 
 // One login for every wiki and magazedia.org, off until CentralSignIn:Authority is set; see doc/central-sign-in.md.
+Builder.Services.AddScoped<SessionHandoff>();
 Builder.AddCentralSignIn(ConnectionString, DataPath, PragmaInterceptor, DurabilityInterceptor);
 
 // Per-client limits on sign-in and registration POSTs; see AuthRateLimiting and doc/account-security-plan.md.
