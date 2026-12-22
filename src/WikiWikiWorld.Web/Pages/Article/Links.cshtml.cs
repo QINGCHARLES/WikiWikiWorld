@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
@@ -5,6 +6,7 @@ using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Data.Extensions;
 using WikiWikiWorld.Web.Services;
 using WikiWikiWorld.Web.Helpers;
+using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Pages.Article;
 
@@ -13,6 +15,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
+[EnableRateLimiting(AuthRateLimiting.TextSearchPolicy)]
 public sealed class LinksModel(
     WikiWikiWorldDbContext Context,
     SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)

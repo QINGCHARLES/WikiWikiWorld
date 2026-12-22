@@ -636,6 +636,8 @@ App.MapGet("/robots.txt", (SiteResolverService SiteResolver, HttpContext Context
             Disallow: /Article/CreateEdit
             Disallow: /Article/Delete
             Disallow: /*/delete$
+            Disallow: /*/links$
+            Disallow: /*/uses$
             Disallow: /api/
             Disallow: /openapi/
             Disallow: /wiki:api-docs/
