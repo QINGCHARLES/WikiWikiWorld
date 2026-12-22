@@ -103,6 +103,11 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	public DbSet<ArticleCategoryMembership> ArticleCategoryMemberships { get; set; } = null!;
 
 	/// <summary>
+	/// Gets or sets what current revisions point at; join filtered article revisions to enforce site and language scope.
+	/// </summary>
+	public DbSet<ArticleReference> ArticleReferences { get; set; } = null!;
+
+	/// <summary>
 	/// Gets or sets the file revisions.
 	/// </summary>
 	public DbSet<FileRevision> FileRevisions { get; set; } = null!;
@@ -268,6 +273,16 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.Property(e => e.CategorySlug).IsRequired();
 			b.HasIndex(e => new { e.CategorySlug, e.ArticleRevisionId });
 			b.HasOne<ArticleRevision>().WithMany(e => e.CategoryMemberships)
+				.HasForeignKey(e => e.ArticleRevisionId)
+				.OnDelete(DeleteBehavior.Cascade);
+		});
+
+		Builder.Entity<ArticleReference>(b =>
+		{
+			b.ToTable("ArticleReferences");
+			b.HasKey(e => new { e.ArticleRevisionId, e.TargetSlug, e.Kind });
+			b.HasIndex(e => new { e.TargetSlug, e.Kind, e.ArticleRevisionId });
+			b.HasOne<ArticleRevision>().WithMany(e => e.References)
 				.HasForeignKey(e => e.ArticleRevisionId)
 				.OnDelete(DeleteBehavior.Cascade);
 		});

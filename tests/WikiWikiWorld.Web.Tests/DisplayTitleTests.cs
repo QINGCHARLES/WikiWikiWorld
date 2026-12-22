@@ -204,6 +204,7 @@ public sealed class DisplayTitleTests
 	{
 		DbContextOptions<WikiWikiWorldDbContext> Options = new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
 			.UseSqlite(Connection)
+			.AddInterceptors(new ArticleReferenceSaveInterceptor(new MarkdownPipelineFactory(new TrustedLinkDomainList())))
 			.Options;
 		return SiteContext is null ? new WikiWikiWorldDbContext(Options) : new WikiWikiWorldDbContext(Options, SiteContext);
 	}

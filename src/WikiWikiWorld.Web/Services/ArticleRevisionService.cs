@@ -320,6 +320,10 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 				{
 					Context.Entry(Membership).State = EntityState.Detached;
 				}
+				foreach (ArticleReference Reference in Entry.Entity.References.ToArray())
+				{
+					Context.Entry(Reference).State = EntityState.Detached;
+				}
 				Entry.State = EntityState.Detached;
 			}
 

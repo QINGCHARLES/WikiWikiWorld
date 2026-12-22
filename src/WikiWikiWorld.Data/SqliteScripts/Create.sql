@@ -144,6 +144,18 @@ CREATE TABLE ArticleCategoryMemberships (
 CREATE INDEX IX_ArticleCategoryMemberships_CategorySlug_ArticleRevisionId
     ON ArticleCategoryMemberships (CategorySlug, ArticleRevisionId);
 
+CREATE TABLE ArticleReferences (
+    ArticleRevisionId INTEGER NOT NULL,
+    TargetSlug TEXT NOT NULL,
+    Kind INTEGER NOT NULL,
+    CONSTRAINT PK_ArticleReferences PRIMARY KEY (ArticleRevisionId, TargetSlug, Kind),
+    CONSTRAINT FK_ArticleReferences_ArticleRevisions_ArticleRevisionId
+        FOREIGN KEY (ArticleRevisionId) REFERENCES ArticleRevisions (Id) ON DELETE CASCADE
+) STRICT, WITHOUT ROWID;
+
+CREATE INDEX IX_ArticleReferences_TargetSlug_Kind_ArticleRevisionId
+    ON ArticleReferences (TargetSlug, Kind, ArticleRevisionId);
+
 CREATE TABLE FileRevisions (
     Id INTEGER NOT NULL CONSTRAINT PK_FileRevisions PRIMARY KEY AUTOINCREMENT,
     CanonicalFileId TEXT NOT NULL,

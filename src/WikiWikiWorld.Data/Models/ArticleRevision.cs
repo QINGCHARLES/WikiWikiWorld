@@ -73,6 +73,13 @@ public sealed record ArticleRevision
 	[JsonIgnore]
 	public List<ArticleCategoryMembership> CategoryMemberships { get; init; } = [];
 
+	/// <summary>
+	/// Gets the pages and files this revision points at, stored only while it is current; excluded from the public
+	/// article JSON contract.
+	/// </summary>
+	[JsonIgnore]
+	public List<ArticleReference> References { get; init; } = [];
+
     /// <summary>
     /// Gets the reason for this revision.
     /// </summary>

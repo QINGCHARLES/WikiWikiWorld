@@ -18,7 +18,7 @@
                     @foreach (var Link in Model.Backlinks)
                     {
                         <li class="list-group-item">
-                            <a href="@WikiWikiWorld.Web.Helpers.ArticleUrlHelper.BuildArticlePath(Link)">@Link.Title</a>
+                            <a href="@WikiWikiWorld.Web.Helpers.ArticleUrlHelper.BuildArticlePath(Link.UrlSlug, Link.Type)">@Link.Title</a>
                         </li>
                     }
                 </ul>

@@ -6,18 +6,19 @@ namespace WikiWikiWorld.Web.Services;
 /// <summary>
 /// Runs explicit database maintenance without starting the website or creating a missing database.
 /// </summary>
-public static class CategoryMembershipBackfillCommand
+public static class IndexBackfillCommand
 {
 	/// <summary>
-	/// Reports category changes by default, or commits them when the operator supplies --apply.
+	/// Reports changes to the category or reference index by default, or commits them when the operator supplies --apply.
 	/// </summary>
+	/// <param name="Command"><c>backfill-categories</c> or <c>backfill-references</c>.</param>
 	/// <param name="Arguments">An existing database path, optionally followed by --apply.</param>
 	/// <returns>Zero on success, two for usage errors, one on failure, or 130 on cancellation.</returns>
-	public static async Task<int> RunAsync(string[] Arguments)
+	public static async Task<int> RunAsync(string Command, string[] Arguments)
 	{
 		if (Arguments.Length is < 1 or > 2 || (Arguments.Length == 2 && Arguments[1] != "--apply"))
 		{
-			Console.Error.WriteLine("Usage: backfill-categories <database-path> [--apply]");
+			Console.Error.WriteLine($"Usage: {Command} <database-path> [--apply]");
 			return 2;
 		}
 		using CancellationTokenSource Cancellation = new();
@@ -37,10 +38,11 @@ public static class CategoryMembershipBackfillCommand
 			await Connection.OpenAsync(Cancellation.Token);
 			await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
 				.UseSqlite(Connection).Options);
-			// Trusted domains affect external-link rendering only, not category extraction.
+			// Trusted domains affect external-link rendering only, not what an article contains.
 			MarkdownPipelineFactory Pipeline = new(new TrustedLinkDomainList());
-			CategoryMembershipBackfill Backfill = new(Context, Pipeline);
-			await Backfill.RunAsync(Apply, Console.Out, Cancellation.Token);
+			await (Command == "backfill-references"
+				? new ArticleReferenceBackfill(Context, Pipeline).RunAsync(Apply, Console.Out, Cancellation.Token)
+				: new CategoryMembershipBackfill(Context, Pipeline).RunAsync(Apply, Console.Out, Cancellation.Token));
 			return 0;
 		}
 		catch (OperationCanceledException)

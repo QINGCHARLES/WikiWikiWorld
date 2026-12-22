@@ -1,5 +1,6 @@
 @page
 @model WikiWikiWorld.Web.Pages.Article.UsesModel
+@using WikiWikiWorld.Data.Models
 @using WikiWikiWorld.Web.Services
 @{
 	ViewData["Title"] = L["Pages that use \"{0}\"", Model.CurrentArticle?.Title ?? string.Empty];
@@ -22,15 +23,15 @@
 							<a href="@Usage.Path">@Usage.Title</a>
 							<small>(@string.Join(", ", Usage.Kinds.Select(Kind => Kind switch
 							{
-								FileUseKind.HeaderImage => L["Header image"].Value,
-								FileUseKind.CoverCarousel => L["Cover"].Value,
-								FileUseKind.CoverGrid => L["Cover grid"].Value,
-								FileUseKind.Image => L["Image"].Value,
-								FileUseKind.Video => L["Video"].Value,
-								FileUseKind.IssuePages => L["Issue pages"].Value,
-								FileUseKind.DisplayTitleLogo => L["Title logo"].Value,
-								FileUseKind.Redirect => L["Redirect"].Value,
-								FileUseKind.Link => L["Link"].Value,
+								ArticleReferenceKind.HeaderImage => L["Header image"].Value,
+								ArticleReferenceKind.CoverCarousel => L["Cover"].Value,
+								ArticleReferenceKind.CoverGrid => L["Cover grid"].Value,
+								ArticleReferenceKind.Image => L["Image"].Value,
+								ArticleReferenceKind.Video => L["Video"].Value,
+								ArticleReferenceKind.IssuePages => L["Issue pages"].Value,
+								ArticleReferenceKind.DisplayTitleLogo => L["Title logo"].Value,
+								ArticleReferenceKind.Redirect => L["Redirect"].Value,
+								ArticleReferenceKind.FileLink => L["Link"].Value,
 								_ => throw new InvalidOperationException($"Unhandled file use {Kind}.")
 							})))</small>
 						</li>

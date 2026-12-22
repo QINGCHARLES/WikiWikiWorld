@@ -23,9 +23,9 @@ using WikiWikiWorld.Web.Controllers.Api;
 using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.SignIn;
 
-if (args.Length > 0 && args[0] == "backfill-categories")
+if (args.Length > 0 && args[0] is "backfill-categories" or "backfill-references")
 {
-	Environment.ExitCode = await CategoryMembershipBackfillCommand.RunAsync(args[1..]);
+	Environment.ExitCode = await IndexBackfillCommand.RunAsync(args[0], args[1..]);
 	return;
 }
 
@@ -197,6 +197,7 @@ SqlitePragmaInterceptor PragmaInterceptor = new(
 SqliteDurabilityInterceptor DurabilityInterceptor = new();
 
 Builder.Services.AddSingleton<CategoryMembershipSaveInterceptor>();
+Builder.Services.AddSingleton<ArticleReferenceSaveInterceptor>();
 
 // IndexNow tells search engines about changed pages; it stays off until a key is configured (production only).
 Builder.Services.AddOptions<IndexNowOptions>()
@@ -217,7 +218,7 @@ Builder.Services.AddDbContext<WikiWikiWorldDbContext>((Services, Options) =>
             new SqliteRetryExecutionStrategy(Dependencies, MaxRetryCount: 3));
     })
     .AddInterceptors(PragmaInterceptor, DurabilityInterceptor, Services.GetRequiredService<CategoryMembershipSaveInterceptor>(),
-        Services.GetRequiredService<IndexNowSaveInterceptor>()));
+        Services.GetRequiredService<ArticleReferenceSaveInterceptor>(), Services.GetRequiredService<IndexNowSaveInterceptor>()));
 
 // ✅ Register Repositories
 

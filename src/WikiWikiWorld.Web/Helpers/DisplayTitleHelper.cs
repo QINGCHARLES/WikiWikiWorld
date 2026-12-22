@@ -153,41 +153,19 @@ public static partial class DisplayTitleHelper
 		_ => false
 	};
 
-	/// <summary>
-	/// Determines whether any valid logo token in <paramref name="DisplayTitle"/> references
-	/// <paramref name="FileSlug"/> (either as its primary/light file or as its dark-mode file).
-	/// </summary>
+	/// <summary>Lists the files named by valid logo tokens in a display title, both light and dark.</summary>
 	/// <param name="DisplayTitle">The optional display title text to inspect.</param>
-	/// <param name="FileSlug">The file article slug to match, with or without a <c>file:</c> prefix.</param>
-	/// <returns><see langword="true"/> when a valid logo token references <paramref name="FileSlug"/>; otherwise, <see langword="false"/>.</returns>
-	public static bool ReferencesFileSlug(string? DisplayTitle, string? FileSlug)
+	/// <returns>The bare file slugs in source order; repeats are possible.</returns>
+	public static IEnumerable<string> ReferencedFileSlugs(string? DisplayTitle)
 	{
-		if (string.IsNullOrWhiteSpace(DisplayTitle) || string.IsNullOrWhiteSpace(FileSlug))
-		{
-			return false;
-		}
-
-		string TargetSlug = ArticleUrlHelper.NormalizeLookupSlug(FileSlug.Trim());
-		if (string.IsNullOrWhiteSpace(TargetSlug))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(DisplayTitle)) yield break;
 
 		foreach (Match TokenMatch in LogoTokenRegex().Matches(DisplayTitle))
 		{
-			if (!TryParseLogoOptions(TokenMatch.Groups["options"].Value, out ParsedLogoOptions Options))
-			{
-				continue;
-			}
-
-			if (string.Equals(Options.LightSlug, TargetSlug, StringComparison.OrdinalIgnoreCase)
-				|| (Options.DarkSlug is not null && string.Equals(Options.DarkSlug, TargetSlug, StringComparison.OrdinalIgnoreCase)))
-			{
-				return true;
-			}
+			if (!TryParseLogoOptions(TokenMatch.Groups["options"].Value, out ParsedLogoOptions Options)) continue;
+			yield return Options.LightSlug;
+			if (Options.DarkSlug is not null) yield return Options.DarkSlug;
 		}
-
-		return false;
 	}
 
 	/// <summary>

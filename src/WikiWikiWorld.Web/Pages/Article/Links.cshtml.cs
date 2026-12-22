@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
@@ -6,16 +5,20 @@ using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Data.Extensions;
 using WikiWikiWorld.Web.Services;
 using WikiWikiWorld.Web.Helpers;
-using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Pages.Article;
+
+/// <summary>One page that links to the current article.</summary>
+/// <param name="Title">The linking page's title.</param>
+/// <param name="UrlSlug">The linking page's slug, without a namespace prefix.</param>
+/// <param name="Type">The linking page's type, which decides its address.</param>
+public sealed record ArticleBacklink(string Title, string UrlSlug, ArticleType Type);
 
 /// <summary>
 /// Page model for viewing backlinks to an article.
 /// </summary>
 /// <param name="Context">The database context.</param>
 /// <param name="SiteResolverService">The site resolver service.</param>
-[EnableRateLimiting(AuthRateLimiting.TextSearchPolicy)]
 public sealed class LinksModel(
     WikiWikiWorldDbContext Context,
     SiteResolverService SiteResolverService) : BasePageModel(SiteResolverService)
@@ -32,9 +35,9 @@ public sealed class LinksModel(
     public ArticleRevision? CurrentArticle { get; set; }
 
     /// <summary>
-    /// Gets or sets the list of backlinking articles.
+    /// Gets the pages that link here, newest edit first.
     /// </summary>
-    public List<ArticleRevision> Backlinks { get; set; } = [];
+    public IReadOnlyList<ArticleBacklink> Backlinks { get; private set; } = [];
 
     /// <summary>
     /// Gets the rendered HTML for the article's display title.
@@ -85,21 +88,6 @@ public sealed class LinksModel(
             return RedirectPermanent(ArticleUrlHelper.BuildRelativePath(CurrentArticle, "links"));
         }
 
-        // 2. Find backlinks
-        // We look for revisions that are current, not deleted, and contain the link syntax for this slug.
-        // Link syntax: [Link Text](UrlSlug) or [Link Text](/UrlSlug)
-        // We will use a broader LIKE search and then filter if needed, but for now LIKE '%(UrlSlug)%' is a decent start
-        // To be more precise: LIKE '%](urlslug)%' or LIKE '%](urlslug%' (to catch anchors?)
-        // Let's settle on checking for the slug being inside parenthesis which follows a bracket.
-        // EF Core Translate: string.Contains translates to LIKE '%search%'
-        
-        string SearchTerm1 = $"]({UrlSlug})";
-        string SearchTerm2 = $"](/{UrlSlug})";
-        string FileSearchTerm1 = $"](file:{UrlSlug})";
-        string FileSearchTerm2 = $"](/file:{UrlSlug})";
-        string DisplayTitleTokenPrefix = "[[";
-        bool IncludeFileNamespaceTerms = CurrentArticle.Type == ArticleType.File;
-
         DisplayTitleHtml = await DisplayTitleHelper.RenderHtmlAsync(
             CurrentArticle.DisplayTitle,
             CurrentArticle.Title,
@@ -109,32 +97,22 @@ public sealed class LinksModel(
             CancellationToken);
         DisplayTitleFitStyle = DisplayTitleHelper.BuildFitStyle(CurrentArticle.DisplayTitle, CurrentArticle.Title);
 
-        Backlinks = await Context.ArticleRevisions
-            .Where(r => r.SiteId == SiteId 
-                        && r.Culture == Culture 
-                        && r.IsCurrent 
-                        && r.DateDeleted == null
-                        && (
-                            r.Text.Contains(SearchTerm1) ||
-                            r.Text.Contains(SearchTerm2) ||
-                            (IncludeFileNamespaceTerms &&
-                                (r.Text.Contains(FileSearchTerm1) ||
-                                 r.Text.Contains(FileSearchTerm2) ||
-                                 (r.DisplayTitle != null &&
-                                    r.DisplayTitle.Contains(DisplayTitleTokenPrefix) &&
-                                    r.DisplayTitle.Contains(UrlSlug))))))
-            .OrderByDescending(r => r.DateCreated)
-            .ToListAsync(CancellationToken);
+        // Links are stored when each page is saved, so this never searches article text. A file is also linked by its
+        // file: address and by logo tokens in display titles.
+        string Target = ArticleReferenceExtractor.NormalizeTarget(CurrentArticle.UrlSlug);
+        ArticleReferenceKind[] Kinds = CurrentArticle.Type == ArticleType.File
+            ? [ArticleReferenceKind.SourceLink, ArticleReferenceKind.SourceFileLink, ArticleReferenceKind.DisplayTitleLogo]
+            : [ArticleReferenceKind.SourceLink];
 
-        if (IncludeFileNamespaceTerms)
-        {
-            Backlinks.RemoveAll(Revision =>
-                !Revision.Text.Contains(SearchTerm1, StringComparison.OrdinalIgnoreCase)
-                && !Revision.Text.Contains(SearchTerm2, StringComparison.OrdinalIgnoreCase)
-                && !Revision.Text.Contains(FileSearchTerm1, StringComparison.OrdinalIgnoreCase)
-                && !Revision.Text.Contains(FileSearchTerm2, StringComparison.OrdinalIgnoreCase)
-                && !DisplayTitleHelper.ReferencesFileSlug(Revision.DisplayTitle, UrlSlug));
-        }
+        var Rows = await Context.ArticleReferences
+            .Where(Reference => Reference.TargetSlug == Target && Kinds.Contains(Reference.Kind))
+            .Join(Context.ArticleRevisions.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.DateDeleted == null),
+                Reference => Reference.ArticleRevisionId, r => r.Id,
+                (Reference, r) => new { r.Id, r.Title, r.UrlSlug, r.Type, r.DateCreated })
+            .Distinct()
+            .OrderByDescending(Row => Row.DateCreated).ThenByDescending(Row => Row.Id)
+            .ToListAsync(CancellationToken);
+        Backlinks = [.. Rows.Select(static Row => new ArticleBacklink(Row.Title, Row.UrlSlug, Row.Type))];
 
         return Page();
     }

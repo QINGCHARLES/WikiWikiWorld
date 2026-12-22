@@ -3,14 +3,12 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using WikiWikiWorld.Web.Configuration;
-using WikiWikiWorld.Web.SignIn;
 
 namespace WikiWikiWorld.Web.Infrastructure;
 
 /// <summary>
 /// Per-client rate limits for sign-in, registration and the account email pages, using ASP.NET Core's built-in rate limiter.
 /// Apply a policy with <c>[EnableRateLimiting(AuthRateLimiting.SignInPolicy)]</c>; only POST requests count.
-/// <see cref="TextSearchPolicy"/> is different: it limits how many slow pages are built at once, whoever asks.
 /// </summary>
 public static class AuthRateLimiting
 {
@@ -25,12 +23,6 @@ public static class AuthRateLimiting
 
 	/// <summary>Policy for pages that send an account email: resend, correct the address, and forgot password.</summary>
 	public const string AccountEmailPolicy = "AccountEmail";
-
-	/// <summary>
-	/// Policy for pages that search the text of every article. A crawler requesting them faster than they finish once
-	/// used all the server's CPU and stopped the whole site (2026-12-22).
-	/// </summary>
-	public const string TextSearchPolicy = "TextSearch";
 
 	/// <summary>Registers the rate limiter with the account policies and the 429 response.</summary>
 	/// <param name="Services">The service collection.</param>
@@ -49,11 +41,6 @@ public static class AuthRateLimiting
 				CreateWindow(Limits.CodeAttemptsPer15Minutes, TimeSpan.FromMinutes(15))));
 			Options.AddPolicy(AccountEmailPolicy, Context => CreatePartition(Context, static Limits =>
 				CreateWindow(Limits.AccountEmailRequestsPerHour, TimeSpan.FromHours(1))));
-			// One search at a time for visitors and one for members, so a crawler cannot take the members' turn. Authentication
-			// runs later, so the session cookie's presence decides; a false cookie only gains the second turn.
-			Options.AddPolicy(TextSearchPolicy, static Context => RateLimitPartition.GetConcurrencyLimiter(
-				Context.Request.Cookies.ContainsKey(SignInDefaults.SessionCookieName),
-				static _ => new ConcurrencyLimiterOptions { PermitLimit = 1, QueueLimit = 2, QueueProcessingOrder = QueueProcessingOrder.OldestFirst }));
 			Options.OnRejected = OnRejectedAsync;
 		});
 
@@ -120,13 +107,6 @@ public static class AuthRateLimiting
 		if (Context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan RetryAfter))
 		{
 			Http.Response.Headers.RetryAfter = ((int)Math.Ceiling(RetryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-		}
-
-		if (Http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == TextSearchPolicy)
-		{
-			// Not a sign-in event, and too frequent during a crawl to log.
-			Http.Response.Headers.RetryAfter = "60";
-			return ValueTask.CompletedTask;
 		}
 
 		string Policy = Http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName ?? "unknown";
