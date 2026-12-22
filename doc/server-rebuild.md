@@ -669,3 +669,9 @@ backup; renewal hook verified, then replaced with an atomic version and installe
 sites; container logs bounded; ICU restored; culture selector shows endonyms; orphaned
 archives cleared; package advisories cleared and the
 build unblocked; certificates and certbot state now captured in every backup.
+
+## Sitefiles volume
+
+[sitefiles-volume.md](sitefiles-volume.md) describes the move of `/opt/wiki/data/sitefiles` to a Hetzner volume.
+A rebuilt host must attach the volume and restore its two `/etc/fstab` entries (the
+volume, then the bind mount) before the container starts.
