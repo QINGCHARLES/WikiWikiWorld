@@ -309,38 +309,30 @@
         line-height: 1.1;
     }
 
-    & h2 + p {
-        margin-block-start: 1.1rem;
-        color: var(--color-muted);
-        font-size: 1.15rem;
+    /* The article's own title style (.display-title), scaled to this column: the logo fills it, and the text shrinks
+       for a long line such as "29 September 1958" so that it stays whole. */
+    & > div > div:first-child {
+        container-type: inline-size;
+        text-align: center;
     }
 
-    /* The publication's logo in place of its name: as wide as the column, unless that makes it too tall. */
+    & .display-title {
+        --title-column: 100cqi;
+        --title-tracking: 0.1rem;
+        --title-max-size: min(clamp(8cqi, 140cqi / var(--title-line-chars, 10), 15cqi), 7rem);
+
+        margin-block-start: 1.1rem;
+        color: var(--color-title);
+        filter: var(--extrusion);
+    }
+
     & .title-logo {
-        align-items: start;
-        justify-content: start;
-        margin-block: 0 1.1rem;
+        margin-block-end: 2.5cqi;
     }
 
     & .title-logo > :is(.title-logo__graphic, .title-logo__img) {
-        inline-size: min(100%, 26rem, 8.5rem * var(--logo-aspect));
-        max-inline-size: none;
-        block-size: auto;
-        max-block-size: none;
-        filter: none;
-    }
-
-    & b {
-        display: block;
-        margin-block-end: 0.7rem;
-        color: var(--color-foreground);
-        font-family: var(--font-family-serif);
-        font-size: clamp(2.6rem, 1.2rem + 4.4vw, 5.6rem);
-        font-weight: 400;
-        letter-spacing: -0.025em;
-        line-height: 0.95;
-        overflow-wrap: break-word;
-        text-wrap: balance;
+        --logo-block-limit: min(26cqi, 12rem);
+        --logo-inline-limit: min(97cqi, 45rem);
     }
 
     & img {
@@ -377,13 +369,6 @@
     & a:focus-visible {
         outline: 2px solid var(--color-hyperlinks);
         outline-offset: 3px;
-    }
-}
-
-/* In three columns, the name stays small enough for a long word such as "Adbusters" to fit on one line. */
-@media (width > 50rem) {
-    .home-pick b {
-        font-size: min(5.6rem, 6.5vw - 0.75rem);
     }
 }
 

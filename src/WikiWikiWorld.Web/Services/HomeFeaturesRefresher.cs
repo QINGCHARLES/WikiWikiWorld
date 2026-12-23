@@ -120,7 +120,7 @@ public sealed class HomeFeaturesRefresher(
 		HomeEditorsPick? EditorsPick = ChooseEditorsPick(Edition, Names, Issues, Today);
 		if (EditorsPick is not null)
 		{
-			EditorsPick = EditorsPick with { LogoHtml = await LoadLogoAsync(Context, Articles, Culture, EditorsPick.Issue.UrlSlug, CancellationToken) };
+			EditorsPick = await AddTitleAsync(Context, Articles, Culture, EditorsPick, CancellationToken);
 		}
 
 		(List<HomeAnniversary> Anniversaries, int Featured) = ChooseAnniversaries(Candidates, SafeSlugs, Issues, Today);
@@ -178,24 +178,35 @@ public sealed class HomeFeaturesRefresher(
 		return null;
 	}
 
-	/// <summary>Loads the publication logo that an issue's own heading shows on its first line.</summary>
+	/// <summary>Adds the title that the picked issue's own article shows, logo included.</summary>
 	/// <param name="Context">The round's database context.</param>
 	/// <param name="Articles">The edition's current articles.</param>
 	/// <param name="Culture">The edition's content culture.</param>
-	/// <param name="IssueSlug">The issue's slug.</param>
+	/// <param name="Pick">The chosen pick.</param>
 	/// <param name="CancellationToken">Signals that the application is stopping.</param>
-	/// <returns>Safe markup with the name as hidden text, or <see langword="null"/> when the heading has no usable logo.</returns>
-	private static async Task<string?> LoadLogoAsync(
-		WikiWikiWorldDbContext Context, IQueryable<ArticleRevision> Articles, string Culture, string IssueSlug, CancellationToken CancellationToken)
+	/// <returns>The pick with its title; an article without a display title gets its publication above the rest of its name.</returns>
+	private static async Task<HomeEditorsPick> AddTitleAsync(
+		WikiWikiWorldDbContext Context, IQueryable<ArticleRevision> Articles, string Culture, HomeEditorsPick Pick, CancellationToken CancellationToken)
 	{
 		string? DisplayTitle = await Articles
-			.Where(x => x.UrlSlug == IssueSlug)
+			.Where(x => x.UrlSlug == Pick.Issue.UrlSlug)
 			.Select(x => x.DisplayTitle)
 			.FirstOrDefaultAsync(CancellationToken);
-		string? NameLine = DisplayTitle?.Split('\n')[0].Trim();
+		string PlainTitle = $"{Pick.Issue.Publication}\n{Pick.Issue.Issue}";
 		Dictionary<string, DisplayTitleHelper.ResolvedLogoFile> Logos = await DisplayTitleHelper.LoadLogosAsync(
-			[NameLine], Context, MagazediaIdentity.SiteId, Culture, CancellationToken);
-		return Logos.Count > 0 ? DisplayTitleHelper.RenderHtml(NameLine, null, Logos) : null;
+			[DisplayTitle], Context, MagazediaIdentity.SiteId, Culture, CancellationToken);
+		// A logo sizes itself, so only lines of text count towards the length that home-features.css fits to the column.
+		int LongestLine = (string.IsNullOrWhiteSpace(DisplayTitle) ? PlainTitle : DisplayTitle)
+			.Split('\n', StringSplitOptions.TrimEntries)
+			.Where(x => !x.StartsWith("[[", StringComparison.Ordinal))
+			.Select(x => x.Length)
+			.DefaultIfEmpty()
+			.Max();
+		return Pick with
+		{
+			TitleHtml = DisplayTitleHelper.RenderHtml(DisplayTitle, PlainTitle, Logos),
+			TitleFitStyle = $"--title-line-chars: {Math.Max(1, LongestLine)}; {DisplayTitleHelper.BuildFitStyle(DisplayTitle, PlainTitle)}"
+		};
 	}
 
 	/// <summary>Finds a few issues for each earlier year dated this week or, failing that, this month.</summary>

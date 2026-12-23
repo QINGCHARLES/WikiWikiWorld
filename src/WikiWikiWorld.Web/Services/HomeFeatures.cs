@@ -23,8 +23,10 @@ public sealed record HomeIssue(string Title, string UrlSlug, CoverImage? Cover)
 /// <param name="Reason">Why it was picked.</param>
 /// <param name="ReadSlug">The slug of the article to read about it.</param>
 /// <param name="ReadLabel">The words of the link to that article.</param>
-/// <param name="LogoHtml">Safe markup for the publication's logo, or <see langword="null"/> to show its name as text.</param>
-public sealed record HomeEditorsPick(HomeIssue Issue, string Reason, string ReadSlug, string ReadLabel, string? LogoHtml = null);
+/// <param name="TitleHtml">Safe markup for the issue's title as its own article shows it, with the publication's logo if it has one.</param>
+/// <param name="TitleFitStyle">The title's fit-to-width properties: those of <see cref="DisplayTitleHelper.BuildFitStyle"/>, plus <c>--title-line-chars</c>, the length of its longest line of text.</param>
+public sealed record HomeEditorsPick(
+	HomeIssue Issue, string Reason, string ReadSlug, string ReadLabel, string TitleHtml = "", string TitleFitStyle = "");
 
 /// <summary>An issue dated around today in an earlier year.</summary>
 /// <param name="Year">The year on the cover.</param>
