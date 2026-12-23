@@ -54,7 +54,8 @@
 - `/dmca:` shows the agent details exactly as filed; the address and phone appear only after a button press. They live in
   the host's `wikiwikiworld.env`, not in this public repository, so change them there and in the directory together.
   Deployed 2026-12-22 as `release-20261223T055040Z-edd68f0b8598`; see [verification and
-  rollback](doc/release-dmca-page-2026-12-22.md). `/terms:` followed on 2026-12-23. Process, open decisions and phases are in the
+  rollback](doc/release-dmca-page-2026-12-22.md). `/terms:` followed on 2026-12-23. The sign-up page links to it; see [verification and
+  rollback](doc/release-sign-up-terms-note-2026-12-23.md). Process, open decisions and phases are in the
   [copyright agent, takedown, Report and Watch plan](doc/reports-watchlist-takedown-plan.md).
 
 ## Roles and trusted link domains
