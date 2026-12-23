@@ -58,6 +58,20 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 		return MemoryCache.Set(CacheKey, Loaded, TimeSpan.FromMinutes(1));
 	}
 
+	/// <summary>
+	/// Reads every downloadable article's text again and renews the list. <see cref="CatalogueCountsRefresher"/> does
+	/// this at startup and every half hour, so no reader waits for the seconds it takes.
+	/// </summary>
+	/// <param name="SiteId">The site to read.</param>
+	/// <param name="Culture">The edition to read.</param>
+	/// <param name="CancellationToken">A cancellation token.</param>
+	/// <returns>A task that completes once the list is ready.</returns>
+	public async Task RefreshAsync(int SiteId, string Culture, CancellationToken CancellationToken)
+	{
+		await ParseNewRevisionsAsync(SiteId, Culture, CancellationToken, StartOver: true);
+		await GetAsync(SiteId, Culture, CancellationToken);
+	}
+
 	/// <summary>Reads the articles that carry a downloads box and keeps those with a file on offer.</summary>
 	/// <param name="SiteId">The site to read.</param>
 	/// <param name="Culture">The edition to read.</param>
@@ -123,11 +137,12 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 	/// <param name="SiteId">The site to read.</param>
 	/// <param name="Culture">The edition to read.</param>
 	/// <param name="CancellationToken">A cancellation token.</param>
+	/// <param name="StartOver">Whether to parse every revision again and replace the store.</param>
 	/// <returns>The edition's revisions by id; <see langword="null"/> for those without a downloads box.</returns>
-	private async Task<ConcurrentDictionary<int, ParsedRevision?>> ParseNewRevisionsAsync(int SiteId, string Culture, CancellationToken CancellationToken)
+	private async Task<ConcurrentDictionary<int, ParsedRevision?>> ParseNewRevisionsAsync(int SiteId, string Culture, CancellationToken CancellationToken, bool StartOver = false)
 	{
 		var CacheKey = (typeof(ParsedRevision), SiteId, Culture);
-		if (!MemoryCache.TryGetValue(CacheKey, out ConcurrentDictionary<int, ParsedRevision?>? Parsed) || Parsed is null)
+		if (!MemoryCache.TryGetValue(CacheKey, out ConcurrentDictionary<int, ParsedRevision?>? Parsed) || Parsed is null || StartOver)
 		{
 			Parsed = [];
 		}

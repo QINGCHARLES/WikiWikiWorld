@@ -7,7 +7,8 @@ namespace WikiWikiWorld.Web.Services;
 
 /// <summary>
 /// Counts each Magazedia edition's publication and issue articles in the background, so the home page masthead can
-/// show the numbers without a visitor waiting while every candidate article's Markdown is parsed.
+/// show the numbers without a visitor waiting while every candidate article's Markdown is parsed. For the same reason
+/// it also prepares each edition's <see cref="DownloadCatalogue"/>, first, for search.
 /// </summary>
 /// <remarks>
 /// The editions are counted once at startup and then every <see cref="RefreshInterval"/>; the home page reads the last
@@ -69,6 +70,12 @@ public sealed class CatalogueCountsRefresher(
 				.Distinct()
 				.ToListAsync(CancellationToken);
 
+			DownloadCatalogue Downloads = Scope.ServiceProvider.GetRequiredService<DownloadCatalogue>();
+			foreach (string Culture in Cultures)
+			{
+				await Downloads.RefreshAsync(MagazediaIdentity.SiteId, Culture, CancellationToken);
+			}
+
 			foreach (string Culture in Cultures)
 			{
 				CountsByCulture[Culture] = await CountAsync(Context, Culture, CancellationToken);
@@ -76,7 +83,7 @@ public sealed class CatalogueCountsRefresher(
 		}
 		catch (Exception Exception) when (Exception is not OperationCanceledException || !CancellationToken.IsCancellationRequested)
 		{
-			Logger.LogError(Exception, "Counting Magazedia's publications and issues failed; the previous counts stay until the next round.");
+			Logger.LogError(Exception, "Counting Magazedia's publications and issues, or listing their downloads, failed; the previous counts stay until the next round.");
 		}
 	}
 
