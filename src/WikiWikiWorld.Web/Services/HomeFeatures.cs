@@ -23,7 +23,8 @@ public sealed record HomeIssue(string Title, string UrlSlug, CoverImage? Cover)
 /// <param name="Reason">Why it was picked.</param>
 /// <param name="ReadSlug">The slug of the article to read about it.</param>
 /// <param name="ReadLabel">The words of the link to that article.</param>
-public sealed record HomeEditorsPick(HomeIssue Issue, string Reason, string ReadSlug, string ReadLabel);
+/// <param name="LogoHtml">Safe markup for the publication's logo, or <see langword="null"/> to show its name as text.</param>
+public sealed record HomeEditorsPick(HomeIssue Issue, string Reason, string ReadSlug, string ReadLabel, string? LogoHtml = null);
 
 /// <summary>An issue dated around today in an earlier year.</summary>
 /// <param name="Year">The year on the cover.</param>

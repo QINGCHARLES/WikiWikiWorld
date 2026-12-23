@@ -101,7 +101,7 @@
 		<div>
 			<div>
 				<h2 id="home-pick-heading">@L["Editor’s pick"]</h2>
-				<p><b>@Pick.Issue.Publication</b>@Pick.Issue.Issue</p>
+				<p><b>@(Pick.LogoHtml is null ? Pick.Issue.Publication : Html.Raw(Pick.LogoHtml))</b>@Pick.Issue.Issue</p>
 			</div>
 			<a href="/@Pick.Issue.UrlSlug" aria-label="@Pick.Issue.Title">@Cover(Pick.Issue, "24rem")</a>
 			<div>

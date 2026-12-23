@@ -117,12 +117,18 @@ public sealed class HomeFeaturesRefresher(
 			[.. SafeSlugs, .. Edition.MostRead, .. Edition.MostDownloaded, .. Edition.EditorsPicks.Select(x => x.Issue), .. ShelfSlugs, .. Topics.Select(x => x.ArticleSlug)],
 			CancellationToken);
 
+		HomeEditorsPick? EditorsPick = ChooseEditorsPick(Edition, Names, Issues, Today);
+		if (EditorsPick is not null)
+		{
+			EditorsPick = EditorsPick with { LogoHtml = await LoadLogoAsync(Context, Articles, Culture, EditorsPick.Issue.UrlSlug, CancellationToken) };
+		}
+
 		(List<HomeAnniversary> Anniversaries, int Featured) = ChooseAnniversaries(Candidates, SafeSlugs, Issues, Today);
 		return new HomeFeatures(
 			Edition.ChartYear,
 			BuildChart(Edition.MostRead),
 			BuildChart(Edition.MostDownloaded),
-			ChooseEditorsPick(Edition, Names, Issues, Today),
+			EditorsPick,
 			Anniversaries,
 			Featured,
 			[.. Topics.Where(x => Issues.ContainsKey(x.ArticleSlug)).Select(x => x.Build(Issues[x.ArticleSlug]))],
@@ -170,6 +176,26 @@ public sealed class HomeFeaturesRefresher(
 		}
 
 		return null;
+	}
+
+	/// <summary>Loads the publication logo that an issue's own heading shows on its first line.</summary>
+	/// <param name="Context">The round's database context.</param>
+	/// <param name="Articles">The edition's current articles.</param>
+	/// <param name="Culture">The edition's content culture.</param>
+	/// <param name="IssueSlug">The issue's slug.</param>
+	/// <param name="CancellationToken">Signals that the application is stopping.</param>
+	/// <returns>Safe markup with the name as hidden text, or <see langword="null"/> when the heading has no usable logo.</returns>
+	private static async Task<string?> LoadLogoAsync(
+		WikiWikiWorldDbContext Context, IQueryable<ArticleRevision> Articles, string Culture, string IssueSlug, CancellationToken CancellationToken)
+	{
+		string? DisplayTitle = await Articles
+			.Where(x => x.UrlSlug == IssueSlug)
+			.Select(x => x.DisplayTitle)
+			.FirstOrDefaultAsync(CancellationToken);
+		string? NameLine = DisplayTitle?.Split('\n')[0].Trim();
+		Dictionary<string, DisplayTitleHelper.ResolvedLogoFile> Logos = await DisplayTitleHelper.LoadLogosAsync(
+			[NameLine], Context, MagazediaIdentity.SiteId, Culture, CancellationToken);
+		return Logos.Count > 0 ? DisplayTitleHelper.RenderHtml(NameLine, null, Logos) : null;
 	}
 
 	/// <summary>Finds a few issues for each earlier year dated this week or, failing that, this month.</summary>

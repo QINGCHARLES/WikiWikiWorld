@@ -33,6 +33,11 @@ public sealed class SiteInfo
 	public string? PrivacyContactEmail { get; set; } = null;
 
 	/// <summary>
+	/// Gets or sets the registered copyright agent shown on the site's DMCA page. Without one the page is not found.
+	/// </summary>
+	public CopyrightAgentInfo? CopyrightAgent { get; set; }
+
+	/// <summary>
 	/// Gets or sets the default culture code for the site.
 	/// Required for single-culture sites where the root domain serves content directly.
 	/// Optional for multi-culture sites with <see cref="RootDomainIsCultureSelectorOnly"/> set to true.

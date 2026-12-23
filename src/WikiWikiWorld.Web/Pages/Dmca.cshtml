@@ -1,0 +1,99 @@
+@page
+@model DmcaModel
+@{
+	ViewData["Title"] = L["Copyright & DMCA"];
+	Model.MetaDescription = L["How to report copyright infringement on this site, and what to do if your material was removed."];
+	// Legal text, so it stays in English on every culture, marked up the same way as the privacy policy.
+	bool IsEnglishPage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/static.css" />
+}
+
+<div class="static-page" lang="@(IsEnglishPage ? null : "en")" dir="@(IsEnglishPage ? null : "ltr")">
+	<h1 lang="@(IsEnglishPage ? null : CultureInfo.CurrentUICulture.Name)" dir="@(IsEnglishPage ? null : "auto")">@ViewData["Title"]</h1>
+	@if (!IsEnglishPage)
+	{
+		<p lang="@CultureInfo.CurrentUICulture.Name" dir="auto">@L["This policy is published in English only."]</p>
+	}
+	<p class="last-updated"><em>Last updated: December 2026</em></p>
+
+	<section>
+		<p>@Model.SiteName is an encyclopedia of magazines that anyone can contribute to. We respect copyright and respond to notices sent under the US Digital Millennium Copyright Act (DMCA). If something here infringes your copyright, tell our copyright agent and we will act on it promptly.</p>
+	</section>
+
+	<section>
+		<h2>Contact our copyright agent</h2>
+		<p>Email <a href="mailto:@Model.Agent.Email">@Model.Agent.Email</a>. The button below starts an email that sets out everything we need from you.</p>
+		<p><a class="button" href="@Model.NoticeEmailUrl">Email a copyright notice</a></p>
+	</section>
+
+	<section>
+		<h2>Reporting infringement</h2>
+		<p>Send our agent a written notice that includes all of the following:</p>
+		<ul>
+			<li><strong>The work:</strong> what copyrighted work you say has been infringed. If there are several, a representative list is enough.</li>
+			<li><strong>Where it is:</strong> the address (URL) of each page, image or download you want removed.</li>
+			<li><strong>How to reach you:</strong> your name, postal address, phone number and email address.</li>
+			<li><strong>Good faith:</strong> a statement that you believe in good faith that the use is not authorized by the copyright owner, its agent or the law.</li>
+			<li><strong>Accuracy and authority:</strong> a statement that the information in your notice is accurate and, under penalty of perjury, that you are the copyright owner or are authorized to act for the owner.</li>
+			<li><strong>Your signature:</strong> physical or electronic. Typing your full name at the end of an email is fine.</li>
+		</ul>
+		<p>Please consider whether the use is allowed by law, for example as fair use, before you send a notice. If something is missing, we may ask you for it before we can act.</p>
+	</section>
+
+	<section>
+		<h2>What happens next</h2>
+		<p>When we receive a complete notice, we promptly remove the material or disable access to it. We then take reasonable steps to tell the person who contributed it. We may send them a copy of your notice, including your name and contact details.</p>
+	</section>
+
+	<section>
+		<h2>If your material was removed</h2>
+		<p>If you think it was removed by mistake, or was misidentified, you can send our agent a written counter-notice that includes all of the following:</p>
+		<ul>
+			<li><strong>The material:</strong> what was removed, and the address (URL) where it appeared.</li>
+			<li><strong>Your belief:</strong> a statement, under penalty of perjury, that you believe in good faith that it was removed because of a mistake or misidentification.</li>
+			<li><strong>How to reach you:</strong> your name, address and phone number.</li>
+			<li><strong>Court jurisdiction:</strong> a statement that you consent to the jurisdiction of the US federal district court for the district where your address is or, if you live outside the United States, any district where @Model.Agent.ServiceProvider may be found.</li>
+			<li><strong>Legal papers:</strong> a statement that you will accept service of process from the person who sent the original notice, or from their agent.</li>
+			<li><strong>Your signature:</strong> physical or electronic.</li>
+		</ul>
+		<p>We will send your counter-notice to the person who complained. We will put the material back 10 to 14 business days after we receive your counter-notice, unless they first tell us that they have asked a court to stop you.</p>
+	</section>
+
+	<section>
+		<h2>Repeat infringers</h2>
+		<p>In appropriate circumstances, we close the accounts of people who repeatedly infringe copyright. We normally do this after three upheld notices within 12 months, and may act sooner in serious cases.</p>
+	</section>
+
+	<section>
+		<h2>False claims</h2>
+		<p>Under US law, anyone who knowingly makes a material misrepresentation in a notice or counter-notice can be liable for damages, including costs and attorneys’ fees. If you are not sure whether something infringes copyright, consider speaking to a lawyer first.</p>
+	</section>
+
+	@* The law wants the postal address and phone number on the site. They are sent only when asked for, so a scraper reading this page does not collect them. *@
+	<section id="agent-details" class="agent-details">
+		<h2>Registered agent details</h2>
+		@if (Model.ShowAgentDetails)
+		{
+			<address>
+				@Model.Agent.Name, @Model.Agent.ServiceProvider<br />
+				@foreach (string Line in Model.Agent.AddressLines)
+				{
+					@Line<br />
+				}
+				Phone: @Model.Agent.Phone<br />
+				Email: <a href="mailto:@Model.Agent.Email">@Model.Agent.Email</a><br />
+				US Copyright Office registration: <span class="nowrap">@Model.Agent.DesignationNumber</span>
+			</address>
+		}
+		else
+		{
+			<p>Our agent is registered with the US Copyright Office. Please use email if you can, because it is the quickest way to reach us.</p>
+			<form method="get" action="/dmca:#agent-details">
+				<button type="submit" class="button" data-button-variant="ghost" name="agentdetails" value="show">Show postal address and phone</button>
+			</form>
+		}
+	</section>
+</div>

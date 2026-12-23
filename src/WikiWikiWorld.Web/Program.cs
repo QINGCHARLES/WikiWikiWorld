@@ -98,7 +98,10 @@ if (Builder.Environment.IsDevelopment())
 	});
 }
 
-Builder.Services.Configure<SiteConfiguration>(Builder.Configuration.GetSection("SiteConfiguration"));
+Builder.Services.AddOptions<SiteConfiguration>()
+	.Bind(Builder.Configuration.GetSection("SiteConfiguration"))
+	.Validate(Options => Options.Sites.All(Site => Site.CopyrightAgent is null or { IsComplete: true }), "A site's CopyrightAgent is missing details.")
+	.ValidateOnStart();
 Builder.Services.AddSingleton(new SiteStylesheetCatalog(
 	Builder.Environment.WebRootFileProvider,
 	(Builder.Configuration.GetSection("SiteConfiguration").Get<SiteConfiguration>() ?? new()).Sites.Select(Site => Site.SiteId)));

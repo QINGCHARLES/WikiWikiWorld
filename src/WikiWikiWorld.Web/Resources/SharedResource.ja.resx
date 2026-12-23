@@ -363,6 +363,7 @@
   <data name="Download" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Download address" xml:space="preserve"><value>ダウンロードアドレス</value></data>
   <data name="Download and use" xml:space="preserve"><value>ダウンロードして使う</value></data>
+  <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>このサイトでの著作権侵害を報告する方法と、ご自身の投稿が削除された場合の対応について説明します。</value></data>
   <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • {1}ダウンロード</value></data>
   <data name="{0} • Download" xml:space="preserve"><value>{0} • ダウンロード</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>ダウンロードが始まらない場合はヘッダーを保存</value></data>
