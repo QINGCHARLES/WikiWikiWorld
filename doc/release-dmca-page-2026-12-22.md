@@ -18,7 +18,7 @@ The agent's details are not in the repository, which is public. They are `SiteCo
 - The digest and revision matched, with UID 1654, zero restarts and no failures in the log. The English, Japanese and Arabic home pages, the culture selector and Cinepedia returned 200; `api/downloads` returned 401.
 - On live, `/dmca:` returned 200 on all three Magazedia editions and 404 on Cinepedia. The address, phone and number were absent from the default page and present after the button's request.
 - The *George* logo showed on the live home page. All 12 logos were looked at in development.
-- Not checked: that `dmca@magazedia.com` receives mail, and the page's wording by a lawyer.
+- The owner confirmed that `dmca@magazedia.com` reaches them. A lawyer has not reviewed the wording.
 
 ## Rollback
 
