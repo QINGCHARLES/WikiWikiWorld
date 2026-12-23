@@ -144,36 +144,34 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	}
 
 	/// <summary>
-	/// Searches only the given articles, matching titles as everywhere else but bodies more strictly: the query must
-	/// start a word of the visible prose, so a filtered list is not padded with accidental or citation-only matches.
+	/// Searches only the given articles, in memory. Titles match as everywhere else but bodies more strictly: the query
+	/// must start a word of the visible prose, so the list is not padded with accidental or citation-only matches.
 	/// </summary>
 	/// <param name="Query">The raw query typed by the reader.</param>
 	/// <param name="Articles">The articles to search.</param>
-	/// <param name="CancellationToken">A cancellation token.</param>
 	/// <returns>The matches, each with its article: titles first, then bodies, newest cover date first within both.</returns>
-	public async Task<IReadOnlyList<DownloadSearchResult>> SearchDownloadsAsync(
-		string? Query, IReadOnlyDictionary<string, DownloadableArticle> Articles, CancellationToken CancellationToken)
+	public static IReadOnlyList<DownloadSearchResult> SearchDownloads(string? Query, IEnumerable<DownloadableArticle> Articles)
 	{
 		string Trimmed = NormalizeQuery(Query);
-		if (Trimmed.Length < MinSuggestionQueryLength || Articles.Count == 0)
+		if (Trimmed.Length < MinSuggestionQueryLength)
 		{
 			return [];
 		}
 
-		int[] RevisionIds = [.. Articles.Values.Select(a => a.RevisionId)];
-		IQueryable<TitleCandidate> Candidates = QueryTitleCandidates(Trimmed, RevisionIds);
-		List<string> TitleSlugs = await WhereTitleMatches(Candidates).Select(c => c.Revision.UrlSlug).ToListAsync(CancellationToken);
-		List<DownloadSearchResult> Titles = [.. TitleSlugs.Where(Articles.ContainsKey).Select(s => new DownloadSearchResult(Articles[s], null))];
+		string[] Words = SplitWords(Trimmed);
+		List<DownloadSearchResult> Titles = [];
 		List<DownloadSearchResult> Bodies = [];
-		if (Trimmed.Length >= MinBodySuggestionQueryLength)
+		foreach (DownloadableArticle Article in Articles)
 		{
-			foreach (BodyCandidate Candidate in await QueryBodiesAsync(Candidates, Trimmed, Limit: null, CancellationToken))
+			if (Article.Title.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
+				|| (Words.Length > 1 && Words.All(w => ContainsWord(Article.Title, w))))
 			{
-				if (Articles.TryGetValue(Candidate.UrlSlug, out DownloadableArticle? Article)
-					&& BuildSnippet(Candidate.Text, Trimmed, LeadingChars: 24, TrailingChars: 90, AtWordStart: true) is { } Snippet)
-				{
-					Bodies.Add(new(Article, Snippet));
-				}
+				Titles.Add(new(Article, null));
+			}
+			else if (Trimmed.Length >= MinBodySuggestionQueryLength
+				&& BuildProseSnippet(Article.Prose, Trimmed, LeadingChars: 24, TrailingChars: 90, AtWordStart: true) is { } Snippet)
+			{
+				Bodies.Add(new(Article, Snippet));
 			}
 		}
 
@@ -182,6 +180,35 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		static IEnumerable<DownloadSearchResult> NewestFirst(List<DownloadSearchResult> Results) => Results
 			.OrderByDescending(r => r.Article.SortMonth)
 			.ThenBy(r => r.Article.Title, StringComparer.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// Checks a title for one word of a query by the rules of <see cref="QueryTitleCandidates"/>: text matches
+	/// anywhere, a number only when complete.
+	/// </summary>
+	/// <param name="Title">The article title.</param>
+	/// <param name="Word">The query word.</param>
+	/// <returns>Whether the title contains the word.</returns>
+	private static bool ContainsWord(string Title, string Word)
+	{
+		if (!NumberRegex().IsMatch(Word))
+		{
+			return Title.Contains(Word, StringComparison.OrdinalIgnoreCase);
+		}
+
+		bool IsYear = YearRegex().IsMatch(Word);
+		for (int Index = Title.IndexOf(Word, StringComparison.Ordinal); Index >= 0; Index = Title.IndexOf(Word, Index + 1, StringComparison.Ordinal))
+		{
+			int End = Index + Word.Length;
+			if ((Index == 0 || !ContinuesNumber(Title[Index - 1])) && (End == Title.Length || !ContinuesNumber(Title[End])))
+			{
+				return true;
+			}
+		}
+
+		return false;
+
+		bool ContinuesNumber(char c) => char.IsAsciiDigit(c) || (!IsYear && c is ('.' or '-'));
 	}
 
 	/// <summary>
@@ -251,9 +278,8 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// before applying its row limit, so a citation cannot give an issue a second result or take up a suggestion slot.
 	/// </summary>
 	/// <param name="Query">The normalized query.</param>
-	/// <param name="RevisionIds">The only revisions to search, or <see langword="null"/> for every one.</param>
 	/// <returns>A deferred query over the current, searchable article revisions.</returns>
-	private IQueryable<TitleCandidate> QueryTitleCandidates(string Query, int[]? RevisionIds = null)
+	private IQueryable<TitleCandidate> QueryTitleCandidates(string Query)
 	{
 		string Escaped = EscapeLike(Query);
 		string ContainsPattern = $"%{Escaped}%";
@@ -286,15 +312,9 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		string[] NumberPatterns = [.. Words.Where(w => NumberRegex().IsMatch(w))
 			.Select(w => YearRegex().IsMatch(w) ? $"*[^0-9]{w}[^0-9]*" : $"*[^0-9.-]{w}[^0-9.-]*")];
 
-		IQueryable<ArticleRevision> Revisions = Context.ArticleRevisions
+		return Context.ArticleRevisions
 			.AsNoTracking()
-			.Where(R => R.IsCurrent && R.Type != ArticleType.User);
-		if (RevisionIds is not null)
-		{
-			Revisions = Revisions.Where(R => RevisionIds.Contains(R.Id));
-		}
-
-		return Revisions
+			.Where(R => R.IsCurrent && R.Type != ArticleType.User)
 			.Select(R => new TitleCandidate
 			{
 				Revision = R,
@@ -425,11 +445,21 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <param name="Query">The normalized query.</param>
 	/// <param name="LeadingChars">Characters of context kept before the match.</param>
 	/// <param name="TrailingChars">Characters of context kept after the match.</param>
-	/// <param name="AtWordStart">Whether the match must start a word, so "edge" does not match "knowledge".</param>
 	/// <returns>The snippet with ellipses at cut edges, or <see langword="null"/> when the query only occurs in markup.</returns>
-	private static string? BuildSnippet(string Text, string Query, int LeadingChars, int TrailingChars, bool AtWordStart = false)
+	private static string? BuildSnippet(string Text, string Query, int LeadingChars, int TrailingChars) =>
+		BuildProseSnippet(ToPlainProse(Text), Query, LeadingChars, TrailingChars, AtWordStart: false);
+
+	/// <summary>
+	/// Cuts a window around the first occurrence of the query in readable prose.
+	/// </summary>
+	/// <param name="Prose">The text from <see cref="ToPlainProse"/>.</param>
+	/// <param name="Query">The normalized query.</param>
+	/// <param name="LeadingChars">Characters of context kept before the match.</param>
+	/// <param name="TrailingChars">Characters of context kept after the match.</param>
+	/// <param name="AtWordStart">Whether the match must start a word, so "edge" does not match "knowledge".</param>
+	/// <returns>The snippet with ellipses at cut edges, or <see langword="null"/> without a match.</returns>
+	private static string? BuildProseSnippet(string Prose, string Query, int LeadingChars, int TrailingChars, bool AtWordStart)
 	{
-		string Prose = ToPlainProse(Text);
 		int Index = Prose.IndexOf(Query, StringComparison.OrdinalIgnoreCase);
 		while (AtWordStart && Index > 0 && char.IsLetterOrDigit(Prose[Index - 1]))
 		{
@@ -473,7 +503,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// </summary>
 	/// <param name="Text">The article's wiki source.</param>
 	/// <returns>Single-line plain prose.</returns>
-	private static string ToPlainProse(string Text)
+	internal static string ToPlainProse(string Text)
 	{
 		StringBuilder Builder = new(Text.Length);
 		int Depth = 0;

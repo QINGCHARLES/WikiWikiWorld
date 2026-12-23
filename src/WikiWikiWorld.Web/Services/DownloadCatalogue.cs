@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Syntax;
@@ -10,14 +11,14 @@ using WikiWikiWorld.Web.Pages;
 namespace WikiWikiWorld.Web.Services;
 
 /// <summary>An article with at least one file a reader can download now.</summary>
-/// <param name="RevisionId">The article's current revision.</param>
 /// <param name="Title">The article title, "Publication - Issue - Date".</param>
 /// <param name="UrlSlug">The article slug.</param>
 /// <param name="Formats">The files' formats without repeats, such as "PDF, ZIP".</param>
 /// <param name="SizeBytes">The files' combined size.</param>
 /// <param name="SortMonth">The cover date as year × 100 + month, for newest-first lists; 0 when the title has no year.</param>
 /// <param name="CoverSlug">The normalized file slug of the first cover, or <see langword="null"/> without one.</param>
-public sealed record DownloadableArticle(int RevisionId, string Title, string UrlSlug, string Formats, long SizeBytes, int SortMonth, string? CoverSlug)
+/// <param name="Prose">The article's readable text on one line, for searching.</param>
+public sealed record DownloadableArticle(string Title, string UrlSlug, string Formats, long SizeBytes, int SortMonth, string? CoverSlug, string Prose)
 {
 	/// <summary>Gets the article's site-relative address.</summary>
 	public string Path => ArticleUrlHelper.BuildArticlePath(UrlSlug, ArticleType.Article);
@@ -80,40 +81,95 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 			return Result;
 		}
 
+		ConcurrentDictionary<int, ParsedRevision?> Parsed = await ParseNewRevisionsAsync(SiteId, Culture, CancellationToken);
+		int[] RevisionIds = [.. Parsed.Where(p => p.Value is not null).Select(p => p.Key)];
+		// Titles and slugs are read again because a rename can change them without a new revision.
 		var Articles = await Context.ArticleRevisions
 			.AsNoTracking()
-			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == ArticleType.Article && r.Text.Contains("{{DownloadsBox "))
-			.Select(r => new { r.Id, r.Title, r.UrlSlug, r.Text })
+			.Where(r => RevisionIds.Contains(r.Id) && r.IsCurrent && r.Type == ArticleType.Article)
+			.Select(r => new { r.Id, r.Title, r.UrlSlug })
 			.ToListAsync(CancellationToken);
 		foreach (var Article in Articles)
 		{
-			MarkdownDocument Document = Markdown.Parse(Article.Text, IndexModel.PublicationPipeline);
-			List<DownloadUrl> Files = [];
-			foreach (string Hash in Document.Descendants<DownloadsBoxBlock>().Select(b => b.Hash.ToLowerInvariant()).Distinct(StringComparer.Ordinal))
+			// Another request may have dropped a revision that was superseded meanwhile.
+			if (!Parsed.TryGetValue(Article.Id, out ParsedRevision? Revision) || Revision is null)
 			{
-				if (Downloads.TryGetValue(Hash, out DownloadUrl? File))
-				{
-					Files.Add(File);
-				}
+				continue;
 			}
 
+			List<DownloadUrl> Files = [.. Revision.Hashes.Select(h => Downloads.GetValueOrDefault(h)).OfType<DownloadUrl>()];
 			if (Files.Count == 0)
 			{
 				continue;
 			}
 
-			string? CoverReference = ArticleCoverReference.Extract(Article.Text);
 			Result[Article.UrlSlug] = new(
-				Article.Id,
 				Article.Title,
 				Article.UrlSlug,
 				string.Join(", ", Files.Select(DownloadsBoxExtension.FileFormat).Where(f => f.Length > 0).Distinct()),
 				Files.Sum(f => f.FileSizeBytes),
 				GetSortMonth(Article.Title),
-				string.IsNullOrEmpty(CoverReference) ? null : SlugHelper.NormalizeReference(CoverReference));
+				Revision.CoverSlug,
+				Revision.Prose);
 		}
 
 		return Result;
+	}
+
+	/// <summary>
+	/// Parses the current revisions not seen before. A saved revision keeps its text, so each is parsed once, and
+	/// renewing the list costs little. The parsed revisions are dropped after an hour, in case a script changed one.
+	/// </summary>
+	/// <param name="SiteId">The site to read.</param>
+	/// <param name="Culture">The edition to read.</param>
+	/// <param name="CancellationToken">A cancellation token.</param>
+	/// <returns>The edition's revisions by id; <see langword="null"/> for those without a downloads box.</returns>
+	private async Task<ConcurrentDictionary<int, ParsedRevision?>> ParseNewRevisionsAsync(int SiteId, string Culture, CancellationToken CancellationToken)
+	{
+		var CacheKey = (typeof(ParsedRevision), SiteId, Culture);
+		if (!MemoryCache.TryGetValue(CacheKey, out ConcurrentDictionary<int, ParsedRevision?>? Parsed) || Parsed is null)
+		{
+			Parsed = [];
+		}
+
+		IQueryable<ArticleRevision> Current = Context.ArticleRevisions
+			.AsNoTracking()
+			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == ArticleType.Article);
+		HashSet<int> CurrentIds = [.. await Current.Select(r => r.Id).ToListAsync(CancellationToken)];
+		foreach (int Id in Parsed.Keys.Where(k => !CurrentIds.Contains(k)))
+		{
+			Parsed.TryRemove(Id, out _);
+		}
+
+		int[] NewIds = [.. CurrentIds.Where(i => !Parsed.ContainsKey(i))];
+		if (NewIds.Length == 0)
+		{
+			return Parsed;
+		}
+
+		// An empty store reads the whole edition; later only the revisions saved since.
+		bool IsFirstRead = Parsed.IsEmpty;
+		IQueryable<ArticleRevision> New = IsFirstRead ? Current : Current.Where(r => NewIds.Contains(r.Id));
+		var Texts = await New
+			.Where(r => r.Text.Contains("{{DownloadsBox "))
+			.Select(r => new { r.Id, r.Text })
+			.ToListAsync(CancellationToken);
+		foreach (var Revision in Texts)
+		{
+			MarkdownDocument Document = Markdown.Parse(Revision.Text, IndexModel.PublicationPipeline);
+			string? CoverReference = ArticleCoverReference.Extract(Revision.Text);
+			Parsed[Revision.Id] = new(
+				[.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.Hash.ToLowerInvariant()).Distinct(StringComparer.Ordinal)],
+				string.IsNullOrEmpty(CoverReference) ? null : SlugHelper.NormalizeReference(CoverReference),
+				ArticleSearchService.ToPlainProse(Revision.Text));
+		}
+
+		foreach (int Id in NewIds)
+		{
+			Parsed.TryAdd(Id, null);
+		}
+
+		return IsFirstRead ? MemoryCache.Set(CacheKey, Parsed, TimeSpan.FromHours(1)) : Parsed;
 	}
 
 	/// <summary>
@@ -135,6 +191,12 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 		int Month = WordRegex().Matches(Issue).Select(m => PeriodMonths.GetValueOrDefault(m.Value)).LastOrDefault(m => m > 0);
 		return int.Parse(Year.Value, CultureInfo.InvariantCulture) * 100 + Month;
 	}
+
+	/// <summary>What the list needs from one revision's text.</summary>
+	/// <param name="Hashes">The lowercase hashes of the files in its downloads boxes.</param>
+	/// <param name="CoverSlug">The normalized file slug of its first cover, if any.</param>
+	/// <param name="Prose">Its readable text on one line.</param>
+	private sealed record ParsedRevision(string[] Hashes, string? CoverSlug, string Prose);
 
 	/// <summary>Matches the last four-digit year in a title.</summary>
 	[GeneratedRegex(@"(?<!\d)(?:1[6-9]|20)\d\d(?!\d)", RegexOptions.RightToLeft | RegexOptions.CultureInvariant)]

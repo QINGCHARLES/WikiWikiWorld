@@ -78,7 +78,7 @@ public sealed class SearchModel(
 		}
 
 		Catalogue = await DownloadCatalogue.GetAsync(SiteId, Culture, CancellationToken);
-		IReadOnlyList<DownloadSearchResult> AllDownloads = await SearchService.SearchDownloadsAsync(Q, Catalogue, CancellationToken);
+		IReadOnlyList<DownloadSearchResult> AllDownloads = ArticleSearchService.SearchDownloads(Q, Catalogue.Values);
 		DownloadCount = AllDownloads.Count;
 		ResultCount = DownloadsOnly ? DownloadCount : await SearchService.CountAsync(Q, CancellationToken);
 		int PageSize = DownloadsOnly ? DownloadsPerPage : ResultsPerPage;
@@ -105,7 +105,7 @@ public sealed class SearchModel(
 	public async Task<PartialViewResult> OnGetSuggestionsAsync(CancellationToken CancellationToken)
 	{
 		Catalogue = await DownloadCatalogue.GetAsync(SiteId, Culture, CancellationToken);
-		IReadOnlyList<DownloadSearchResult> AllDownloads = await SearchService.SearchDownloadsAsync(Q, Catalogue, CancellationToken);
+		IReadOnlyList<DownloadSearchResult> AllDownloads = ArticleSearchService.SearchDownloads(Q, Catalogue.Values);
 		DownloadCount = AllDownloads.Count;
 		SearchResults = await SearchService.SuggestAsync(Q, CancellationToken);
 		// Issues that only mention the query must not come before a magazine of that name ("wired"), so they lead
