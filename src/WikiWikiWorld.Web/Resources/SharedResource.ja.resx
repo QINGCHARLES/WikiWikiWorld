@@ -364,10 +364,6 @@
   <data name="Download" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Download address" xml:space="preserve"><value>ダウンロードアドレス</value></data>
   <data name="Download and use" xml:space="preserve"><value>ダウンロードして使う</value></data>
-  <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>このサイトでの著作権侵害を報告する方法と、ご自身の投稿が削除された場合の対応について説明します。</value></data>
-  <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>このサイトの利用と投稿に関するルール、およびコンテンツのライセンスについて説明します。</value></data>
-  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • {1}ダウンロード</value></data>
-  <data name="{0} • Download" xml:space="preserve"><value>{0} • ダウンロード</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>ダウンロードが始まらない場合はヘッダーを保存</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ダウンロードファイルはありません。</value></data>
   <data name="Download header" xml:space="preserve"><value>ヘッダーをダウンロード</value></data>
@@ -551,6 +547,7 @@
   <data name="Home.ReplyCount|other" xml:space="preserve"><value>返信{0}件</value></data>
   <data name="Home.YearsAgo|other" xml:space="preserve"><value>{0}年前</value></data>
   <data name="House rules" xml:space="preserve"><value>ハウスルール</value></data>
+  <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>このサイトでの著作権侵害を報告する方法と、ご自身の投稿が削除された場合の対応について説明します。</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>HTMLサイトマップ</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>HTTP 308 恒久的リダイレクト</value></data>
   <data name="Humour &amp; Satire" xml:space="preserve"><value>ユーモア・風刺</value></data>
@@ -753,6 +750,7 @@
   <data name="No discussion subjects yet. Be the first to start one." xml:space="preserve"><value>まだ話題はありません。最初の話題を始めましょう。</value></data>
   <data name="No domain redirects configured yet." xml:space="preserve"><value>ドメイン転送はまだ設定されていません。</value></data>
   <data name="No domains are trusted yet." xml:space="preserve"><value>信頼済みのドメインはまだありません。</value></data>
+  <data name="No downloads for “{0}” yet." xml:space="preserve"><value>「{0}」のダウンロードはまだありません。</value></data>
   <data name="No downloads match." xml:space="preserve"><value>該当するダウンロードはありません。</value></data>
   <data name="No earlier revision. Delete the article instead." xml:space="preserve"><value>これより前の版はありません。代わりに記事を削除してください。</value></data>
   <data name="No earlier upload. Delete the file article instead." xml:space="preserve"><value>これより前のアップロードはありません。代わりにファイル記事を削除してください。</value></data>
@@ -821,8 +819,8 @@
   <data name="Oldest registrations" xml:space="preserve"><value>登録が古い順</value></data>
   <data name="On Deadline" xml:space="preserve"><value>締め切り厳守</value></data>
   <data name="On this device" xml:space="preserve"><value>この端末</value></data>
-  <data name="One account for every site" xml:space="preserve"><value>すべてのサイトで使えるアカウント</value></data>
   <data name="on {0}" xml:space="preserve"><value>{0} で</value></data>
+  <data name="One account for every site" xml:space="preserve"><value>すべてのサイトで使えるアカウント</value></data>
   <data name="One last check" xml:space="preserve"><value>最後の確認</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>1スレッド1話題。話がそれたら新しいスレッドに分けましょう。</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>会話を開けるのは参加者だけです。利用者ページの公開ディスカッションとは別です。</value></data>
@@ -853,6 +851,7 @@
   <data name="Original filename (optional)" xml:space="preserve"><value>元のファイル名（任意）</value></data>
   <data name="Other" xml:space="preserve"><value>その他</value></data>
   <data name="Other languages" xml:space="preserve"><value>他の言語</value></data>
+  <data name="Other results" xml:space="preserve"><value>その他の結果</value></data>
   <data name="over {0} ago" xml:space="preserve"><value>{0}以上前</value></data>
   <data name="Overview" xml:space="preserve"><value>概要</value></data>
   <data name="Page not found" xml:space="preserve"><value>ページが見つかりません</value></data>
@@ -943,6 +942,7 @@
   <data name="Read the thread" xml:space="preserve"><value>スレッドを読む</value></data>
   <data name="Reader" xml:space="preserve"><value>読者</value></data>
   <data name="Reading view" xml:space="preserve"><value>閲覧表示</value></data>
+  <data name="Ready to download" xml:space="preserve"><value>ダウンロードできます</value></data>
   <data name="Reason" xml:space="preserve"><value>理由</value></data>
   <data name="Reason (optional)" xml:space="preserve"><value>理由（任意）</value></data>
   <data name="Reason for rejecting (required to reject)" xml:space="preserve"><value>却下の理由（却下する場合は必須）</value></data>
@@ -1007,6 +1007,7 @@
   <data name="Restore" xml:space="preserve"><value>復元</value></data>
   <data name="Restore download" xml:space="preserve"><value>ダウンロードを復元</value></data>
   <data name="Restoring makes the download available in articles again." xml:space="preserve"><value>復元すると、記事で再びダウンロードできるようになります。</value></data>
+  <data name="Results for “{0}”" xml:space="preserve"><value>「{0}」の検索結果</value></data>
   <data name="Retry" xml:space="preserve"><value>再試行</value></data>
   <data name="Retry loading cultures" xml:space="preserve"><value>言語の読み込みを再試行</value></data>
   <data name="Return to Article" xml:space="preserve"><value>記事に戻る</value></data>
@@ -1050,8 +1051,11 @@
   <data name="Search by username" xml:space="preserve"><value>ユーザー名で検索</value></data>
   <data name="Search engines follow links to these sites. Every other outside link is marked nofollow." xml:space="preserve"><value>これらのサイトへのリンクは検索エンジンにフォローされます。それ以外の外部リンクにはすべて nofollow が付きます。</value></data>
   <data name="Search for target article by title or slug..." xml:space="preserve"><value>転送先の記事をタイトルかスラッグで検索...</value></data>
+  <data name="Search result pages" xml:space="preserve"><value>検索結果のページ</value></data>
   <data name="Search suggestions" xml:space="preserve"><value>検索候補</value></data>
-  <data name="Search.ResultsFound|other" xml:space="preserve"><value>「{1}」の検索結果：{0}件</value></data>
+  <data name="Search.DownloadResults|other" xml:space="preserve"><value>{0}件（新しい順）</value></data>
+  <data name="Search.Results|other" xml:space="preserve"><value>{0}件</value></data>
+  <data name="Search.SeeAllDownloads|other" xml:space="preserve"><value>ダウンロードできる{0}件をすべて見る</value></data>
   <data name="Search.SuggestionsAvailable|other" xml:space="preserve"><value>候補が{0}件あります。矢印キーで選べます。</value></data>
   <data name="Search: {0}" xml:space="preserve"><value>検索：{0}</value></data>
   <data name="Searching..." xml:space="preserve"><value>検索中...</value></data>
@@ -1078,6 +1082,7 @@
   <data name="Show all categories" xml:space="preserve"><value>すべてのカテゴリを表示</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>すべての変更を表示 →</value></data>
   <data name="Show all citations" xml:space="preserve"><value>すべての出典を表示</value></data>
+  <data name="Show all results" xml:space="preserve"><value>すべての結果を表示</value></data>
   <data name="Show less" xml:space="preserve"><value>閉じる</value></data>
   <data name="Show more" xml:space="preserve"><value>もっと見る</value></data>
   <data name="Show passwords" xml:space="preserve"><value>パスワードを表示</value></data>
@@ -1213,6 +1218,7 @@
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>この刊行物は発行から長い年月がたち、著作権の保護期間が法的に終了しているか、制作者が明示的にパブリックドメインに提供しています。</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>発行者または制作者が、この号を自由な再配布と共有を認めるライセンス（例：CC BY、CC BY-NC）で公開しています。</value></data>
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>版を完全に削除しました。一つ前の版が現在の版に戻りました。</value></data>
+  <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>このサイトの利用と投稿に関するルール、およびコンテンツのライセンスについて説明します。</value></data>
   <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>保存を確認できませんでした。再試行する前に記事を確認してください。</value></data>
   <data name="The selected proposals are no longer waiting for review." xml:space="preserve"><value>選択した提案はすでに審査されています。</value></data>
   <data name="The title of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>この記事のタイトルは「{0}」から「{1}」に変わりました。</value></data>
@@ -1393,7 +1399,6 @@
   <data name="View source" xml:space="preserve"><value>ソースを表示</value></data>
   <data name="View {0} from Instagram" xml:space="preserve"><value>Instagram で {0} を表示</value></data>
   <data name="VIP only" xml:space="preserve"><value>VIP限定</value></data>
-  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>WikiWikiWorld はこれらのサイトを支えるプラットフォームです。1つのアカウントですべてのサイトを利用できます。</value></data>
   <data name="waiting" xml:space="preserve"><value>件が審査待ち</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>審査待ち</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>審査待ち（{0}）</value></data>
@@ -1426,6 +1431,7 @@
   <data name="Wiki Help" xml:space="preserve"><value>ウィキのヘルプ</value></data>
   <data name="Wiki markup" xml:space="preserve"><value>ウィキのマークアップ</value></data>
   <data name="Wiki markup copied." xml:space="preserve"><value>ウィキのマークアップをコピーしました。</value></data>
+  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>WikiWikiWorld はこれらのサイトを支えるプラットフォームです。1つのアカウントですべてのサイトを利用できます。</value></data>
   <data name="With downloads" xml:space="preserve"><value>ダウンロードあり</value></data>
   <data name="Withdraw" xml:space="preserve"><value>取り消し</value></data>
   <data name="Withdraw trust" xml:space="preserve"><value>信頼を取り消す</value></data>
@@ -1523,6 +1529,8 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} px · 元の解像度のまま（拡大なし）。</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — 他の言語</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — トーク</value></data>
+  <data name="{0} • Download" xml:space="preserve"><value>{0} • ダウンロード</value></data>
+  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • {1}ダウンロード</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/秒</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}</value></data>

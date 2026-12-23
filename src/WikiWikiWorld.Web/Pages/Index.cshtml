@@ -17,6 +17,7 @@
 	bool IsSignedIn = User.Identity?.IsAuthenticated == true;
 }
 @section PageHead {
+	<link rel="stylesheet" href="~/css/components/downloads-switch.css" />
 	<link rel="stylesheet" href="~/css/pages/home.css" />
 	<link rel="stylesheet" href="~/css/pages/home-features.css" />
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
@@ -78,11 +79,11 @@
 		</summary>
 	</details>
 	<div class="home-downloads-filter">
-		<a class="home-downloads-toggle"
+		<a class="downloads-switch"
 			href="@IndexModel.FilterUrl(Model.SelectedCategory, !Model.DownloadsOnly)"
 			role="switch"
 			aria-checked="@(Model.DownloadsOnly ? "true" : "false")">
-			<span class="home-downloads-track" aria-hidden="true"></span>
+			<span class="downloads-switch-track" aria-hidden="true"></span>
 			<span>@L["With downloads"]</span>
 		</a>
 	</div>

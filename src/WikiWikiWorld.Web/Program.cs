@@ -237,6 +237,7 @@ Builder.Services.AddScoped<NotificationService>();
 Builder.Services.AddScoped<TalkMentions>();
 Builder.Services.AddScoped<FirehoseService>();
 Builder.Services.AddScoped<ArticleSearchService>();
+Builder.Services.AddScoped<DownloadCatalogue>();
 Builder.Services.AddScoped<ArticleRenderer>();
 Builder.Services.AddScoped<IArticleRenderer, CachedArticleRenderer>();
 Builder.Services.AddScoped<PublicationHeadBuilder>();

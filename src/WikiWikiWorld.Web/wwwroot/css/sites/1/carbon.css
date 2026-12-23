@@ -155,9 +155,11 @@ body:has(.hero-image) > header {
     border-color: var(--color-primary);
     color: var(--color-brand-ink);
 }
-.home-downloads-toggle[aria-checked="true"] .home-downloads-track { background: var(--color-surface-alt); }
+.downloads-switch[aria-checked="true"] .downloads-switch-track { background: var(--color-surface-alt); }
 :is(.home-band, .home-shelf) h2, .home-band :is(p, li) a:not(.button) { color: inherit; }
 .home-anniversary { background: #9c2c1a; }
+.download-format { background: #0009; box-shadow: 0 0 0 1px #fff3; }
+.search-suggestions-downloads .search-suggestion:is(:hover, [aria-selected="true"]) { background-color: #fff1; }
 .search-result-item a, .auth-switch a { color: var(--color-hyperlinks); }
 
 .auth {

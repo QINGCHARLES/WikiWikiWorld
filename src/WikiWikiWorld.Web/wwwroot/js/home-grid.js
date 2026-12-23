@@ -9,7 +9,7 @@
 // it loads. Phones hold back everything past their limit in the same way. After the last batch everything shows, and without JavaScript the grid simply ends with a short row.
 const Results = document.getElementById("home-results");
 const Pills = document.querySelector(".home-category-list");
-const DownloadsToggle = document.querySelector(".home-downloads-toggle");
+const DownloadsToggle = document.querySelector(".downloads-switch");
 const RackHeading = document.getElementById("home-rack-heading");
 
 // Phones show this many covers at a time, so the grid does not scroll on for ever. Matches IndexModel.PhoneBatchSize

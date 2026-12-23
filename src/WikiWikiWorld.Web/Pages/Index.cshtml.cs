@@ -167,7 +167,7 @@ public sealed class IndexModel(
 	/// </summary>
 	/// <param name="Value">The raw query parameter value.</param>
 	/// <returns><see langword="true"/> when the value turns the filter on; otherwise <see langword="false"/>.</returns>
-	private static bool IsTruthyQueryFlag(string? Value) =>
+	internal static bool IsTruthyQueryFlag(string? Value) =>
 		string.Equals(Value?.Trim(), "1", StringComparison.Ordinal)
 		|| string.Equals(Value?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 

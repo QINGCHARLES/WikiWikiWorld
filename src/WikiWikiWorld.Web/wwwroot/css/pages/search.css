@@ -1,4 +1,112 @@
-/* Search - Search form and results styling */
+/* Search - results list, covers of downloadable issues, and page links */
+
+/* The article headline would push the results off the first screen. */
+main h1.search-heading {
+    margin-block-start: var(--space-s);
+    font-family: var(--font-family-san-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+    text-shadow: none;
+    filter: none;
+    margin-block-end: var(--space-2xs);
+    overflow-wrap: anywhere;
+}
+
+.search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    min-block-size: 2.75rem;
+    border-block-end: 1px solid var(--color-border);
+    font-family: var(--font-family-san-serif);
+
+    & > p {
+        margin: 0;
+        font-family: inherit;
+        color: var(--color-muted);
+        font-size: var(--step--1);
+    }
+
+    & > .downloads-switch {
+        margin-inline-start: -0.65rem;
+    }
+
+    & small {
+        font-size: inherit;
+        font-weight: 400;
+    }
+}
+
+/* Covers break out of the reading column, like the home grid. */
+.search-downloads {
+    --search-grid-inline-size: min(100vw - 2 * var(--grid-gutter), 64rem);
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.2rem, 45%), 1fr));
+    gap: 1.6rem 1.1rem;
+    inline-size: var(--search-grid-inline-size);
+    max-inline-size: none;
+    margin-block: var(--space-m);
+    margin-inline: calc((100% - var(--search-grid-inline-size)) / 2);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-family-san-serif);
+
+    & > li {
+        margin: 0;
+    }
+
+    & a {
+        display: block;
+        color: var(--color-foreground);
+        text-decoration: none;
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+    }
+
+    & .download-format {
+        display: inline-block;
+        margin-block-start: 0.4rem;
+    }
+
+    & .search-snippet {
+        font-size: 0.8rem;
+    }
+}
+
+.search-download-title {
+    display: block;
+    margin-block-start: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+
+    & > b {
+        display: block;
+    }
+}
+
+a:hover > .search-download-title {
+    text-decoration: underline;
+}
+
+.search-pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-block: var(--space-m);
+    font-family: var(--font-family-san-serif);
+    font-size: var(--step--1);
+}
 
 .search-results {
     list-style: none;

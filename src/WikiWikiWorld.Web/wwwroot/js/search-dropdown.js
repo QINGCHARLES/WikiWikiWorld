@@ -26,10 +26,10 @@
 		return document.getElementById("search-suggestions");
 	}
 
-	/** Returns the selectable suggestion links in the current panel. */
+	/** Returns the selectable links in the current panel, without those narrow screens leave out. */
 	function Options()
 	{
-		return Array.from(Panel()?.querySelectorAll("[role='option']") ?? []);
+		return Array.from(Panel()?.querySelectorAll("[role='option']") ?? []).filter(Option => getComputedStyle(Option).display !== "none");
 	}
 
 	/** Whether the panel has content for the current input and has not been dismissed. */
@@ -148,7 +148,8 @@
 		{
 			return;
 		}
-		const Count = Options().length;
+		// "See all with downloads" can be chosen with the arrow keys but is not itself a suggestion.
+		const Count = Options().filter(Option => !Option.classList.contains("search-suggestion-more")).length;
 		// Counted announcement in the page language: one pattern per CLDR plural category, from the form's data-count-text.
 		const Forms = JSON.parse(Form.dataset.countText || "{}");
 		const Pattern = Forms[new Intl.PluralRules(document.documentElement.lang || undefined).select(Count)] ?? Forms.other;

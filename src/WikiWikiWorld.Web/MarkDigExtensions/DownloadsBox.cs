@@ -189,7 +189,7 @@ public class DownloadsBoxBlockRenderer(IReadOnlyList<string> ApprovedDomains) : 
     /// </summary>
     /// <param name="Bytes">The file size in bytes.</param>
     /// <returns>A formatted string like "1.5 MB".</returns>
-    private static String FormatFileSize(Int64 Bytes)
+    internal static String FormatFileSize(Int64 Bytes)
     {
         String[] Suffixes = { "B", "KB", "MB", "GB", "TB" };
         Int32 Order = 0;

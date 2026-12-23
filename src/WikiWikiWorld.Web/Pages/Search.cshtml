@@ -1,40 +1,117 @@
 @page
 @model WikiWikiWorld.Web.Pages.SearchModel
 @{
-    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Q) ? L["Search"] : L["Search: {0}", Model.Q];
+	ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Q) ? L["Search"] : L["Search: {0}", Model.Q];
 }
 
 @section PageHead {
+	<link rel="stylesheet" href="~/css/components/downloads-switch.css" />
 	<link rel="stylesheet" href="~/css/pages/search.css" />
 }
 
-<h1>@L["Search"]</h1>
-
 @if (string.IsNullOrWhiteSpace(Model.Q))
 {
-    <p>@L["Enter a search term to find articles."]</p>
-}
-else if (Model.SearchResults.Count == 0)
-{
-    <p>@HL["No results found for \"{0}\".", UiFormat.Strong(Model.Q)]</p>
+	<h1>@L["Search"]</h1>
+	<p>@L["Enter a search term to find articles."]</p>
 }
 else
 {
-    <p>@HL[SharedResource.PluralPattern("Search.ResultsFound", Model.SearchResults.Count), Model.SearchResults.Count, UiFormat.Strong(Model.Q)]</p>
-    <ul class="search-results">
-        @foreach (ArticleSearchResult result in Model.SearchResults)
-        {
-            <li class="search-result-item">
-                <a href="@result.Path">@Html.Raw(Model.HighlightTerm(result.Title))</a>
-                @if (result.Type == ArticleType.Redirect)
-                {
-                    <span class="search-suggestion-type">@L["Redirect"]</span>
-                }
-                @if (!result.IsTitleMatch && !string.IsNullOrWhiteSpace(result.Snippet))
-                {
-                    <p class="search-snippet">@Html.Raw(Model.HighlightTerm(result.Snippet))</p>
-                }
-            </li>
-        }
-    </ul>
+	string Query = Model.Q.Trim();
+	string Count = Model.ResultCount.ToString("N0", CultureInfo.CurrentCulture);
+	<h1 class="search-heading">@L["Results for “{0}”", Query]</h1>
+	<div class="search-controls">
+		@if (Model.DownloadCount > 0 || Model.DownloadsOnly)
+		{
+			@* An ordinary link, like the home page's; the script gives it a switch's Space key. *@
+			<a class="downloads-switch" href="@Model.ResultsUrl(!Model.DownloadsOnly)" role="switch" aria-checked="@(Model.DownloadsOnly ? "true" : "false")"
+				data-on:keydown="evt.key === ' ' &amp;&amp; (evt.preventDefault(), el.click())">
+				<span class="downloads-switch-track" aria-hidden="true"></span>
+				<span>@L["With downloads"] <small>@Model.DownloadCount.ToString("N0", CultureInfo.CurrentCulture)</small></span>
+			</a>
+		}
+		@if (Model.ResultCount > 0)
+		{
+			<p>@(Model.DownloadsOnly
+				? string.Format(CultureInfo.CurrentCulture, SharedResource.PluralPattern("Search.DownloadResults", Model.ResultCount), Count)
+				: string.Format(CultureInfo.CurrentCulture, SharedResource.PluralPattern("Search.Results", Model.ResultCount), Count))</p>
+		}
+	</div>
+	@if (Model.ResultCount == 0)
+	{
+		if (Model.DownloadsOnly)
+		{
+			<p>@L["No downloads for “{0}” yet.", Query]</p>
+			<p><a class="button" href="@Model.ResultsUrl(false)">@L["Show all results"]</a></p>
+		}
+		else
+		{
+			<p>@HL["No results found for \"{0}\".", UiFormat.Strong(Query)]</p>
+		}
+	}
+	else if (Model.DownloadsOnly)
+	{
+		<ul class="search-downloads" role="list">
+			@foreach (DownloadSearchResult Result in Model.Downloads)
+			{
+				DownloadableArticle Article = Result.Article;
+				string[] Parts = Article.Title.Split(" - ");
+				CoverImage? Cover = Article.CoverSlug is null ? null : Model.Covers.GetValueOrDefault(Article.CoverSlug);
+				<li>
+					<a href="@Article.Path">
+						<span class="cover-item">
+							<span class="cover-frame">
+								@if (Cover is not null)
+								{
+									<img src="@Cover.Url" srcset="@Cover.SrcSet" sizes="@(Cover.SrcSet is null ? null : "(max-width: 40rem) 35vw, 8rem")" width="@Cover.WidthPixels" height="@Cover.HeightPixels" loading="lazy" decoding="async" alt="" />
+								}
+							</span>
+						</span>
+						<span class="search-download-title"><b>@Parts[0]</b> @string.Join(", ", Parts.Skip(1))</span>
+					</a>
+					@if (Result.Snippet is not null)
+					{
+						<p class="search-snippet">@Html.Raw(Model.HighlightTerm(Result.Snippet))</p>
+					}
+					<span class="download-format">@Article.Formats · @WikiWikiWorld.Web.MarkdigExtensions.DownloadsBoxBlockRenderer.FormatFileSize(Article.SizeBytes)</span>
+				</li>
+			}
+		</ul>
+	}
+	else
+	{
+		<ul class="search-results">
+			@foreach (ArticleSearchResult Result in Model.SearchResults)
+			{
+				<li class="search-result-item">
+					<a href="@Result.Path">@Html.Raw(Model.HighlightTerm(Result.Title))</a>
+					@if (Result.Type == ArticleType.Redirect)
+					{
+						<span class="search-suggestion-type">@L["Redirect"]</span>
+					}
+					@if (Model.DownloadFormats(Result) is { } Formats)
+					{
+						<span class="download-format">@Formats</span>
+					}
+					@if (!Result.IsTitleMatch && !string.IsNullOrWhiteSpace(Result.Snippet))
+					{
+						<p class="search-snippet">@Html.Raw(Model.HighlightTerm(Result.Snippet))</p>
+					}
+				</li>
+			}
+		</ul>
+	}
+	@if (Model.PageCount > 1)
+	{
+		<nav class="search-pages" aria-label="@L["Search result pages"]">
+			@if (Model.PageNumber > 1)
+			{
+				<a class="button" href="@Model.ResultsUrl(Model.DownloadsOnly, Model.PageNumber - 1)" rel="prev">@L["Previous"]</a>
+			}
+			<span>@L["Page {0} of {1}", Model.PageNumber.ToString("N0", CultureInfo.CurrentCulture), Model.PageCount.ToString("N0", CultureInfo.CurrentCulture)]</span>
+			@if (Model.PageNumber < Model.PageCount)
+			{
+				<a class="button" href="@Model.ResultsUrl(Model.DownloadsOnly, Model.PageNumber + 1)" rel="next">@L["Next"]</a>
+			}
+		</nav>
+	}
 }

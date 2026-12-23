@@ -1,0 +1,81 @@
+/* "With downloads" switch - filters the home grid and the search results to what can be downloaded.
+   An ordinary link (…downloads=1) with a switch drawn on it, so it works without JavaScript. */
+.downloads-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-family: var(--font-family-san-serif);
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    user-select: none;
+    transition: color 140ms ease;
+
+    &:hover {
+        color: var(--color-foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    &[aria-checked="true"] {
+        color: var(--color-foreground);
+    }
+}
+
+.downloads-switch-track {
+    position: relative;
+    flex: none;
+    inline-size: 2.35rem;
+    block-size: 1.35rem;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--color-paper-border-strong) 82%, var(--color-paper-well));
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.175rem;
+        inset-inline-start: 0.175rem;
+        inline-size: 1rem;
+        block-size: 1rem;
+        border-radius: 999px;
+        background: var(--color-white);
+        box-shadow: 0 1px 3px rgb(var(--color-black-rgb) / 0.22);
+        transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+.downloads-switch[aria-checked="true"] .downloads-switch-track {
+    background: var(--uchu-yin-8);
+
+    &::after {
+        transform: translateX(1rem);
+        background: var(--color-brand-lime);
+    }
+}
+
+[dir="rtl"] .downloads-switch[aria-checked="true"] .downloads-switch-track::after {
+    transform: translateX(-1rem);
+}
+
+@media (pointer: coarse) {
+    .downloads-switch {
+        min-block-size: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .downloads-switch,
+    .downloads-switch-track,
+    .downloads-switch-track::after {
+        transition: none;
+    }
+}

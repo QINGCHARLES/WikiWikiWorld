@@ -1,39 +1,88 @@
 @model WikiWikiWorld.Web.Pages.SearchModel
 @* Header typeahead fragment. Datastar patches it by id; titles and snippets are authored text, so the whole
-   fragment sits inside a data-ignore boundary. It renders hidden and empty for queries under two characters. *@
+   fragment sits inside a data-ignore boundary. It renders hidden and empty for queries under two characters.
+   Issues with a download come first in a group of their own. *@
 @{
 	string Query = Model.Q?.Trim() ?? string.Empty;
 	bool HasQuery = Query.Length >= ArticleSearchService.MinSuggestionQueryLength;
 	int OptionIndex = 0;
 }
+@functions {
+	/// <summary>
+	/// Writes a title in two parts, so phones can put the issue on a line of its own instead of cutting off its date.
+	/// </summary>
+	/// <param name="Title">The article title, "Publication - Issue - Date".</param>
+	private void WriteTitle(string Title)
+	{
+		string[] Parts = Title.Split(" - ", 2);
+		<span class="search-suggestion-title">@Html.Raw(Model.HighlightTerm(Parts[0]))@if (Parts.Length > 1){<span class="search-suggestion-dash"> - </span><span class="search-suggestion-issue">@Html.Raw(Model.HighlightTerm(Parts[1]))</span>}</span>
+	}
+}
 <div id="search-suggestions" class="search-suggestions" data-ignore="true" hidden="@(!HasQuery)">
 	@if (HasQuery)
 	{
-		@if (Model.SearchResults.Count > 0)
+		@if (Model.Downloads.Count > 0 || Model.SearchResults.Count > 0)
 		{
 			<div id="search-suggestions-list" class="search-suggestions-list" role="listbox" aria-label="@L["Search suggestions"]">
-				@foreach (ArticleSearchResult Result in Model.SearchResults)
+				@if (Model.Downloads.Count > 0)
 				{
-					string? TypeLabel = Result.Type switch
-					{
-						ArticleType.Category => L["Category"].Value,
-						ArticleType.File => L["File"].Value,
-						ArticleType.Info => L["Info"].Value,
-						ArticleType.Redirect => L["Redirect"].Value,
-						_ => null
-					};
-					<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Path">
-						<span class="search-suggestion-title">@Html.Raw(Model.HighlightTerm(Result.Title))</span>
-						@if (TypeLabel is not null)
+					<div class="search-suggestions-downloads" role="group" aria-labelledby="search-suggestions-downloads-label">
+						<span id="search-suggestions-downloads-label" class="search-suggestions-label">@L["Ready to download"]</span>
+						@foreach (DownloadSearchResult Result in Model.Downloads)
 						{
-							<span class="search-suggestion-type">@TypeLabel</span>
+							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Article.Path">
+								@{ WriteTitle(Result.Article.Title); }
+								<span class="download-format">@Result.Article.Formats</span>
+								@if (Result.Snippet is not null)
+								{
+									<span class="search-suggestion-snippet">@Html.Raw(Model.HighlightTerm(Result.Snippet))</span>
+								}
+							</a>
+							OptionIndex++;
 						}
-						@if (!string.IsNullOrWhiteSpace(Result.Snippet))
+						@if (Model.DownloadCount > Model.Downloads.Count)
 						{
-							<span class="search-suggestion-snippet">@Html.Raw(Model.HighlightTerm(Result.Snippet))</span>
+							<a id="search-suggestion-@OptionIndex" class="search-suggestion search-suggestion-more" role="option" aria-selected="false" tabindex="-1" href="@Model.ResultsUrl(true)">@string.Format(CultureInfo.CurrentCulture, SharedResource.PluralPattern("Search.SeeAllDownloads", Model.DownloadCount), Model.DownloadCount.ToString("N0", CultureInfo.CurrentCulture))</a>
+							OptionIndex++;
 						}
-					</a>
-					OptionIndex++;
+					</div>
+				}
+				@if (Model.SearchResults.Count > 0)
+				{
+					bool IsGrouped = Model.Downloads.Count > 0;
+					<div class="search-suggestions-others" role="@(IsGrouped ? "group" : null)" aria-labelledby="@(IsGrouped ? "search-suggestions-others-label" : null)">
+						@if (IsGrouped)
+						{
+							<span id="search-suggestions-others-label" class="search-suggestions-label">@L["Other results"]</span>
+						}
+						@foreach (ArticleSearchResult Result in Model.SearchResults)
+						{
+							string? TypeLabel = Result.Type switch
+							{
+								ArticleType.Category => L["Category"].Value,
+								ArticleType.File => L["File"].Value,
+								ArticleType.Info => L["Info"].Value,
+								ArticleType.Redirect => L["Redirect"].Value,
+								_ => null
+							};
+							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Path">
+								@{ WriteTitle(Result.Title); }
+								@if (TypeLabel is not null)
+								{
+									<span class="search-suggestion-type">@TypeLabel</span>
+								}
+								else if (Model.DownloadFormats(Result) is { } Formats)
+								{
+									<span class="download-format">@Formats</span>
+								}
+								@if (!string.IsNullOrWhiteSpace(Result.Snippet))
+								{
+									<span class="search-suggestion-snippet">@Html.Raw(Model.HighlightTerm(Result.Snippet))</span>
+								}
+							</a>
+							OptionIndex++;
+						}
+					</div>
 				}
 			</div>
 		}

@@ -401,6 +401,56 @@ nav.header .header-b a.button[href="/Account/Register"] {
     font-weight: 500;
 }
 
+/* The issue half of a title and its file formats; phones give the issue its own line (below). */
+.download-format {
+    padding: 0.12rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-brand-ink);
+    color: oklch(var(--color-brand-lime-raw));
+    font-family: var(--font-family-san-serif);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Wider than the search box where there is room, so issue dates are not cut off beside the file format. */
+@media (min-width: 64rem) {
+    .search-suggestions {
+        inset-inline: -3rem;
+    }
+}
+
+/* "Ready to download": issues with a file, above the other suggestions. */
+.search-suggestions-downloads {
+    margin-block-start: -0.4rem;
+    padding-block: 0.4rem 0.3rem;
+    background: var(--color-paper-alt);
+
+    & .search-suggestion:is(:hover, [aria-selected="true"]) {
+        background-color: var(--color-paper-muted);
+    }
+}
+
+.search-suggestions-label {
+    display: block;
+    padding: 0.4rem 1rem 0.15rem;
+    border-inline-start: 3px solid transparent;
+    color: var(--color-foreground);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.search-suggestions-others > .search-suggestions-label {
+    padding-block-start: 0.7rem;
+    color: var(--color-muted);
+}
+
+.search-suggestion-more {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
 .search-suggestion-type {
     padding: 0.1rem 0.45rem;
     border-radius: 9999px;
@@ -475,6 +525,34 @@ nav.header .header-b a.button[href="/Account/Register"] {
         grid-column: 2 / -1;
         inline-size: 100%;
         max-inline-size: none;
+    }
+
+    /* The panel also takes the logo's column, and the issue its own line, so a long title keeps its date. */
+    .search-suggestions {
+        inset-inline-start: calc(-3rem - clamp(0.5rem, 2vw, 0.85rem));
+    }
+
+    .search-suggestion {
+        align-items: center;
+        padding-block: 0.42rem;
+    }
+
+    .search-suggestion-dash {
+        display: none;
+    }
+
+    .search-suggestion-issue {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--color-muted);
+        font-size: 0.85rem;
+    }
+
+    /* Fewer of each, so both groups show above the keyboard. */
+    .search-suggestions-downloads > .search-suggestion:nth-of-type(3):not(.search-suggestion-more),
+    .search-suggestions-downloads + .search-suggestions-others > .search-suggestion:nth-of-type(n + 4) {
+        display: none;
     }
 }
 

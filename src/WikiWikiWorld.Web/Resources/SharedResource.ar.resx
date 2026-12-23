@@ -419,10 +419,6 @@
   <data name="Download" xml:space="preserve"><value>تنزيل</value></data>
   <data name="Download address" xml:space="preserve"><value>عنوان التنزيل</value></data>
   <data name="Download and use" xml:space="preserve"><value>التنزيل والاستخدام</value></data>
-  <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>كيفية الإبلاغ عن انتهاك حقوق النشر على هذا الموقع، وما يمكنك فعله إذا أُزيلت موادك.</value></data>
-  <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>قواعد استخدام هذا الموقع والمساهمة فيه، وكيفية ترخيص محتواه.</value></data>
-  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • تنزيل {1}</value></data>
-  <data name="{0} • Download" xml:space="preserve"><value>{0} • تنزيل</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>لم يبدأ التنزيل؟ احفظ الترويسة</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ملف التنزيل غير متاح.</value></data>
   <data name="Download header" xml:space="preserve"><value>تنزيل الترويسة</value></data>
@@ -656,6 +652,7 @@
   <data name="Home.YearsAgo|two" xml:space="preserve"><value>قبل سنتين</value></data>
   <data name="Home.YearsAgo|zero" xml:space="preserve"><value>هذا العام</value></data>
   <data name="House rules" xml:space="preserve"><value>قواعد المكان</value></data>
+  <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>كيفية الإبلاغ عن انتهاك حقوق النشر على هذا الموقع، وما يمكنك فعله إذا أُزيلت موادك.</value></data>
   <data name="HTML Sitemap" xml:space="preserve"><value>خريطة الموقع (HTML)</value></data>
   <data name="HTTP 308 Permanent Redirect" xml:space="preserve"><value>تحويل دائم HTTP 308</value></data>
   <data name="Humour &amp; Satire" xml:space="preserve"><value>الفكاهة والسخرية</value></data>
@@ -878,6 +875,7 @@
   <data name="No discussion subjects yet. Be the first to start one." xml:space="preserve"><value>لا توجد مواضيع نقاش بعد. كن أول من يبدأ واحدًا.</value></data>
   <data name="No domain redirects configured yet." xml:space="preserve"><value>لم تُعدّ تحويلات نطاقات بعد.</value></data>
   <data name="No domains are trusted yet." xml:space="preserve"><value>لا توجد نطاقات موثوقة بعد.</value></data>
+  <data name="No downloads for “{0}” yet." xml:space="preserve"><value>لا توجد تنزيلات لـ«{0}» بعد.</value></data>
   <data name="No downloads match." xml:space="preserve"><value>لا توجد تنزيلات مطابقة.</value></data>
   <data name="No earlier revision. Delete the article instead." xml:space="preserve"><value>لا توجد مراجعة سابقة. احذف المقالة بدلًا من ذلك.</value></data>
   <data name="No earlier upload. Delete the file article instead." xml:space="preserve"><value>لا يوجد ملف مرفوع سابق. احذف مقالة الملف بدلًا من ذلك.</value></data>
@@ -946,8 +944,8 @@
   <data name="Oldest registrations" xml:space="preserve"><value>الأقدم تسجيلًا</value></data>
   <data name="On Deadline" xml:space="preserve"><value>على الموعد</value></data>
   <data name="On this device" xml:space="preserve"><value>على هذا الجهاز</value></data>
-  <data name="One account for every site" xml:space="preserve"><value>حساب واحد لكل المواقع</value></data>
   <data name="on {0}" xml:space="preserve"><value>في {0}</value></data>
+  <data name="One account for every site" xml:space="preserve"><value>حساب واحد لكل المواقع</value></data>
   <data name="One last check" xml:space="preserve"><value>تحقّق أخير</value></data>
   <data name="One topic per thread — fork if scope drifts." xml:space="preserve"><value>موضوع واحد لكل نقاش — افتح نقاشًا جديدًا إن تشعّب الموضوع.</value></data>
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>لا يفتح المحادثة إلا المشاركون فيها. نقاشات صفحات المستخدمين العامة منفصلة.</value></data>
@@ -978,6 +976,7 @@
   <data name="Original filename (optional)" xml:space="preserve"><value>اسم الملف الأصلي (اختياري)</value></data>
   <data name="Other" xml:space="preserve"><value>أخرى</value></data>
   <data name="Other languages" xml:space="preserve"><value>لغات أخرى</value></data>
+  <data name="Other results" xml:space="preserve"><value>نتائج أخرى</value></data>
   <data name="over {0} ago" xml:space="preserve"><value>منذ أكثر من {0}</value></data>
   <data name="Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
@@ -1068,6 +1067,7 @@
   <data name="Read the thread" xml:space="preserve"><value>اقرأ النقاش</value></data>
   <data name="Reader" xml:space="preserve"><value>قارئ</value></data>
   <data name="Reading view" xml:space="preserve"><value>وضع القراءة</value></data>
+  <data name="Ready to download" xml:space="preserve"><value>جاهز للتنزيل</value></data>
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
   <data name="Reason (optional)" xml:space="preserve"><value>السبب (اختياري)</value></data>
   <data name="Reason for rejecting (required to reject)" xml:space="preserve"><value>سبب الرفض (مطلوب عند الرفض)</value></data>
@@ -1132,6 +1132,7 @@
   <data name="Restore" xml:space="preserve"><value>استعادة</value></data>
   <data name="Restore download" xml:space="preserve"><value>استعادة التنزيل</value></data>
   <data name="Restoring makes the download available in articles again." xml:space="preserve"><value>تعيد الاستعادة إتاحة التنزيل في المقالات.</value></data>
+  <data name="Results for “{0}”" xml:space="preserve"><value>نتائج «{0}»</value></data>
   <data name="Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
   <data name="Retry loading cultures" xml:space="preserve"><value>إعادة تحميل اللغات</value></data>
   <data name="Return to Article" xml:space="preserve"><value>العودة إلى المقالة</value></data>
@@ -1175,13 +1176,26 @@
   <data name="Search by username" xml:space="preserve"><value>البحث باسم المستخدم</value></data>
   <data name="Search engines follow links to these sites. Every other outside link is marked nofollow." xml:space="preserve"><value>تتبع محركات البحث الروابط إلى هذه المواقع. أما كل رابط خارجي آخر فيُعلَّم بسمة nofollow.</value></data>
   <data name="Search for target article by title or slug..." xml:space="preserve"><value>ابحث عن المقالة الهدف بالعنوان أو المعرّف النصي...</value></data>
+  <data name="Search result pages" xml:space="preserve"><value>صفحات نتائج البحث</value></data>
   <data name="Search suggestions" xml:space="preserve"><value>اقتراحات البحث</value></data>
-  <data name="Search.ResultsFound|few" xml:space="preserve"><value>وُجدت {0} نتائج لـ«{1}»:</value></data>
-  <data name="Search.ResultsFound|many" xml:space="preserve"><value>وُجدت {0} نتيجة لـ«{1}»:</value></data>
-  <data name="Search.ResultsFound|one" xml:space="preserve"><value>وُجدت نتيجة واحدة لـ«{1}»:</value></data>
-  <data name="Search.ResultsFound|other" xml:space="preserve"><value>وُجدت {0} نتيجة لـ«{1}»:</value></data>
-  <data name="Search.ResultsFound|two" xml:space="preserve"><value>وُجدت نتيجتان لـ«{1}»:</value></data>
-  <data name="Search.ResultsFound|zero" xml:space="preserve"><value>وُجدت {0} نتيجة لـ«{1}»:</value></data>
+  <data name="Search.DownloadResults|few" xml:space="preserve"><value>{0} نتائج، الأحدث أولًا</value></data>
+  <data name="Search.DownloadResults|many" xml:space="preserve"><value>{0} نتيجة، الأحدث أولًا</value></data>
+  <data name="Search.DownloadResults|one" xml:space="preserve"><value>نتيجة واحدة</value></data>
+  <data name="Search.DownloadResults|other" xml:space="preserve"><value>{0} نتيجة، الأحدث أولًا</value></data>
+  <data name="Search.DownloadResults|two" xml:space="preserve"><value>نتيجتان، الأحدث أولًا</value></data>
+  <data name="Search.DownloadResults|zero" xml:space="preserve"><value>لا نتائج</value></data>
+  <data name="Search.Results|few" xml:space="preserve"><value>{0} نتائج</value></data>
+  <data name="Search.Results|many" xml:space="preserve"><value>{0} نتيجة</value></data>
+  <data name="Search.Results|one" xml:space="preserve"><value>نتيجة واحدة</value></data>
+  <data name="Search.Results|other" xml:space="preserve"><value>{0} نتيجة</value></data>
+  <data name="Search.Results|two" xml:space="preserve"><value>نتيجتان</value></data>
+  <data name="Search.Results|zero" xml:space="preserve"><value>لا نتائج</value></data>
+  <data name="Search.SeeAllDownloads|few" xml:space="preserve"><value>عرض كل النتائج المتاحة للتنزيل ({0})</value></data>
+  <data name="Search.SeeAllDownloads|many" xml:space="preserve"><value>عرض كل النتائج المتاحة للتنزيل ({0})</value></data>
+  <data name="Search.SeeAllDownloads|one" xml:space="preserve"><value>عرض النتيجة المتاحة للتنزيل</value></data>
+  <data name="Search.SeeAllDownloads|other" xml:space="preserve"><value>عرض كل النتائج المتاحة للتنزيل ({0})</value></data>
+  <data name="Search.SeeAllDownloads|two" xml:space="preserve"><value>عرض النتيجتين المتاحتين للتنزيل</value></data>
+  <data name="Search.SeeAllDownloads|zero" xml:space="preserve"><value>عرض المتاح للتنزيل</value></data>
   <data name="Search.SuggestionsAvailable|few" xml:space="preserve"><value>{0} اقتراحات متاحة. استخدم مفاتيح الأسهم للاختيار.</value></data>
   <data name="Search.SuggestionsAvailable|many" xml:space="preserve"><value>{0} اقتراحًا متاحًا. استخدم مفاتيح الأسهم للاختيار.</value></data>
   <data name="Search.SuggestionsAvailable|one" xml:space="preserve"><value>اقتراح واحد متاح. استخدم مفاتيح الأسهم للاختيار.</value></data>
@@ -1213,6 +1227,7 @@
   <data name="Show all categories" xml:space="preserve"><value>عرض كل التصنيفات</value></data>
   <data name="Show all changes →" xml:space="preserve"><value>عرض كل التعديلات ←</value></data>
   <data name="Show all citations" xml:space="preserve"><value>عرض كل المراجع</value></data>
+  <data name="Show all results" xml:space="preserve"><value>عرض كل النتائج</value></data>
   <data name="Show less" xml:space="preserve"><value>عرض أقل</value></data>
   <data name="Show more" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Show passwords" xml:space="preserve"><value>إظهار كلمات المرور</value></data>
@@ -1388,6 +1403,7 @@
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>صدر الإصدار منذ زمن بعيد بحيث انتهت حماية حقوق نشره قانونيًا، أو خصّصه مُنشئه صراحةً للملك العام.</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>أصدر الناشر أو المُنشئ هذا العدد تحديدًا بموجب رخصة تتيح إعادة التوزيع والمشاركة بحرية (مثل CC BY وCC BY-NC).</value></data>
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>حُذفت المراجعة نهائيًا. عادت المراجعة السابقة لتصبح الحالية.</value></data>
+  <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>قواعد استخدام هذا الموقع والمساهمة فيه، وكيفية ترخيص محتواه.</value></data>
   <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>تعذّر التأكد من حفظ المقالة. تحقّق منها قبل إعادة المحاولة.</value></data>
   <data name="The selected proposals are no longer waiting for review." xml:space="preserve"><value>الاقتراحات المحددة لم تعد بانتظار المراجعة.</value></data>
   <data name="The title of this article has changed from &quot;{0}&quot; to &quot;{1}&quot;." xml:space="preserve"><value>تغيّر عنوان هذه المقالة من «{0}» إلى «{1}».</value></data>
@@ -1603,7 +1619,6 @@
   <data name="View source" xml:space="preserve"><value>عرض المصدر</value></data>
   <data name="View {0} from Instagram" xml:space="preserve"><value>عرض {0} من إنستغرام</value></data>
   <data name="VIP only" xml:space="preserve"><value>لأعضاء VIP فقط</value></data>
-  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>‏WikiWikiWorld هي المنصة التي تعمل عليها هذه المواقع، ويعمل حساب واحد عليها جميعًا.</value></data>
   <data name="waiting" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Waiting for review ({0})" xml:space="preserve"><value>بانتظار المراجعة ({0})</value></data>
@@ -1636,6 +1651,7 @@
   <data name="Wiki Help" xml:space="preserve"><value>مساعدة الويكي</value></data>
   <data name="Wiki markup" xml:space="preserve"><value>ترميز الويكي</value></data>
   <data name="Wiki markup copied." xml:space="preserve"><value>نُسخ ترميز الويكي.</value></data>
+  <data name="WikiWikiWorld is the platform behind these sites. One account works on all of them." xml:space="preserve"><value>‏WikiWikiWorld هي المنصة التي تعمل عليها هذه المواقع، ويعمل حساب واحد عليها جميعًا.</value></data>
   <data name="With downloads" xml:space="preserve"><value>مع تنزيلات</value></data>
   <data name="Withdraw" xml:space="preserve"><value>سحب</value></data>
   <data name="Withdraw trust" xml:space="preserve"><value>سحب التوثيق</value></data>
@@ -1733,6 +1749,8 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} بكسل · الدقة الأصلية، دون تكبير.</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — لغات أخرى</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — نقاش</value></data>
+  <data name="{0} • Download" xml:space="preserve"><value>{0} • تنزيل</value></data>
+  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • تنزيل {1}</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0} و{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/ث</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
