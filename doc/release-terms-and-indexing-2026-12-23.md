@@ -16,7 +16,7 @@ Production started `e12d044cfa9afc70c0830ce4186255feab9c6485` at 06:17:01 UTC on
 - The digest and revision matched, with UID 1654, zero restarts and no failures in the log. The English, Japanese and Arabic home pages, the culture selector and Cinepedia returned 200; `api/downloads` returned 401.
 - On live, `/terms:` returned 200 on all three Magazedia editions and 404 on Cinepedia.
 - On live, Search, Firehose (both with and without a query) and the header image category were `noindex`; the home page, Terms, Privacy Policy, a `wiki:` page and a topic category were not.
-- Against the English sitemap fetched the day before, the only addresses gone were Search, Firehose, DMCA, Terms and the header image category.
+- Against the English sitemap fetched the day before, the addresses gone were Search, Firehose, DMCA, Terms, the header image category and `/runway-french-magazine`. The last is unrelated to this release: the article now redirects to `/runway-magazine`.
 
 ## Rollback
 
