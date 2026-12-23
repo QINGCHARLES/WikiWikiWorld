@@ -60,6 +60,11 @@
 		</div>
 
 		<button type="submit" class="button auth-submit" data-button-variant="primary">@L["Create Account"]</button>
+		@if (Model.HasTerms)
+		{
+			@* Opens in a new tab so reading the terms does not empty the form. *@
+			<p class="auth-hint auth-terms">@HL["By joining {0}, you agree to our {1}.", Model.SiteName, new Microsoft.AspNetCore.Html.HtmlString($"<a href=\"/terms:\" target=\"_blank\">{L["Terms of Use"].Value}</a>")]</p>
+		}
 	</form>
 
 	<p class="auth-switch">

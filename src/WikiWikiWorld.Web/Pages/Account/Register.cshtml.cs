@@ -55,6 +55,11 @@ public sealed class RegisterModel(
 	[BindProperty]
 	public required RegisterInputModel Input { get; set; }
 
+	/// <summary>
+	/// Gets whether the site has terms to agree to. Only a site with a copyright agent does; see <see cref="TermsModel"/>.
+	/// </summary>
+	public bool HasTerms => SiteResolverService.GetSite(SiteId)?.CopyrightAgent is not null;
+
 	/// <summary>Gets or sets the local address to continue to once the account is ready.</summary>
 	[BindProperty(SupportsGet = true)]
 	public string? ReturnUrl { get; set; }

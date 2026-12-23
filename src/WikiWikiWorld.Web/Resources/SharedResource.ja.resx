@@ -168,6 +168,7 @@
   <data name="Bulleted list" xml:space="preserve"><value>箇条書き</value></data>
   <data name="Business &amp; Finance" xml:space="preserve"><value>ビジネス・金融</value></data>
   <data name="By" xml:space="preserve"><value>投稿者</value></data>
+  <data name="By joining {0}, you agree to our {1}." xml:space="preserve"><value>{0}に参加すると、{1}に同意したものとみなされます。</value></data>
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>このURLを送信することで、私はこのコンテンツを共有する法的な権利または有効な著作権の例外があることを証明します。著作権を侵害するコンテンツは直ちに削除されることを理解しています。</value></data>
   <data name="by {0}" xml:space="preserve"><value>{0} による</value></data>
   <data name="Byline" xml:space="preserve"><value>署名記事</value></data>

@@ -94,6 +94,14 @@
     color: var(--color-muted);
 }
 
+.auth-terms {
+    text-align: center;
+
+    & a {
+        color: var(--color-hyperlinks);
+    }
+}
+
 .auth .field-validation-error {
     font-size: var(--step--2);
     color: var(--auth-danger);

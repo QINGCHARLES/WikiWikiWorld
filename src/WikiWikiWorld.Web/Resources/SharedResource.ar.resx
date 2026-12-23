@@ -208,6 +208,7 @@
   <data name="Bulleted list" xml:space="preserve"><value>قائمة نقطية</value></data>
   <data name="Business &amp; Finance" xml:space="preserve"><value>الأعمال والمال</value></data>
   <data name="By" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="By joining {0}, you agree to our {1}." xml:space="preserve"><value>بانضمامك إلى {0}، فإنك توافق على {1}.</value></data>
   <data name="By submitting this URL, I certify that I hold the legal rights or a valid copyright exemption to share the content. I understand that copyright-infringing content will be removed immediately." xml:space="preserve"><value>بإرسال هذا الرابط، أقرّ بأنني أملك الحقوق القانونية أو استثناءً صالحًا من حقوق النشر لمشاركة المحتوى. وأدرك أن المحتوى المخالف لحقوق النشر سيُزال فورًا.</value></data>
   <data name="by {0}" xml:space="preserve"><value>بواسطة {0}</value></data>
   <data name="Byline" xml:space="preserve"><value>التوقيع</value></data>
