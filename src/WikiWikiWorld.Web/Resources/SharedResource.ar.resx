@@ -419,6 +419,7 @@
   <data name="Download address" xml:space="preserve"><value>عنوان التنزيل</value></data>
   <data name="Download and use" xml:space="preserve"><value>التنزيل والاستخدام</value></data>
   <data name="How to report copyright infringement on this site, and what to do if your material was removed." xml:space="preserve"><value>كيفية الإبلاغ عن انتهاك حقوق النشر على هذا الموقع، وما يمكنك فعله إذا أُزيلت موادك.</value></data>
+  <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>قواعد استخدام هذا الموقع والمساهمة فيه، وكيفية ترخيص محتواه.</value></data>
   <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • تنزيل {1}</value></data>
   <data name="{0} • Download" xml:space="preserve"><value>{0} • تنزيل</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>لم يبدأ التنزيل؟ احفظ الترويسة</value></data>

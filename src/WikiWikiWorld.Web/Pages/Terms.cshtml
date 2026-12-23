@@ -1,0 +1,129 @@
+@page
+@model TermsModel
+@{
+	ViewData["Title"] = L["Terms of Use"];
+	Model.MetaDescription = L["The rules for using and contributing to this site, and how its content is licensed."];
+	// Legal text, so it stays in English on every culture, marked up the same way as the privacy policy.
+	bool IsEnglishPage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/static.css" />
+}
+
+<div class="static-page" lang="@(IsEnglishPage ? null : "en")" dir="@(IsEnglishPage ? null : "ltr")">
+	<h1 lang="@(IsEnglishPage ? null : CultureInfo.CurrentUICulture.Name)" dir="@(IsEnglishPage ? null : "auto")">@ViewData["Title"]</h1>
+	@if (!IsEnglishPage)
+	{
+		<p lang="@CultureInfo.CurrentUICulture.Name" dir="auto">@L["This policy is published in English only."]</p>
+	}
+	<p class="last-updated"><em>Last updated: December 2026</em></p>
+
+	<section>
+		<p>These terms are an agreement between you and @Model.OperatorName, which operates this site (“we” or “us”). By using @Model.SiteName, you agree to them. If you do not agree, please do not use the site.</p>
+	</section>
+
+	<section>
+		<h2>Who can use the site</h2>
+		<p>Anyone can read @Model.SiteName. You must be at least 13 to create an account, or older if the law where you live requires it. If you are under 18, you need a parent or guardian’s permission.</p>
+		<p>We document magazines of every kind, including some published for adults. Some covers and pages show nudity or other mature content.</p>
+	</section>
+
+	<section>
+		<h2>Your account</h2>
+		<ul>
+			<li>Give a working email address, and keep your password to yourself.</li>
+			<li>You are responsible for what is done through your account. Tell us if you think someone else is using it.</li>
+			<li>Do not choose a username that impersonates someone else.</li>
+			<li>You can stop using your account at any time, or ask us to close it.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>What you contribute</h2>
+		<p>You keep the copyright in anything you create. When you add your own text, such as an article, an edit or a discussion post, you license it to everyone under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 license</a> (CC BY-SA 4.0). Anyone may then reuse and change it, including commercially, if they credit the source and share their version under the same license. You cannot take that license back for what you have already contributed.</p>
+		<p>You agree that a link to the article is enough credit for you when your text is reused.</p>
+		<p>Other people can edit or remove what you add. Your contributions, your username and the history of changes are public, and earlier versions normally stay available.</p>
+	</section>
+
+	<section>
+		<h2>Uploads and downloads</h2>
+		<p>Only upload a file, or submit a link to one, if you have the right to share it or the law allows it, for example as fair use. When you do, you:</p>
+		<ul>
+			<li>confirm that what you tell us about its source and copyright is true</li>
+			<li>allow us to store, copy, resize and display it as part of the site</li>
+			<li>do not place someone else’s work under CC BY-SA 4.0, because only its owner can do that.</li>
+		</ul>
+		<p>We may check a submission before it appears, but a check does not mean that we approve it or have confirmed its copyright status.</p>
+	</section>
+
+	<section>
+		<h2>Reusing our content</h2>
+		<p>Unless a page says otherwise, article text is available under CC BY-SA 4.0. That does not cover magazine covers, scans, photographs, logos or trademarks. They belong to their owners and appear here to identify and document the publications. You need to work out for yourself whether you may reuse them.</p>
+		<p>@Model.SiteName is not connected with or endorsed by the magazines it documents, unless a page says so.</p>
+	</section>
+
+	<section>
+		<h2>What you must not do</h2>
+		<ul>
+			<li>Break the law, or infringe someone’s copyright, privacy or other rights.</li>
+			<li>Add claims about a living person that are defamatory or have no reliable source.</li>
+			<li>Harass, threaten or impersonate anyone, or publish their private information.</li>
+			<li>Post sexual content involving anyone under 18, in any form.</li>
+			<li>Vandalize pages, add deliberate falsehoods, or post spam or advertising.</li>
+			<li>Hide that you are being paid to edit, or that you are writing about yourself or your business.</li>
+			<li>Upload malware, get around our security, or try to reach accounts or data that are not yours.</li>
+			<li>Run bots or scrapers that ignore our <a href="/robots.txt">robots.txt</a> file or slow the site down for others.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>Moderation</h2>
+		<p>We may edit, hide or remove any content, and limit, suspend or close any account, if we reasonably believe that these terms have been broken, or to protect the site, its users or other people. We do not review everything that is posted. If you think we made a mistake, contact us and we will take another look.</p>
+	</section>
+
+	<section>
+		<h2>Copyright complaints</h2>
+		<p>If something here infringes your copyright, see <a href="/dmca:">Copyright &amp; DMCA</a>. That page also explains how to dispute a removal, and when we close the accounts of people who repeatedly infringe.</p>
+	</section>
+
+	<section>
+		<h2>Links to other sites</h2>
+		<p>We link to sites and file hosts that we do not control. Their own terms apply, and we are not responsible for their content, advertising or files. Take the usual care when you download anything.</p>
+	</section>
+
+	<section>
+		<h2>No guarantees</h2>
+		<p>@Model.SiteName is written by its contributors and can contain mistakes. Do not rely on it for legal, medical, financial or other professional advice. We provide the site “as is” and “as available”. As far as the law allows, we give no warranties of any kind, including implied warranties of merchantability, fitness for a particular purpose and non-infringement. We may change, interrupt or close any part of the site.</p>
+	</section>
+
+	<section>
+		<h2>Our liability</h2>
+		<p>As far as the law allows, we are not liable for any indirect, incidental, special or consequential loss, or for lost data or profits, arising from your use of the site. Our total liability to you for all claims is limited to US$100.</p>
+		<p>Some places do not allow these limits, so they may not all apply to you. Nothing in these terms takes away rights that the law says you cannot give up.</p>
+	</section>
+
+	<section>
+		<h2>Your responsibility to us</h2>
+		<p>If someone makes a claim against us because of what you posted, or because you broke these terms, you agree to cover our reasonable losses and legal costs, as far as the law allows.</p>
+	</section>
+
+	<section>
+		<h2>Governing law</h2>
+		<p>These terms are governed by the laws of the State of Illinois, USA, without regard to its conflict-of-law rules. Any dispute will be decided by the state or federal courts in Illinois. If you are a consumer, you also keep the protections, and any right to go to court, that the law where you live gives you.</p>
+	</section>
+
+	<section>
+		<h2>Changes and other details</h2>
+		<p>We may update these terms. We will post the new version here and change the date at the top, and we will try to give notice on the site before an important change takes effect. If you keep using the site after that, you accept the new terms.</p>
+		<p>If part of these terms cannot be enforced, the rest still applies. If we do not enforce something straight away, we can still do so later. Our <a href="/privacy-policy:">Privacy Policy</a> explains how we handle your personal information.</p>
+	</section>
+
+	@if (!string.IsNullOrWhiteSpace(Model.ContactEmail))
+	{
+		<section>
+			<h2>Contact us</h2>
+			<p>Questions about these terms? Email <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a>.</p>
+		</section>
+	}
+</div>
