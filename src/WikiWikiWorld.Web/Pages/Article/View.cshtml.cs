@@ -445,13 +445,19 @@ public sealed class ViewModel(
 				string ShareDescription = Head.Description ?? SharePreview.SiteDescription(Site);
 				if (RenderedArticle.HasIssueDownload)
 				{
-					BrowserTitle = SharedResource.Format("Download available · {0}", BrowserTitle);
+					// The issue name comes first and the cover topics last, so a search result that cuts the title short
+					// still shows which issue it is and that it can be downloaded.
+					string DownloadTitle = RenderedArticle.IssueDownloadFormats.Count > 0
+						? SharedResource.Format("{0} • Download {1}", PlainTextTitle, string.Join(", ", RenderedArticle.IssueDownloadFormats))
+						: SharedResource.Format("{0} • Download", PlainTextTitle);
+					BrowserTitle = string.IsNullOrEmpty(RenderedArticle.TitleSuffix)
+						? DownloadTitle
+						: $"{DownloadTitle} • {RenderedArticle.TitleSuffix}";
 					ShareTitle = BrowserTitle;
 					MetaDescription = string.IsNullOrWhiteSpace(ShareDescription)
 						? SharedResource.Text("Download this issue.")
 						: SharedResource.Format("Download this issue. {0}", ShareDescription);
 					ShareDescription = MetaDescription;
-					ViewData["DocumentTitle"] = SharedResource.Format("{0} • Magazedia - the magazine encyclopedia", BrowserTitle);
 				}
 				SetShareCard(new SharePreview(Head.CanonicalUrl, ShareTitle, ShareDescription,
 					Head.SiteName, Head.Image, "article"));

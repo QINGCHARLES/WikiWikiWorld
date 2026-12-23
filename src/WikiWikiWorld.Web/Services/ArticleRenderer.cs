@@ -75,6 +75,12 @@ public sealed record class RenderedArticle
 	/// <summary>Whether an enriched download box offers a link for this issue.</summary>
 	public bool HasIssueDownload { get; init; }
 
+	/// <summary>
+	/// Gets the different file formats this issue's download boxes offer, such as "PDF" and "ZIP", in page order.
+	/// Empty when there is no download, or when no offered file's name has an extension.
+	/// </summary>
+	public IReadOnlyList<string> IssueDownloadFormats { get; init; } = [];
+
 	/// <summary>Gets the facts describing a single publication or issue for public metadata.</summary>
 	public PublicationFacts? Publication { get; init; }
 
@@ -177,6 +183,10 @@ public sealed class ArticleRenderer(
 		bool IsCurrentArticle = Revision.Type == ArticleType.Article && Revision.IsCurrent;
 		PublicationFacts? Publication = SiteId == 1 && IsCurrentArticle ? PublicationFacts.Extract(Document) : null;
 
+		List<DownloadUrl> IssueDownloads = Publication?.IsIssue == true
+			? [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.CachedDownload).OfType<DownloadUrl>()]
+			: [];
+
 		return new RenderedArticle
 		{
 			Html = CleanupAndStyleArticle(RenderHtml(Document, Pipeline)),
@@ -187,7 +197,8 @@ public sealed class ArticleRenderer(
 			HeaderImageAltText = Document.GetData(HeaderImageExtension.AltTextDocumentKey) as string,
 			HeaderImageFileDescription = Document.GetData(HeaderImageExtension.FileDescriptionDocumentKey) as string,
 			Publication = Publication,
-			HasIssueDownload = Publication?.IsIssue == true && Document.Descendants<DownloadsBoxBlock>().Any(b => b.CachedDownload is not null),
+			HasIssueDownload = IssueDownloads.Count > 0,
+			IssueDownloadFormats = [.. IssueDownloads.Select(DownloadsBoxExtension.FileFormat).Where(f => f.Length > 0).Distinct()],
 			ShareLead = IsCurrentArticle ? Publication?.Lead ?? PublicationFacts.ExtractLead(Document) : null,
 			ShareCover = IsCurrentArticle ? Publication?.Cover ?? PublicationFacts.ExtractCover(Document) : null,
 			TitleSuffix = Document.OfType<TitleSuffixBlock>().FirstOrDefault()?.Value,

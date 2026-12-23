@@ -132,7 +132,7 @@ public class DownloadsBoxBlockRenderer(IReadOnlyList<string> ApprovedDomains) : 
     private static void RenderDownload(HtmlRenderer Renderer, DownloadUrl Download, String? UploadedByUserName, IReadOnlyList<string> ApprovedDomains)
     {
         String FileSizeText = FormatFileSize(Download.FileSizeBytes);
-        String FileFormatText = Path.GetExtension(Download.Filename).TrimStart('.').ToUpperInvariant();
+        String FileFormatText = DownloadsBoxExtension.FileFormat(Download);
         if (String.IsNullOrWhiteSpace(FileFormatText))
         {
             FileFormatText = "FILE";
@@ -246,6 +246,14 @@ public class DownloadsBoxExtension(IReadOnlyList<string> ApprovedDomains) : IMar
             HtmlRenderer.ObjectRenderers.Add(new DownloadsBoxBlockRenderer(ApprovedDomains));
         }
     }
+
+    /// <summary>
+    /// Names a download's format from its filename, as shown in the box and in the page title.
+    /// </summary>
+    /// <param name="Download">The download record.</param>
+    /// <returns>The filename's extension in upper case without its dot, such as "PDF"; empty when it has none.</returns>
+    public static string FileFormat(DownloadUrl Download) =>
+        Path.GetExtension(Download.Filename).TrimStart('.').ToUpperInvariant();
 
     /// <summary>The <c>DownloadUrlStatus.Status</c> code of a record that must not be offered.</summary>
     public const string RejectedStatus = "REJECTED";

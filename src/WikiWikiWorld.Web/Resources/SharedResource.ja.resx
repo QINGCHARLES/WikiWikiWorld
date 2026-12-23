@@ -363,7 +363,8 @@
   <data name="Download" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Download address" xml:space="preserve"><value>ダウンロードアドレス</value></data>
   <data name="Download and use" xml:space="preserve"><value>ダウンロードして使う</value></data>
-  <data name="Download available · {0}" xml:space="preserve"><value>ダウンロード可能 · {0}</value></data>
+  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • {1}ダウンロード</value></data>
+  <data name="{0} • Download" xml:space="preserve"><value>{0} • ダウンロード</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>ダウンロードが始まらない場合はヘッダーを保存</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ダウンロードファイルはありません。</value></data>
   <data name="Download header" xml:space="preserve"><value>ヘッダーをダウンロード</value></data>
@@ -1519,7 +1520,6 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} px · 元の解像度のまま（拡大なし）。</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — 他の言語</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — トーク</value></data>
-  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - 雑誌百科事典</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/秒</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{2}件中 {0}〜{1}</value></data>

@@ -418,7 +418,8 @@
   <data name="Download" xml:space="preserve"><value>تنزيل</value></data>
   <data name="Download address" xml:space="preserve"><value>عنوان التنزيل</value></data>
   <data name="Download and use" xml:space="preserve"><value>التنزيل والاستخدام</value></data>
-  <data name="Download available · {0}" xml:space="preserve"><value>متاح للتنزيل · {0}</value></data>
+  <data name="{0} • Download {1}" xml:space="preserve"><value>{0} • تنزيل {1}</value></data>
+  <data name="{0} • Download" xml:space="preserve"><value>{0} • تنزيل</value></data>
   <data name="Download didn’t start? Save header" xml:space="preserve"><value>لم يبدأ التنزيل؟ احفظ الترويسة</value></data>
   <data name="Download file not available." xml:space="preserve"><value>ملف التنزيل غير متاح.</value></data>
   <data name="Download header" xml:space="preserve"><value>تنزيل الترويسة</value></data>
@@ -1729,7 +1730,6 @@
   <data name="{0} × {1} px · Native resolution, no upscaling." xml:space="preserve"><value>{0} × {1} بكسل · الدقة الأصلية، دون تكبير.</value></data>
   <data name="{0} — Other languages" xml:space="preserve"><value>{0} — لغات أخرى</value></data>
   <data name="{0} — Talk" xml:space="preserve"><value>{0} — نقاش</value></data>
-  <data name="{0} • Magazedia - the magazine encyclopedia" xml:space="preserve"><value>{0} • Magazedia - موسوعة المجلات</value></data>
   <data name="{0}, {1}" xml:space="preserve"><value>{0} و{1}</value></data>
   <data name="{0}/s" xml:space="preserve"><value>{0}/ث</value></data>
   <data name="{0}–{1} of {2}" xml:space="preserve"><value>{0}–{1} من {2}</value></data>
