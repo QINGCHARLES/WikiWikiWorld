@@ -365,6 +365,13 @@
     }
 }
 
+/* In three columns, the name stays small enough for a long word such as "Adbusters" to fit on one line. */
+@media (width > 50rem) {
+    .home-pick b {
+        font-size: min(5.6rem, 6.5vw - 0.75rem);
+    }
+}
+
 @media (width <= 50rem) {
     .home-pick {
         & > div {
