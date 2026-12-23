@@ -18,6 +18,13 @@ public sealed record HomeIssue(string Title, string UrlSlug, CoverImage? Cover)
 	public string LastPart => Parts[^1];
 }
 
+/// <summary>The issue the editors recommend this week.</summary>
+/// <param name="Issue">The issue.</param>
+/// <param name="Reason">Why it was picked.</param>
+/// <param name="ReadSlug">The slug of the article to read about it.</param>
+/// <param name="ReadLabel">The words of the link to that article.</param>
+public sealed record HomeEditorsPick(HomeIssue Issue, string Reason, string ReadSlug, string ReadLabel);
+
 /// <summary>An issue dated around today in an earlier year.</summary>
 /// <param name="Year">The year on the cover.</param>
 /// <param name="IsWholeMonth">Whether the issue is dated only to this month, not this week.</param>
@@ -46,6 +53,7 @@ public sealed record HomeShelf(IReadOnlyList<HomeIssue> Before, IReadOnlyList<Ho
 /// <param name="ChartYear">The year the charts cover.</param>
 /// <param name="MostRead">The most read issues, in rank order.</param>
 /// <param name="MostDownloaded">The most downloaded issues, in rank order.</param>
+/// <param name="EditorsPick">This week's recommendation, or <see langword="null"/> without one.</param>
 /// <param name="Anniversaries">Issues dated around today, oldest year first.</param>
 /// <param name="FeaturedAnniversary">The index in <paramref name="Anniversaries"/> shown first.</param>
 /// <param name="Conversations">The chosen Talk topics.</param>
@@ -54,6 +62,7 @@ public sealed record HomeFeatures(
 	int ChartYear,
 	IReadOnlyList<HomeIssue> MostRead,
 	IReadOnlyList<HomeIssue> MostDownloaded,
+	HomeEditorsPick? EditorsPick,
 	IReadOnlyList<HomeAnniversary> Anniversaries,
 	int FeaturedAnniversary,
 	IReadOnlyList<HomeConversation> Conversations,

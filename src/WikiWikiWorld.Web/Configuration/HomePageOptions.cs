@@ -29,11 +29,34 @@ public sealed class HomeEditionOptions
 	/// <summary>Gets or sets the slugs of charted issues whose covers show nudity; a plain "18+" tile replaces them.</summary>
 	public string[] ExplicitCovers { get; set; } = [];
 
+	/// <summary>Gets or sets the Monday (UTC) of the week in which the first of <see cref="EditorsPicks"/> shows.</summary>
+	public DateOnly EditorsPicksStart { get; set; }
+
+	/// <summary>Gets or sets the editor's picks, one a week in this order and then round again. An empty list hides the band.</summary>
+	/// <remarks>Add new picks at the end, during the first time round, so that the week already showing does not change.</remarks>
+	public HomeEditorsPickOptions[] EditorsPicks { get; set; } = [];
+
 	/// <summary>Gets or sets the Talk topics shown in the carousel, in order. An empty list hides the carousel.</summary>
 	public HomeConversationOptions[] Conversations { get; set; } = [];
 
 	/// <summary>Gets or sets the run of issues with one missing, or <see langword="null"/> for no shelf.</summary>
 	public HomeShelfOptions? Shelf { get; set; }
+}
+
+/// <summary>One issue the editors recommend, with their reason.</summary>
+public sealed class HomeEditorsPickOptions
+{
+	/// <summary>Gets or sets the slug of the issue whose cover is shown.</summary>
+	public string Issue { get; set; } = "";
+
+	/// <summary>Gets or sets why it was picked, in two or three plain-text sentences in the edition's language.</summary>
+	public string Reason { get; set; } = "";
+
+	/// <summary>Gets or sets the slug of the article to read, such as the publication's. It can be the issue itself.</summary>
+	public string ReadSlug { get; set; } = "";
+
+	/// <summary>Gets or sets the words of the link to that article, in the edition's language.</summary>
+	public string ReadLabel { get; set; } = "";
 }
 
 /// <summary>One Talk topic chosen for the home page, with the words to show large.</summary>

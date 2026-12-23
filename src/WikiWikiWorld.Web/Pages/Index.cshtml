@@ -5,6 +5,11 @@
 	// The bands and the grid set their own widths, so the page is not held to the reading column.
 	ViewData["WideContent"] = true;
 	bool IsMagazedia = Model.SiteId == WikiWikiWorld.Web.Services.MagazediaIdentity.SiteId;
+	if (IsMagazedia)
+	{
+		// The whole <title>: search results show it, so it says what the site is.
+		ViewData["DocumentTitle"] = L["Magazedia: The Magazine Encyclopedia & Cover Archive"].Value;
+	}
 	string? SelectedLabel = Model.SelectedCategory is { } SelectedSlug
 		? IndexModel.Categories.FirstOrDefault(c => c.Slug == SelectedSlug) is { } SelectedPill ? L[SelectedPill.Title] : SelectedSlug
 		: null;
@@ -27,8 +32,10 @@
 <hgroup class="home-masthead">
 	@if (IsMagazedia)
 	{
-		<h1><img src="~/images/magazedia-wordmark.svg" width="701" height="132" alt="@Model.SiteName" /></h1>
-		<p class="subtitle">@L["The Magazine Encyclopedia"]</p>
+		<h1>
+			<img src="~/images/magazedia-wordmark.svg" width="701" height="132" alt="@Model.SiteName" />
+			<span class="subtitle">@L["The Magazine Encyclopedia"]</span>
+		</h1>
 		@if (Model.Catalogue is { } Catalogue && (Catalogue.Publications > 0 || Catalogue.Issues > 0))
 		{
 			@* Each count is a whole translated phrase; the separator between them is drawn by CSS. *@

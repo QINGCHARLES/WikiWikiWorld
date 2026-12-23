@@ -1,4 +1,4 @@
-/* Home - the bands above the grid (top ten, "This week in", Talk) and the shelf below it. Markup: Pages/_HomeFeatures.cshtml
+/* Home - the bands above the grid (top ten, editor's pick, "This week in", Talk) and the shelf below it. Markup: Pages/_HomeFeatures.cshtml
    and Pages/Index.cshtml. */
 
 /* Every band runs edge to edge. Its content lines up with a centred 90rem column: --band-edge is the distance from the
@@ -12,7 +12,7 @@
     container-type: inline-size;
     font-family: var(--font-family-wide-grotesque);
 
-    & :is(h2, p, ol, blockquote, fieldset) {
+    & :is(h2, h3, p, ol, blockquote, fieldset) {
         margin: 0;
         padding: 0;
         border: 0;
@@ -23,7 +23,7 @@
         line-height: 1.4;
     }
 
-    & h2 {
+    & :is(h2, h3) {
         font-size: var(--heading-size);
         font-weight: 750;
         font-stretch: 90%;
@@ -232,6 +232,21 @@
     }
 }
 
+/* Beside the list, the cover shrinks with the band so its name and date keep room next to it. */
+@media (width > 50rem) {
+    .home-chart-top :is(img, .home-adult) {
+        block-size: min(27rem, 33cqi);
+    }
+}
+
+/* On tablets there is no such room, so they go beneath the cover. */
+@media (50rem < width <= 68.75rem) {
+    .home-chart-top {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: end;
+    }
+}
+
 @media (width <= 50rem) {
     .home-chart {
         grid-template-columns: minmax(0, 1fr);
@@ -276,6 +291,101 @@
     }
 }
 
+/* Editor's pick: the one quiet band, on the page's own colour, with the cover between its name and the reason. */
+.home-pick {
+    & > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 1.5rem clamp(1.75rem, 5vw, 5rem);
+        align-items: center;
+        padding: clamp(2.25rem, 4.5vw, 4rem) var(--band-edge);
+    }
+
+    & h2 {
+        font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem);
+        font-weight: 650;
+        font-stretch: 100%;
+        letter-spacing: 0;
+        line-height: 1.1;
+    }
+
+    & h2 + p {
+        margin-block-start: 1.1rem;
+        color: var(--color-muted);
+        font-size: 1.15rem;
+    }
+
+    & b {
+        display: block;
+        margin-block-end: 0.7rem;
+        color: var(--color-foreground);
+        font-family: var(--font-family-serif);
+        font-size: clamp(2.6rem, 1.2rem + 4.4vw, 5.6rem);
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        line-height: 0.95;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+    }
+
+    & img {
+        inline-size: auto;
+        max-inline-size: min(100%, 24rem);
+        block-size: auto;
+        max-block-size: clamp(19rem, 38vw, 32rem);
+        filter: drop-shadow(-8px 10px 16px rgb(0 0 0 / 0.4));
+    }
+
+    & > div > div:last-child {
+        & p {
+            max-inline-size: 30rem;
+            font-family: var(--font-family-serif);
+            font-size: clamp(1.2rem, 1rem + 0.55vw, 1.5rem);
+            line-height: 1.42;
+            text-wrap: pretty;
+        }
+
+        & a {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 44px;
+            margin-block-start: 0.7rem;
+            color: var(--color-hyperlinks);
+            font-size: 1rem;
+            font-weight: 650;
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.25em;
+        }
+    }
+
+    & a:focus-visible {
+        outline: 2px solid var(--color-hyperlinks);
+        outline-offset: 3px;
+    }
+}
+
+@media (width <= 50rem) {
+    .home-pick {
+        & > div {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 1.4rem;
+        }
+
+        & > div > a {
+            justify-self: center;
+        }
+
+        & img {
+            max-block-size: 25rem;
+        }
+
+        & > div > div:last-child p {
+            max-inline-size: none;
+        }
+    }
+}
+
 /* "This week in" a past year. The entries share one grid, so the slider sits under whichever is showing. */
 .home-anniversary {
     background: oklch(54.5% 0.175 31);
@@ -298,7 +408,7 @@
         align-self: end;
     }
 
-    & h2 {
+    & h3 {
         font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem);
         font-weight: 650;
         font-stretch: 100%;
@@ -420,7 +530,7 @@
             grid-template: "words" auto "years" auto "cover" auto / minmax(0, 1fr);
         }
 
-        & h2 > span {
+        & h3 > span {
             font-size: 36vw;
         }
 
@@ -484,7 +594,7 @@
         line-height: 1.2;
     }
 
-    & h2 {
+    & h3 {
         font-family: var(--font-family-serif);
         font-size: clamp(1.85rem, 1rem + 2.9vw, 3.5rem);
         font-weight: 400;
@@ -776,12 +886,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-pick > div > a img,
     .home-anniversary article > a img,
     .home-talk a img,
     .home-shelf-row a {
         transition: translate 0.2s ease-in-out;
     }
 
+    .home-pick > div > a:hover img,
     .home-anniversary article > a:hover img,
     .home-talk a:hover img,
     .home-shelf-row a:hover {

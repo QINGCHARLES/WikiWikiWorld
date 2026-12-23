@@ -8,7 +8,7 @@ using WikiWikiWorld.Web.MarkdigExtensions;
 namespace WikiWikiWorld.Web.Services;
 
 /// <summary>
-/// Prepares the charts, "This week in" issues, Talk topics and shelf of each configured Magazedia edition in the
+/// Prepares the charts, editor's pick, "This week in" issues, Talk topics and shelf of each configured Magazedia edition in the
 /// background, so no visitor waits while the whole catalogue's titles are read.
 /// </summary>
 /// <remarks>
@@ -114,7 +114,7 @@ public sealed class HomeFeaturesRefresher(
 		var Topics = await LoadTopicsAsync(Context, Articles, Edition, CancellationToken);
 		string[] ShelfSlugs = Edition.Shelf is { } Row ? [.. Row.Before, .. Row.After] : [];
 		Dictionary<string, HomeIssue> Issues = await LoadIssuesAsync(Context, Articles, Culture,
-			[.. SafeSlugs, .. Edition.MostRead, .. Edition.MostDownloaded, .. ShelfSlugs, .. Topics.Select(x => x.ArticleSlug)],
+			[.. SafeSlugs, .. Edition.MostRead, .. Edition.MostDownloaded, .. Edition.EditorsPicks.Select(x => x.Issue), .. ShelfSlugs, .. Topics.Select(x => x.ArticleSlug)],
 			CancellationToken);
 
 		(List<HomeAnniversary> Anniversaries, int Featured) = ChooseAnniversaries(Candidates, SafeSlugs, Issues, Today);
@@ -122,6 +122,7 @@ public sealed class HomeFeaturesRefresher(
 			Edition.ChartYear,
 			BuildChart(Edition.MostRead),
 			BuildChart(Edition.MostDownloaded),
+			ChooseEditorsPick(Edition, Names, Issues, Today),
 			Anniversaries,
 			Featured,
 			[.. Topics.Where(x => Issues.ContainsKey(x.ArticleSlug)).Select(x => x.Build(Issues[x.ArticleSlug]))],
@@ -142,6 +143,33 @@ public sealed class HomeFeaturesRefresher(
 			List<HomeIssue> After = [.. Shelf.After.Where(Issues.ContainsKey).Select(x => Issues[x])];
 			return Before.Count > 0 && After.Count > 0 ? new(Before, After, Shelf.MissingNumber, Shelf.MissingDate) : null;
 		}
+	}
+
+	/// <summary>Chooses the editor's pick for the current week, which changes on Mondays (UTC).</summary>
+	/// <param name="Edition">The edition's hand-picked lists.</param>
+	/// <param name="Names">Every article in the edition.</param>
+	/// <param name="Issues">Issues whose cover resolved, by slug.</param>
+	/// <param name="Today">Today's date.</param>
+	/// <returns>
+	/// The week's pick, or the next one along whose cover and article both exist; <see langword="null"/> before the
+	/// first week or when none is usable.
+	/// </returns>
+	private static HomeEditorsPick? ChooseEditorsPick(HomeEditionOptions Edition, List<ArticleName> Names, Dictionary<string, HomeIssue> Issues, DateOnly Today)
+	{
+		HomeEditorsPickOptions[] Picks = Edition.EditorsPicks;
+		int DaysSinceStart = Today.DayNumber - Edition.EditorsPicksStart.DayNumber;
+		if (Picks.Length == 0 || DaysSinceStart < 0) return null;
+
+		int Week = DaysSinceStart / 7 % Picks.Length;
+		foreach (HomeEditorsPickOptions Pick in Picks.Skip(Week).Concat(Picks.Take(Week)))
+		{
+			if (Issues.TryGetValue(Pick.Issue, out HomeIssue? Issue) && Names.Any(x => x.UrlSlug == Pick.ReadSlug))
+			{
+				return new(Issue, Pick.Reason, Pick.ReadSlug, Pick.ReadLabel);
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>Finds a few issues for each earlier year dated this week or, failing that, this month.</summary>

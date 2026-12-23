@@ -1,6 +1,6 @@
 @model HomeFeatures
 @*
-	The bands above the home grid: the top ten, "This week in" and the Talk carousel. Each is left out when it has
+	The bands above the home grid: the top ten, the editor's pick, "This week in" and the Talk carousel. Each is left out when it has
 	nothing to show. The chart buttons are radio inputs and need no script; home-features.js runs the year slider and
 	the carousel. Styles are in css/pages/home-features.css.
 *@
@@ -95,16 +95,34 @@
 	</section>
 }
 
+@if (Model.EditorsPick is { } Pick)
+{
+	<section class="home-band home-pick" aria-labelledby="home-pick-heading">
+		<div>
+			<div>
+				<h2 id="home-pick-heading">@L["Editor’s pick"]</h2>
+				<p><b>@Pick.Issue.Publication</b>@Pick.Issue.Issue</p>
+			</div>
+			<a href="/@Pick.Issue.UrlSlug" aria-label="@Pick.Issue.Title">@Cover(Pick.Issue, "24rem")</a>
+			<div>
+				<p>@Pick.Reason</p>
+				<a href="/@Pick.ReadSlug">@Pick.ReadLabel</a>
+			</div>
+		</div>
+	</section>
+}
+
 @if (Model.Anniversaries.Count > 0)
 {
-	<section class="home-band home-anniversary" aria-label="@L["From this week in an earlier year"]">
+	<section class="home-band home-anniversary" aria-labelledby="home-anniversary-heading">
+		<h2 id="home-anniversary-heading" class="visually-hidden">@L["From this week in an earlier year"]</h2>
 		<div>
 			@foreach ((int Index, HomeAnniversary Entry) in Model.Anniversaries.Index())
 			{
 				int YearsAgo = DateTime.UtcNow.Year - Entry.Year;
 				<article hidden="@(Index != Model.FeaturedAnniversary)" data-year="@Entry.Year">
 					<div>
-						<h2>@(Entry.IsWholeMonth ? L["This month in"] : L["This week in"]) <span>@Entry.Year</span></h2>
+						<h3>@(Entry.IsWholeMonth ? L["This month in"] : L["This week in"]) <span>@Entry.Year</span></h3>
 						<p><b>@Entry.Issue.Publication</b><a href="/@Entry.Issue.UrlSlug">@Entry.Issue.Issue</a> <small>@SharedResource.Plural("Home.YearsAgo", YearsAgo)</small></p>
 					</div>
 					<a href="/@Entry.Issue.UrlSlug" aria-label="@Entry.Issue.Title" tabindex="-1">@Cover(Entry.Issue, "(max-width: 47.5rem) 18rem, 24rem")</a>
@@ -134,7 +152,8 @@
 		["Pause"] = L["Pause"].Value,
 		["Play"] = L["Play"].Value
 	};
-	<section class="home-band home-talk" aria-roledescription="@L["carousel"]" aria-label="@L["Conversations"]" data-ui-text="@System.Text.Json.JsonSerializer.Serialize(UiText)">
+	<section class="home-band home-talk" aria-roledescription="@L["carousel"]" aria-labelledby="home-talk-heading" data-ui-text="@System.Text.Json.JsonSerializer.Serialize(UiText)">
+		<h2 id="home-talk-heading" class="visually-hidden">@L["Conversations"]</h2>
 		<div class="home-talk-slides">
 			@foreach ((int Index, HomeConversation Conversation) in Model.Conversations.Index())
 			{
@@ -143,7 +162,7 @@
 						<span>@Cover(Conversation.Issue, "(max-width: 43.75rem) 12rem, 24rem")</span>
 						<div>
 							<p><b>@Conversation.Issue.Publication</b>@Conversation.Issue.Issue</p>
-							<h2>“@Conversation.Quote”</h2>
+							<h3>“@Conversation.Quote”</h3>
 							@if (Conversation.ReplyQuote is { Length: > 0 } ReplyQuote)
 							{
 								<blockquote><small>@Conversation.ReplyAuthor</small>@ReplyQuote</blockquote>

@@ -147,7 +147,7 @@ body:has(.hero-image) > header {
     }
 }
 
-.home-masthead h1 { filter: drop-shadow(0 5px 10px #0004); }
+.home-masthead { --wordmark-shadow: drop-shadow(0 5px 10px #0004); }
 .home-masthead .subtitle { color: var(--color-hyperlinks); }
 .home-category-list a { background: var(--color-surface); }
 .home-category-list a[aria-current="page"] {
