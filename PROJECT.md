@@ -51,7 +51,10 @@
   term. That includes adding a site or culture domain, or changing the agent, address, phone or email. Record the new
   expiry here each time. The directory emails reminders 90, 60, 30 and 7 days before expiry. Keep a second reminder
   that doesn't depend on the agent inbox.
-- The DMCA page must show the agent details exactly as filed. Process, open decisions and phases are in the
+- `/dmca:` shows the agent details exactly as filed; the address and phone appear only after a button press. They live in
+  the host's `wikiwikiworld.env`, not in this public repository, so change them there and in the directory together.
+  Deployed 2026-12-22 as `release-20261223T055040Z-edd68f0b8598`; see [verification and
+  rollback](doc/release-dmca-page-2026-12-22.md). `/terms:` still has no page. Process, open decisions and phases are in the
   [copyright agent, takedown, Report and Watch plan](doc/reports-watchlist-takedown-plan.md).
 
 ## Roles and trusted link domains
