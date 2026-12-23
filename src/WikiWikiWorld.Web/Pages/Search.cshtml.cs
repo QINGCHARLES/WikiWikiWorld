@@ -27,6 +27,8 @@ public sealed class SearchModel(
 	/// <returns>A task that completes when the results are loaded.</returns>
 	public async Task OnGetAsync(CancellationToken CancellationToken)
 	{
+		// Every search has its own address, so indexing them would give search engines endless thin pages.
+		AllowSearchEngineIndexingOfPage = false;
 		SearchResults = await SearchService.SearchAsync(Q, CancellationToken);
 	}
 

@@ -407,6 +407,7 @@ public sealed class ViewModel(
         else
         {
             AllowSearchEngineIndexingOfPage = DisplayedRevision?.Type is not (ArticleType.Redirect or ArticleType.File)
+				&& !(DisplayedRevision is not null && MaintenanceCategories.Contains(DisplayedRevision.Type, DisplayedRevision.UrlSlug))
 				&& string.IsNullOrWhiteSpace(Revision);
         }
 

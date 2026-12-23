@@ -41,11 +41,12 @@ public sealed record SitemapHubSection(
 	IReadOnlyList<SitemapBucketLink> Buckets);
 
 /// <summary>
-/// Represents a static utility link displayed on the HTML sitemap hub and included in the XML sitemap.
+/// Represents a static utility link displayed on the HTML sitemap hub and, unless excluded, in the XML sitemap.
 /// </summary>
 /// <param name="Label">The user-facing link text.</param>
 /// <param name="Path">The relative path on the current host.</param>
-public sealed record SitemapStaticLink(string Label, string Path);
+/// <param name="IncludeInXml">Whether search engines are told about it; <see langword="false"/> for pages that are <c>noindex</c> or missing.</param>
+public sealed record SitemapStaticLink(string Label, string Path, bool IncludeInXml = true);
 
 /// <summary>
 /// Represents a link to another language edition of the current site.
@@ -191,10 +192,11 @@ public sealed class SitemapService : ISitemapService
 	[
 		new("Home", "/"),
 		new("HTML Sitemap", "/info:sitemap"),
-		new("Search", "/search:"),
-		new("Recent Changes", "/firehose:"),
-		new("Copyright & DMCA", "/dmca:"),
-		new("Terms of Use", "/terms:"),
+		new("Search", "/search:", IncludeInXml: false),
+		new("Recent Changes", "/firehose:", IncludeInXml: false),
+		new("Copyright & DMCA", "/dmca:", IncludeInXml: false),
+		// Only sites with a copyright agent have this page, so it is left for search engines to find from the footer.
+		new("Terms of Use", "/terms:", IncludeInXml: false),
 		new("Privacy Policy", "/privacy-policy:")
 	];
 
@@ -398,6 +400,7 @@ public sealed class SitemapService : ISitemapService
 					&& r.Culture == Culture
 					&& r.IsCurrent
 					&& r.Type == Section.ArticleType
+					&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug))
 					&& r.Id >= Range.StartIdInclusive
 					&& r.Id <= Range.EndIdInclusive)
 				.OrderBy(r => r.Id)
@@ -593,7 +596,8 @@ public sealed class SitemapService : ISitemapService
 
 		if (!IncludeNonXmlSections)
 		{
-			Query = Query.Where(r => r.Type != ArticleType.Redirect);
+			Query = Query.Where(r => r.Type != ArticleType.Redirect
+				&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)));
 		}
 
 		var Rows = await Query
@@ -626,7 +630,8 @@ public sealed class SitemapService : ISitemapService
 
 		IQueryable<ArticleRevision> BaseQuery = Context.ArticleRevisions
 			.AsNoTracking()
-			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == Type);
+			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == Type
+				&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)));
 
 		List<XmlChunkBoundary> Boundaries = [];
 		int LastEndId = 0;
@@ -678,7 +683,7 @@ public sealed class SitemapService : ISitemapService
 	}
 
 	/// <summary>
-	/// Builds a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current indexable articles (excluding user, file, and redirect pages).
+	/// Builds a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current indexable articles (excluding user, file, redirect, and maintenance category pages).
 	/// </summary>
 	/// <param name="SiteId">The site ID.</param>
 	/// <param name="Culture">The culture code.</param>
@@ -694,7 +699,8 @@ public sealed class SitemapService : ISitemapService
 				&& r.IsCurrent
 				&& r.Type != ArticleType.User
 				&& r.Type != ArticleType.File
-				&& r.Type != ArticleType.Redirect)
+				&& r.Type != ArticleType.Redirect
+				&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)))
 			.OrderBy(r => r.Id)
 			.Select(r => new XmlArticleProjection(r.UrlSlug, r.Type, r.DateCreated))
 			.ToListAsync(CancellationToken);
@@ -702,7 +708,7 @@ public sealed class SitemapService : ISitemapService
 		return WriteXml(Writer =>
 		{
 			Writer.WriteStartElement("urlset", SitemapNamespace);
-			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks)
+			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks.Where(Link => Link.IncludeInXml))
 			{
 				WriteStaticUrlElement(Writer, BaseUrl, StaticLink.Path);
 			}
@@ -779,7 +785,7 @@ public sealed class SitemapService : ISitemapService
 		return WriteXml(Writer =>
 		{
 			Writer.WriteStartElement("urlset", SitemapNamespace);
-			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks)
+			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks.Where(Link => Link.IncludeInXml))
 			{
 				WriteStaticUrlElement(Writer, BaseUrl, StaticLink.Path);
 			}

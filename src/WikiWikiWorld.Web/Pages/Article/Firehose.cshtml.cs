@@ -43,6 +43,7 @@ public sealed class FirehoseModel(FirehoseService Service, SiteResolverService S
 	{
 		if (!ValidFilters()) return BadRequest("Invalid Firehose filters.");
 		Response.Headers.CacheControl = "no-store";
+		AllowSearchEngineIndexingOfPage = false;
 		IQueryable<ArticleRevision> Query = CreateQuery();
 		Feed = await Service.LoadPageAsync(Query, Before, BeforeId, CancellationToken);
 		Activity = await Service.LoadActivityAsync(Query, Now, CancellationToken);

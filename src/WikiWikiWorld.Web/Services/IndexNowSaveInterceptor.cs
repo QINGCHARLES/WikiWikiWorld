@@ -124,7 +124,8 @@ public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOption
 		List<Uri> Urls = [];
 		foreach (EntityEntry<ArticleRevision> Entry in Context.ChangeTracker.Entries<ArticleRevision>())
 		{
-			if (Entry.Entity.Type is not (ArticleType.User or ArticleType.File) && ChangesPublicPage(Entry) && BuildUrl(Entry.Entity) is { } Url)
+			if (Entry.Entity.Type is not (ArticleType.User or ArticleType.File)
+				&& !MaintenanceCategories.Contains(Entry.Entity.Type, Entry.Entity.UrlSlug) && ChangesPublicPage(Entry) && BuildUrl(Entry.Entity) is { } Url)
 				Urls.Add(Url);
 		}
 
