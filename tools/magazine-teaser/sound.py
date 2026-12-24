@@ -78,9 +78,9 @@ def whoosh(seconds, peak, low, high, rng):
 def recordings(cue_file):
     """Yields (start second, stereo samples) for each cue, levelled and faded.
 
-    The file holds {"cues": [{"file", "from_s", "to_s", "at_s", "level", "presence_db", "fade_in_s", "fade_out_s"}]}.
+    The file holds {"cues": [{"file", "from_s", "to_s", "at_s", "level", "presence_db", "limit", "fade_in_s", "fade_out_s"}]}.
     Files are looked up beside it. Level is the loudness (RMS) of the cue's loudest quarter
-    second; the score itself sits near 0.1.
+    second; the score itself sits near 0.1. Limit softly caps the peaks of sharp sounds such as clicks.
     """
     for cue in json.loads(cue_file.read_text(encoding="utf-8"))["cues"]:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(cue_file.parent / cue["file"]), "-ss", str(cue["from_s"]), "-to", str(cue["to_s"]),
@@ -93,7 +93,10 @@ def recordings(cue_file):
         power = (total[window:] - total[:-window]) / window
         t = np.arange(sound.shape[1]) / RATE
         fade = np.clip(t / cue.get("fade_in_s", 0.1), 0, 1) * np.clip((t[-1] - t) / cue.get("fade_out_s", 0.4), 0, 1)
-        yield cue["at_s"], sound * np.sin(fade * np.pi / 2) * cue["level"] / np.sqrt(power.max())
+        sound *= np.sin(fade * np.pi / 2) * cue["level"] / np.sqrt(power.max())
+        if "limit" in cue:
+            sound = cue["limit"] * np.tanh(sound / cue["limit"])
+        yield cue["at_s"], sound
 
 
 def compose(leaf_count, features, path, cue_file=None):
