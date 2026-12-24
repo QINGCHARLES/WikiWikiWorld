@@ -81,7 +81,9 @@ def draw_type(folder, repo, logo, coloured, lines, headline, address, page_count
     web = repo / "src/WikiWikiWorld.Web/wwwroot"
     folder.mkdir(parents=True, exist_ok=True)
     states = [min(page_count, max(1, 2 * i)) for i in range(leaf_count + 1)]
-    rows = "".join(f"<div class=row><b>{n}</b><i>of {page_count} pages</i></div>" for n in states)
+    rows = [f"<div class=row><b>{n}</b><i>of {page_count} pages</i></div>" for n in states]
+    # Chrome can cut the foot off a picture taller than 4096 pixels, so the counter is drawn in sections.
+    sections = [rows[i:i + 40] for i in range(0, len(rows), 40)]
     mark = f"<img src='{Path(logo).as_uri()}'>"
     stack = mark + "".join(f"<span>{title_line(line)}</span>" for line in lines)
     layers = {
@@ -92,8 +94,9 @@ def draw_type(folder, repo, logo, coloured, lines, headline, address, page_count
         "tagline": (HEIGHT, "<div class=tagline>The Magazine Encyclopedia</div>"),
         "action": (HEIGHT, "<div class=action>Read about this issue. Download it.</div>"),
         "address": (HEIGHT, f"<div class=address><u>{html.escape(address)}</u></div>"),
-        "counter": (COUNTER_ROW * len(states), rows),
     }
+    for i, section in enumerate(sections):
+        layers[f"counter{i}"] = (COUNTER_ROW * len(section), "".join(section))
     for i, title in enumerate(titles):
         layers[f"title{i}"] = (HEIGHT, f"<div class=title><span>{words(title)}</span></div>")
     serif = (web / "fonts/LyonTextWeb-RegularNoTwoItalic.woff2").as_uri()
@@ -134,6 +137,7 @@ div,img{{position:absolute;left:0;width:100%}}
         page, png = folder / f"{name}.html", folder / f"{name}.png"
         image = photograph(page, png, WIDTH, height, f"<style>{style}</style>{body}{fit}")
         out[name] = image.astype(np.float32) / 255
+    out["counter"] = np.vstack([out.pop(f"counter{i}") for i in range(len(sections))])
     return out
 
 

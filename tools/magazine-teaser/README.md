@@ -11,6 +11,7 @@ python tools/magazine-teaser/teaser.py "M:\path\Issue.pdf" --headline "The debut
 - PDFs have no spine scan, so the tool prints one: the logo at the head, then the issue number, volume and date in Helvetica or Arial, on the colour of the cover's bound edge. A logo taller than it is wide stands upright across the spine. It shows in the opening shot and as the last cover swings in.
 - From 6.0 to 7.5 seconds the cover is flat, still and free of glare under its title. **Pick that moment as the cover picture when posting**, so every video looks alike on the profile grid. The title and cover stay inside the middle 3:4 that the grid shows. Portrait and landscape covers fit the same box.
 - `--feature FIRST-LAST=TITLE`: PDF pages the run slows down for, with the title on screen. FIRST is the left-hand (even) page of the opening spread, which rests longest. About three features of 6 to 10 pages fit; the tool says so if they leave too little time for the rest.
+- `--sounds CUES.json`: mix recordings under the score, such as engines for a car magazine. `sound.recordings` describes the file. Use only recordings whose licence allows it (CC0 is safest) and note their sources in the file.
 - `--stills 45,200,330,560`: finish only those frames as PNG, to check an issue before the full render.
 - `--rest 1`: let the graphics card rest that many seconds after each frame.
 - `--clean`: render the frames again. Use it after changing the look, the pages or the features; otherwise finished frames are reused.
@@ -25,7 +26,7 @@ Everything lands in `.local/teasers/<article slug>/`. The PDF and the database a
 |-|-|
 | `timeline.py` | Shot lengths and the moment each leaf turns |
 | `scene.py` | The 3D magazine, lights and cameras (Blender) |
-| `sound.py` | Score and effects, synthesised, so there is nothing to license |
+| `sound.py` | Score and effects, synthesised, so there is nothing to license; plus an issue's own recordings |
 | `assemble.py` | Type, wordmark, page counter, grade and MP4 |
 | `teaser.py` | Checks the download and runs the rest |
 

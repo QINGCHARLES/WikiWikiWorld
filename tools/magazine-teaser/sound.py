@@ -1,7 +1,10 @@
-"""Composes the teaser's score and sound effects with numpy; no samples, nothing to license.
+"""Composes the teaser's score and sound effects with numpy, so there is nothing to license.
 
+An issue can add its own recordings, such as engines for a car magazine, from a cue file.
 Every page turn, cut and the closing thud take their time from timeline.py.
 """
+import json
+import subprocess
 import wave
 
 import numpy as np
@@ -72,8 +75,29 @@ def whoosh(seconds, peak, low, high, rng):
     return band(rng.standard_normal(n), low, high) * env
 
 
-def compose(leaf_count, features, path):
-    """Writes the finished 48 kHz stereo WAV."""
+def recordings(cue_file):
+    """Yields (start second, stereo samples) for each cue, levelled and faded.
+
+    The file holds {"cues": [{"file", "from_s", "to_s", "at_s", "level", "presence_db", "fade_in_s", "fade_out_s"}]}.
+    Files are looked up beside it. Level is the loudness (RMS) of the cue's loudest quarter
+    second; the score itself sits near 0.1.
+    """
+    for cue in json.loads(cue_file.read_text(encoding="utf-8"))["cues"]:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(cue_file.parent / cue["file"]), "-ss", str(cue["from_s"]), "-to", str(cue["to_s"]),
+                              "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"], check=True, capture_output=True).stdout
+        sound = np.stack([band(side, 60, 14000) for side in np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(float)])
+        # Phones play almost nothing below 300 Hz, so a deep engine needs its rasp lifted to be heard.
+        sound += (10 ** (cue.get("presence_db", 0) / 20) - 1) * np.stack([band(side, 400, 7000, 1.0) for side in sound])
+        window = min(RATE // 4, sound.shape[1])
+        total = np.insert(np.cumsum((sound ** 2).mean(axis=0)), 0, 0)
+        power = (total[window:] - total[:-window]) / window
+        t = np.arange(sound.shape[1]) / RATE
+        fade = np.clip(t / cue.get("fade_in_s", 0.1), 0, 1) * np.clip((t[-1] - t) / cue.get("fade_out_s", 0.4), 0, 1)
+        yield cue["at_s"], sound * np.sin(fade * np.pi / 2) * cue["level"] / np.sqrt(power.max())
+
+
+def compose(leaf_count, features, path, cue_file=None):
+    """Writes the finished 48 kHz stereo WAV, with an issue's own recordings mixed in if it has any."""
     rng = np.random.default_rng(11)
     mix = Mix(tl.DURATION_SECONDS)
     beat = tl.BEAT_SECONDS
@@ -176,6 +200,10 @@ def compose(leaf_count, features, path):
         tail = band(rng.standard_normal(n), 220, 5200) * np.exp(-t * 2.9)
         tail /= np.sqrt(np.sum(tail ** 2))
         out[side] += 0.5 * np.fft.irfft(np.fft.rfft(mix.wet[side], size) * np.fft.rfft(tail, size), size)[: mix.n]
+    for at, sound in recordings(cue_file) if cue_file else ():
+        first = int(at * RATE)
+        sound = sound[:, : mix.n - first]
+        out[:, first:first + sound.shape[1]] += sound
     clock = np.arange(mix.n) / RATE
     out *= np.clip((tl.DURATION_SECONDS - clock) / 0.7, 0, 1)
     out = np.tanh(out * 1.25)

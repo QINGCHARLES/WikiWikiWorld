@@ -95,10 +95,13 @@ def extract_pages(pdf, folder):
 
 
 def spine_colour(cover):
-    """Colour of the cover's bound edge, 0..1 RGB."""
-    rgb = cover[..., ::-1].astype(np.float32) / 255
-    edge = np.median(rgb[:, :max(4, rgb.shape[1] // 100)].reshape(-1, 3), axis=0)
-    return edge.tolist()
+    """Commonest colour along the cover's bound edge, 0..1 RGB.
+
+    An average would mix a photo with the border around it into a colour the cover never shows.
+    """
+    edge = cover[:, :max(4, cover.shape[1] // 100), ::-1].reshape(-1, 3)
+    _, group, sizes = np.unique(edge // 32, axis=0, return_inverse=True, return_counts=True)
+    return (np.median(edge[group.ravel() == sizes.argmax()], axis=0) / 255).tolist()
 
 
 def main():
@@ -109,6 +112,7 @@ def main():
     parser.add_argument("--headline", required=True, help="short line over the page-edge shot")
     parser.add_argument("--feature", action="append", default=[], metavar="FIRST-LAST=TITLE",
                         help="PDF pages the run slows down for, from the opening spread's left page; repeat for up to 3 or so")
+    parser.add_argument("--sounds", type=Path, metavar="CUES.json", help="recordings to mix under the score; see sound.recordings for the format")
     parser.add_argument("--address", default="magazedia.com")
     parser.add_argument("--database", type=Path, default=REPO / "data/app.db")
     parser.add_argument("--output", type=Path, default=REPO / ".local/teasers")
@@ -177,7 +181,7 @@ def main():
             cv2.imwrite(str(frames / f"finished-{f:04d}.png"), (done * 255 + 0.5).astype(np.uint8))
         return
     score = work / "score.wav"
-    sound.compose(len(pages) // 2, features, score)
+    sound.compose(len(pages) // 2, features, score, args.sounds)
     video = work / f"{slug}-teaser.mp4"
     assemble.encode(frames, score, video, layers, starts, durations, shown)
     print(f"Done: {video} ({time.time() - began:.0f} s)")
