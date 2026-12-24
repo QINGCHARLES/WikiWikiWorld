@@ -275,9 +275,9 @@
 	.composer-preview { min-block-size: 6rem; max-block-size: 45dvh; }
 	textarea:is([name="Input.Text"], [name="Input.Message"]) { flex-basis: 6rem; font-size: 1.05rem; }
 	.composer-bar { padding-block: .6rem 0; border: none; }
-	.send, .send:hover {
-		background: var(--ink);
+	.send {
 		color: white;
+		&, &:hover { background: var(--ink); }
 		svg { color: var(--color-brand-lime); }
 	}
 	&:not([hidden]) + .talk-exchange > .talk-action { display: none; }
