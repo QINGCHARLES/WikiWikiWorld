@@ -14,7 +14,7 @@ CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 COUNTER_ROW = 96
 INK, LIME = "#101213", "#bef34b"      # the homepage's own colours
 LIME_BGR = np.array([0x4B, 0xF3, 0xBE], np.float32) / 255
-HEADER_HEIGHT = 560
+HEADER_HEIGHT = 516
 
 
 def words(text):
@@ -22,17 +22,71 @@ def words(text):
     return html.escape(text).replace("№", "N<i class=no>o</i>")
 
 
-def draw_type(folder, repo, logo, coloured, issue, headline, address, page_count, leaf_count, titles):
-    """Draws every piece of type once, in the site's own font, with headless Chrome."""
+def title_line(text):
+    """HTML for one line of the issue's name: like the site, it may break after a slash and nowhere else."""
+    return "/<wbr>".join(words(part.replace(" ", "\u00a0")) for part in text.split("/"))
+
+
+def photograph(page, png, width, height, markup):
+    """Draws one piece of HTML with headless Chrome, on a transparent ground, and returns it as BGRA."""
+    page.write_text(f"<!doctype html><meta charset=utf-8>{markup}", encoding="utf-8")
+    png.unlink(missing_ok=True)
+    subprocess.run([str(CHROME), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+                    "--default-background-color=00000000", "--virtual-time-budget=3000", f"--user-data-dir={page.parent / 'chrome'}",
+                    f"--window-size={width},{height}", f"--screenshot={png}", page.as_uri()],
+                   check=True, capture_output=True, timeout=60)
+    image = cv2.imread(str(png), cv2.IMREAD_UNCHANGED)
+    if image is not None and image.shape[2] == 3:       # Chrome leaves alpha out of a fully opaque picture
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2BGRA)
+    if image is None or image.shape != (height, width, 4) or not image[..., 3].any():
+        raise RuntimeError(f"Chrome did not draw {page.stem}")
+    return image
+
+
+def draw_spine(folder, logo, coloured, lines, rgb, proportion):
+    """Prints the spine, as no scan shows it: logo at the head, then the issue's details spaced out below it.
+
+    The print stops well short of the foot, because the opening shot frames only that much of the spine.
+
+    rgb is the cover's bound edge, 0..1; proportion is the spine's length over its thickness.
+    A logo taller than it is wide stands upright across the spine instead of lying along it.
+    Returns the picture's path, drawn lying down with the head of the magazine at the left.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    width, canvas = 4096, 1024
+    thick = round(width / proportion)
+    light = sum(c * w for c, w in zip(rgb, (0.299, 0.587, 0.114))) > 0.55
+    ink, tint = (INK, "brightness(0)") if light else ("#fff", "brightness(0) invert(1)")
+    details = "".join(f"<span>{html.escape(line)}</span>" for line in lines)
+    colour = ",".join(str(round(c * 255)) for c in rgb)
+    markup = f"""<style>*{{margin:0;box-sizing:border-box}}body{{width:{width}px;height:{canvas}px;background:rgb({colour})}}
+div{{height:{thick}px;padding:0 {round(width * .4)}px 0 {round(thick * .9)}px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;
+color:{ink};font:700 {round(thick * .58)}px/1 Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}}
+img{{height:{round(thick * .82)}px;filter:{"none" if coloured else tint}}}
+</style><div><img src='{Path(logo).as_uri()}'>{details}</div>
+<script>onload=()=>{{const i=document.querySelector('img'),r=i.getBoundingClientRect();
+if(r.height>r.width){{const a=r.width/r.height,w={round(thick * .8)};i.style.height=w/a+'px';
+i.style.transform='rotate(-90deg)';i.style.margin=`0 ${{(w/a-w)/2}}px`}}}}</script>"""
+    image = photograph(folder / "spine.html", folder / "spine.png", width, canvas, markup)
+    path = folder / "spine-print.png"
+    cv2.imwrite(str(path), image[:thick, :, :3])
+    return path
+
+
+def draw_type(folder, repo, logo, coloured, lines, headline, address, page_count, leaf_count, titles):
+    """Draws every piece of type once, in the site's own font, with headless Chrome.
+
+    lines is the issue's name below the logo, one entry per line of the article's display title.
+    """
     web = repo / "src/WikiWikiWorld.Web/wwwroot"
     folder.mkdir(parents=True, exist_ok=True)
     states = [min(page_count, max(1, 2 * i)) for i in range(leaf_count + 1)]
     rows = "".join(f"<div class=row><b>{n}</b><i>of {page_count} pages</i></div>" for n in states)
     mark = f"<img src='{Path(logo).as_uri()}'>"
-    label = f"<span>{words(issue)}</span>"
+    stack = mark + "".join(f"<span>{title_line(line)}</span>" for line in lines)
     layers = {
-        "hero": (HEIGHT, f"<div class=hero>{mark}{label}</div>"),
-        "tag": (HEIGHT, f"<div class=tag>{mark}{label}</div>"),
+        "hero": (HEIGHT, f"<div class=hero>{stack}</div>"),
+        "tag": (HEIGHT, f"<div class=tag>{stack}</div>"),
         "headline": (HEIGHT, f"<div class=headline>{words(headline)}</div>"),
         "wordmark": (HEIGHT, f"<img class=wordmark src='{(web / 'images/magazedia-wordmark.svg').as_uri()}'>"),
         "tagline": (HEIGHT, "<div class=tagline>The Magazine Encyclopedia</div>"),
@@ -41,7 +95,7 @@ def draw_type(folder, repo, logo, coloured, issue, headline, address, page_count
         "counter": (COUNTER_ROW * len(states), rows),
     }
     for i, title in enumerate(titles):
-        layers[f"title{i}"] = (HEIGHT, f"<div class=title>{words(title)}</div>")
+        layers[f"title{i}"] = (HEIGHT, f"<div class=title><span>{words(title)}</span></div>")
     serif = (web / "fonts/LyonTextWeb-RegularNoTwoItalic.woff2").as_uri()
     font = (web / "fonts/ArchivoVariable-Latin.woff2").as_uri()
     extended = (web / "fonts/ArchivoVariable-LatinExt.woff2").as_uri()   # accents beyond Western Europe
@@ -52,38 +106,33 @@ def draw_type(folder, repo, logo, coloured, issue, headline, address, page_count
 div,img{{position:absolute;left:0;width:100%}}
 .headline{{color:{LIME};top:1330px;font-size:92px;font-weight:600;letter-spacing:-.03em;padding:0 70px;line-height:1}}
 .hero img,.tag img{{position:static;width:auto;object-fit:contain;filter:{"none" if coloured else "brightness(0)"}}}
-.hero{{color:{INK};top:276px;height:236px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:24px}}
-.hero img{{height:128px;max-width:760px}}
-.hero span{{font-size:70px;font-weight:600;letter-spacing:-.025em;line-height:1;white-space:nowrap}}
+.hero{{color:{INK};top:262px;height:386px;display:flex;flex-direction:column;align-items:center;justify-content:center}}
+.hero img{{height:118px;max-width:760px;margin-bottom:20px}}
+.hero span,.tag span,.title{{font-weight:800;letter-spacing:-.035em;line-height:1.04;text-transform:uppercase}}   /* the site's article titles, in Archivo */
+.hero span,.tag span{{max-width:880px;flex:none}}.title span{{display:inline-block;max-width:960px}}.hero span{{font-size:76px}}.tag span{{font-size:54px;max-width:625px}}
 .no{{font-size:.62em;font-style:normal;position:relative;top:-.5em;display:inline-block;line-height:.8;padding-bottom:.02em;border-bottom:.1em solid}}
-.tag{{top:1258px;color:{INK};height:84px;display:flex;align-items:center;justify-content:center;gap:28px}}
-.tag img{{height:78px;max-width:400px}}.tag span{{font-size:52px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}}
-.wordmark{{top:262px;left:130px;width:820px}}
-.tagline{{top:446px;font:italic 52px/1 L;color:#b7e86c}}
-.title{{top:1428px;font-size:72px;font-weight:700;letter-spacing:-.035em;line-height:1;color:{INK};white-space:nowrap}}
-.action{{top:1372px;font-size:47px;font-weight:500;letter-spacing:-.015em;line-height:1.2;color:{INK}}}
-.address{{top:1458px;font-size:64px;font-weight:700;letter-spacing:-.025em;line-height:1;color:{LIME}}}.address u{{display:inline-block;text-decoration:none;background:{INK};border-radius:99px;padding:25px 54px 31px}}
-.row{{position:relative;height:{COUNTER_ROW}px;display:flex;justify-content:center;align-items:baseline;gap:14px;color:{INK}}}
-.row b{{font-size:76px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;width:470px;text-align:right}}
-.row i{{font-size:38px;font-style:normal;font-weight:500;width:470px;text-align:left}}"""
-    # A long issue name shrinks to one line instead of running off the frame.
-    fit = ("<script>document.fonts.ready.then(()=>{const s=document.querySelector('.hero span,.tag span');if(!s)return;"
-           "const m=s.previousElementSibling,b=s.parentElement.className=='tag'?932-m.offsetWidth:880;"
-           "if(s.offsetWidth>b)s.style.fontSize=parseFloat(getComputedStyle(s).fontSize)*b/s.offsetWidth+'px'})</script>")
+.tag{{top:1114px;color:{INK};height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center}}
+.tag img{{height:96px;max-width:640px;margin-bottom:18px}}
+.wordmark{{top:236px;left:130px;width:820px}}
+.tagline{{top:418px;font:italic 52px/1 L;color:#b7e86c}}
+.title{{top:1428px;font-size:66px;color:{INK};white-space:nowrap}}
+.action{{top:1432px;font-size:47px;font-weight:500;letter-spacing:-.015em;line-height:1.2;color:{INK}}}
+.address{{top:1518px;font-size:64px;font-weight:700;letter-spacing:-.025em;line-height:1;color:{LIME}}}.address u{{display:inline-block;text-decoration:none;background:{INK};border-radius:99px;padding:25px 54px 31px}}
+.row{{position:relative;height:{COUNTER_ROW}px;display:flex;justify-content:center;align-items:center;gap:16px;color:{INK}}}
+.row b{{font-size:76px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}}
+.row i{{font-size:38px;font-style:normal;font-weight:500}}"""
+    # A name too wide or too tall for its box shrinks, all its lines together. So does a long feature title.
+    fit = ("<script>document.fonts.ready.then(()=>{for(const b of document.querySelectorAll('.hero,.tag,.title')){"
+           "const s=[...b.querySelectorAll('span')],i=b.querySelector('img');"
+           "const room=i?b.clientHeight-i.offsetHeight-parseFloat(getComputedStyle(i).marginBottom):1e9;"
+           "const wide=()=>s.some(e=>e.scrollWidth>e.clientWidth);"
+           "const tall=()=>s.reduce((h,e)=>h+e.offsetHeight,0)>room;"
+           "for(let z=parseFloat(getComputedStyle(s[0]).fontSize);z>20&&(wide()||tall());z--)"
+           "for(const e of s)e.style.fontSize=z-1+'px'}})</script>")
     out = {}
     for name, (height, body) in layers.items():
         page, png = folder / f"{name}.html", folder / f"{name}.png"
-        page.write_text(f"<!doctype html><meta charset=utf-8><style>{style}</style>{body}{fit}", encoding="utf-8")
-        png.unlink(missing_ok=True)
-        # Chrome's window can be shorter than the page only when it is very tall, so the
-        # counter strip is drawn at its full height in one go.
-        subprocess.run([str(CHROME), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-                        "--default-background-color=00000000", "--virtual-time-budget=3000", f"--user-data-dir={folder / 'chrome'}",
-                        f"--window-size={WIDTH},{height}", f"--screenshot={png}", page.as_uri()],
-                       check=True, capture_output=True, timeout=60)
-        image = cv2.imread(str(png), cv2.IMREAD_UNCHANGED)
-        if image is None or image.shape != (height, WIDTH, 4) or not image[..., 3].any():
-            raise RuntimeError(f"Chrome did not draw the {name} layer")
+        image = photograph(page, png, WIDTH, height, f"<style>{style}</style>{body}{fit}")
         out[name] = image.astype(np.float32) / 255
     return out
 

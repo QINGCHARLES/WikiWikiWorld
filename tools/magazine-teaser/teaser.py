@@ -50,10 +50,10 @@ def find_issue(database, pdf):
 
 
 def name_issue(database, title, display_title):
-    """Returns (logo path, keep its colours, issue label), or stops when the magazine has no logo.
+    """Returns (logo path, keep its colours, title lines), or stops when the magazine has no logo.
 
-    A display title starts "[[Name|#|logo-slug]]". The logo stands for that name and its
-    edition, such as (USA); the label is the rest of the article's title, word for word.
+    A display title starts "[[Name|#|logo-slug]]". The logo stands for that name;
+    the lines are the display title's own below it, or the rest of the article's title.
     As on the site, a lone logo is a one-colour shape unless marked "color", and a light and
     dark pair keeps its colours; the film is dark, so it takes the dark one.
     """
@@ -70,7 +70,9 @@ def name_issue(database, title, display_title):
             logo = next((database.parent / "sitefiles" / str(row[0])).glob(f"images/{row[1]}/{row[2]}.*"), None)
     if logo is None:
         sys.exit(f"{title} has no logo on the site, so it gets no teaser.")
-    return logo, coloured, re.sub(rf"^{re.escape(match[1])}(?: \([^)]*\))?(?: - | |$)", "", title)
+    label = re.sub(rf"^{re.escape(match[1])}(?: \([^)]*\))?(?: - | |$)", "", title)
+    lines = [line.strip() for line in display_title[match.end():].splitlines() if line.strip()]
+    return logo, coloured, lines or [label]
 
 
 def extract_pages(pdf, folder):
@@ -93,10 +95,10 @@ def extract_pages(pdf, folder):
 
 
 def spine_colour(cover):
-    """Colour of the cover's bound edge, linear."""
+    """Colour of the cover's bound edge, 0..1 RGB."""
     rgb = cover[..., ::-1].astype(np.float32) / 255
     edge = np.median(rgb[:, :max(4, rgb.shape[1] // 100)].reshape(-1, 3), axis=0)
-    return [((c + 0.055) / 1.055) ** 2.4 for c in edge.tolist()]
+    return edge.tolist()
 
 
 def main():
@@ -125,7 +127,7 @@ def main():
 
     title, slug, display_title = find_issue(args.database.resolve(), args.pdf)
     work = (args.output / slug).resolve()
-    logo, coloured, label = name_issue(args.database.resolve(), title, display_title)
+    logo, coloured, lines = name_issue(args.database.resolve(), title, display_title)
     print(f"{title}\n{work}")
     pages = extract_pages(args.pdf, work / "textures")
     if len(pages) % 2 or len(pages) < 16:
@@ -134,14 +136,17 @@ def main():
     aspect = cover.shape[1] / cover.shape[0]
     if aspect > 1.35:
         sys.exit("The first page is as wide as a spread; spread scans have to be split first.")
-    spine = spine_colour(cover)
+    _, page_height, thickness = tl.magazine_size(aspect, len(pages))
+    # A real spine carries no edition name, which the site's title shows as a line of its own.
+    details = [line for line in lines if f"({line})" not in title]
+    spine = assemble.draw_spine(work / "type", logo, coloured, details, spine_colour(cover), page_height / thickness)
     starts, durations = tl.leaf_turns(len(pages) // 2, features)
     shown = tl.feature_times(features, starts, durations)
     job = work / "job.json"
-    job.write_text(json.dumps(dict(pages=[p.as_posix() for p in pages], page_aspect=aspect, spine_linear_rgb=spine,
+    job.write_text(json.dumps(dict(pages=[p.as_posix() for p in pages], page_aspect=aspect, spine=spine.as_posix(),
                                    accent_linear_rgb=BRAND_LIME, features=features)), encoding="utf-8")
 
-    layers = assemble.draw_type(work / "type", REPO, logo, coloured, label, args.headline, args.address, len(pages), len(pages) // 2, titles)
+    layers = assemble.draw_type(work / "type", REPO, logo, coloured, lines, args.headline, args.address, len(pages), len(pages) // 2, titles)
     frames = work / ("stills" if args.stills else "frames")
     if args.clean and frames.exists():
         shutil.rmtree(frames)

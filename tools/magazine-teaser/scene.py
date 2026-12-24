@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import timeline as tl
 
 SEGMENTS, ROWS = 30, 7          # paper grid across and along the page
-COVER_BOX = (100, 580, 980, 1620)    # left, top, right, bottom pixels the held cover fits into
+COVER_BOX = (100, 680, 980, 1620)    # left, top, right, bottom pixels the held cover fits into
+END_COVER_BOX = (100, 560, 980, 1080)   # the same for the end card, between the header and the stacked title
 GUTTER = 0.32                   # how far from the spine an open page keeps curving
 
 
@@ -30,13 +31,9 @@ class Magazine:
     """Geometry of every leaf at any second of the film."""
 
     def __init__(self, job):
-        # A landscape magazine keeps a portrait one's cover area, so it still fits a 9:16 frame.
-        aspect = job["page_aspect"]
-        self.height = 2.76 if aspect <= 1 else math.sqrt(6.3 / aspect)
-        self.width = self.height * aspect
+        self.width, self.height, self.thickness = tl.magazine_size(job["page_aspect"], len(job["pages"]))
         self.leaves = len(job["pages"]) // 2
-        self.sheet = max(0.0011, 0.055 / self.leaves)
-        self.thickness = self.sheet * self.leaves
+        self.sheet = self.thickness / self.leaves
         self.starts, self.durations = tl.leaf_turns(self.leaves, job.get("features", []))
         rng = np.random.default_rng(7)
         self.trim = 1.0 - rng.random(self.leaves) * 0.0022
@@ -265,6 +262,14 @@ def path(keys, t):
 
 
 # ---------------------------------------------------------------- shots
+def fit_cover(box, mag):
+    """Camera distance and height that fit the standing cover to a pixel box, for a 50 mm lens."""
+    left, top, right, bottom = box
+    scale = min((right - left) / mag.width, (bottom - top) / mag.height)     # pixels per unit
+    across = 24 / 1080                                                       # sensor width per pixel
+    return 50 / across / scale + mag.thickness / 2, ((top + bottom) / 2 - 960) / scale
+
+
 def shot_state(shot, t, mag):
     """Camera, lights and magazine pose at local shot second t.
 
@@ -286,7 +291,7 @@ def shot_state(shot, t, mag):
         s["target"] = (tx, 0, mix(0.55, 0.36, e))
         s["camera"] = (tx - reach * math.sin(side), -reach * math.cos(side), mix(0.62, 0.30, e))
         s["roll"] = mix(0.05, 0.0, e)
-        s["lens"], s["fstop"] = 50, 0.75
+        s["lens"], s["fstop"] = 50, mix(3.0, 0.75, tl.smooth(u * 2))      # the printed spine starts in focus
         gleam = side + math.radians(mix(-34, 40, u))   # crosses the mirror angle midway
         s["key"] = ((-3.2, -4.6, 3.0), (0, 0, 0), 400)
         s["sweep"] = ((tx + 4.2 * math.sin(gleam), -4.2 * math.cos(gleam), 0.6), (tx, 0, 0.3), 120)
@@ -308,16 +313,12 @@ def shot_state(shot, t, mag):
         # is fitted to one box in the frame, so every video's cover picture lines up.
         u = min(t / (tl.HOLD_SECONDS - tl.frame_range("hero")[0] / tl.FPS), 1.0)
         turning = (1 - u) ** 3
-        left, top, right, bottom = COVER_BOX
-        scale = min((right - left) / W, (bottom - top) / H)      # pixels per unit
-        lens, across = 50, 24 / 1080                             # sensor width per pixel
-        reach = lens / across / scale + Z / 2
-        level = ((top + bottom) / 2 - 960) / scale               # raises the view, never tilts it
+        reach, level = fit_cover(COVER_BOX, mag)                 # level raises the view, never tilts it
         s["floor"] = "stand"
         s["pose"] = ((0, 0, 0), (math.radians(90), 0, -1.35 * turning))
         s["target"] = (0, 0, level)
         s["camera"] = (0, -reach - 0.8 * turning, level)
-        s["lens"], s["fstop"] = lens, 2.5
+        s["lens"], s["fstop"] = 50, 2.5
         # At rest every lamp sits well off the mirror angle, so nothing washes out the print.
         s["key"] = ((-5.6, -5.0, 2.4), (0, 0, 0), 900)
         s["sweep"] = ((mix(-5.5, 5.5, tl.smooth(u)), -3.6, 1.2), (0, 0, 0), 230 * (1 - tl.smooth((u - 0.5) / 0.45)))
@@ -344,8 +345,9 @@ def shot_state(shot, t, mag):
         turning = max(0.0, 1 - t / 1.7) ** 3
         s["floor"] = False
         s["pose"] = ((0, 0, 0), (math.radians(90), 0, 0.75 * turning))
-        s["target"] = (0, 0, -0.24)
-        s["camera"] = (0, mix(-10.4, -10.0, u), -0.24)
+        reach, level = fit_cover(END_COVER_BOX, mag)
+        s["target"] = (0, 0, level)
+        s["camera"] = (0, -reach * mix(1.04, 1.0, u), level)
         s["lens"], s["fstop"] = 50, 2.5
         s["key"] = ((-5.6, -5.0, 2.4), (0, 0, 0), 900)
         s["sweep"] = ((mix(-6.0, 6.0, tl.smooth(t / 1.5)), -3.6, 1.4), (0, 0, 0), 230 * (1 - tl.smooth((t - 0.7) / 0.7)))
@@ -435,7 +437,14 @@ def main():
     z = mag.thickness
     spine.from_pydata([(-0.004, -mag.height/2, 0), (-0.004, mag.height/2, 0), (-0.004, mag.height/2, z), (-0.004, -mag.height/2, z)],
                       [], [(0, 1, 2, 3)])
-    spine.materials.append(plain_material("SpineCard", tuple(job["spine_linear_rgb"]), 0.4, 1.0))
+    # The print reads from head to foot, with the tops of its letters towards the front cover.
+    spine.uv_layers.new(name="UV").data.foreach_set("uv", [1, 0, 0, 0, 0, 1, 1, 1])
+    card = page_material(job["spine"], True, 0)
+    bsdf = card.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Coat Weight"].default_value = 0.1      # a glossier spine washes its own print out
+    bsdf.inputs["Coat Roughness"].default_value = 0.3
+    bsdf.inputs["Specular IOR Level"].default_value = 0.08
+    spine.materials.append(card)
     spine_obj = bpy.data.objects.new("Spine", spine)
     scene.collection.objects.link(spine_obj)
 

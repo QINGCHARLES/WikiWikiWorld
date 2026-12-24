@@ -27,6 +27,16 @@ OPEN_SECONDS = 7.75
 SHUT_SECONDS = 25.5
 
 
+def magazine_size(page_aspect, page_count):
+    """Width, height and thickness of the shut 3D magazine.
+
+    A landscape magazine keeps a portrait one's cover area, so it still fits a 9:16 frame.
+    """
+    height = 2.76 if page_aspect <= 1 else (6.3 / page_aspect) ** 0.5
+    leaves = page_count // 2
+    return height * page_aspect, height, max(0.0011, 0.055 / leaves) * leaves
+
+
 def smooth(x):
     """Ease in and out (smootherstep), clamped to 0..1."""
     x = np.clip(x, 0.0, 1.0)
