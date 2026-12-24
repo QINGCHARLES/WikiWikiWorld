@@ -20,6 +20,24 @@ The issue needs a cover, a download and a logo on the site; the tool stops if on
 
 Look at the pages before publishing: every one of them is on screen, adverts included. Nudity, gore and the like can get an account banned, so raise them before rendering.
 
+## When to add sounds
+
+Music alone is the default. A recording must pass all three tests:
+
+1. **Eyes shut:** would most people name it within a second, without the picture?
+2. **On the page:** does the thing shown make that sound itself? A link such as "Jamaica, so waves" does not count.
+3. **The real thing:** is it a real recording, not a stand-in for a famous sound we cannot license?
+
+Then the subject sets the amount. Use one kind of sound per video, never a mixture:
+
+- **The whole magazine is about something loud** (cars, motorbikes, trains, guitars): use it throughout, with gaps, and leave the end card to the music.
+- **One feature is** (a photo shoot, a sizzling roast): use it on that feature only, for about five seconds.
+- **Nothing is** (fashion, film-making, news, interiors): music only.
+
+Listen to the soundtrack without the video before using it.
+
+## Output
+
 Everything lands in `.local/teasers/<article slug>/`. The PDF and the database are only read.
 
 | File | Role |
