@@ -76,6 +76,7 @@
 ## Private messaging
 
 - Chat conversations, profile pictures and the shared Talk toolbar were deployed 2026-12-20 as `release-20261220T225016Z-152c502a5cf8`. See [verification and rollback](doc/release-dm-chat-2026-12-20.md).
+- The dark-mode reply arrow fix for Talk and private messages was deployed 2026-12-24 as `release-20261224T081600Z-568665b2f064`. See [verification and rollback](doc/release-reply-arrow-2026-12-24.md).
 
 - Private conversations use separate `PrivateConversations`, `PrivateConversationParticipants` and `PrivateMessages` tables with fixed multi-recipient membership. Public user/article discussions remain public. See [behavior, cleanup, schema cutover and verification](doc/private-messaging.md).
 - The account menu counts conversations with unread messages beside Messages, using nullable `PrivateConversationParticipants.LastReadMessageId`. Before running this build on an existing database, apply `AddPrivateMessageReads.sql` with `CheckPrivateMessageReadsBefore.sql` and `VerifyPrivateMessageReads.sql` through the maintenance runner. Applied to development and production on 2026-12-21. See [unread count](doc/private-messaging.md#unread-marker-schema-update). Deployed 2026-12-21 as `release-20261221T042855Z-3ac0cac8afba`; see [verification and rollback](doc/release-unread-messages-2026-12-21.md).
