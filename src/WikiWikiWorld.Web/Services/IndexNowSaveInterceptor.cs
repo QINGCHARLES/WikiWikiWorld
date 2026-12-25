@@ -11,14 +11,15 @@ using WikiWikiWorld.Web.Helpers;
 namespace WikiWikiWorld.Web.Services;
 
 /// <summary>
-/// Hands the public URL of every page a save creates, changes, renames or deletes to <see cref="IndexNowSubmitter"/>,
-/// once the change is committed.
+/// Hands the public URL of every page a save creates, renames, deletes, restores or substantially edits to
+/// <see cref="IndexNowSubmitter"/>, once the change is committed.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A URL counts as changed when a current revision is added (a new page, an edit or a new slug), or when a saved
-/// revision stops or starts being current or is deleted or restored. A rename therefore sends both its old and its
-/// new address. User and file pages are left out, as they are of the XML sitemap.
+/// The revision a save takes out of public view is compared with the one it puts there. A rename sends both the old
+/// and the new address. An edit at the same address is sent only when <see cref="IndexNowChange.RankEdit"/> finds it
+/// worth a visit, so navigation links, categories and typo fixes are not. User and file pages are left out, as they
+/// are of the XML sitemap.
 /// </para>
 /// <para>
 /// Article saves run inside explicit transactions, and <see cref="SavedChanges"/> fires before those commit. URLs
@@ -26,7 +27,8 @@ namespace WikiWikiWorld.Web.Services;
 /// never hear about a change that was not kept.
 /// </para>
 /// </remarks>
-public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOptions<SiteConfiguration> SiteConfiguration)
+public sealed class IndexNowSaveInterceptor(
+	IndexNowSubmitter Submitter, IOptions<SiteConfiguration> SiteConfiguration, IOptions<IndexNowOptions> Options)
 	: SaveChangesInterceptor, IDbTransactionInterceptor
 {
 	private readonly ConditionalWeakTable<DbContext, PendingUrls> PendingByContext = [];
@@ -121,16 +123,46 @@ public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOption
 		if (Context is null || !Submitter.IsEnabled)
 			return;
 
-		List<Uri> Urls = [];
-		foreach (EntityEntry<ArticleRevision> Entry in Context.ChangeTracker.Entries<ArticleRevision>())
+		List<IndexNowPage> Pages = [];
+		IEnumerable<IGrouping<(int SiteId, string Culture, Guid CanonicalArticleId), EntityEntry<ArticleRevision>>> Articles =
+			Context.ChangeTracker.Entries<ArticleRevision>()
+				.Where(Entry => WasPublic(Entry) != IsPublic(Entry))
+				.GroupBy(Entry => (Entry.Entity.SiteId, Entry.Entity.Culture, Entry.Entity.CanonicalArticleId));
+		foreach (IGrouping<(int SiteId, string Culture, Guid CanonicalArticleId), EntityEntry<ArticleRevision>> Article in Articles)
 		{
-			if (Entry.Entity.Type is not (ArticleType.User or ArticleType.File)
-				&& !MaintenanceCategories.Contains(Entry.Entity.Type, Entry.Entity.UrlSlug) && ChangesPublicPage(Entry) && BuildUrl(Entry.Entity) is { } Url)
-				Urls.Add(Url);
+			ArticleRevision? Before = Article.FirstOrDefault(WasPublic)?.Entity;
+			ArticleRevision? After = Article.FirstOrDefault(IsPublic)?.Entity;
+			AddChangedPages(Pages, Before, After);
 		}
 
-		if (Urls.Count > 0)
-			PendingByContext.GetOrCreateValue(Context).Staged.AddRange(Urls);
+		if (Pages.Count > 0)
+			PendingByContext.GetOrCreateValue(Context).Staged.AddRange(Pages);
+	}
+
+	/// <summary>
+	/// Adds the pages worth announcing when one article's public revision changes.
+	/// </summary>
+	/// <param name="Pages">Receives the pages.</param>
+	/// <param name="Before">The revision leaving public view, or <see langword="null"/> for a new or restored page.</param>
+	/// <param name="After">The revision entering public view, or <see langword="null"/> for a deleted page.</param>
+	private void AddChangedPages(List<IndexNowPage> Pages, ArticleRevision? Before, ArticleRevision? After)
+	{
+		Uri? OldUrl = Before is null ? null : BuildUrl(Before);
+		Uri? NewUrl = After is null ? null : BuildUrl(After);
+
+		if (Before is not null && After is not null && OldUrl == NewUrl && Before.Type == After.Type)
+		{
+			if (NewUrl is not null && IndexNowChange.RankEdit(Before, After, Options.Value.MinChangedWords) is { } Priority)
+				Pages.Add(new(NewUrl, Priority));
+			return;
+		}
+
+		if (OldUrl is not null)
+			Pages.Add(new(OldUrl, IndexNowPriority.Full));
+
+		// A page new to the site ranks by its content; one that moved or changed type goes first.
+		if (NewUrl is not null)
+			Pages.Add(new(NewUrl, Before is null ? IndexNowChange.RankPage(After!.Text) : IndexNowPriority.Full));
 	}
 
 	/// <summary>
@@ -180,28 +212,36 @@ public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOption
 	}
 
 	/// <summary>
-	/// Decides whether saving a revision changes what its public URL shows.
+	/// Tests whether readers could see a revision before this save.
 	/// </summary>
 	/// <param name="Entry">The tracked revision.</param>
-	/// <returns>
-	/// <see langword="true"/> for an added current revision, and for a saved one whose current or deleted state
-	/// changes; text edits always arrive as added revisions.
-	/// </returns>
-	private static bool ChangesPublicPage(EntityEntry<ArticleRevision> Entry) => Entry.State switch
-	{
-		EntityState.Added => Entry.Entity.IsCurrent,
-		EntityState.Modified => Entry.Property(Revision => Revision.IsCurrent).OriginalValue != Entry.Entity.IsCurrent
-			|| Entry.Property(Revision => Revision.DateDeleted).OriginalValue != Entry.Entity.DateDeleted,
-		_ => false
-	};
+	/// <returns><see langword="true"/> when the stored row was current and not deleted.</returns>
+	private static bool WasPublic(EntityEntry<ArticleRevision> Entry) => Entry.State is not (EntityState.Added or EntityState.Detached)
+		&& Entry.Property(Revision => Revision.IsCurrent).OriginalValue
+		&& Entry.Property(Revision => Revision.DateDeleted).OriginalValue is null;
+
+	/// <summary>
+	/// Tests whether readers can see a revision after this save.
+	/// </summary>
+	/// <param name="Entry">The tracked revision.</param>
+	/// <returns><see langword="true"/> when the row will be stored as current and not deleted.</returns>
+	private static bool IsPublic(EntityEntry<ArticleRevision> Entry) => Entry.State is not (EntityState.Deleted or EntityState.Detached)
+		&& Entry.Entity.IsCurrent
+		&& Entry.Entity.DateDeleted is null;
 
 	/// <summary>
 	/// Builds the public https URL of a revision's page on its site and language host.
 	/// </summary>
 	/// <param name="Revision">The revision.</param>
-	/// <returns>The URL, or <see langword="null"/> when its site is unknown or its language has no configured host.</returns>
+	/// <returns>
+	/// The URL, or <see langword="null"/> for pages search engines are not told about: user and file pages, maintenance
+	/// categories, and those whose site is unknown or whose language has no configured host.
+	/// </returns>
 	private Uri? BuildUrl(ArticleRevision Revision)
 	{
+		if (Revision.Type is ArticleType.User or ArticleType.File || MaintenanceCategories.Contains(Revision.Type, Revision.UrlSlug))
+			return null;
+
 		SiteInfo? Site = SiteConfiguration.Value.Sites.FirstOrDefault(Candidate => Candidate.SiteId == Revision.SiteId);
 		if (Site is null || Site.Domains.Count == 0 || string.IsNullOrWhiteSpace(Revision.Culture))
 			return null;
@@ -218,9 +258,9 @@ public sealed class IndexNowSaveInterceptor(IndexNowSubmitter Submitter, IOption
 	private sealed class PendingUrls
 	{
 		/// <summary>Gets the URLs of the save in progress.</summary>
-		public List<Uri> Staged { get; } = [];
+		public List<IndexNowPage> Staged { get; } = [];
 
 		/// <summary>Gets the URLs of finished saves whose transaction has not committed yet.</summary>
-		public List<Uri> AwaitingCommit { get; } = [];
+		public List<IndexNowPage> AwaitingCommit { get; } = [];
 	}
 }

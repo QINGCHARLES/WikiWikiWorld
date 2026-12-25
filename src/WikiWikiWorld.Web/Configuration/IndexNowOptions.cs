@@ -27,12 +27,35 @@ public sealed class IndexNowOptions
 	[Url]
 	public string Endpoint { get; set; } = "https://api.indexnow.org/indexnow";
 
-	/// <summary>
-	/// Gets or sets how long changed URLs are collected before they are sent, in seconds. The protocol asks for at
-	/// least 5 minutes between submissions of the same URL, so a page saved several times in a row is sent once.
-	/// </summary>
+	/// <summary>Gets or sets how long changed URLs are collected before they are sent, in seconds.</summary>
 	[Range(10, 86_400)]
 	public int BatchIntervalSeconds { get; set; } = 300;
+
+	/// <summary>
+	/// Gets or sets how many words an edit must add or remove to be announced, unless it completes a stub or adds a
+	/// download. Separator and punctuation repairs reach the high thirties; new paragraphs start at about 40.
+	/// </summary>
+	[Range(1, 10_000)]
+	public int MinChangedWords { get; set; } = 40;
+
+	/// <summary>
+	/// Gets or sets how many URLs one host may announce in any 24 hours. Pages over the limit wait for room.
+	/// </summary>
+	[Range(1, 10_000)]
+	public int DailyLimit { get; set; } = 1_000;
+
+	/// <summary>
+	/// Gets or sets how much of <see cref="DailyLimit"/> stubs may use. The rest is kept for full articles, downloads,
+	/// renames and deletions, so a bulk import of covers in the morning cannot hold up an article finished later.
+	/// </summary>
+	[Range(0, 10_000)]
+	public int DailyStubLimit { get; set; } = 500;
+
+	/// <summary>
+	/// Gets or sets the file that remembers what was announced in the last 24 hours and what is waiting, so a restart
+	/// neither repeats notices nor resets the limit. Set at startup to a file in the data folder.
+	/// </summary>
+	public string StatePath { get; set; } = string.Empty;
 
 	/// <summary>Gets a value indicating whether a key is configured, which turns submissions on.</summary>
 	public bool IsEnabled => !string.IsNullOrWhiteSpace(Key);

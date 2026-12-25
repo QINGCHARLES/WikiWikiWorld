@@ -205,6 +205,7 @@ Builder.Services.AddSingleton<ArticleReferenceSaveInterceptor>();
 // IndexNow tells search engines about changed pages; it stays off until a key is configured (production only).
 Builder.Services.AddOptions<IndexNowOptions>()
 	.Bind(Builder.Configuration.GetSection(IndexNowOptions.SectionName))
+	.Configure(Options => Options.StatePath = Path.Combine(DataPath, "indexnow-state.json"))
 	.ValidateDataAnnotations()
 	.ValidateOnStart();
 Builder.Services.AddHttpClient(IndexNowSubmitter.ClientName, Client => Client.Timeout = TimeSpan.FromSeconds(30))
