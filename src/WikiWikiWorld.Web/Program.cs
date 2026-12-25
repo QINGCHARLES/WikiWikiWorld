@@ -464,6 +464,7 @@ Builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Dmca", "dmca:");
     options.Conventions.AddPageRoute("/Privacy", "privacy-policy:");
     options.Conventions.AddPageRoute("/Terms", "terms:");
+    options.Conventions.AddPageRoute("/About", "about:");
     options.Conventions.AddPageRoute("/Article/Firehose", "firehose:");
     options.Conventions.AddPageRoute("/Search", "search:");
     options.Conventions.AddPageRoute("/Info/Sitemap", "info:sitemap");
@@ -646,6 +647,10 @@ App.MapMethods("/robots.txt", ReadMethods, (SiteResolverService SiteResolver, Ht
             Disallow: /*/delete$
             Disallow: /*/links$
             Disallow: /*/uses$
+            Disallow: /*/edit$
+            Disallow: /*/history$
+            Disallow: /*/history?
+            Disallow: /*/revision/
             Disallow: /api/
             Disallow: /openapi/
             Disallow: /wiki:api-docs/

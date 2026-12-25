@@ -19,6 +19,9 @@ public static class MagazediaIdentity
 	/// <summary>The organization's home: the root domain, which links to every language edition.</summary>
 	public const string Url = "https://magazedia.com/";
 
+	/// <summary>The address shown to readers for corrections and general questions.</summary>
+	public const string ContactEmail = "hello@magazedia.com";
+
 	/// <summary>The organization's JSON-LD node ID, shared by every page on every language edition.</summary>
 	public const string OrganizationId = Url + "#organization";
 

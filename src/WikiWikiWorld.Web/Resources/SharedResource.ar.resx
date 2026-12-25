@@ -23,6 +23,8 @@
   <data name="A target article must be selected." xml:space="preserve"><value>يجب اختيار مقالة هدف.</value></data>
   <data name="A URL slug cannot contain ?, # or %, because they break web addresses." xml:space="preserve"><value>لا يمكن أن يحتوي المعرّف النصي على ? أو # أو %، لأنها تُفسد عناوين الويب.</value></data>
   <data name="About this talk page" xml:space="preserve"><value>عن صفحة النقاش هذه</value></data>
+  <data name="About us" xml:space="preserve"><value>من نحن</value></data>
+  <data name="About {0}" xml:space="preserve"><value>حول {0}</value></data>
   <data name="Accepted" xml:space="preserve"><value>مقبول</value></data>
   <data name="Account details" xml:space="preserve"><value>تفاصيل الحساب</value></data>
   <data name="Account help" xml:space="preserve"><value>مساعدة الحساب</value></data>
@@ -1455,6 +1457,7 @@
   <data name="This link would make your message too long." xml:space="preserve"><value>سيجعل هذا الرابط رسالتك أطول من الحد المسموح به.</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>لا توجد في هذه القائمة مقالات بهذه اللغة.</value></data>
   <data name="This month in" xml:space="preserve"><value>هذا الشهر من عام</value></data>
+  <data name="This page is published in English only." xml:space="preserve"><value>هذه الصفحة منشورة باللغة الإنجليزية فقط.</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>تُحوِّل هذه الصفحة إلى {0} (الهدف صفحة تحويل أيضًا ولا يمكن تسلسل التحويلات).</value></data>
   <data name="This page redirects to {0} (target page does not exist yet)." xml:space="preserve"><value>تُحوِّل هذه الصفحة إلى {0} (الصفحة الهدف غير موجودة بعد).</value></data>
   <data name="This page redirects to {0}." xml:space="preserve"><value>تُحوِّل هذه الصفحة إلى {0}.</value></data>
@@ -1639,6 +1642,7 @@
   <data name="What changed?" xml:space="preserve"><value>ما الذي تغيّر؟</value></data>
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>ما الغرض من هذه القائمة؟ يرى القراء هذا فوق المداخل.</value></data>
   <data name="What links here" xml:space="preserve"><value>ما يربط هنا</value></data>
+  <data name="What Magazedia is, how its articles are made and checked, and how to report a mistake." xml:space="preserve"><value>ما هي Magazedia، وكيف تُكتب مقالاتها وتُراجع، وكيفية الإبلاغ عن خطأ.</value></data>
   <data name="What to rank" xml:space="preserve"><value>معيار الترتيب</value></data>
   <data name="What uses this file" xml:space="preserve"><value>ما يستخدم هذا الملف</value></data>
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>ما الذي تودّ تغييره في مقالة {0}؟</value></data>

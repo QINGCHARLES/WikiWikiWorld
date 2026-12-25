@@ -119,7 +119,7 @@ public sealed class StubRenderer : HtmlObjectRenderer<StubBlock>
 			: WebUtility.HtmlEncode(SharedResource.Text("this wiki"));
 		string ImproveText = WebUtility.HtmlEncode(SharedResource.Text("adding missing information"));
 		string ImproveLink = !string.IsNullOrEmpty(EditUrl)
-			? $"<a href=\"{EscapeUrl(EditUrl)}\">{ImproveText}</a>"
+			? $"<a href=\"{EscapeUrl(EditUrl)}\" rel=\"nofollow\">{ImproveText}</a>"
 			: ImproveText;
 
 		Renderer.Write(SharedResource.FormatHtml("This article is a {0}. You can improve {1} by {2}.", StubLink, SiteText, ImproveLink));

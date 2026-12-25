@@ -26,6 +26,10 @@
 		}
 		<script type="application/ld+json">@Html.Raw(Metadata.JsonLd)</script>
 	}
+	@if (Model.CategoryJsonLd is { } CategoryJsonLd)
+	{
+		<script type="application/ld+json">@Html.Raw(CategoryJsonLd)</script>
+	}
 	@foreach (PublicationAlternate Alternate in Model.LanguageAlternates)
 	{
 		<link rel="alternate" hreflang="@Alternate.Culture" href="@Alternate.Url" />

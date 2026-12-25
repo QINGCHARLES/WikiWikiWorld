@@ -89,6 +89,46 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		return new SharePreview(Canonical.AbsoluteUri, Title, Description, Site.SiteName, Image, "article");
 	}
 
+	/// <summary>Builds the preview and structured data for one page of a category's members.</summary>
+	/// <remarks>The picture is the category's own header image, or the site's card; a member's cover is never chosen for it.</remarks>
+	/// <param name="Revision">The current category revision.</param>
+	/// <param name="Rendered">The category's description and header image.</param>
+	/// <param name="CanonicalUrl">The page's permanent URL, with its page number after the first page.</param>
+	/// <param name="Site">The configured site serving the category.</param>
+	/// <param name="Request">The request on the canonical public host.</param>
+	/// <param name="CancellationToken">Cancels share image generation.</param>
+	/// <returns>The share preview, and HTML-safe JSON-LD describing the page as a collection within the site.</returns>
+	public async Task<(SharePreview Preview, string JsonLd)> BuildCategoryAsync(ArticleRevision Revision, RenderedArticle Rendered,
+		string CanonicalUrl, SiteInfo Site, HttpRequest Request, CancellationToken CancellationToken)
+	{
+		SharePreview Preview = await BuildArticlePreviewAsync(Revision, Rendered, Site, Request, CancellationToken)
+			with { CanonicalUrl = CanonicalUrl, Type = "website" };
+		string HomeUrl = new Uri(new Uri(CanonicalUrl), "/").AbsoluteUri;
+		string BreadcrumbId = CanonicalUrl + "#breadcrumb";
+		Dictionary<string, object> Page = new()
+		{
+			["@type"] = "CollectionPage", ["@id"] = CanonicalUrl, ["url"] = CanonicalUrl, ["name"] = Preview.Title,
+			["inLanguage"] = Revision.Culture,
+			["dateModified"] = Revision.DateCreated.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
+			["isPartOf"] = new Dictionary<string, string>
+			{
+				["@type"] = "WebSite", ["@id"] = HomeUrl + "#website", ["url"] = HomeUrl, ["name"] = Site.SiteName
+			},
+			["publisher"] = Site.SiteId == MagazediaIdentity.SiteId
+				? MagazediaIdentity.PublisherReference(Site.SiteName)
+				: new Dictionary<string, string> { ["@type"] = "Organization", ["name"] = Site.SiteName },
+			["breadcrumb"] = new Dictionary<string, string> { ["@id"] = BreadcrumbId }
+		};
+		if (!string.IsNullOrWhiteSpace(Rendered.MetaDescription)) Page["description"] = Rendered.MetaDescription.Trim();
+		// The default encoder escapes <, > and &, so the result is safe inside <script type="application/ld+json">.
+		string JsonLd = JsonSerializer.Serialize(new Dictionary<string, object>
+		{
+			["@context"] = "https://schema.org",
+			["@graph"] = new object[] { Page, BuildBreadcrumbs(BreadcrumbId, [(Site.SiteName, HomeUrl), (Preview.Title, CanonicalUrl)]) }
+		});
+		return (Preview, JsonLd);
+	}
+
 	/// <summary>Summarizes a sparse issue using the publication name and printed designation in the article.</summary>
 	/// <param name="Facts">The issue's visible fields, which may use the article's language.</param>
 	/// <returns>A short description when the article supplies both a publication and a designation.</returns>

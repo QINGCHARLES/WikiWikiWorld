@@ -29,7 +29,10 @@ public sealed record CoverCarouselEntry(string Slug, string? AltText, string? Ca
 /// <param name="Caption">Optional caption rendered beneath the cover image.</param>
 /// <param name="FileArticlePath">The path of the cover's file article, which the rendered cover links to; null when the cover did not resolve.</param>
 /// <param name="SrcSet">The <c>srcset</c> of smaller display sizes plus the original, or null when the cover has none.</param>
-public sealed record CoverCarouselImage(string ImageUrl, string AltText, string? Caption, string? FileArticlePath = null, string? SrcSet = null);
+/// <param name="WidthPixels">The original's recorded width, or null when unknown.</param>
+/// <param name="HeightPixels">The original's recorded height, or null when unknown.</param>
+public sealed record CoverCarouselImage(string ImageUrl, string AltText, string? Caption, string? FileArticlePath = null, string? SrcSet = null,
+	int? WidthPixels = null, int? HeightPixels = null);
 
 /// <summary>
 /// A block element representing a standalone cover carousel.
@@ -178,6 +181,12 @@ public sealed class CoverCarouselBlockRenderer : HtmlObjectRenderer<CoverCarouse
 		{
 			// Covers fill an aside card at most 22rem wide, or the whole column on narrow screens.
 			Renderer.Write(" srcset=\"").WriteEscape(Cover.SrcSet).Write("\" sizes=\"(max-width: 24rem) 100vw, 22rem\"");
+		}
+		if (Cover is { WidthPixels: > 0, HeightPixels: > 0 })
+		{
+			// The stylesheet sets the shown size; these give the browser the shape, so the page does not jump on load.
+			Renderer.Write(" width=\"").Write(Cover.WidthPixels.Value.ToString(CultureInfo.InvariantCulture))
+				.Write("\" height=\"").Write(Cover.HeightPixels.Value.ToString(CultureInfo.InvariantCulture)).Write("\"");
 		}
 		Renderer.Write(" alt=\"")
 			.WriteEscape(Cover.AltText)
@@ -474,12 +483,12 @@ public sealed partial class CoverCarouselExtension : IMarkdownExtension
 		var Files = await Context.FileRevisions
 			.AsNoTracking()
 			.Where(f => FileIds.Contains(f.CanonicalFileId) && f.IsCurrent == true)
-			.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels })
+			.Select(f => new { f.CanonicalFileId, f.Id, f.Filename, f.ImageWidthPixels, f.ImageHeightPixels })
 			.ToListAsync(CancellationToken);
 
-		Dictionary<Guid, (int Id, string Filename, int? WidthPixels)> FileLookup = Files.ToDictionary(
+		Dictionary<Guid, (int Id, string Filename, int? WidthPixels, int? HeightPixels)> FileLookup = Files.ToDictionary(
 			f => f.CanonicalFileId,
-			f => (f.Id, f.Filename, f.ImageWidthPixels));
+			f => (f.Id, f.Filename, f.ImageWidthPixels, f.ImageHeightPixels));
 
 		foreach (CoverCarouselBlock Block in CarouselBlocks)
 		{
@@ -487,13 +496,14 @@ public sealed partial class CoverCarouselExtension : IMarkdownExtension
 			{
 				if (ArticleLookup.TryGetValue(Entry.Slug, out (string Title, Guid? CanonicalFileId) Article) &&
 					Article.CanonicalFileId.HasValue &&
-					FileLookup.TryGetValue(Article.CanonicalFileId.Value, out (int Id, string Filename, int? WidthPixels) File))
+					FileLookup.TryGetValue(Article.CanonicalFileId.Value, out (int Id, string Filename, int? WidthPixels, int? HeightPixels) File))
 				{
 					string ImageUrl = ImageUrlHelper.BuildImageUrl(SiteId, Article.CanonicalFileId.Value, File.Id, File.Filename);
 					string AltText = Entry.AltText ?? Article.Title ?? SharedResource.Text("Cover");
 					Block.CachedCoverImages.Add(new CoverCarouselImage(ImageUrl, AltText, Entry.Caption,
 						ArticleUrlHelper.BuildArticlePath(Entry.Slug, ArticleType.File),
-						ImageUrlHelper.BuildSrcSet(SiteId, Article.CanonicalFileId.Value, File.Id, File.Filename, File.WidthPixels)));
+						ImageUrlHelper.BuildSrcSet(SiteId, Article.CanonicalFileId.Value, File.Id, File.Filename, File.WidthPixels),
+						File.WidthPixels, File.HeightPixels));
 				}
 				else
 				{

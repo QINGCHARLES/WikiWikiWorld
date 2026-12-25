@@ -23,6 +23,8 @@
   <data name="A target article must be selected." xml:space="preserve"><value>転送先の記事を選んでください。</value></data>
   <data name="A URL slug cannot contain ?, # or %, because they break web addresses." xml:space="preserve"><value>URLスラッグには ?、#、% を使えません。Webアドレスが壊れるためです。</value></data>
   <data name="About this talk page" xml:space="preserve"><value>このトークページについて</value></data>
+  <data name="About us" xml:space="preserve"><value>Magazediaについて</value></data>
+  <data name="About {0}" xml:space="preserve"><value>{0}について</value></data>
   <data name="Accepted" xml:space="preserve"><value>承認済み</value></data>
   <data name="Account details" xml:space="preserve"><value>アカウントの詳細</value></data>
   <data name="Account help" xml:space="preserve"><value>アカウントのヘルプ</value></data>
@@ -1270,6 +1272,7 @@
   <data name="This link would make your message too long." xml:space="preserve"><value>このリンクを挿入すると、メッセージが長くなりすぎます。</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>このリストにはこの言語の記事がありません。</value></data>
   <data name="This month in" xml:space="preserve"><value>あの年の今月</value></data>
+  <data name="This page is published in English only." xml:space="preserve"><value>このページは英語でのみ公開しています。</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先もリダイレクトのため、連鎖できません）。</value></data>
   <data name="This page redirects to {0} (target page does not exist yet)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先のページはまだありません）。</value></data>
   <data name="This page redirects to {0}." xml:space="preserve"><value>このページは{0}へ転送されます。</value></data>
@@ -1419,6 +1422,7 @@
   <data name="What changed?" xml:space="preserve"><value>変更内容を入力</value></data>
   <data name="What is this list for? Readers see this above the entries." xml:space="preserve"><value>このリストは何のためのものですか？ 読者には項目の上に表示されます。</value></data>
   <data name="What links here" xml:space="preserve"><value>リンク元</value></data>
+  <data name="What Magazedia is, how its articles are made and checked, and how to report a mistake." xml:space="preserve"><value>Magazediaの概要、記事の作成と確認の方法、間違いの報告方法について。</value></data>
   <data name="What to rank" xml:space="preserve"><value>ランキングの種類</value></data>
   <data name="What uses this file" xml:space="preserve"><value>このファイルの使用先</value></data>
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>「{0}」の記事で変更したいところはありますか？</value></data>

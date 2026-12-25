@@ -1,0 +1,64 @@
+@page
+@model AboutModel
+@{
+	ViewData["Title"] = L["About {0}", Model.SiteName];
+	Model.MetaDescription = L["What Magazedia is, how its articles are made and checked, and how to report a mistake."];
+	// Written in English only, and marked up on the other language editions the same way as the policies.
+	bool IsEnglishPage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "en" or "iv";
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/pages/static.css" />
+}
+
+<div class="static-page" lang="@(IsEnglishPage ? null : "en")" dir="@(IsEnglishPage ? null : "ltr")">
+	<h1 lang="@(IsEnglishPage ? null : CultureInfo.CurrentUICulture.Name)" dir="@(IsEnglishPage ? null : "auto")">@ViewData["Title"]</h1>
+	@if (!IsEnglishPage)
+	{
+		<p lang="@CultureInfo.CurrentUICulture.Name" dir="auto">@L["This page is published in English only."]</p>
+	}
+
+	<section>
+		<p>Magazedia is an encyclopedia of magazines, fanzines, journals, mooks and newsletters. We record who made them, when each issue came out, what was inside and what was on the cover.</p>
+		<p>Magazines are easy to lose. Titles close, websites vanish and back issues get thrown away. We want there to be one place where you can look any of them up.</p>
+	</section>
+
+	<section>
+		<h2>What you will find here</h2>
+		<ul>
+			<li><strong>Publications:</strong> the history of a title, its publisher and editors, and a grid of its covers.</li>
+			<li><strong>Issues:</strong> the cover, date, contents and credits of a single issue, as far as we know them.</li>
+			<li><strong>Topics:</strong> magazines grouped by subject, from fashion to farming.</li>
+			<li><strong>Talk:</strong> a place on every article to discuss it, ask a question or add a memory.</li>
+		</ul>
+		<p>We cover magazines from every country and every kind of publisher, including some made for adults. Many pages are still short. If something is missing, it usually means that nobody has added it yet.</p>
+	</section>
+
+	<section>
+		<h2>Who runs it</h2>
+		<p>Magazedia is an independent project that began in 2021. It is not owned by a magazine publisher, and it is not connected with or endorsed by the magazines it documents, unless a page says so.</p>
+	</section>
+
+	<section>
+		<h2>How articles are made</h2>
+		<p>Articles are written and edited by our contributors and by our own editing bots, which use AI tools to help draft and format text. Bots have their own accounts, so you can see which edits they made.</p>
+		<p>We work from the magazines themselves where we can, and from published sources where we cannot. Fuller articles list their sources at the end. Every article keeps its history, so you can see what changed, when, and which account changed it.</p>
+		<p>People and AI tools both make mistakes, and not every article has been checked by a person. If a detail matters to you, check it against the sources listed.</p>
+	</section>
+
+	<section>
+		<h2>Found a mistake?</h2>
+		<p>Please tell us. You can:</p>
+		<ul>
+			<li>fix it yourself with <strong>Edit</strong> at the top of the page, once you have a free account</li>
+			<li>start a topic on the article’s Talk page</li>
+			<li>email <a href="mailto:@MagazediaIdentity.ContactEmail">@MagazediaIdentity.ContactEmail</a>.</li>
+		</ul>
+		<p>If your copyright is affected, see <a href="/dmca:">Copyright &amp; DMCA</a>.</p>
+	</section>
+
+	<section>
+		<h2>Using our articles</h2>
+		<p>Unless a page says otherwise, you can reuse article text under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 license</a> if you credit Magazedia. Covers and scans belong to their owners. The <a href="/terms:">Terms of Use</a> explain this in full.</p>
+	</section>
+</div>

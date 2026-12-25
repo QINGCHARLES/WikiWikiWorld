@@ -65,6 +65,9 @@ public sealed class ViewModel(
 	/// <summary>Gets the metadata for a current publication or issue article.</summary>
 	public PublicationHead? Head { get; private set; }
 
+	/// <summary>Gets the HTML-safe JSON-LD of an indexable category page, or <see langword="null"/> for any other page.</summary>
+	public string? CategoryJsonLd { get; private set; }
+
 	/// <summary>Gets the reciprocal language links for a current Magazedia article.</summary>
 	public IReadOnlyList<PublicationAlternate> LanguageAlternates { get; private set; } = [];
 
@@ -481,6 +484,12 @@ public sealed class ViewModel(
 			}
 
 			CanonicalUrl = $"{Request.Scheme}://{Request.Host}{CanonicalPath}";
+			if (RevisionToRender.Type == ArticleType.Category && SiteResolverService.GetSite(SiteId) is { } CategorySite)
+			{
+				(SharePreview Preview, CategoryJsonLd) = await PublicationHeadBuilder.BuildCategoryAsync(
+					RevisionToRender, RenderedArticle, CanonicalUrl, CategorySite, Request, CancellationToken);
+				SetShareCard(Preview);
+			}
 		}
         EyebrowLabel = RenderedArticle.EyebrowLabel;
         Eyebrow = RenderedArticle.Eyebrow;

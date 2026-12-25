@@ -173,6 +173,13 @@ public sealed class SitemapService : ISitemapService
 	public const int HtmlPageSize = 200;
 
 	private const string SitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
+
+	/// <summary>Google's image sitemap extension, which lets a page's entry name the images on it.</summary>
+	private const string ImageNamespace = "http://www.google.com/schemas/sitemap-image/1.1";
+
+	/// <summary>The most images the image sitemap extension allows in one page's entry.</summary>
+	private const int MaxImagesPerUrl = 1_000;
+
 	// Saving an article does not evict these caches, so the duration is how long a new article can be missing.
 	private static readonly TimeSpan XmlCacheDuration = TimeSpan.FromHours(1);
 	private static readonly TimeSpan HtmlCacheDuration = TimeSpan.FromHours(1);
@@ -404,10 +411,14 @@ public sealed class SitemapService : ISitemapService
 					&& r.Id >= Range.StartIdInclusive
 					&& r.Id <= Range.EndIdInclusive)
 				.OrderBy(r => r.Id)
-				.Select(r => new XmlArticleProjection(r.UrlSlug, r.Type, r.DateCreated))
+				.Select(r => new XmlArticleProjection(r.Id, r.UrlSlug, r.Type, r.DateCreated))
 				.ToListAsync(CancellationToken);
 
-			return BuildArticleUrlSetXml(BaseUrl, Items);
+			// Only articles have covers, so the other sections skip the lookup.
+			ILookup<int, string> CoverUrls = Section.ArticleType == ArticleType.Article
+				? await LoadCoverUrlsAsync(SiteId, Culture, Range, CancellationToken)
+				: Array.Empty<string>().ToLookup(_ => 0);
+			return BuildArticleUrlSetXml(BaseUrl, Items, CoverUrls);
 		}
 		catch (InvalidOperationException)
 		{
@@ -702,12 +713,13 @@ public sealed class SitemapService : ISitemapService
 				&& r.Type != ArticleType.Redirect
 				&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)))
 			.OrderBy(r => r.Id)
-			.Select(r => new XmlArticleProjection(r.UrlSlug, r.Type, r.DateCreated))
+			.Select(r => new XmlArticleProjection(r.Id, r.UrlSlug, r.Type, r.DateCreated))
 			.ToListAsync(CancellationToken);
+		ILookup<int, string> CoverUrls = await LoadCoverUrlsAsync(SiteId, Culture, Range: null, CancellationToken);
 
 		return WriteXml(Writer =>
 		{
-			Writer.WriteStartElement("urlset", SitemapNamespace);
+			WriteUrlSetStart(Writer);
 			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks.Where(Link => Link.IncludeInXml))
 			{
 				WriteStaticUrlElement(Writer, BaseUrl, StaticLink.Path);
@@ -715,11 +727,59 @@ public sealed class SitemapService : ISitemapService
 
 			foreach (XmlArticleProjection Entry in Entries)
 			{
-				WriteArticleUrlElement(Writer, BaseUrl, Entry);
+				WriteArticleUrlElement(Writer, BaseUrl, Entry, CoverUrls[Entry.Id]);
 			}
 
 			Writer.WriteEndElement();
 		});
+	}
+
+	/// <summary>
+	/// Loads the covers that current articles show in a <c>{{CoverCarousel}}</c>, so image search can find each one from
+	/// its issue's sitemap entry. Covers in a publication's grid are left out: each belongs to its own issue's entry.
+	/// </summary>
+	/// <param name="SiteId">The site ID.</param>
+	/// <param name="Culture">The culture code.</param>
+	/// <param name="Range">The revisions in one sitemap chunk, or <see langword="null"/> for the whole edition.</param>
+	/// <param name="CancellationToken">The cancellation token.</param>
+	/// <returns>Site-relative URLs of the original images by article revision ID; covers with no current image are absent.</returns>
+	private async Task<ILookup<int, string>> LoadCoverUrlsAsync(int SiteId, string Culture, XmlChunkBoundary? Range, CancellationToken CancellationToken)
+	{
+		IQueryable<ArticleRevision> Articles = Context.ArticleRevisions
+			.AsNoTracking()
+			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == ArticleType.Article);
+		if (Range is not null)
+		{
+			Articles = Articles.Where(r => r.Id >= Range.StartIdInclusive && r.Id <= Range.EndIdInclusive);
+		}
+
+		var References = await Articles
+			.SelectMany(r => r.References, (r, Reference) => new { r.Id, Reference.Kind, Reference.TargetSlug })
+			.Where(x => x.Kind == ArticleReferenceKind.CoverCarousel)
+			.Select(x => new { x.Id, x.TargetSlug })
+			.ToListAsync(CancellationToken);
+		if (References.Count == 0)
+		{
+			return Array.Empty<string>().ToLookup(_ => 0);
+		}
+
+		// Joined in memory: every file article in the edition is read once, rather than looked up once per cover.
+		var Files = await Context.ArticleRevisions
+			.AsNoTracking()
+			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == ArticleType.File && r.CanonicalFileId != null)
+			.Join(Context.FileRevisions.Where(f => f.IsCurrent == true && f.Type == FileType.Image2D),
+				r => r.CanonicalFileId, f => (Guid?)f.CanonicalFileId,
+				(r, f) => new { r.UrlSlug, f.CanonicalFileId, f.Id, f.Filename })
+			.ToListAsync(CancellationToken);
+		Dictionary<string, string> UrlsBySlug = [with(StringComparer.OrdinalIgnoreCase)];
+		foreach (var File in Files)
+		{
+			UrlsBySlug[File.UrlSlug] = ImageUrlHelper.BuildImageUrl(SiteId, File.CanonicalFileId, File.Id, File.Filename);
+		}
+
+		return References
+			.Where(x => UrlsBySlug.ContainsKey(x.TargetSlug))
+			.ToLookup(x => x.Id, x => UrlsBySlug[x.TargetSlug]);
 	}
 
 	/// <summary>
@@ -799,15 +859,16 @@ public sealed class SitemapService : ISitemapService
 	/// </summary>
 	/// <param name="BaseUrl">The base URL.</param>
 	/// <param name="Entries">The projected article entries.</param>
+	/// <param name="CoverUrls">Site-relative cover URLs by article revision ID.</param>
 	/// <returns>The serialized XML document.</returns>
-	private static string BuildArticleUrlSetXml(string BaseUrl, IReadOnlyList<XmlArticleProjection> Entries)
+	private static string BuildArticleUrlSetXml(string BaseUrl, IReadOnlyList<XmlArticleProjection> Entries, ILookup<int, string> CoverUrls)
 	{
 		return WriteXml(Writer =>
 		{
-			Writer.WriteStartElement("urlset", SitemapNamespace);
+			WriteUrlSetStart(Writer);
 			foreach (XmlArticleProjection Entry in Entries)
 			{
-				WriteArticleUrlElement(Writer, BaseUrl, Entry);
+				WriteArticleUrlElement(Writer, BaseUrl, Entry, CoverUrls[Entry.Id]);
 			}
 
 			Writer.WriteEndElement();
@@ -957,16 +1018,34 @@ public sealed class SitemapService : ISitemapService
 	}
 
 	/// <summary>
-	/// Writes a <c>&lt;url&gt;</c> element with <c>loc</c> and ISO-8601 <c>lastmod</c> for an article entry.
+	/// Opens a <c>&lt;urlset&gt;</c> that declares the image extension once, rather than on every image element.
+	/// </summary>
+	/// <param name="Writer">The XML writer.</param>
+	private static void WriteUrlSetStart(XmlWriter Writer)
+	{
+		Writer.WriteStartElement("urlset", SitemapNamespace);
+		Writer.WriteAttributeString("xmlns", "image", null, ImageNamespace);
+	}
+
+	/// <summary>
+	/// Writes a <c>&lt;url&gt;</c> element with <c>loc</c>, ISO-8601 <c>lastmod</c> and any covers for an article entry.
 	/// </summary>
 	/// <param name="Writer">The XML writer.</param>
 	/// <param name="BaseUrl">The base URL.</param>
 	/// <param name="Entry">The projected article entry.</param>
-	private static void WriteArticleUrlElement(XmlWriter Writer, string BaseUrl, XmlArticleProjection Entry)
+	/// <param name="CoverUrls">Site-relative URLs of the covers the article shows; empty when it has none.</param>
+	private static void WriteArticleUrlElement(XmlWriter Writer, string BaseUrl, XmlArticleProjection Entry, IEnumerable<string> CoverUrls)
 	{
 		Writer.WriteStartElement("url", SitemapNamespace);
 		Writer.WriteElementString("loc", SitemapNamespace, $"{BaseUrl}{ArticleUrlHelper.BuildArticlePath(Entry.UrlSlug, Entry.Type)}");
 		Writer.WriteElementString("lastmod", SitemapNamespace, Entry.DateCreated.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture));
+		foreach (string CoverUrl in CoverUrls.Distinct(StringComparer.Ordinal).Take(MaxImagesPerUrl))
+		{
+			Writer.WriteStartElement("image", "image", ImageNamespace);
+			Writer.WriteElementString("image", "loc", ImageNamespace, $"{BaseUrl}{CoverUrl}");
+			Writer.WriteEndElement();
+		}
+
 		Writer.WriteEndElement();
 	}
 
@@ -997,10 +1076,11 @@ public sealed class SitemapService : ISitemapService
 	/// <summary>
 	/// Lightweight SQL projection for XML sitemap entries.
 	/// </summary>
+	/// <param name="Id">The current revision's ID, which its cover references are stored under.</param>
 	/// <param name="UrlSlug">The article URL slug.</param>
 	/// <param name="Type">The article type.</param>
 	/// <param name="DateCreated">The creation/last-updated timestamp.</param>
-	private sealed record XmlArticleProjection(string UrlSlug, ArticleType Type, DateTimeOffset DateCreated);
+	private sealed record XmlArticleProjection(int Id, string UrlSlug, ArticleType Type, DateTimeOffset DateCreated);
 
 	/// <summary>
 	/// Lightweight SQL projection for HTML sitemap entries.
