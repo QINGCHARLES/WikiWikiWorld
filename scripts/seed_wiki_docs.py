@@ -1037,6 +1037,8 @@ Each period gets its own label, first row and **Show all** button. Use decades f
 
 ## Keeping the issue grid current
 
+Saving an issue checks for its link in the publication's grids. Saving a publication checks the current issues that link to it through their publication field. Warnings appear in the editor and the API response. They do not change either article. Old importer rows with `Image=file:... |#| Link=... |#| Caption=...` still link to the issue using its title and primary cover. Replace them with the current issue slug and remove `|~|` separators.
+
 After publishing an issue article, open the article for its publication or edition and add the issue's current URL slug to the appropriate grid. A publication whose name changed significantly has one grid per name, so use the grid for the name the issue appeared under. A change such as dropping "The" or a possessive keeps one grid. Put the issue in its place in publication order, in its period's group when the grid has groups.
 
 If there is no grid, start one under the publication's issue heading. If it has no issue heading, add `## Issues` before External links or the end matter. Start the grid with the new issue's slug even if it has no cover.

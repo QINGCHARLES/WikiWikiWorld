@@ -499,6 +499,8 @@ public class ArticleApiController(
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, Text, Publication) : [],
             .. ArticleSaveWarnings.Find(Text, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
+            .. IsArticle ? await ArticleSaveWarnings.FindGridProblemsAsync(Text, UrlSlug, Publication, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken) : [],
             .. await CoverCarouselExtension.FindUnresolvedReferencesAsync(Text, Context,
                 MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken),
             .. await CategoryMembersExtension.FindPlacementProblemsAsync(Text, Type, UrlSlug, Context,

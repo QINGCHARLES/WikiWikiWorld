@@ -18,7 +18,7 @@ namespace WikiWikiWorld.Web.Services;
 public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogger<ArticleRevisionService> Logger, EditionCacheVersions CacheVersions)
 {
 	/// <summary>
-	/// Reads the publication an issue article belongs to: its title and display title supply the name and edition
+	/// Reads the publication source for grid checks and the metadata for issue warnings. Its title and display title supply the name and edition
 	/// expected in the issue heading (see <see cref="ArticleSaveWarnings.FindInIssueDisplayTitle"/>), and its hidden
 	/// <c>IssueNumbering</c> override, which the issue title's running number should follow (see
 	/// <see cref="ArticleSaveWarnings.FindInIssueTitle"/>).
@@ -34,7 +34,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// <returns>The publication, or <see langword="null"/> when the article is not an issue or the publication was not found.</returns>
 	public async Task<IssuePublication?> FindIssuePublicationAsync(string? IssueTitle, string? IssueText, CancellationToken CancellationToken)
 	{
-		if (!ArticleSaveWarnings.IsIssueArticle(IssueText)) return null;
+		if (!ArticleSaveWarnings.IsGridIssue(IssueText)) return null;
 
 		IQueryable<ArticleRevision> Publication = Context.EditionArticles.Where(Revision => Revision.IsCurrent);
 		if (ArticleSaveWarnings.FindPublicationSlug(IssueText) is { } PublicationSlug)
@@ -56,7 +56,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			.FirstOrDefaultAsync(CancellationToken);
 		return Found is null
 			? null
-			: new IssuePublication(Found.Title, Found.DisplayTitle, ArticleSaveWarnings.ReadIssueNumbering(Found.Text));
+			: new IssuePublication(Found.Title, Found.DisplayTitle, ArticleSaveWarnings.ReadIssueNumbering(Found.Text)) { Text = Found.Text };
 	}
 
 	/// <summary>

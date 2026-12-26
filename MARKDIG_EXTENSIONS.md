@@ -651,6 +651,8 @@ playboy-january-1960
 }}
 ```
 
+Saving an issue checks for its link in the publication's grids. Saving a publication checks the current issues that link to it through their publication field. Warnings appear in the editor and the API response. They do not change either article. Old importer rows with `Image=file:... |#| Link=... |#| Caption=...` still link to the issue using its title and primary cover. Replace them with the current issue slug and remove `|~|` separators.
+
 When publishing an issue, add its current slug to the publication's grid, or start a grid under `## Issues` if the publication has no suitable issue heading or grid. Give each significantly different former name its own grid under a `###` subheading. Once a grid passes 100 tiles, divide it into periods with `Group=` lines (magazine prompt, section 4). If the issue already has a title-only or cover-only entry, put the slug and `|#|` at the start of that entry. Check the rendered tile on the publication article, including when the issue has no cover. See the [CoverGrid authoring guide](https://en.magazedia.com/wiki:cover-grid) and [issue publishing workflow](prompts/magazedia-issue.md#update-the-publications-covergrid).
 
 ### `CoverCarousel`

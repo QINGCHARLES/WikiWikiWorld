@@ -413,9 +413,16 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 			.Where(static Entry => Entry.CoverSlug is not null)
 			.Select(static Entry => Entry.CoverSlug!);
 
+	/// <summary>Reads link targets using the renderer's entry rules, excluding unlinked placeholders.</summary>
+	/// <param name="Block">A parsed publication grid.</param>
+	/// <returns>Normalized article references, including former slugs.</returns>
+	internal static IEnumerable<string> ReferencedArticleSlugs(CoverGridBlock Block) =>
+		ParseEntries(Block.RawContent.ToString()).Entries
+			.Select(static Entry => Entry.ArticleSlug).OfType<string>();
+
 	/// <summary>
 	/// Reads one entry per line, with a positional article slug followed by optional properties, and the
-	/// <c>Group=</c> lines that divide the entries into labeled groups.
+	/// <c>Group=</c> lines that divide the entries into labeled groups. Imported image rows use the linked issue's title and cover.
 	/// </summary>
 	/// <param name="Source">The cover grid contents without the opening and closing markers.</param>
 	/// <returns>
@@ -428,6 +435,9 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 		List<(string? Label, int TileCount)> Groups = [(null, 0)];
 		foreach (string Line in Source.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 		{
+			// An active importer still appends Image/Link/Caption rows. Link only the slug, never a raw URL.
+			if (Line == "|~|") continue;
+			bool Imported = Line.StartsWith("Image=file:", StringComparison.OrdinalIgnoreCase);
 			if (GroupLineRegex().Match(Line) is { Success: true } GroupLine)
 			{
 				Groups.Add((GroupLine.Groups["label"].Value, 0));
@@ -445,7 +455,12 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 				{
 					string Key = Segment[..EqualsIndex].Trim();
 					string Value = Segment[(EqualsIndex + 1)..].Trim();
-					if (Value.Length > 0 && Key.Equals("Title", StringComparison.OrdinalIgnoreCase))
+					if (Imported && Key.Equals("Link", StringComparison.OrdinalIgnoreCase))
+					{
+						string Target = SlugHelper.NormalizeReference(Value);
+						if (Target.Length > 0) ArticleSlug = Target;
+					}
+					else if (Value.Length > 0 && Key.Equals("Title", StringComparison.OrdinalIgnoreCase))
 					{
 						Title = Value;
 					}

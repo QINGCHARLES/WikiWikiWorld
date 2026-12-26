@@ -348,6 +348,8 @@ public sealed class CreateEditModel(
             .. ArticleSaveWarnings.FindInDisplayTitle(DisplayTitle),
             .. IsArticle ? ArticleSaveWarnings.FindInIssueDisplayTitle(DisplayTitle, ArticleText, Publication) : [],
             .. ArticleSaveWarnings.Find(ArticleText, MarkdownPipelineFactory.GetPipeline(), InfoboxSchemas, SiteId, IsArticle),
+            .. IsArticle ? await ArticleSaveWarnings.FindGridProblemsAsync(ArticleText, UrlSlug, Publication, Context,
+                MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken) : [],
             .. await CoverCarouselExtension.FindUnresolvedReferencesAsync(ArticleText, Context,
                 MarkdownPipelineFactory.GetPipeline(), SiteId, Culture, CancellationToken),
             .. await CategoryMembersExtension.FindPlacementProblemsAsync(ArticleText, SelectedType, UrlSlug, Context,

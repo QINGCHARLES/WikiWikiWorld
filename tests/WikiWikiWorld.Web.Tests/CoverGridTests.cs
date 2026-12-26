@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.MarkdigExtensions;
+using WikiWikiWorld.Web.Services;
 using Xunit;
 
 namespace WikiWikiWorld.Web.Tests;
@@ -17,6 +18,48 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class CoverGridTests
 {
+	/// <summary>Checks both save directions, including a removed grid, an unlinked tile and a former slug.</summary>
+	/// <returns>A task that completes after querying the SQLite reference index and rendering parser.</returns>
+	[Fact]
+	public async Task GridWarningsCompareCurrentIssuesWithParsedLinks()
+	{
+		using SqliteConnection Connection = new("Data Source=:memory:");
+		Connection.Open();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		Guid EditorId = Guid.NewGuid();
+		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
+		const string Text = "{{Eyebrow MAGAZINEISSUE}}\n{{Infobox PublicationIssue\nPublication=[*Paper*](/paper)\n}}";
+		ArticleRevision Issue = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Paper - June",
+			UrlSlug = "paper-june", Type = ArticleType.Article, Text = Text, IsCurrent = true,
+			RevisionReason = "Test issue", CreatedByUserId = EditorId, DateCreated = DateTimeOffset.UtcNow
+		};
+		Context.ArticleRevisions.AddRange(Issue with { IsCurrent = false, UrlSlug = "old-june", DateCreated = Issue.DateCreated.AddDays(-1) }, Issue);
+		await Context.SaveChangesAsync();
+		Context.ArticleReferences.Add(new ArticleReference
+		{
+			ArticleRevisionId = Issue.Id, TargetSlug = "paper", Kind = ArticleReferenceKind.SourceLink
+		});
+		await Context.SaveChangesAsync();
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Build();
+		const string Linked = "{{CoverGrid\nTitle=May\n}}\n\n{{CoverGrid\nGroup=Summer\nold-june |#| Title=June\n}}";
+		const string Broken = "{{CoverGrid\nTitle=June\n|~|\nImage=file:cover |#| Link=paper-july\n}}";
+		IssuePublication Parent = new("Paper", null, null) { Text = Linked };
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Text, Issue.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Text, Issue.UrlSlug, Parent with { Text = "" }, Context, Pipeline, 1, "en", default));
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Linked, "paper", null, Context, Pipeline, 1, "en", default));
+		IReadOnlyList<string> Warnings = await ArticleSaveWarnings.FindGridProblemsAsync(Broken, "paper", null, Context, Pipeline, 1, "en", default);
+		Assert.Contains(Warnings, w => w.Contains("paper-june", StringComparison.Ordinal));
+		Assert.Contains(Warnings, w => w.Contains("legacy", StringComparison.Ordinal));
+		CoverGridBlock Imported = Markdown.Parse(Broken, Pipeline).Descendants<CoverGridBlock>().Single();
+		Assert.Equal(["paper-july"], CoverGridExtension.ReferencedArticleSlugs(Imported));
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync("Publication", "paper", null, Context, Pipeline, 1, "en", default));
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync("Publication", "paper", null, Context, Pipeline, 1, "ja", default));
+	}
+
 	/// <summary>Ensures that complete link paths and captions are emitted with HTML escaping.</summary>
 	[Fact]
 	public void CoverLinksUseRootRelativeArticlePaths()
