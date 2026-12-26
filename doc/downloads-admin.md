@@ -4,6 +4,9 @@ Administrators manage the files that `{{DownloadsBox <hash>}}` offers in article
 at `/wiki:upload`. Both pages need the `ManageDownloads` permission, which only the Administrator role holds
 (`AppRoles.Grants`); anyone else gets the not-found page, as with the other admin tools.
 
+NitroFlare's upload, rename and delete behaviour has several traps (dropped leading words, a 7-day delete limit,
+silent no-op deletes); they are written up in `nitroflare-quirks.md`.
+
 ## `/wiki:admin/downloads`
 
 - Lists the site's download records (`DownloadUrls`), newest first, 50 per page, with search by filename or the start
