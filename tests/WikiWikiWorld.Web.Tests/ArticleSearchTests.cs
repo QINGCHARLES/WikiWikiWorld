@@ -35,6 +35,26 @@ public sealed class ArticleSearchTests : IDisposable
 		Connection.Dispose();
 	}
 
+	/// <summary>Protects the order shared by suggestions, downloads and full results for subject searches.</summary>
+	/// <returns>A task that completes after testing a dedicated feature against newer passing mentions.</returns>
+	[Fact]
+	public async Task RepeatedSubjectOutranksIncidentalMentions()
+	{
+		DownloadableArticle[] Issues =
+		[
+			new("Paper - May", "may", "PDF", 10, 202005, null, "Aliens arrive."),
+			new("Paper - April", "april", "PDF", 10, 202004, null, "A review of Alien."),
+			new("Paper - January", "january", "PDF", 10, 202001, null, "Alien on set. Filming Alien.")
+		];
+		foreach (DownloadableArticle Issue in Issues) AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		const string Query = "paper alien";
+		Assert.Equal("/january", (await Search.SuggestAsync(Query, default))[0].Path);
+		Assert.Equal("/april", Assert.Single(await Search.SearchAsync(Query, default, 1, 1)).Path);
+		Assert.Equal("january", ArticleSearchService.SearchDownloads(Query, Issues)[0].Article.UrlSlug);
+	}
+
 	/// <summary>Checks title priority, scoped visible prose, paging and deduplication on SQLite.</summary>
 	/// <returns>A task that completes after both search surfaces and the count have been compared.</returns>
 	[Fact]
