@@ -13,8 +13,49 @@
 	IReadOnlyList<LanguageEdition> OtherEditions = CurrentSite is null
 		? []
 		: LanguageEditions.BuildOtherEditions(CurrentSite, Context.Request, Model?.Culture ?? string.Empty);
+	// English Magazedia's main genres. The category pages are written in English only, so other editions and sites show no
+	// browse row. Adult and Men's Interest are left out because the footer is on every page.
+	(string Title, string Slug)[] BrowseGenres = Model is { SiteId: MagazediaIdentity.SiteId, Culture: "en" }
+		?
+		[
+			("Art & Design", "art-design"),
+			("Business & Finance", "business-finance"),
+			("Fashion & Beauty", "fashion-beauty"),
+			("Film, TV & Radio", "film-tv-radio"),
+			("Food & Drink", "food-drink"),
+			("Music", "music"),
+			("News & Politics", "news-politics"),
+			("Photography", "photography"),
+			("Sport & Fitness", "sport-fitness"),
+			("Transport & Vehicles", "transport-vehicles"),
+			("Travel & Outdoors", "travel-outdoors"),
+			("Women's Interest", "womens-interest"),
+		]
+		: [];
 }
 <footer>
+	@if (BrowseGenres.Length > 0)
+	{
+		<div class="footer-browse">
+			<nav aria-labelledby="footer-genres">
+				<h2 id="footer-genres">Browse magazines</h2>
+				<ul>
+					@foreach ((string Title, string Slug) in BrowseGenres)
+					{
+						<li><a href="/category:@Slug">@Title</a></li>
+					}
+				</ul>
+			</nav>
+			<nav aria-labelledby="footer-collections">
+				<h2 id="footer-collections">Collections</h2>
+				<ul>
+					<li><a href="/category:complete-runs">Complete Runs</a></li>
+					<li><a href="/category:nearly-complete-runs">Nearly Complete Runs</a></li>
+					<li><a href="/info:sitemap/categories">All categories</a></li>
+				</ul>
+			</nav>
+		</div>
+	}
 	<nav>
 		<ul class="footer-columns">
 			<li class="footer-column">

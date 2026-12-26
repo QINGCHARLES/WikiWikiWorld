@@ -47,6 +47,72 @@ body > footer ul, body > footer ol {
     }
 }
 
+/* English Magazedia's browse row above the columns: genres in two to four columns by width, read
+   downwards, with the collections below them or beside them. */
+.footer-browse {
+    display: grid;
+    gap: var(--grid-gutter);
+    padding: var(--grid-gutter);
+    border-block-end: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    /* Smaller than the fluid body text, so that each genre fits on one line. */
+    font-size: 1rem;
+
+    & h2 {
+        margin-block: 0 0.5rem;
+        font: 700 1em/1.35 system-ui, sans-serif;
+        letter-spacing: normal;
+    }
+
+    & ul {
+        columns: 2;
+        column-gap: var(--grid-gutter);
+        margin: 0;
+        padding: 0;
+    }
+
+    & li {
+        break-inside: avoid;
+    }
+
+    & a {
+        display: inline-block;
+        padding-block: 0.3rem;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+    }
+}
+
+@media (width >= 48rem) {
+    .footer-browse {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+
+        & ul {
+            columns: 3;
+        }
+
+        & nav:last-child ul {
+            columns: 1;
+        }
+    }
+}
+
+@media (width >= 64rem) {
+    .footer-browse {
+        font-size: 1.125rem;
+
+        & nav:first-child ul {
+            columns: 4;
+        }
+    }
+}
+
 body > footer svg, .nav-item svg {
     width: 1.5rem;
     height: 1.5rem;
