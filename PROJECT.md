@@ -301,6 +301,8 @@ A login form sent twice, or again after Back, goes on to the return address when
 
 ## 🧩 Markdig Extensions
 
+- Infobox saves warn when a missing property separator merges one fact into another. Deployed 26 December 2026 as `release-20261226T063629Z-efee839452b0`. See [Vogue citation repairs, verification and rollback](doc/release-vogue-infobox-2026-12-26.md).
+
 Custom Markdig extensions live in [src/WikiWikiWorld.Web/MarkDigExtensions](src/WikiWikiWorld.Web/MarkDigExtensions). They extend authoring syntax for the wiki and follow shared conventions so authors and parsers stay consistent.
 
 Citation text encoding and shared Markdown attribute/destination restrictions were deployed to production on 2026-11-07 as `release-20261107T152847Z-5262c63e96af`; no schema migration or content rewrite was needed. See [verification, immutable image and rollback](doc/markdown-rendering-security.md#production-operation-2026-11-07). The earlier Windows development process requires a rebuild/restart to run these changes.
