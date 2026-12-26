@@ -17,6 +17,36 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class InfoboxTests
 {
+	/// <summary>Checks that a cover import cannot silently bury facts in the exported journal name.</summary>
+	[Fact]
+	public void WarnsAboutMergedIssueFacts()
+	{
+		const string Source = "{{Infobox PublicationIssue\nPublication=[*Vogue* (UK)](/vogue-uk)\nSubtitle=Special\nDate=June 1990\nCoverPrice=£2\nEAN13=1234567890123\n}}";
+		MarkdownPipeline Pipeline = new MarkdownPipelineFactory(new TrustedLinkDomainList()).GetPipeline();
+		IReadOnlyList<string> Warnings = ArticleSaveWarnings.Find(Source, Pipeline, TestInfoboxSchemas.Catalog, 1);
+		Assert.Contains(Warnings, w => w.Contains("Date= inside Publication") && w.Contains("CoverDate"));
+		Assert.Contains(Warnings, w => w.Contains("CoverPrice= inside Publication") && w.Contains("|#|"));
+		Assert.Contains(Warnings, w => w.Contains("{{Subtitle text}}"));
+		Assert.Contains(Warnings, w => w.Contains("PrintEAN-13"));
+	}
+
+	/// <summary>Distinguishes a missing separator from valid nested, escaped and literal equals signs.</summary>
+	/// <param name="Fields">The authored contents of one issue box.</param>
+	/// <param name="Expected">Whether a merged property should be reported.</param>
+	[Theory]
+	[InlineData("Publication=Vogue coverdate = June 1990", true)]
+	[InlineData("Publication=Vogue |#|\r\nCoverDate=June 1990 |#| CoverPrice=£2", false)]
+	[InlineData("Publication=[Vogue](https://example.com/?Date=x&Issue=y)", false)]
+	[InlineData("Publication=Vogue {{Citation title=A |#| Issue=3}}", false)]
+	[InlineData("Publication=Vogue £2 = two pounds and `a Date=x` and Date\\=y", false)]
+	public void ChecksOnlyOuterFieldAssignments(string Fields, bool Expected)
+	{
+		MarkdownPipeline Pipeline = new MarkdownPipelineFactory(new TrustedLinkDomainList()).GetPipeline();
+		MarkdownDocument Document = Markdown.Parse("{{Infobox PublicationIssue " + Fields + "}}", Pipeline);
+		IReadOnlyList<string> Problems = InfoboxExtension.FindProblems(Document, TestInfoboxSchemas.Catalog, 1);
+		Assert.Equal(Expected, Problems.Any(p => p.Contains("|#|")));
+	}
+
 	/// <summary>Checks inline formatting without introducing paragraphs or parsing property names as Markdown.</summary>
 	[Fact]
 	public void FormatsValuesAndEscapesLabels()

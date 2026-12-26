@@ -604,7 +604,7 @@ The app refuses to start when a schema file is malformed, has an unknown or miss
 
 #### Warnings
 
-Saving never fails because of an infobox, but problems are reported: an unclosed infobox, a missing or undefined type, a key the type does not define, a non-repeatable field written more than once, and a value that breaks its field's `Format`, with the exact value to write instead when the URL can be read. Sites without a schema file report only unclosed infoboxes. They are reported with the other [save warnings](#save-warnings).
+Saving reports an unclosed infobox, a missing or undefined type, an unknown key, a repeated non-repeatable field and a value that breaks its field's `Format`. If a field appears inside another value, check for a missing `|#|`. A newline alone leaves both facts in the first field, including in citation exports. Sites without a schema file report only unclosed infoboxes. These [save warnings](#save-warnings) leave the saved text intact.
 
 ```markdown
 {{Infobox PublicationIssue

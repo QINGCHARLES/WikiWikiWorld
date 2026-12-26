@@ -71,11 +71,36 @@ internal static partial class DirectiveSyntax
 		yield return Text[Start..];
 	}
 
+	/// <summary>Finds possible field assignments outside nested directives and inline code.</summary>
+	/// <param name="Value">One property value after the outer separators were consumed.</param>
+	/// <returns>Whitespace-delimited names followed by an equals sign.</returns>
+	internal static IEnumerable<string> EmbeddedKeys(string Value)
+	{
+		int Depth = 0;
+		foreach ((int Position, string Token) in ReadTokens(Value, 0, IncludeEquals: true))
+		{
+			if (Token == "{{") Depth++;
+			else if (Token == "}}") Depth--;
+			else if (Depth == 0 && Token == "=")
+			{
+				int End = Position;
+				while (End > 0 && Value[End - 1] is ' ' or '\t') End--;
+				int Start = End;
+				while (Start > 0 && (char.IsAsciiLetterOrDigit(Value[Start - 1]) || Value[Start - 1] == '-')) Start--;
+				if (Start > 0 && Start < End && char.IsWhiteSpace(Value[Start - 1]))
+				{
+					yield return Value[Start..End];
+				}
+			}
+		}
+	}
+
 	/// <summary>Enumerates structural tokens outside escaped punctuation and matched Markdown code spans.</summary>
 	/// <param name="Text">The complete source being scanned.</param>
 	/// <param name="Start">The first source position to inspect.</param>
+	/// <param name="IncludeEquals">Expose assignment markers only during field validation.</param>
 	/// <returns>The positions and text of unescaped structural tokens outside code spans.</returns>
-	private static IEnumerable<(int Position, string Token)> ReadTokens(string Text, int Start)
+	private static IEnumerable<(int Position, string Token)> ReadTokens(string Text, int Start, bool IncludeEquals = false)
 	{
 		for (int i = Start; i < Text.Length; i++)
 		{
@@ -89,7 +114,8 @@ internal static partial class DirectiveSyntax
 				i = FindCodeSpanEnd(Text, i);
 				continue;
 			}
-			string? Token = Text.AsSpan(i).StartsWith("{{", StringComparison.Ordinal) ? "{{"
+			string? Token = IncludeEquals && Text[i] == '=' ? "="
+				: Text.AsSpan(i).StartsWith("{{", StringComparison.Ordinal) ? "{{"
 				: Text.AsSpan(i).StartsWith("}}", StringComparison.Ordinal) ? "}}"
 				: Text.AsSpan(i).StartsWith("|#|", StringComparison.Ordinal) ? "|#|" : null;
 			if (Token is null) continue;

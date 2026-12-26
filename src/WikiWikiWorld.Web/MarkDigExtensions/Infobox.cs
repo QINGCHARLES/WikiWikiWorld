@@ -322,7 +322,7 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 
 	/// <summary>
 	/// Lists problems an author should fix in the document's infoboxes, checked against the site's schemas: an
-	/// unclosed infobox, a missing or undefined type, a key the type does not define, a non-repeatable field
+	/// unclosed infobox, a missing or undefined type, a missing separator, an unknown key, a non-repeatable field
 	/// written more than once, and a value that breaks its field's <see cref="InfoboxFieldSchema.Format"/>. Problems never block a save; sites without a schema file report only unclosed infoboxes.
 	/// </summary>
 	/// <param name="Document">The parsed article.</param>
@@ -361,6 +361,24 @@ public sealed partial class InfoboxExtension : IMarkdownExtension
 
 			foreach ((string Key, List<string> Values) in Block.Properties)
 			{
+				foreach (string Value in Values)
+				{
+					foreach (string Name in DirectiveSyntax.EmbeddedKeys(Value))
+					{
+						string? Advice = Block.TypeName == "PublicationIssue" ? Name.ToUpperInvariant() switch
+						{
+							"DATE" => "Use CoverDate for a cover date.",
+							"SUBTITLE" => "Move the subtitle outside the infobox as {{Subtitle text}}.",
+							"EAN13" => "Use PrintEAN-13 for a printed barcode.",
+							_ => null
+						} : null;
+						if (Advice is null && !Type.Fields.Any(f => string.Equals(f.Key, Name, StringComparison.OrdinalIgnoreCase))) continue;
+
+						string Problem = $"{Where} ({Block.TypeName}) contains {Name}= inside {Key}. Separate infobox fields with |#|.";
+						Problems.Add(Advice is null ? Problem : $"{Problem} {Advice}");
+					}
+				}
+
 				InfoboxFieldSchema? Field = Type.Fields.FirstOrDefault(Field => string.Equals(Field.Key, Key, StringComparison.OrdinalIgnoreCase));
 				if (Field is null)
 				{

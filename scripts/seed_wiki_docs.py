@@ -905,6 +905,8 @@ Leave out any field you can't support with a source; every field is optional. Fi
 
 When you save, the wiki points out an infobox with no type, a type that doesn't exist, a key the type doesn't define, a field that doesn't repeat but is written twice, a Website that isn't a link showing just the host name, and an infobox that isn't closed. Saving still succeeds. The message appears once on the saved article, and only you see it.
 
+If the wiki warns that one field appears inside another, check for a missing `|#|`. A line break alone leaves both facts in the first field. For example, write `Publication=Vogue (UK) |#| CoverDate=June 1990` to keep the date out of the journal name in citations.
+
 ## Formatting and Notes
 
 Values support inline Markdown: `*italic*`, `**bold**`, combined emphasis, links, and inline code. Labels remain plain text. Use ordinary article content for headings, lists, and other block layouts.
