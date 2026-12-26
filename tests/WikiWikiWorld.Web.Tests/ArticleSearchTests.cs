@@ -35,6 +35,28 @@ public sealed class ArticleSearchTests : IDisposable
 		Connection.Dispose();
 	}
 
+	/// <summary>Checks title priority, scoped visible prose, paging and deduplication on SQLite.</summary>
+	/// <returns>A task that completes after both search surfaces and the count have been compared.</returns>
+	[Fact]
+	public async Task PublicationAndSubjectMatchAcrossTitleAndProse()
+	{
+		AddArticle("title", "The Face Daft Punk");
+		AddArticle("issue", "The Face - February 2001", "On the cover, **Daft Punk** wear helmets.");
+		AddArticle("hidden", "The Face - March 2001", "{{Citation title=Daft Punk}}");
+		AddArticle("other", "Another - February 2001", "Daft Punk");
+		AddArticle("both", "The Face - May 2001", "The Face Daft Punk retrospective");
+		AddArticle("generic", "Music", "The Face Daft Punk review");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		const string Query = "the face daft punk";
+		IReadOnlyList<ArticleSearchResult> Results = await Search.SearchAsync(Query, default);
+		Assert.Equal(4, await Search.CountAsync(Query, default));
+		Assert.Equal(["/title", "/both", "/issue", "/generic"], Results.Select(r => r.Path));
+		Assert.Contains("Daft Punk", Results[2].Snippet);
+		Assert.Equal(Results[2], Assert.Single(await Search.SearchAsync(Query, default, 2, 1)));
+		Assert.Equal(Results.Select(r => r.Path), (await Search.SuggestAsync(Query, default)).Select(r => r.Path));
+	}
+
 	/// <summary>
 	/// Verifies issue shorthand identifies the same title in both search surfaces, with a whole-number match and
 	/// a single result even when the article body contains the query.
