@@ -76,8 +76,7 @@ public sealed partial record PublicationFacts(
 			.FirstOrDefault(Value => Value.Length >= 30);
 		if (Lead is not null)
 		{
-			int SentenceEnd = SentenceBoundary().Match(Lead) is { Success: true } Match ? Match.Index + Match.Length : Lead.Length;
-			Lead = Lead[..SentenceEnd];
+			Lead = Lead[..FindSentenceEnd(Lead)];
 			if (Lead.Length > 220)
 			{
 				int Cut = Lead.LastIndexOf(' ', 219);
@@ -86,6 +85,44 @@ public sealed partial record PublicationFacts(
 		}
 		return Lead;
 	}
+
+	/// <summary>Finds where the opening sentence ends, passing over stops that belong to abbreviations, titles and quotations.</summary>
+	/// <remarks>When a stop is ambiguous the text runs on, because a description that includes the next sentence still reads
+	/// well, while one that ends at "Vol." does not.</remarks>
+	/// <param name="Text">Whitespace-normalized prose.</param>
+	/// <returns>The index just after the sentence, or the text's length when no clear end is found.</returns>
+	private static int FindSentenceEnd(string Text)
+	{
+		foreach (Match Stop in SentenceBoundary().Matches(Text))
+		{
+			int End = Stop.Index + Stop.Length;
+			if (End == Text.Length)
+				return End;
+
+			string Sentence = Text[..End];
+			if (HasOpenQuoteOrBracket(Sentence))
+				continue;
+			if (Stop.ValueSpan is "。" or "！" or "？")
+				return End;
+
+			string Next = Text[End..].TrimStart();
+			if (End < MinimumSentenceLength || !SentenceOpening().IsMatch(Next))
+				continue;
+			if (Stop.ValueSpan is "." && Abbreviation().IsMatch(Sentence) && !CommonSentenceOpener().IsMatch(Next))
+				continue;
+			return End;
+		}
+		return Text.Length;
+	}
+
+	/// <summary>Checks whether text stops partway through a quotation or bracketed aside.</summary>
+	/// <param name="Text">The candidate sentence.</param>
+	/// <returns>True when a double quotation mark or bracket has not been closed.</returns>
+	private static bool HasOpenQuoteOrBracket(string Text) =>
+		Text.Count(c => c == '"') % 2 == 1
+		|| Text.Count(c => c == '“') > Text.Count(c => c == '”')
+		|| Text.Count(c => c is '「' or '『') > Text.Count(c => c is '」' or '』')
+		|| Text.Count(c => c is '(' or '（') > Text.Count(c => c is ')' or '）');
 
 	/// <summary>Finds usable front artwork in the first resolved cover carousel.</summary>
 	/// <param name="Document">The parsed article after resolving uploaded media.</param>
@@ -154,7 +191,26 @@ public sealed partial record PublicationFacts(
 	[GeneratedRegex(@"\s+")]
 	private static partial Regex Whitespace();
 
-	/// <summary>Finds a sentence end followed by whitespace, or a CJK sentence stop.</summary>
+	/// <summary>The fewest characters a Western opening sentence needs; a stop before this usually belongs to a title, as in "Bang!".</summary>
+	private const int MinimumSentenceLength = 40;
+
+	/// <summary>Recognizes text that can open a sentence: a capital or uncased letter, unless it starts an issue number or company suffix.</summary>
+	/// <returns>A matcher that rejects lowercase words, digits, dashes and continuations such as "No. 4" or "Ltd.".</returns>
+	[GeneratedRegex(@"^(?!(?:Vol|No|Nr|Issue|Ltd|Inc)\b)[""“'‘(\[]*[\p{Lu}\p{Lt}\p{Lo}]")]
+	private static partial Regex SentenceOpening();
+
+	/// <summary>Recognizes a trailing abbreviation or initials whose stop need not end the sentence.</summary>
+	/// <returns>A matcher for numbering terms, titles, company suffixes, single initials and dotted initials.</returns>
+	[GeneratedRegex(@"(?<![\p{L}\p{N}])(?:vols?|nos?|nr|iss|pp?|vs|v|st|sgt|mr|mrs|ms|dr|prof|rev|gen|capt|lt|gov|sen|jr|sr|blvd|ave|inc|ltd|co|corp|bros|dept|ed|eds|feat|ft|mt|ca|approx|(?:\p{L}\.)*\p{L})\.$",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex Abbreviation();
+
+	/// <summary>Recognizes words that normally open a new sentence, so "in the U.S. The magazine" still ends at "U.S.".</summary>
+	/// <returns>A matcher for common capitalized openers.</returns>
+	[GeneratedRegex(@"^(?:The|This|It|Its|A|An|In|On|At|He|She|They|His|Her|Their|Published|Founded|Launched)\b")]
+	private static partial Regex CommonSentenceOpener();
+
+	/// <summary>Finds a possible sentence end followed by whitespace, or a CJK sentence stop.</summary>
 	/// <returns>A matcher that leaves the punctuation in the summary.</returns>
 	[GeneratedRegex(@"[.!?](?=\s|$)|[。！？]")]
 	private static partial Regex SentenceBoundary();
