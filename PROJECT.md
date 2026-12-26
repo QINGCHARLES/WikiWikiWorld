@@ -223,6 +223,8 @@ A login form sent twice, or again after Back, goes on to the return address when
 
 ## Search
 
+- A publication name followed by a subject can match the issue title prefix and visible prose separately. Whole phrase mentions rank issues before pagination and download suggestions. Both save paths now check issue links in publication grids and flag legacy importer rows. Deployed 2026-12-26 as `release-20261226T150708Z-143091801526`. See [verification and rollback](doc/release-catalogue-2026-12-26.md).
+
 - `Services/ArticleSearchService.cs` serves the `/Search` page and the header typeahead (`/Search?handler=suggestions&q=`, partial `Pages/Shared/_SearchSuggestions.cshtml`, keyboard behaviour in `js/search-dropdown.js`, styles in `css/layout/header.css`). Title matches rank exact, prefix, numbered issue, word start, then substring; within a rank articles precede redirects, categories, files and info pages, then shorter titles. A publication and complete issue number (such as `Cinefex 127` or `Cinefex #127`) match the stored `Publication - № N`, `Publication - Issue N` or `Publication - Issue #N` title segment. Body matches follow (typeahead: 3+ characters, only when the query appears in visible prose). User pages are excluded. `/api/search` is unchanged and unranked.
 - Matching is SQLite `LIKE` with escaped `%`, `_` and `\`; case-insensitivity covers ASCII letters only. No search index exists; at the current size a scan is fast. FTS5 is the upgrade path if search becomes slow.
 - A query of several words also matches titles containing every word in any order, ranked after substring matches ("playboy 2026"). Numbers must be complete; only years may be one end of a range.
