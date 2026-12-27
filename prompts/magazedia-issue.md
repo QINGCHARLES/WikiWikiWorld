@@ -1,6 +1,6 @@
 # Magazedia issue article prompt
 
-Version 43, 27 December 2026 (no cover description anywhere in the first paragraph, section 6; cover story depth and departments, section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
+Version 44, 27 December 2026 (no page-number narration, section 4; no cover description anywhere in the first paragraph, section 6; cover story depth and departments, section 4). Read `magazedia-common.md` first; this prompt adds the rules for an article about one issue. Formatting contract reviewed against [Magazedia's formatting guide](https://en.magazedia.com/wiki:formatting) and the site's renderer. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article about **one specific issue of [MAGAZINE_NAME]** for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters.
 
@@ -206,6 +206,8 @@ Select coverage proportionately to the issue's actual composition. Consider subs
 **Keep the article in proportion.** Cover the cover story and the features the main cover lines promote. Unless the issue is devoted to one subject, no single feature takes more than about a third of the article's prose, however much quotable or story-like material it has. Do not pick the feature that is easiest to tell as a story, such as a profile full of anecdotes, and build the article around it while the issue's cover story gets a paragraph. Two anecdotes from a feature are plenty; the reader wants to know what the issue held, not the feature retold.
 
 **Give the cover story its substance.** Read it to its last page, continuations included, before writing about it. When it is an interview or profile, say what the subject talks about: their work, their views, what is new in the piece, with at least one exact quotation from them. How the writer met them, what they wore and who photographed them is not a summary of the interview. In an issue of many features the cover story normally gets at least two paragraphs, and more space than any feature the cover does not promote. When the cover story is only a few pictures or a short text, say so and keep it short.
+
+**Do not narrate the page layout.** Page numbers belong in citations. Never write "the letter continues on page 332", "in the continuation" or "on page 86"; summarize a piece as one whole, wherever its pages fall.
 
 ### Synthesize, rather than list
 
