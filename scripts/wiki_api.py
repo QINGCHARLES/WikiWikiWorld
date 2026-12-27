@@ -542,6 +542,26 @@ def ContentsTitles(Text: str) -> list[str]:
     return re.findall(r"\bTitle=[ \t]*(.*?)[ \t]*(?=\|#\||\|~\||\n|$)", Block.group(1)) if Block else []
 
 
+def BrokenMarkupProblem(Current: str, New: str) -> str | None:
+    """Return a message when a save would show directive code to readers, or None.
+
+    Catches a byte-order mark, which stops the first line's directive from being recognized, and a mistyped item
+    separator such as "||~|", which makes a whole contents list or credits box appear as raw text. The API accepts both
+    without a warning. A fault the current article already has is let through.
+    """
+    Problems = []
+    if "\ufeff" in New and "\ufeff" not in Current:
+        Problems.append("it contains a byte-order mark (U+FEFF); write the file with Python's encoding=\"utf-8\", not "
+                        "\"utf-8-sig\" or PowerShell")
+    BadSeparator = re.compile(r"\|\|[~#]\||\|[~#]\|\|")
+    if BadSeparator.search(New) and not BadSeparator.search(Current):
+        Problems.append("it has a doubled pipe in a separator, such as \"||~|\"; items are separated by |~| and properties by |#|")
+    if not Problems:
+        return None
+    return ("Readers would see raw code in this article: " + "; and ".join(Problems) + ". Nothing was sent. Correct the file "
+            "and save again.")
+
+
 def UnwrittenIssueProblem(Current: str, New: str) -> str | None:
     """Return a message when a save publishes an issue article that nobody has really written, or None.
 
@@ -649,6 +669,7 @@ def Main() -> int:
         if "/@" not in urllib.parse.unquote(Arguments.path):
             CurrentText = (Current or {}).get("Text") or ""
             for Problem in (CutProblem(CurrentText, NewText), ResearchWordingProblem(CurrentText, NewText),
+                            BrokenMarkupProblem(CurrentText, NewText),
                             UnwrittenIssueProblem(CurrentText, NewText)):
                 if Problem:
                     print(Problem, file=sys.stderr)
