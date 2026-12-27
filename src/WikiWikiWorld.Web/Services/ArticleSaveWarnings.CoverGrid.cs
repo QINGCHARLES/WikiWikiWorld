@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Syntax;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,75 @@ namespace WikiWikiWorld.Web.Services;
 
 public static partial class ArticleSaveWarnings
 {
+	/// <summary>Reads a single dated issue field. Years alone are too broad to distinguish issues.</summary>
+	/// <param name="Document">The parsed issue source.</param>
+	/// <returns>The printed date when it includes a month or season and a year.</returns>
+	private static string? DatedIssue(MarkdownDocument Document)
+	{
+		string[] Dates = [.. Document.OfType<InfoboxBlock>()
+			.Where(b => string.Equals(b.TypeName, "PublicationIssue", StringComparison.OrdinalIgnoreCase))
+			.SelectMany(b => b.Properties.GetValueOrDefault("CoverDate") ?? []).Take(2)];
+		return Dates is [string Date] && IssuePeriodRegex().IsMatch(Date) ? Date : null;
+	}
+
+	/// <summary>Recognizes dated periods without treating a bare year or unknown date as a match.</summary>
+	[GeneratedRegex(@"\b(?:" + MonthPattern + "|" + SeasonPattern + @")\b[^\r\n]{0,48}?\b[0-9]{4}\b",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex IssuePeriodRegex();
+
+	/// <summary>
+	/// Looks up other current issues by indexed gallery files or publication backlinks. Verify the infobox
+	/// after filtering because a link and date may also occur in a citation or navigation block.
+	/// </summary>
+	/// <param name="Text">The saved issue source.</param>
+	/// <param name="UrlSlug">The current slug to exclude from comparisons.</param>
+	/// <param name="Parent">The linked publication, if supplied.</param>
+	/// <param name="Context">The reference index and article revisions.</param>
+	/// <param name="Pipeline">The renderer's Markdown parser.</param>
+	/// <param name="SiteId">The saved issue's site.</param>
+	/// <param name="Culture">The saved issue's edition.</param>
+	/// <param name="CancellationToken">Cancels the candidate query.</param>
+	/// <returns>Up to five advisory comparisons. Neither shared artwork nor a matching date proves identity.</returns>
+	private static async Task<List<string>> FindIssueMatchesAsync(string Text, string UrlSlug, string? Parent,
+		WikiWikiWorldDbContext Context, MarkdownPipeline Pipeline, int SiteId, string Culture, CancellationToken CancellationToken)
+	{
+		MarkdownDocument Document = Markdown.Parse(Text, Pipeline);
+		string? Date = DatedIssue(Document);
+		string[] Covers = [.. Document.Descendants<CoverCarouselBlock>()
+			.SelectMany(b => CoverCarouselExtension.ParseEntries(b.RawContent.ToString()))
+			.Select(e => ArticleReferenceExtractor.NormalizeTarget(e.Slug)).Distinct(StringComparer.Ordinal)];
+		List<string> Results = [];
+		if (Covers.Length == 0 && (Parent is null || Date is null)) return Results;
+
+		string? Target = Parent is null ? null : ArticleReferenceExtractor.NormalizeTarget(Parent);
+		var References = Context.ArticleReferences.Where(r =>
+			(r.Kind == ArticleReferenceKind.CoverCarousel && Covers.Contains(r.TargetSlug))
+			|| (Date != null && r.Kind == ArticleReferenceKind.SourceLink && r.TargetSlug == Target))
+			.GroupBy(r => r.ArticleRevisionId)
+			.Select(g => new { RevisionId = g.Key, Shared = g.Any(r => r.Kind == ArticleReferenceKind.CoverCarousel) });
+		var Candidates = References.Join(Context.ArticleRevisions.Where(r => r.SiteId == SiteId && r.Culture == Culture
+				&& r.IsCurrent && r.DateDeleted == null && r.Type == ArticleType.Article && r.UrlSlug != UrlSlug),
+				x => x.RevisionId, r => r.Id, (x, r) => new { x.Shared, r.UrlSlug, r.Text })
+			.Where(x => x.Shared || (Date != null && x.Text.Contains(Date)))
+			.OrderByDescending(x => x.Shared).ThenBy(x => x.UrlSlug);
+		await foreach (var Candidate in Candidates.AsAsyncEnumerable().WithCancellation(CancellationToken))
+		{
+			if (!IsGridIssue(Candidate.Text) || string.Equals(Candidate.UrlSlug, UrlSlug, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+			if (!Candidate.Shared && (!string.Equals(FindPublicationSlug(Candidate.Text), Parent, StringComparison.OrdinalIgnoreCase)
+				|| DatedIssue(Markdown.Parse(Candidate.Text, Pipeline)) != Date))
+			{
+				continue;
+			}
+			string Reason = Candidate.Shared ? "uses the same cover file" : "has the same publication and cover date";
+			Results.Add($"Possible duplicate issue. /{Candidate.UrlSlug} {Reason}. Check the numbering, edition and cover variants before combining articles.");
+			if (Results.Count == 5) break;
+		}
+		return Results;
+	}
+
 	/// <summary>Recognizes issues that have a publication infobox even when the issue eyebrow is missing.</summary>
 	/// <param name="Text">The article source.</param>
 	/// <returns>Whether the article can be checked against a publication grid.</returns>
@@ -14,7 +84,7 @@ public static partial class ArticleSaveWarnings
 		IsIssueArticle(Text) || Text?.Contains("{{Infobox PublicationIssue", StringComparison.OrdinalIgnoreCase) == true;
 
 	/// <summary>
-	/// Checks issue saves against their publication and publication saves against current issue backlinks.
+	/// Checks issues for shared artwork, matching dates and missing grid entries, and publications for missing backlinks.
 	/// Neither side writes the other. A missing article link is different from a tile with no image.
 	/// </summary>
 	/// <param name="Text">The saved article source.</param>
@@ -33,9 +103,13 @@ public static partial class ArticleSaveWarnings
 		Text ??= "";
 		bool Issue = IsGridIssue(Text);
 		string? Parent = FindPublicationSlug(Text);
+		List<string> Problems = Issue
+			? await FindIssueMatchesAsync(Text, UrlSlug, Parent, Context, Pipeline, SiteId, Culture, CancellationToken)
+			: [];
 		if (Issue && Publication is null)
 		{
-			return Parent is null ? [] : [$"Cannot check the CoverGrid. Check the issue's publication link /{Parent}."];
+			if (Parent is not null) Problems.Add($"Cannot check the CoverGrid. Check the issue's publication link /{Parent}.");
+			return Problems;
 		}
 
 		HashSet<string> Expected = new(StringComparer.OrdinalIgnoreCase);
@@ -64,7 +138,7 @@ public static partial class ArticleSaveWarnings
 		string SourceText = Publication?.Text ?? Text;
 		if (Expected.Count == 0 && !SourceText.Contains("{{CoverGrid", StringComparison.Ordinal)) return [];
 		List<CoverGridBlock> Grids = [.. Markdown.Parse(SourceText, Pipeline).Descendants<CoverGridBlock>()];
-		List<string> Problems = [];
+
 		if (Grids.Any(Grid => Grid.RawContent.ToString().Contains("|~|", StringComparison.Ordinal)
 			|| Grid.RawContent.ToString().Contains("|#| Link=", StringComparison.OrdinalIgnoreCase)))
 		{

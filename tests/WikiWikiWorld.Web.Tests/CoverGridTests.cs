@@ -18,6 +18,66 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class CoverGridTests
 {
+	/// <summary>Checks real indexed references, variant covers and publication identity across editions.</summary>
+	/// <returns>A task completing after the SQLite queries for dated and undated issues.</returns>
+	[Fact]
+	public async Task IssueWarningsDistinguishSharedCoversFromMatchingPublicationDates()
+	{
+		using SqliteConnection Connection = new("Data Source=:memory:");
+		Connection.Open();
+		await using WikiWikiWorldDbContext Context = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).Options);
+		await Context.Database.EnsureCreatedAsync();
+		Guid EditorId = Guid.NewGuid();
+		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new InfoboxExtension())
+			.Use(new CoverCarouselExtension()).Use(new CoverGridExtension()).Build();
+		const string Issue = "{{Infobox PublicationIssue\nPublication=[Paper](/paper) |#|\nCoverDate=June 1997\n}}";
+		const string Gallery = "\n\n{{CoverCarousel\nCoverImage=file:front\n|~|\nCoverImage=file:alternate\n}}";
+		const string Other = "{{Infobox PublicationIssue\nPublication=[Other](/other) |#|\nCoverDate=June 1997\n}}\n\n[Paper](/paper)";
+		ArticleRevision Current = new()
+		{
+			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Paper - June 1997",
+			UrlSlug = "paper-june", Type = ArticleType.Article, Text = Issue + Gallery, IsCurrent = true,
+			RevisionReason = "Test issue", CreatedByUserId = EditorId, DateCreated = DateTimeOffset.UtcNow
+		};
+		ArticleRevision[] Articles =
+		[
+			Current,
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-cover", Text = Other + Gallery },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "same-date", Text = Issue },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-title", Text = Other },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-language", Culture = "ja" },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-site", SiteId = 2 },
+			Current with { IsCurrent = false, UrlSlug = "earlier", DateCreated = Current.DateCreated.AddDays(-1) },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "deleted", DateDeleted = Current.DateCreated },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "different-month",
+				Text = Issue.Replace("June", "July", StringComparison.Ordinal) + "\n\nSee June 1997." }
+		];
+		Context.ArticleRevisions.AddRange(Articles);
+		await Context.SaveChangesAsync();
+		Context.ChangeTracker.Clear();
+		foreach (ArticleRevision Article in Articles)
+		{
+			foreach ((string Target, ArticleReferenceKind Kind) in ArticleReferenceExtractor.Extract(Article.Text, null, Pipeline))
+			{
+				Context.ArticleReferences.Add(new ArticleReference { ArticleRevisionId = Article.Id, TargetSlug = Target, Kind = Kind });
+			}
+		}
+		await Context.SaveChangesAsync();
+		IssuePublication Parent = new("Paper", null, null) { Text = "{{CoverGrid\npaper-june\n}}" };
+		IReadOnlyList<string> Results = await ArticleSaveWarnings.FindGridProblemsAsync(Current.Text, Current.UrlSlug,
+			Parent, Context, Pipeline, 1, "en", default);
+		Assert.Collection(Results,
+			x => Assert.Contains("/other-cover uses the same cover file", x, StringComparison.Ordinal),
+			x => Assert.Contains("/same-date has the same publication", x, StringComparison.Ordinal));
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Issue, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Issue.Replace("June ", "", StringComparison.Ordinal),
+			Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+		string Undated = Issue.Replace("June 1997", "Unknown", StringComparison.Ordinal) + Gallery.Replace("front", "new", StringComparison.Ordinal);
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Undated, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+	}
+
 	/// <summary>Checks both save directions, including a removed grid, an unlinked tile and a former slug.</summary>
 	/// <returns>A task that completes after querying the SQLite reference index and rendering parser.</returns>
 	[Fact]
