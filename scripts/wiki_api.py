@@ -15,7 +15,8 @@ Creating or updating a Magazedia article needs --prompts with the prompt version
 unless they match the newest versions on main (checked after a fetch); --prompts skip is for saves that are not article
 writing, such as category pages or mechanical repairs. An English Magazedia publication or issue save also prints topic
 warnings (no topic, a retired genre category, an issue lacking its publication's topics); they are advice and the save
-goes ahead.
+goes ahead. An update that cuts a large part of an article, or a save that adds research wording such as "the inspected
+issues", is refused unless --override gives the reason (common prompt, sections 1 and 11).
   python scripts/wiki_api.py request prod PUT api/article/old-slug --json body.json   # body with "NewUrlSlug": "new-slug" renames
   python scripts/wiki_api.py request prod POST api/file/some-file-slug --file File=pic.webp --form Culture=en
 """
@@ -441,6 +442,85 @@ def TopicWarnings(Environment: str, Text: str, HostOverride: str | None) -> list
     return Warnings
 
 
+def CurrentArticle(Environment: str, Path_: str, HostOverride: str | None) -> dict | None:
+    """Return the current revision of the article a save path names, or None when it cannot be read."""
+    Match = re.match(r"/?api/article/([^/?]+)$", Path_)
+    if Match is None:
+        return None
+    Status, Text = Send(Environment, "GET", "/api/article/" + Match.group(1), None, {"Accept": "application/json"},
+                        HostOverride=HostOverride)
+    return json.loads(Text) if Status == 200 else None
+
+
+CitationBlock = re.compile(r"\{\{Citation\s(.*?)\}\}", re.DOTALL)
+MaxCutFraction = 0.30
+MinProseWords = 300
+MinSources = 5
+KeptBlocks = {"Timeline": "timeline", "IssueContents": "issue contents list", "HeaderImage": "header image"}
+
+
+def Prose(Text: str) -> str:
+    """Return article text without its {{...}} directives, innermost first so that nested ones go too."""
+    Previous = None
+    while Previous != Text:
+        Previous, Text = Text, re.sub(r"\{\{(?:(?!\{\{|\}\}).)*\}\}", " ", Text, flags=re.DOTALL)
+    return Text
+
+
+def Sources(Text: str) -> set[str]:
+    """Return the distinct sources an article cites, each known by its url, or by its title when it has none."""
+    Found = set()
+    for Block in CitationBlock.findall(Text):
+        Key = re.search(r"\burl=(\S+)", Block) or re.search(r"\btitle=(.*?)\s*(?:\|#\||$)", Block, re.DOTALL)
+        if Key:
+            Found.add(Key.group(1))
+    return Found
+
+
+def CutProblem(Current: str, New: str) -> str | None:
+    """Return a message when an update removes a large part of an article, or None.
+
+    Checks the words of prose, the number of distinct sources, and whether a timeline, issue contents list or header
+    image has gone. Short articles are exempt from the two counts, where a small edit is a large share.
+    """
+    Losses = []
+    for Label, Before, After, Minimum in (
+            ("words of prose", len(Prose(Current).split()), len(Prose(New).split()), MinProseWords),
+            ("distinct sources", len(Sources(Current)), len(Sources(New)), MinSources)):
+        if Before >= Minimum and After < Before * (1 - MaxCutFraction):
+            Losses.append(f"{Label} fall from {Before} to {After}")
+    Losses += [f"the {Label} is gone" for Name, Label in KeptBlocks.items()
+               if re.search(rf"\{{\{{{Name}\b", Current) and not re.search(rf"\{{\{{{Name}\b", New)]
+    if not Losses:
+        return None
+    return ("This update cuts a large part of the article: " + "; ".join(Losses) + ". Nothing was sent. Start from the "
+            "current text and add to it or correct it (common prompt, section 11, \"Revising an existing article\"). "
+            "If every cut has a reason, pass --override \"the reason\".")
+
+
+# "examined issues" can be ordinary prose ("the magazine examined issues of race"), so those verbs need "the" or similar.
+ResearchNouns = r"(?:issues?|volumes?|runs?|cop(?:y|ies)|scans?|pages?|numbers|editions?)\b"
+ResearchWording = re.compile(
+    r"\binspected\s+(?:(?:physical|print|printed|digital|contents|sample)\s+)?" + ResearchNouns
+    + r"|\b(?:the|these|every|each|all)\s+(?:examined|consulted|viewed|supplied|sampled)\s+" + ResearchNouns
+    + r"|\b(?:issues?|volumes?|copies|scans)\s+(?:inspected|consulted)\b", re.IGNORECASE)
+
+
+def ResearchWordingProblem(Current: str, New: str) -> str | None:
+    """Return a message when a save adds wording about the writer's own reading of issues, or None.
+
+    Phrases the current article already has are let through, so that a grid or category edit is not held up by them.
+    """
+    Known = {" ".join(Match.split()).lower() for Match in ResearchWording.findall(Prose(Current))}
+    Added = [Match for Match in dict.fromkeys(" ".join(M.split()) for M in ResearchWording.findall(Prose(New)))
+             if Match.lower() not in Known]
+    if not Added:
+        return None
+    return ("The article describes your research: " + ", ".join(f"{Phrase!r}" for Phrase in Added) + ". Nothing was sent. "
+            "State the fact with its dates or issue numbers instead (common prompt, section 1). If the words are "
+            "genuinely part of the subject, such as a quotation, pass --override \"the reason\".")
+
+
 def Main() -> int:
     """Parse the subcommand and run it."""
     # Article text is UTF-8; without this, Windows writes redirected output in the ANSI code page.
@@ -479,6 +559,10 @@ def Main() -> int:
         help="prompt versions the article follows; required to create or update a Magazedia article, "
              "and refused unless they match the newest on main ('skip' for saves that are not article writing)")
 
+    RequestCommand.add_argument(
+        "--override", metavar="REASON",
+        help="save despite the large-cut and research-wording checks, giving the reason (also give it in the RevisionReason)")
+
     Arguments = Parser.parse_args()
     HostOverride = getattr(Arguments, "subcommand_host", None) or Arguments.host
     if Arguments.command == "token":
@@ -505,6 +589,17 @@ def Main() -> int:
         if Problem:
             print(Problem, file=sys.stderr)
             return 2
+    if (IsArticleSave(Arguments.method, Arguments.path, HostOverride) and not (Arguments.override or "").strip()
+            and (NewText := SaveText(Arguments.json, Fields)) is not None):
+        Current = (CurrentArticle(Arguments.environment, Arguments.path, HostOverride)
+                   if Arguments.method.upper() == "PUT" else None)
+        # User profile pages are saved through the same endpoint but are not Magazedia articles.
+        if "/@" not in urllib.parse.unquote(Arguments.path):
+            CurrentText = (Current or {}).get("Text") or ""
+            for Problem in (CutProblem(CurrentText, NewText), ResearchWordingProblem(CurrentText, NewText)):
+                if Problem:
+                    print(Problem, file=sys.stderr)
+                    return 2
     if (IsArticleSave(Arguments.method, Arguments.path, HostOverride)
             and (Arguments.prompts or "").strip().lower() != "skip"
             and (Text := SaveText(Arguments.json, Fields)) is not None):

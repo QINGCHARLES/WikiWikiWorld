@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 40, 23 December 2026 (capitals inside title parentheses, section 2). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 41, 26 December 2026 (revising an existing article, section 11; research wording, section 1). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -17,6 +17,16 @@ The article describes its subject. It must not describe your research, your writ
 - Express plans directly with verbs such as “announced,” “planned,” or “proposed.” Do not append an explanation that these were plans rather than confirmed outcomes or completed schedules. Report a later cancellation, delay, or outcome only when that development is itself documented and relevant.
 
 Prohibited article prose includes “Publicly accessible independent evidence is limited,” “A complete list of editors could not be found,” and “Those details are therefore not included here.” Delete these statements without replacing them with another research explanation.
+
+**Never mention that you looked at issues.** These prompts say “inspected issues” and “the supplied copy” as instructions to you; those words never belong in an article. Do not write “the inspected volumes,” “in the inspected run,” “every issue examined,” “the supplied copy,” “the scan shows,” or “absent from this copy.” State the fact with its own dates or issue numbers, and let the citation show where it came from:
+
+| Not this | This |
+| --- | --- |
+| Vol. 5 (2006), the last Primedia volume in the inspected run, named Leslie Rogalski editor-in-chief. | Vol. 5 (2006), the last volume under Primedia, named Leslie Rogalski editor-in-chief. |
+| Every inspected volume is built from short projects. | Volumes 4 to 10 are built from short projects. |
+| Some pages listed in the directory are absent from the supplied copy. | (Leave it out; mention it in the Notes for the editor.) |
+
+Replacing the phrase must not widen the claim: what seven volumes show is written as true of those seven, not of the whole run. `wiki_api.py` refuses a save that adds this wording.
 
 ## 2. Article titles
 
@@ -411,11 +421,24 @@ Write the article, then publish it yourself unless you were told only to draft i
 - **Create:** save the article as a UTF-8 file, check that the slug is free (`GET api/article/{slug}` returns 404), then send it with `python scripts/wiki_api.py request prod POST api/article/{slug} --form Title="…" --form Type=Article --form-file Text=article.md --form RevisionReason="…" --prompts common=N,magazine=N`, adding `--form DisplayTitle="…"` only when the display title differs from the title (section 7). `--form-file` reads the text from the file, because an article is far longer than a command line allows. Never pass article text through PowerShell `Get-Content`.
 - **Prompt versions:** every create or update passes `--prompts` with the versions of this file and the magazine or issue prompt the article follows, as their headers give them: `--prompts common=N,magazine=N`, `--prompts common=N,issue=N`, or for a brand article `--prompts common=N,magazine=N,brand=N`. The tool refuses the save when either is older than the newest on `main`. Then the prompts changed after you read them: read the current versions (from a worktree, `git show origin/main:prompts/<file>`), recheck the whole draft against them, fix what they now require, and save again with the new numbers. Never pass numbers you have not read. Read the prompts again before each article in a batch, not once for the batch.
 - **Update:** `GET` the article, change its text, and `PUT` UTF-8 JSON with its `CanonicalArticleId`, `Title`, `DisplayTitle`, `Type`, `Text`, and a `RevisionReason` that says what changed. `GET` again just before the `PUT`; if the revision changed since you read it, merge rather than overwrite. `wiki_api.py` prints UTF-8: when reading its output in Python on Windows, decode it as UTF-8 (for example `sys.stdin.reconfigure(encoding="utf-8")`), or text such as "–" and "№" turns into "â€“" and "â„–" in your copy.
+- **Cuts:** `wiki_api.py` compares an update with the current article and refuses it when the prose or the number of distinct sources falls by more than 30 percent, or when a timeline, issue contents list or header image disappears. Put back what should not have gone. Only when the cut is right under “Revising an existing article” below, save again with `--override "reason"`, and give the same reason in the `RevisionReason` and the Notes for the editor.
 - **Save warnings:** every successful save returns `Warnings`: infobox problems, a misplaced hatnote, pull quotes closer than four paragraphs, missing from the prose or with nothing in bold, catalogue numbers (ISSN, ISBN, postal registration, LCCN, OCLC, company number) in the text, email addresses, YouTube addresses or channel IDs written into the text, and invalid `{{YouTubeLink}}`. Fix each one and save again, unless the warning is a deliberate exception these rules allow (a notable email address, an ISSN that is itself the fact, section 4, or a pull quote with no phrase that stands out, section 6); say so in the Notes for the editor.
 - **Check the page:** load the published page and confirm that the title, infobox, citations, and any structured blocks render, and that no directive shows as raw text.
 - **Trusted domains:** links to most sites are marked `nofollow`; links to trusted domains are not. After publishing, look at the external links in the article (text, infobox, citations, External links) and pick out the **official** ones: the publication's own site, its publisher's or owner's site, and national or university libraries, archives, museums, and government sites. `GET api/trusted-domains` lists the trusted domains (each covers its subdomains) and your earlier proposals. For each official domain not yet trusted or proposed, propose it once: save UTF-8 JSON such as `{"Domain": "vogue.com", "Reason": "Official site of Vogue magazine"}` to a file and send it with `python scripts/wiki_api.py request prod POST api/trusted-domains --json domain.json`, saying in the reason whose site it is. Never propose a site where anyone can publish (blogs, Medium, Substack, social networks, wikis), a shop, or an ordinary secondary source such as a newspaper. A `409` means it is already trusted or waiting, so carry on. Do not propose a domain again after a `Denied`. An administrator decides each proposal.
 - **Several articles:** write each publication's article as its own task, one agent per magazine, rather than batching several into one generation.
 - **When you cannot publish:** output the finished article in one triple-backtick code block with the `markdown` language tag, with no nested code fences and nothing before it, followed by the Notes for the editor.
+
+### Revising an existing article
+
+The current article is the starting point, and it stays unless there is a reason to change it. Read all of it, and the previous revisions if it was recently cut, before you write.
+
+- **Add and correct; do not start again.** Edit the current text with what you have learned. Rewrite from scratch only when the user asks for that, and even then carry over every sound fact, source, quotation, table and timeline.
+- **Reading the issues does not replace the other sources.** Issues show what was printed. They seldom cover launches, sales, ownership, business history, contributor terms, compilations or what happened afterwards. Keep those passages and their citations beside the new material.
+- **Remove a fact only for a reason:** it is wrong, its source does not support it, it is said twice, it breaks a rule in these prompts, or it is too trivial to matter to a reader. “My sources do not mention it” is not a reason, and neither is a source you could not open today.
+- **Correct structures instead of dropping them.** When a timeline, table, infobox field or pull quote has a mistake, fix that entry and keep the rest. When new evidence contradicts a fact, correct it everywhere it appears.
+- **Condense by tightening sentences.** Merge repetition and trim padding, but keep the facts. A long article is not a fault in itself.
+- **Stay within the task.** Adding an issue to a CoverGrid, changing a category or fixing a link does not permit rewriting the article. If it needs more work, say so in the Notes for the editor.
+- **Compare before saving.** Put the old and new texts side by side, section by section, and account for every passage, source and structure that has gone.
 
 ## 12. Notes for the editor
 
@@ -424,6 +447,7 @@ After publishing (or after the code block), give a section headed `Notes for the
 - **Published:** the slug, environment, and revision, or that the article was not published and why.
 - **Warnings kept:** any save warning deliberately left in place, and why.
 - **Domains proposed:** each trusted-domain proposal you made, with its reason.
+- **Removed or corrected:** for a revision, each substantive fact, source, table, timeline or quotation taken out or changed, and why.
 
 Do not restate the article, list every source consulted, or describe routine working steps.
 
@@ -431,7 +455,7 @@ Do not restate the article, list every source consulted, or describe routine wor
 
 Before publishing, silently check and correct:
 
-1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details; anything the editor should know is in the Notes for the editor.
+1. No sentence in the article describes research difficulties, unavailable evidence, source limitations, or omitted details, or mentions inspected, examined or supplied issues, copies or scans (section 1); anything the editor should know is in the Notes for the editor. For a revision, everything removed from the previous text has a reason under section 11, “Revising an existing article.”
 2. Read the assembled search title beside the ShortDescription. Does the title identify this exact entry and give the reader a concrete reason to click? Check any suffix against section 7; when revising, check the existing ShortDescription and suffix against the revised text even if you did not edit them. One plain-text ShortDescription is the first line and one permitted Eyebrow the second; no HeaderImage has been added and any existing one is unchanged; any hatnote is a single top line pointing to an existing article with a shared name or, for a national edition, to its existing brand article (section 7); the DisplayTitle has no Markdown. For a masthead added or changed in this edit, complete the source comparison and heading preview in the logo workflow, including both themes for color exceptions.
 3. Publication names are italicized; bold follows section 6: the subject and its other names in the lead, at most a few publication-created names in the body, never people, companies, dates, figures, or links; no MediaWiki markup (`[[…]]` links, `== … ==` headings, `''…''` emphasis) remains anywhere, infobox values included; every internal link is a root-relative `/slug` link to an article confirmed to exist, used once per subject; the article's own slug and any file slugs you create follow section 2's slug rule, with no hyphen where an apostrophe was; every non-Latin name in prose is romanized under section 5.
 4. No inline code or code block holds anything but real code or markup being discussed; escaped punctuation renders as intended.

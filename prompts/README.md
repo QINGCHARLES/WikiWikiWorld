@@ -4,12 +4,12 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 40 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 41 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 37 | An article about a whole publication, its issue grid and its Complete runs categories |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 40 | An article about one issue, including links to verified neighboring issues and the publication grid update |
 | [write-issue.md](write-issue.md) | 11 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
-| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 15 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
+| [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 16 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 5 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
 ## How an agent writes an article
@@ -43,6 +43,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **26 December 2026 — common 41, batch-handoff 16.** After reading seven issues, an agent rewrote *Creative Jewelry* from scratch: about 4,000 words became 630 and 25 linked sources became 3, losing the timeline, the edition table, the 2006 sale and the 2009 editor interview, though it also corrected real errors. No rule covered revising. Common section 11 now has “Revising an existing article”: start from the current text, add and correct, and remove a fact only for a stated reason. The same rewrite spoke of “the inspected run”, and nearly 200 live articles appeared to use such phrases, so section 1 lists them with replacements. `wiki_api.py` refuses updates that cut prose or sources by more than 30 percent or drop a timeline, issue contents or header image, and saves that add research wording, unless `--override` gives a reason. The batch example uses the current versions.
 
 - **25 December 2026 — issue 40.** A full 117-page scan was published as a stub with a page preview because its contents box sat at the bottom-left of the page and the first extraction missed it, and only a reader spotting the preview beside the stub marker noticed. Section 1 now decides `{{Stub}}` by the source supplied (covers only, a fragment, or an explicit request), never by extraction trouble, and gives the fallback order for a hard-to-read contents page (view it, text layer, OCR, transcribe). Final check 14 reconciles source, preview and stub before publishing, and a batch worklist records each issue's source type so every stub is re-verified before the batch is reported done. The write-issue procedure's render check carries the same reconciliation.
 
