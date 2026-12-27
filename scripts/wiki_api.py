@@ -499,11 +499,14 @@ def CutProblem(Current: str, New: str) -> str | None:
 
 
 # "examined issues" can be ordinary prose ("the magazine examined issues of race"), so those verbs need "the" or similar.
-ResearchNouns = r"(?:issues?|volumes?|runs?|cop(?:y|ies)|scans?|pages?|numbers|editions?)\b"
+ResearchNouns = r"(?:issues?|volumes?|runs?|cop(?:y|ies)|scans?|pages?|numbers|editions?|covers|mastheads|previews|PDFs?)\b"
 ResearchWording = re.compile(
-    r"\binspected\s+(?:(?:physical|print|printed|digital|contents|sample)\s+)?" + ResearchNouns
+    r"\binspected\s+(?:[^\s.;:!?]+\s+){0,4}?" + ResearchNouns
     + r"|\b(?:the|these|every|each|all)\s+(?:examined|consulted|viewed|supplied|sampled)\s+" + ResearchNouns
-    + r"|\b(?:issues?|volumes?|copies|scans)\s+(?:inspected|consulted)\b", re.IGNORECASE)
+    + r"|\b(?:issues?|volumes?|copies|scans)\s+(?:inspected|consulted)\b"
+    + r"|\b(?:issues|volumes|copies)\s+examined\s+from\b|\bthe\s+examined\s+run\b|\binspected\s+for\s+this\s+article\b"
+    + r"|\b(?:masthead|scan)\s+sequence\b|\bcomplete\s+scan\s+of\s+the\s+issue\b|\bin\s+(?:the\s+complete|this)\s+scan\b"
+    + r"|\b(?:the|this|these)\s+(?:[\w-]+\s+)?(?:scanned|digiti[sz]ed)\s+(?:cop(?:y|ies)|pages|issue)\b", re.IGNORECASE)
 
 
 def ResearchWordingProblem(Current: str, New: str) -> str | None:
