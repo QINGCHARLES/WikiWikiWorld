@@ -71,7 +71,7 @@
 				<a class="talk-person" href="@(Author is null ? null : $"/@{Uri.EscapeDataString(Name)}")" title="@Name" aria-label="@Name">
 					<partial name="_TalkAvatar" model="(Author?.Id, Name, Author?.ProfilePicGuid, Model.SiteId)" />
 				</a>
-				<a class="talk-topic" href="@($"{Model.TalkPath}/{Row.UrlSlug}")">
+				<a class="talk-topic" href="@(Row.RedactedWordWidths is null ? $"{Model.TalkPath}/{Row.UrlSlug}" : null)">
 					<span class="talk-title">
 						@if (Row.IsPinned)
 						{
@@ -81,9 +81,28 @@
 						{
 							<span class="talk-restricted"><svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]</span>
 						}
-						<bdi>@Row.Subject</bdi>
+						@if (Row.RedactedWordWidths is null)
+						{
+							<bdi>@Row.Subject</bdi>
+						}
+						else
+						{
+							<span class="talk-redacted" aria-hidden="true">
+								@foreach (int WordWidth in Row.RedactedWordWidths)
+								{
+									<span style="inline-size:@(WordWidth)ch"></span>
+								}
+							</span>
+						}
 					</span>
-					<span class="talk-excerpt" dir="auto">@Markdig.Markdown.ToPlainText(Row.Excerpt, Markdown.GetUserContentPipeline())</span>
+					@if (Row.RedactedWordWidths is null)
+					{
+						<span class="talk-excerpt" dir="auto">@Markdig.Markdown.ToPlainText(Row.Excerpt, Markdown.GetUserContentPipeline())</span>
+					}
+					else
+					{
+						<span class="talk-excerpt">@L["Only VIPs, moderators and administrators can read this topic."]</span>
+					}
 					<span class="talk-count" title="@SharedResource.Plural("Talk.Replies", Row.ReplyCount)">
 						<svg aria-hidden="true"><use href="@Icons#Discuss" /></svg><span aria-hidden="true">@Row.ReplyCount</span>
 						<span class="visually-hidden">@SharedResource.Plural("Talk.Replies", Row.ReplyCount)</span>
@@ -110,7 +129,7 @@
 					<label class="composer-vip">
 						<input type="checkbox" asp-for="Input.VipOnly" />
 						<svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]
-						<span>@L["Only VIPs, moderators and administrators can see this topic."]</span>
+						<span>@L["Only VIPs, moderators and administrators can read this topic."]</span>
 					</label>
 				}
 				<partial name="_TalkToolbar" model="(true, (string?)null)" />

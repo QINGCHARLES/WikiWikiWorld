@@ -828,7 +828,7 @@
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>会話を開けるのは参加者だけです。利用者ページの公開ディスカッションとは別です。</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>参加者だけが読めます。</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>宛先に指定した人だけが読めます。</value></data>
-  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
+  <data name="Only VIPs, moderators and administrators can read this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
   <data name="Only you" xml:space="preserve"><value>自分だけ</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>このメッセージはあなたにだけ表示されています。</value></data>
   <data name="Open a picture" xml:space="preserve"><value>画像を開く</value></data>

@@ -2,6 +2,7 @@ using Ardalis.Specification.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Web.Infrastructure;
 
@@ -15,7 +16,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="UserManager">The user manager.</param>
 /// <param name="Mentions">Resolves public usernames for suggestions and preview links.</param>
 /// <param name="Notifications">Saves the topic and opening-post mentions together.</param>
-/// <param name="Permissions">Decides whether this viewer sees, and may start, VIP-only topics.</param>
+/// <param name="Permissions">Decides whether this viewer may read, and start, VIP-only topics.</param>
 public sealed class TalkSubjectsModel(
 	WikiWikiWorldDbContext Context,
 	SiteResolverService SiteResolverService,
@@ -47,8 +48,8 @@ public sealed class TalkSubjectsModel(
 	public IReadOnlyList<SubjectRow> Subjects { get; private set; } = [];
 
 	/// <summary>
-	/// Whether this viewer holds <see cref="Permission.ViewRestrictedTalk"/>: VIP-only topics are listed and the new-topic
-	/// form offers to start one. Set by every handler that renders the page.
+	/// Whether this viewer holds <see cref="Permission.ViewRestrictedTalk"/>: VIP-only topics are listed in full, not
+	/// redacted, and the new-topic form offers to start one. Set by every handler that renders the page.
 	/// </summary>
 	public bool MayViewRestricted { get; private set; }
 
@@ -208,8 +209,8 @@ public sealed class TalkSubjectsModel(
 	}
 
 	/// <summary>
-	/// Loads the topic index the viewer may see (VIP-only topics only for <see cref="MayViewRestricted"/>) and a bounded
-	/// opening excerpt without fetching reply bodies. Search indexing considers only topics everyone can see.
+	/// Loads the topic index and a bounded opening excerpt without fetching reply bodies. VIP-only topics are redacted
+	/// unless the viewer has <see cref="MayViewRestricted"/>. Search indexing considers only topics everyone can read.
 	/// </summary>
 	/// <param name="CancellationToken">Cancels the topic and contributor lookups.</param>
 	/// <returns>Completion after the rows and their author lookup have been populated.</returns>
@@ -225,7 +226,7 @@ public sealed class TalkSubjectsModel(
 
 		List<SubjectRow> Rows = await Context.ArticleTalkSubjects
 			.AsNoTracking()
-			.Where(s => s.CanonicalArticleId == CanonicalArticleId && s.DateDeleted == null && (IncludeRestricted || s.DateRestricted == null))
+			.Where(s => s.CanonicalArticleId == CanonicalArticleId && s.DateDeleted == null)
 			.OrderByDescending(s => s.DatePinned)
 			.ThenByDescending(s => s.DateCreated)
 			.ThenByDescending(s => s.Id)
@@ -238,13 +239,15 @@ public sealed class TalkSubjectsModel(
 				DateCreated = s.DateCreated,
 				IsPinned = s.DatePinned != null,
 				IsRestricted = s.DateRestricted != null,
-				Excerpt = s.ArticleTalkSubjectPosts.OrderBy(p => p.DateCreated).ThenBy(p => p.Id)
-					.Select(p => p.Text.Substring(0, 300)).FirstOrDefault() ?? string.Empty,
+				Excerpt = IncludeRestricted || s.DateRestricted == null
+					? s.ArticleTalkSubjectPosts.OrderBy(p => p.DateCreated).ThenBy(p => p.Id)
+						.Select(p => p.Text.Substring(0, 300)).FirstOrDefault() ?? string.Empty
+					: string.Empty,
 				PostCount = s.ArticleTalkSubjectPosts.Count,
 			})
 			.ToListAsync(CancellationToken);
 
-		Subjects = Rows;
+		Subjects = IncludeRestricted ? Rows : [.. Rows.Select(r => r.IsRestricted ? r.Redact() : r)];
 		AllowSearchEngineIndexingOfPage = Rows.Any(s => s.PostCount > 0 && !s.IsRestricted) && Request.Query.Count == 0;
 
 		List<Guid> AuthorIds = [.. Rows.Select(r => r.CreatedByUserId).Distinct()];
@@ -352,5 +355,39 @@ public sealed class TalkSubjectsModel(
 
 		/// <summary>Beginning of the first visible post, in the author's Markdown.</summary>
 		public required string Excerpt { get; init; }
+
+		/// <summary>
+		/// Approximate width of each title word, in Latin characters, when this viewer may not read the topic. Null for a
+		/// readable topic.
+		/// </summary>
+		public IReadOnlyList<int>? RedactedWordWidths { get; init; }
+
+		/// <summary>
+		/// Removes everything that reveals what the topic says. The slug goes too, because it spells out the title.
+		/// </summary>
+		/// <returns>A copy that keeps only the title's word widths beside the author, date, badges and reply count.</returns>
+		public SubjectRow Redact() => this with
+		{
+			Subject = string.Empty,
+			UrlSlug = string.Empty,
+			Excerpt = string.Empty,
+			RedactedWordWidths = [.. Subject.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(MeasureWord)],
+		};
+
+		/// <summary>Estimates a word's printed width, so its bar is about as long as the word it replaces.</summary>
+		/// <param name="Word">One word of the title.</param>
+		/// <returns>Visible characters, counting full-width East Asian characters and emoji as two.</returns>
+		private static int MeasureWord(string Word)
+		{
+			int Width = 0;
+			TextElementEnumerator Characters = StringInfo.GetTextElementEnumerator(Word);
+			while (Characters.MoveNext())
+			{
+				// U+2E80 is where the CJK blocks begin; emoji outside the basic plane start with a surrogate, which is higher.
+				Width += Characters.GetTextElement()[0] >= '\u2E80' ? 2 : 1;
+			}
+
+			return Width;
+		}
 	}
 }

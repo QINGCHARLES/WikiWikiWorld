@@ -34,7 +34,7 @@
 		}
 		@if (Model.Restricted is not null)
 		{
-			<span data-audience="@(Model.Restricted == true ? "vip" : "vip-option")" title="@L["Only VIPs, moderators and administrators can see this topic."]">
+			<span data-audience="@(Model.Restricted == true ? "vip" : "vip-option")" title="@L["Only VIPs, moderators and administrators can read this topic."]">
 				<svg aria-hidden="true"><use href="@Icons#Lock" /></svg>@L["VIP only"]
 				@if (Model.ArticleTitle is not null)
 				{

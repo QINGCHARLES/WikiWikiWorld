@@ -149,7 +149,19 @@ body:has(.talk-page) { grid-template-rows: auto 1fr auto; }
 		.talk-excerpt { grid-area: snippet; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--secondary); }
 		time { grid-area: age; min-inline-size: 5.8rem; text-align: end; }
 		.talk-count { grid-area: count; display: flex; align-items: center; gap: .38rem; font-size: .92rem; font-weight: 550; }
+		/* A redacted topic has no link, and its preview line says why, so show that line in full. */
+		&:not([href]) .talk-excerpt { white-space: normal; }
 		&:hover bdi { text-decoration: underline var(--color-brand-lime) 3px; text-underline-offset: .2em; }
+	}
+	/* A VIP-only topic this reader cannot open: one bar per title word, sized inline from the word's length. */
+	.talk-redacted > span {
+		display: inline-block;
+		max-inline-size: 100%;
+		block-size: .82em;
+		margin-inline-end: .28em;
+		border-radius: .12em;
+		background: currentColor;
+		vertical-align: -.06em;
 	}
 	:is(.talk-pin, .talk-restricted) {
 		display: inline-flex;

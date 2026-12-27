@@ -953,7 +953,7 @@
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>لا يفتح المحادثة إلا المشاركون فيها. نقاشات صفحات المستخدمين العامة منفصلة.</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>لا يقرأ هذا إلا المشاركون.</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>لا يقرأ هذا إلا من تذكرهم.</value></data>
-  <data name="Only VIPs, moderators and administrators can see this topic." xml:space="preserve"><value>لا يرى هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
+  <data name="Only VIPs, moderators and administrators can read this topic." xml:space="preserve"><value>لا يقرأ هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
   <data name="Only you" xml:space="preserve"><value>أنت فقط</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>هذه الرسالة تظهر لك وحدك.</value></data>
   <data name="Open a picture" xml:space="preserve"><value>افتح صورة</value></data>
