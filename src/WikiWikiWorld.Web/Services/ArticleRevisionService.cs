@@ -337,7 +337,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	}
 
 	/// <summary>
-	/// Publishes a new revision. Moves and file edits also invalidate cached references in the edition after commit.
+	/// Publishes a new revision. Moves, file edits and primary cover changes invalidate cached references in the edition after commit.
 	/// </summary>
 	/// <param name="Command">The update command.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
@@ -445,7 +445,9 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			await Transaction.CommitAsync(CT);
 
 			if (!string.Equals(CurrentArticle.UrlSlug, ArticleRevision.UrlSlug, StringComparison.Ordinal)
-				|| CurrentArticle.Type == ArticleType.File || ArticleRevision.Type == ArticleType.File)
+				|| CurrentArticle.Type == ArticleType.File || ArticleRevision.Type == ArticleType.File
+				|| !string.Equals(ArticleCoverReference.Extract(CurrentArticle.Text), ArticleCoverReference.Extract(ArticleRevision.Text),
+					StringComparison.OrdinalIgnoreCase))
 			{
 				CacheVersions.Invalidate(CurrentArticle.SiteId, CurrentArticle.Culture);
 			}

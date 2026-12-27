@@ -90,6 +90,45 @@ public sealed class ArticleRenderCacheTests : IDisposable
 			.Select(x => x.Id).SingleAsync());
 	}
 
+	/// <summary>Exercises the publication grid when a separate issue gains or loses its first cover.</summary>
+	/// <returns>Completes after checking rendered tiles across edits with a shared cache.</returns>
+	[Fact]
+	public async Task IssueCoverChangesRefreshCachedPublicationGrids()
+	{
+		Guid FileId = Guid.NewGuid();
+		Context.FileRevisions.Add(new FileRevision
+		{
+			CanonicalFileId = FileId, IsCurrent = true, Type = FileType.Image2D, Filename = "test.jpg",
+			MimeType = "image/jpeg", FileSizeBytes = 100, ImageWidthPixels = 800, RevisionReason = "Cover",
+			SourceAndRevisionReasonCulture = "en", CreatedByUserId = Revision.CreatedByUserId, DateCreated = Revision.DateCreated
+		});
+		ArticleRevision Parent = Revision with
+		{
+			Id = 0, CanonicalArticleId = Guid.NewGuid(), UrlSlug = "paper", Title = "Paper",
+			Text = "{{CoverGrid\nexample\n}}"
+		};
+		Context.ArticleRevisions.AddRange(Parent, Parent with
+		{
+			CanonicalArticleId = Guid.NewGuid(), CanonicalFileId = FileId, Type = ArticleType.File,
+			Title = "Cover", UrlSlug = "paper-cover", Text = "Front cover"
+		});
+		await Context.SaveChangesAsync();
+		ArticleRevisionService Service = new(Context, NullLogger<ArticleRevisionService>.Instance, Versions);
+		RenderedArticle Before = await CreateRenderer().RenderAsync(Parent, 1, "en", "/edit", default);
+		Assert.Contains("cover-grid-placeholder", Before.Html);
+		ArticleRevisionUpdateCommand Update = new(Revision.UrlSlug, Revision.UrlSlug, 1, "en", Revision.Title,
+			null, ArticleType.Article, null, "{{CoverCarousel CoverImage=file:paper-cover}}", "Cover", Revision.CreatedByUserId);
+		await Service.UpdateArticleAsync(Update, default);
+		RenderedArticle WithCover = await CreateRenderer().RenderAsync(Parent, 1, "en", "/edit", default);
+		Assert.Contains(FileId.ToString(), WithCover.Html);
+		Assert.DoesNotContain("cover-grid-placeholder", WithCover.Html);
+		await Service.UpdateArticleAsync(Update with { Text = Update.Text + "\n\nNew prose" }, default);
+		Assert.Same(WithCover, await CreateRenderer().RenderAsync(Parent, 1, "en", "/edit", default));
+		await Service.UpdateArticleAsync(Update with { Text = "No cover" }, default);
+		Assert.Contains("cover-grid-placeholder", (await CreateRenderer().RenderAsync(Parent, 1, "en", "/edit", default)).Html);
+		Assert.Equal(0, Versions.GetVersion(1, "ja"));
+	}
+
 	/// <summary>Checks the revision key on ordinary edits and edition invalidation on moves, reverts and deletion.</summary>
 	/// <returns>Completes after confirming old entries are unreachable following committed changes.</returns>
 	[Fact]
