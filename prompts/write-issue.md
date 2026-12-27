@@ -1,6 +1,6 @@
 # Procedure: write a Magazedia issue article from scans or PDF
 
-Version 12, 27 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 13, 27 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -70,7 +70,7 @@ The ledgers tell you where to look; they are never evidence. Before writing abou
 1. Reconcile the ledgers into one page map (issue prompt, section 2). Check them against the contents pages you viewed: titles and printed page numbers should match. Where they do not, view those pages yourself.
 2. View every page the article will cite or describe: the covers; the masthead and credits pages; every page, continuations included, of each feature, editorial, interview, review, story, comic or portfolio summarised in the prose; and any page behind a sentence about departments, letters or advertising.
 3. Transcribe `{{IssueContents}}` from the contents page images and their crops. Check every group, title, description, credit, translation and page label character by character (issue prompt, section 8, "IssueContents").
-4. Copy every quotation, including pull quotes, from the page image, not from a ledger (common rules, section 6).
+4. Copy every quotation, including pull quotes, from the page image, not from a ledger (common rules, section 6). As you reread, write each fact and quotation you will use into `.local/issue-work/<run-id>/notes.md` with its printed page number, and draft only from those notes. Contact sheets are for finding pages; read at full size any page a sentence rests on.
 5. Cite printed page numbers. For unnumbered pages, use a descriptive locator such as `(front cover)` or `(unnumbered masthead)`. Where a file name is needed (common rules, section 3), give the PDF page number, such as `(PDF page 4)`, because the rendered files are deleted at the end.
 
 ## 7. Research beyond the issue
@@ -80,7 +80,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
 ## 8. Covers, draft, check, and publish
 
 1. **Covers:** unless the user asked for a draft only, upload the front cover and any alternate or flip-book front covers before drafting the `CoverCarousel`, exactly as issue prompt section 8, "Covers from the supplied copy", describes: title "Cover of [issue title]", path `api/article/cover-of-[issue slug]` with no `file:`, then check the `GET api/file/…` result. From a PDF, make the image with `scripts/extract_cover.py` as that section says, never with `pdfimages` and never from `pages/`, which is resized; compare it with the same page in `pages/` before uploading. Otherwise use the supplied file. In a draft, propose the cover File articles under "Files" in the Notes for the editor instead (issue prompt, section 10).
-2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13).
+2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13). Before the first save, compare every sentence of prose with its page image: names letter by letter, quotations word for word, and who wears, photographed or styled what.
 3. Write the files with Python, using `encoding="utf-8"` and `newline="\n"`, never PowerShell `Get-Content` or `Set-Content`:
    - `.local/issue-work/<run-id>/article.md`: the article;
    - `.local/issue-work/<run-id>/display_title.txt`: the display title under issue prompt section 2, "Display title" and "Logo", with real newlines and no trailing newline. For a new or retitled issue, use the display title `scripts/issue_titles.py` printed in step 4. For a prose-only update, use the stored display title.
