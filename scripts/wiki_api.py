@@ -16,7 +16,8 @@ unless they match the newest versions on main (checked after a fetch); --prompts
 writing, such as category pages or mechanical repairs. An English Magazedia publication or issue save also prints topic
 warnings (no topic, a retired genre category, an issue lacking its publication's topics); they are advice and the save
 goes ahead. An update that cuts a large part of an article, or a save that adds research wording such as "the inspected
-issues", is refused unless --override gives the reason (common prompt, sections 1 and 11).
+issues", is refused unless --override gives the reason (common prompt, sections 1 and 11). So is an issue article with a
+page preview or a removed stub marker but little prose, or with a garbled contents list (issue prompt, section 1).
   python scripts/wiki_api.py request prod PUT api/article/old-slug --json body.json   # body with "NewUrlSlug": "new-slug" renames
   python scripts/wiki_api.py request prod POST api/file/some-file-slug --file File=pic.webp --form Culture=en
 """
@@ -524,6 +525,54 @@ def ResearchWordingProblem(Current: str, New: str) -> str | None:
             "genuinely part of the subject, such as a quotation, pass --override \"the reason\".")
 
 
+MinIssueWords = 250
+IssueInfobox = re.compile(r"\{\{Infobox\s+PublicationIssue\b")
+# Marks of extracted text pasted in unread: gaps inside words, web addresses, a zero read as O (2O16), a lowercase start.
+GarbledTitle = re.compile(r"\s{3,}|\.com\b|\d[A-Za-z]\d|^[a-z&]|^\W*$", re.MULTILINE)
+
+
+def ProseWords(Text: str) -> int:
+    """Return the number of words of prose, leaving out directives and headings."""
+    return len(re.sub(r"^#.*$", "", Prose(Text), flags=re.MULTILINE).split())
+
+
+def ContentsTitles(Text: str) -> list[str]:
+    """Return the entry titles of an article's issue contents list, or an empty list when it has none."""
+    Block = re.search(r"\{\{IssueContents\b(.*?)\n\}\}", Text, re.DOTALL)
+    return re.findall(r"\bTitle=[ \t]*(.*?)[ \t]*(?=\|#\||\|~\||\n|$)", Block.group(1)) if Block else []
+
+
+def UnwrittenIssueProblem(Current: str, New: str) -> str | None:
+    """Return a message when a save publishes an issue article that nobody has really written, or None.
+
+    Refuses a new or no-longer-stub issue article with too little prose, and a contents list of garbled extracted text.
+    A fault the current article already has is let through, so that a category or navigation edit is not held up by it.
+    A stub made from the cover alone has no page preview, so it can still be created; and a preview can be added to a
+    stub that keeps its marker.
+    """
+    if not IssueInfobox.search(New):
+        return None
+    Problems = []
+    Words = ProseWords(New)
+    HadStub, HasStub = "{{Stub}}" in Current, "{{Stub}}" in New
+    HadPreview, HasPreview = "{{IssuePages" in Current, "{{IssuePages" in New
+    if Words < MinIssueWords:
+        if HadStub and not HasStub:
+            Problems.append(f"it removes {{{{Stub}}}} but has only {Words} words of prose")
+        elif HasPreview and (not Current or (not HasStub and not HadPreview)):
+            Problems.append(f"it has a page preview, so the whole issue was at hand, but only {Words} words of prose")
+    Known, Titles = set(ContentsTitles(Current)), ContentsTitles(New)
+    Garbled = [Title for Title in Titles if Title not in Known and GarbledTitle.search(Title)]
+    if len(Garbled) >= 2 and len(Garbled) > len(Titles) * 0.1:
+        Problems.append("its contents list looks like unread OCR: " + ", ".join(repr(Title) for Title in Garbled[:4]))
+    if not Problems:
+        return None
+    return ("This issue article is not written yet: " + "; ".join(Problems) + ". Nothing was sent. View the pages and write "
+            f"the article from them, at least {MinIssueWords} words of prose (issue prompt, section 1, \"Read the issue; do "
+            "not generate the article\"). Do not pad it. Keep {{Stub}} on an existing stub until then. Pass --override \"the "
+            "reason\" only when the user has agreed to this article being short, or the odd titles are printed that way.")
+
+
 def Main() -> int:
     """Parse the subcommand and run it."""
     # Article text is UTF-8; without this, Windows writes redirected output in the ANSI code page.
@@ -564,7 +613,7 @@ def Main() -> int:
 
     RequestCommand.add_argument(
         "--override", metavar="REASON",
-        help="save despite the large-cut and research-wording checks, giving the reason (also give it in the RevisionReason)")
+        help="save despite the large-cut, research-wording and unwritten-issue checks, giving the reason (also give it in the RevisionReason)")
 
     Arguments = Parser.parse_args()
     HostOverride = getattr(Arguments, "subcommand_host", None) or Arguments.host
@@ -599,7 +648,8 @@ def Main() -> int:
         # User profile pages are saved through the same endpoint but are not Magazedia articles.
         if "/@" not in urllib.parse.unquote(Arguments.path):
             CurrentText = (Current or {}).get("Text") or ""
-            for Problem in (CutProblem(CurrentText, NewText), ResearchWordingProblem(CurrentText, NewText)):
+            for Problem in (CutProblem(CurrentText, NewText), ResearchWordingProblem(CurrentText, NewText),
+                            UnwrittenIssueProblem(CurrentText, NewText)):
                 if Problem:
                     print(Problem, file=sys.stderr)
                     return 2

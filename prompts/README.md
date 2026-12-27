@@ -7,8 +7,8 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-common.md](magazedia-common.md) | 41 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 37 | An article about a whole publication, its issue grid and its Complete runs categories |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 40 | An article about one issue, including links to verified neighboring issues and the publication grid update |
-| [write-issue.md](write-issue.md) | 11 | Antigravity's procedure for issue articles from scans, including publishing the issue, updating the publication grid, and checking both pages |
+| [magazedia-issue.md](magazedia-issue.md) | 41 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [write-issue.md](write-issue.md) | 12 | The procedure every agent follows for issue articles from scans or PDFs, including publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 16 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 5 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
@@ -22,6 +22,8 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 6. **Report** the Notes for the editor in the reply (common rules, section 12): what was published, title and status decisions, the grid result for a new issue, conflicts, omissions, and articles worth adding.
 
 One agent writes one publication's article. To write several, give each publication its own agent.
+
+**For issue articles from scans or PDFs, also follow [write-issue.md](write-issue.md).** View the pages and write each article yourself; never generate articles with a script. For more than three issues, publish three and wait for the user's approval before going on (issue prompt, section 1, “Read the issue; do not generate the article”).
 
 The prompts assume the agent can browse the web, read files and images, and run Python from the repository root. An agent without those abilities returns the article in a `markdown` code block followed by the Notes for the editor, and a person publishes it.
 
@@ -43,6 +45,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **27 December 2026 — issue 41, write-issue 12.** An agent asked to read 145 *Vogue (USA)* PDFs ran a script instead. It ran OCR on a few pages of each, pasted the result into a template, cited every contents list to "pages 16, 20", named editors by year and removed `{{Stub}}`, leaving a median of 30 words of prose. *ACE* and *Voluptuous* had been done the same way. Issue section 1 now has “Read the issue; do not generate the article”: view the pages, no script-written text, replace a stub instead of preserving it, and publish three articles for approval before a longer batch. Final check 15 repeats it, and the procedure now applies to every agent, not only Antigravity. `wiki_api.py` refuses issue articles with a preview or a removed stub marker under 250 words, and garbled contents lists.
 
 - **26 December 2026 — common 41, batch-handoff 16.** After reading seven issues, an agent rewrote *Creative Jewelry* from scratch: about 4,000 words became 630 and 25 linked sources became 3, losing the timeline, the edition table, the 2006 sale and the 2009 editor interview, though it also corrected real errors. No rule covered revising. Common section 11 now has “Revising an existing article”: start from the current text, add and correct, and remove a fact only for a stated reason. The same rewrite spoke of “the inspected run”, and nearly 200 live articles appeared to use such phrases, so section 1 lists them with replacements. `wiki_api.py` refuses updates that cut prose or sources by more than 30 percent or drop a timeline, issue contents or header image, and saves that add research wording, unless `--override` gives a reason. The batch example uses the current versions.
 
