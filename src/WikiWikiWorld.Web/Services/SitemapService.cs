@@ -394,26 +394,33 @@ public sealed class SitemapService : ISitemapService
 				return null;
 			}
 
-			IReadOnlyList<XmlChunkBoundary> Boundaries = await GetXmlChunkBoundariesAsync(SiteId, Culture, Section.ArticleType, CancellationToken);
-			if (PageNumber > Boundaries.Count)
+			// An edit replaces a revision with one at the end of the ID order. A cached range can
+			// lose the old revision and exclude its replacement, leaving the URL out of every chunk.
+			long Offset = (long)(PageNumber - 1) * MaxXmlUrlsPerFile;
+			if (Offset > int.MaxValue)
 			{
 				return null;
 			}
 
-			XmlChunkBoundary Range = Boundaries[PageNumber - 1];
 			List<XmlArticleProjection> Items = await Context.ArticleRevisions
 				.AsNoTracking()
 				.Where(r => r.SiteId == SiteId
 					&& r.Culture == Culture
 					&& r.IsCurrent
 					&& r.Type == Section.ArticleType
-					&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug))
-					&& r.Id >= Range.StartIdInclusive
-					&& r.Id <= Range.EndIdInclusive)
+					&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)))
 				.OrderBy(r => r.Id)
+				.Skip((int)Offset)
+				.Take(MaxXmlUrlsPerFile)
 				.Select(r => new XmlArticleProjection(r.Id, r.UrlSlug, r.Type, r.DateCreated))
 				.ToListAsync(CancellationToken);
 
+			if (Items.Count == 0)
+			{
+				return null;
+			}
+
+			XmlChunkBoundary Range = new(Items[0].Id, Items[^1].Id);
 			// Only articles have covers, so the other sections skip the lookup.
 			ILookup<int, string> CoverUrls = Section.ArticleType == ArticleType.Article
 				? await LoadCoverUrlsAsync(SiteId, Culture, Range, CancellationToken)
@@ -617,80 +624,6 @@ public sealed class SitemapService : ISitemapService
 			.ToListAsync(CancellationToken);
 
 		return Rows.ToDictionary(R => R.Type, R => R.Count);
-	}
-
-	/// <summary>
-	/// Computes and caches keyset <c>Id</c> boundaries for XML chunk files without cumulative offsets.
-	/// </summary>
-	/// <param name="SiteId">The site ID.</param>
-	/// <param name="Culture">The culture code.</param>
-	/// <param name="Type">The article type.</param>
-	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>Ordered chunk ID ranges.</returns>
-	private async Task<IReadOnlyList<XmlChunkBoundary>> GetXmlChunkBoundariesAsync(
-		int SiteId,
-		string Culture,
-		ArticleType Type,
-		CancellationToken CancellationToken)
-	{
-		string CacheKey = $"Sitemap_Xml_Chunks_{SiteId}_{Culture}_{Type}_{MaxXmlUrlsPerFile}";
-		if (MemoryCache.TryGetValue(CacheKey, out IReadOnlyList<XmlChunkBoundary>? Cached) && Cached is not null)
-		{
-			return Cached;
-		}
-
-		IQueryable<ArticleRevision> BaseQuery = Context.ArticleRevisions
-			.AsNoTracking()
-			.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == Type
-				&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)));
-
-		List<XmlChunkBoundary> Boundaries = [];
-		int LastEndId = 0;
-
-		while (true)
-		{
-			int? StartId = await BaseQuery
-				.Where(r => r.Id > LastEndId)
-				.OrderBy(r => r.Id)
-				.Select(r => (int?)r.Id)
-				.FirstOrDefaultAsync(CancellationToken);
-
-			if (StartId is null)
-			{
-				break;
-			}
-
-			int? EndId = MaxXmlUrlsPerFile == 1
-				? StartId
-				: await BaseQuery
-					.Where(r => r.Id > LastEndId)
-					.OrderBy(r => r.Id)
-					.Skip(MaxXmlUrlsPerFile - 1)
-					.Select(r => (int?)r.Id)
-					.FirstOrDefaultAsync(CancellationToken);
-
-			if (EndId is null)
-			{
-				int? MaxId = await BaseQuery
-					.Where(r => r.Id > LastEndId)
-					.MaxAsync(r => (int?)r.Id, CancellationToken);
-
-				Boundaries.Add(new XmlChunkBoundary(StartId.Value, MaxId!.Value));
-				break;
-			}
-
-			Boundaries.Add(new XmlChunkBoundary(StartId.Value, EndId.Value));
-			LastEndId = EndId.Value;
-		}
-
-		IReadOnlyList<XmlChunkBoundary> ReadonlyBoundaries = Boundaries.AsReadOnly();
-		MemoryCache.Set(CacheKey, ReadonlyBoundaries, new MemoryCacheEntryOptions
-		{
-			AbsoluteExpirationRelativeToNow = XmlCacheDuration,
-			Priority = CacheItemPriority.Normal
-		});
-
-		return ReadonlyBoundaries;
 	}
 
 	/// <summary>

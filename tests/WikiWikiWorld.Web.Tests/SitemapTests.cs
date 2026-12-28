@@ -271,6 +271,42 @@ public sealed class SitemapTests
 	}
 
 	/// <summary>
+	/// Checks that replacing a revision after a section request keeps the URL in the current set of pages.
+	/// </summary>
+	/// <returns>A task that completes after the SQLite-backed sitemap checks.</returns>
+	[Fact]
+	public async Task SectionPagesIncludeRevisionsSavedAfterTheFirstRequest()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:");
+		await Connection.OpenAsync();
+		Execute(Connection, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "SqliteScripts", "Create.sql")));
+		await using WikiWikiWorldDbContext Context = CreateContext(Connection);
+		Guid AuthorId = await SeedUserAsync(Context);
+		ArticleRevision First = MakeRevision(AuthorId, "First", "first", ArticleType.Article);
+		Context.ArticleRevisions.AddRange(First, MakeRevision(AuthorId, "Second", "second", ArticleType.Article),
+			MakeRevision(AuthorId, "Third", "third", ArticleType.Article));
+		await Context.SaveChangesAsync();
+
+		using MemoryCache Cache = new(new MemoryCacheOptions());
+		SitemapService Service = CreateService(Context, Cache, "https", "en.magazedia.com", maxXmlUrlsPerFile: 2);
+		Assert.Contains("/first</loc>", await Service.GenerateSectionSitemapAsync("articles", 1));
+		First.IsCurrent = false;
+		await Context.SaveChangesAsync();
+		ArticleRevision Replacement = MakeRevision(AuthorId, "First", "first", ArticleType.Article);
+		Context.ArticleRevisions.Add(Replacement).Property(r => r.CanonicalArticleId).CurrentValue = First.CanonicalArticleId;
+		await Context.SaveChangesAsync();
+
+		string? FirstPage = await Service.GenerateSectionSitemapAsync("articles", 1);
+		string? SecondPage = await Service.GenerateSectionSitemapAsync("articles", 2);
+		Assert.NotNull(FirstPage);
+		Assert.NotNull(SecondPage);
+		Assert.Contains("/second</loc>", FirstPage);
+		Assert.Contains("/third</loc>", FirstPage);
+		Assert.Contains("/first</loc>", SecondPage);
+		Assert.Null(await Service.GenerateSectionSitemapAsync("articles", int.MaxValue));
+	}
+
+	/// <summary>
 	/// Verifies culture-selector root domains return minimal root XML and reject chunked endpoints.
 	/// </summary>
 	[Fact]
