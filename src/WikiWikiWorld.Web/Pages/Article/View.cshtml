@@ -295,18 +295,6 @@ else if (Model.DisplayedRevision is not null)
 	</div>
 }
 
-@if (!Model.IsPriorRevision && Model.ShowPublicationUploadAside && Model.DisplayedRevision is not null)
-{
-	<aside class="publication-upload-cta">
-		<p>
-			@L["Have a copy of this publication you can legally share?"]
-			<a href="/wiki:upload?ArticleSlug=@(Model.DisplayedRevision.UrlSlug)" rel="nofollow">
-				@L["Submit it now"]
-			</a>
-		</p>
-	</aside>
-}
-
 <article data-ignore="true" data-copied-text="@L["Link copied"]" data-copy-failed-text="@L["Copy failed"]" data-show-all-citations-text="@L["Show all citations"]" data-show-all-categories-text="@L["Show all categories"]" data-icon-sprite="@IconSpriteUrl">
 	@if (Model.Head?.Citation is { JournalTitle: not null } IssueCitation)
 	{
@@ -546,4 +534,16 @@ else if (Model.DisplayedRevision is not null)
 		<p>@L["Article not found."]</p>
 	}
 </article>
+
+@if (!Model.IsPriorRevision && Model.ShowPublicationUploadAside && Model.DisplayedRevision is not null)
+{
+	<aside class="publication-upload-cta">
+		<p>
+			@L["Have a copy of this publication you can legally share?"]
+			<a href="/wiki:upload?ArticleSlug=@(Model.DisplayedRevision.UrlSlug)" rel="nofollow">
+				@L["Submit it now"]
+			</a>
+		</p>
+	</aside>
+}
 <span class="heading-anchor-status visually-hidden" role="status"></span>
