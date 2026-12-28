@@ -105,10 +105,12 @@ public sealed class CreateEditModel(
     public string ErrorMessage { get; private set; } = string.Empty;
 
     /// <summary>
-    /// Gets the list of available article types for selection.
+    /// Gets the article types the editor offers. A saved File page offers only the types that
+    /// <see cref="WikiWikiWorld.Web.Services.ArticleRevisionService.MayChangeType"/> accepts for it.
     /// </summary>
-    public List<ArticleType> AvailableArticleTypes { get; } = [.. Enum.GetValues<ArticleType>()
-        .Where(Type => Type != ArticleType.User)];
+    public IReadOnlyList<ArticleType> AvailableArticleTypes => [.. Enum.GetValues<ArticleType>()
+        .Where(Type => Type != ArticleType.User
+            && (SavedArticle is null || WikiWikiWorld.Web.Services.ArticleRevisionService.MayChangeType(SavedArticle.Type, Type)))];
 
 	/// <summary>Gets whether an existing revision was loaded or submitted for editing; a prefilled creation slug alone is not an edit.</summary>
 	public bool IsEditMode => !string.IsNullOrWhiteSpace(OriginalUrlSlug);

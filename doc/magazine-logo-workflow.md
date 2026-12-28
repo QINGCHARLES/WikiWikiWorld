@@ -208,7 +208,8 @@ python scripts/trace_masthead.py scan.png --crop X Y W H --ink red --erase X Y W
 | `mask.png` | The cleaned mask at scan resolution |
 | `compare.png` | The scan crop above the trace at the same width (Section 5, Step 2) |
 | `zoom.png` | The four smallest shapes, scan above trace at 4x: dots, small words and their counters |
-| `report.json` | Masthead width, shape and counter counts for mask and trace, specks removed, and any refusal |
+| `boxes.png` | The scan crop with every `--erase` box drawn over it, so overlaps with letters, serifs or descenders jump out |
+| `report.json` | Masthead width, shape and counter counts for mask and trace, specks removed, erase-edge warnings, and any refusal |
 
 It refuses, with exit code 1, when:
 

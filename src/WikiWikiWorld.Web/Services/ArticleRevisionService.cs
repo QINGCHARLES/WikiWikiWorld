@@ -336,6 +336,16 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	}
 
 	/// <summary>
+	/// Reports whether an edit may change a page from one type to another. A File page may only stay a File or become a
+	/// Redirect, because covers, carousels and the file page itself find an image or video only through a File page.
+	/// </summary>
+	/// <param name="CurrentType">The type of the page's current revision.</param>
+	/// <param name="NewType">The type requested for the next revision.</param>
+	/// <returns><see langword="true"/> when the change keeps the page's file reachable or the page has no such limit.</returns>
+	public static bool MayChangeType(ArticleType CurrentType, ArticleType NewType) =>
+		CurrentType != ArticleType.File || NewType is ArticleType.File or ArticleType.Redirect;
+
+	/// <summary>
 	/// Publishes a new revision. Moves, file edits and primary cover changes invalidate cached references in the edition after commit.
 	/// </summary>
 	/// <param name="Command">The update command.</param>
@@ -344,6 +354,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// User pages (<c>@UserName</c>) may be edited only by <see cref="ArticleRevisionUpdateCommand.CreatedByUserId"/>
 	/// when that is the named account, and must keep their address and the User type. Ordinary pages may not move to
 	/// an <c>@</c> address or take the User type. All other pages remain open to any signed-in editor.
+	/// A File page may only stay a File or become a Redirect (see <see cref="MayChangeType"/>).
 	/// </remarks>
 	/// <returns>The new current article revision.</returns>
 	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be updated: not found, a slug conflict, another account's user page (<see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/>), or a slug/type mismatch (<see cref="ArticleRevisionWorkflowFailureKind.Invalid"/>).</exception>
@@ -399,6 +410,11 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			else if (Command.Type == ArticleType.User)
 			{
 				throw ArticleRevisionWorkflowException.Invalid("Only @username user pages can use the User article type.");
+			}
+
+			if (!MayChangeType(CurrentArticle.Type, Command.Type))
+			{
+				throw ArticleRevisionWorkflowException.Invalid("A file page must keep the File type or become a redirect. Any other type hides its image or video.");
 			}
 
 			await EnsureValidRedirectAsync(Command.NewUrlSlug, Command.Type, Command.Text, CT);

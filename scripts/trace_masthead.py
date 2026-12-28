@@ -15,6 +15,7 @@ The output folder receives:
   trace.svg        a local OpenCV trace that meets the mask-mode SVG contract
   compare.png      the scan crop above the render of trace.svg at the same width
   zoom.png         the smallest letter parts at 4x, scan above render, to check dots and counters
+  boxes.png        the scan crop with --erase boxes drawn over it to spot clipped letters or serifs
   report.json      the measurements below
 """
 
@@ -135,8 +136,26 @@ def Main() -> int:
 		raise SystemExit(f"--crop lies outside the {Scan.shape[1]}x{Scan.shape[0]} scan.")
 	Crop = Scan[Y:Y + H, X:X + W].copy()
 	Strength = InkStrength(Crop, Args.ink)
+	Warnings: list[str] = []
+	PreEraseInk = (Strength > Args.threshold)
 	for EX, EY, EW, EH in Args.erase:
-		Strength[max(EY - Y, 0):max(EY - Y + EH, 0), max(EX - X, 0):max(EX - X + EW, 0)] = 0
+		X0, Y0 = max(EX - X, 0), max(EY - Y, 0)
+		X1, Y1 = min(EX - X + EW, W), min(EY - Y + EH, H)
+		if X0 >= X1 or Y0 >= Y1:
+			continue
+		TouchingSides: list[str] = []
+		if Y0 > 0 and PreEraseInk[Y0 - 1, X0:X1].any():
+			TouchingSides.append("top")
+		if Y1 < H and PreEraseInk[Y1, X0:X1].any():
+			TouchingSides.append("bottom")
+		if X0 > 0 and PreEraseInk[Y0:Y1, X0 - 1].any():
+			TouchingSides.append("left")
+		if X1 < W and PreEraseInk[Y0:Y1, X1].any():
+			TouchingSides.append("right")
+		if TouchingSides:
+			Warnings.append(f"--erase {[EX, EY, EW, EH]} touches ink on its {', '.join(TouchingSides)} edge: "
+				"inspect boxes.png to confirm no letter, serif or descender was clipped.")
+		Strength[Y0:Y1, X0:X1] = 0
 
 	Problems: list[str] = []
 	Rough = (Strength > Args.threshold).astype(np.uint8) * 255
@@ -180,6 +199,22 @@ def Main() -> int:
 
 	Args.out.mkdir(parents=True, exist_ok=True)
 	cv2.imwrite(str(Args.out / "mask.png"), Binary)
+
+	# boxes.png: draw every --erase box over the scan crop so overlaps with stems or serifs are obvious.
+	BoxesView = Crop.copy()
+	Overlay = BoxesView.copy()
+	for EX, EY, EW, EH in Args.erase:
+		X0, Y0 = max(EX - X, 0), max(EY - Y, 0)
+		X1, Y1 = min(EX - X + EW, W), min(EY - Y + EH, H)
+		if X0 < X1 and Y0 < Y1:
+			cv2.rectangle(Overlay, (X0, Y0), (X1 - 1, Y1 - 1), (224, 0, 122), -1)
+	BoxesView = cv2.addWeighted(Overlay, 0.25, BoxesView, 0.75, 0)
+	for EX, EY, EW, EH in Args.erase:
+		X0, Y0 = max(EX - X, 0), max(EY - Y, 0)
+		X1, Y1 = min(EX - X + EW, W), min(EY - Y + EH, H)
+		if X0 < X1 and Y0 < Y1:
+			cv2.rectangle(BoxesView, (X0, Y0), (X1 - 1, Y1 - 1), (224, 0, 122), 2)
+	cv2.imwrite(str(Args.out / "boxes.png"), BoxesView)
 
 	# Arrow input: the ink only, black on white, with 6% margin, upscaled and re-thresholded for clean edges.
 	Bounds = (int(Xs.min()), int(Ys.min()), int(Xs.max()) + 1, int(Ys.max()) + 1)
@@ -247,14 +282,15 @@ def Main() -> int:
 		"masthead_width_px": InkWidth, "shapes": Components, "counters": Holes,
 		"trace_shapes": TraceComponents, "trace_counters": TraceHoles,
 		"specks_removed": len(Removed), "largest_speck_removed_px": Removed[-1] if Removed else 0,
-		"svg_size": SvgText.split('"')[3:6:2], "problems": Problems,
+		"svg_size": SvgText.split('"')[3:6:2], "warnings": Warnings, "problems": Problems,
 	}
 	(Args.out / "report.json").write_text(json.dumps(Report, indent=1), encoding="utf-8")
 	print(json.dumps(Report, indent=1))
 	if Problems:
 		print("\nREFUSED: fix the problems above before using trace.svg or arrow-input.png.", file=sys.stderr)
 		return 1
-	print(f"\nNow look at {Args.out / 'compare.png'} and {Args.out / 'zoom.png'} before going further.")
+	LookAt = f"{Args.out / 'boxes.png'}, {Args.out / 'compare.png'} and {Args.out / 'zoom.png'}" if Args.erase else f"{Args.out / 'compare.png'} and {Args.out / 'zoom.png'}"
+	print(f"\nNow look at {LookAt} before going further.")
 	return 0
 
 
