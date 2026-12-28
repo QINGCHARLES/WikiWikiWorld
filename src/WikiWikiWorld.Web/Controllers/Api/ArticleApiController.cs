@@ -108,6 +108,11 @@ public class ArticleApiController(
             return BadRequest("Title, Text, and RevisionReason are required and cannot be blank.");
         }
 
+        if (ArticleSaveWarnings.FindRawCode(Model.Text, MarkdownPipelineFactory.GetPipeline()) is { Count: > 0 } Faults)
+        {
+            return BadRequest(ArticleSaveWarnings.DescribeRefusal(Faults));
+        }
+
         (int SiteId, string Culture) = SiteResolverService.ResolveSiteAndCulture();
 
         string? UserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
@@ -206,6 +211,11 @@ public class ArticleApiController(
         if (string.IsNullOrWhiteSpace(UrlSlug) || string.IsNullOrWhiteSpace(Title) || string.IsNullOrWhiteSpace(Text) || string.IsNullOrWhiteSpace(RevisionReason))
         {
             return BadRequest("UrlSlug, Title, Text, and RevisionReason are required.");
+        }
+
+        if (ArticleSaveWarnings.FindRawCode(Text, MarkdownPipelineFactory.GetPipeline()) is { Count: > 0 } Faults)
+        {
+            return BadRequest(ArticleSaveWarnings.DescribeRefusal(Faults));
         }
 
         // A File article's slug is stored without its "file:" namespace (the page is /file:<slug>), as every lookup
@@ -476,7 +486,7 @@ public class ArticleApiController(
     /// <see cref="ArticleSaveWarnings.Find"/>), so API authors such as agents learn about an issue title that breaks the
     /// house convention, Markdown emphasis in the display title, a misspelt infobox key, an email address, a raw
     /// YouTube address, a missing carousel cover, a category page that does not list its members, or an unusable issue navigation link.
-    /// Runs after the save succeeds and never blocks it.
+    /// Runs after the save succeeds and never blocks it; <see cref="ArticleSaveWarnings.FindRawCode"/> holds the faults that do.
     /// </summary>
     /// <param name="Title">The title that was saved.</param>
     /// <param name="Text">The text that was saved.</param>

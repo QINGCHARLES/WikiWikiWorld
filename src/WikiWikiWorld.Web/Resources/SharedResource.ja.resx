@@ -450,6 +450,7 @@
   <data name="Error" xml:space="preserve"><value>エラー</value></data>
   <data name="Error creating article: {0}" xml:space="preserve"><value>記事の作成中にエラーが発生しました：{0}</value></data>
   <data name="Error updating article: {0}" xml:space="preserve"><value>記事の更新中にエラーが発生しました：{0}</value></data>
+  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>保存されませんでした。このままではページにコードがそのまま表示されるか、本文の一部が失われます。{0}</value></data>
   <data name="Error uploading file: {0}" xml:space="preserve"><value>ファイルのアップロード中にエラーが発生しました：{0}</value></data>
   <data name="Error." xml:space="preserve"><value>エラー。</value></data>
   <data name="Every topic has a reply." xml:space="preserve"><value>すべての話題に返信があります。</value></data>
