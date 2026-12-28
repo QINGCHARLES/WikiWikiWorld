@@ -285,6 +285,25 @@ else if (Model.DisplayedRevision is not null)
 				}
 			}
 		</div>
+		@if (Model.CitationRevisionPath is { } CitationPath)
+		{
+			<details class="dropdown-menu cite-menu" name="site-menu">
+				<summary>@L["Cite"]</summary>
+				<div class="menu-content">
+					@if (Model.CanCiteIssue)
+					{
+						<a href="@CitationPath?handler=citation&amp;kind=issue" download="magazedia-issue.ris" rel="nofollow" data-umami-event="Citation" data-umami-event-kind="issue">
+							<strong>@L["Magazine issue (RIS)"]</strong>
+							<span>@L["Cite the original publication."]</span>
+						</a>
+					}
+					<a href="@CitationPath?handler=citation&amp;kind=page" download="magazedia-page.ris" rel="nofollow" data-umami-event="Citation" data-umami-event-kind="page">
+						<strong>@L["This Magazedia revision (RIS)"]</strong>
+						<span>@L["Cite this version of the article."]</span>
+					</a>
+				</div>
+			</details>
+		}
 	</div>
 }
 

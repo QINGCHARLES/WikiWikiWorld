@@ -433,6 +433,67 @@ public sealed class RedirectTests : IDisposable
 		Assert.Equal(ArticleType.Article, TargetHit.Type);
 	}
 
+	/// <summary>Ensures citation links still export the displayed revision after an intervening edit.</summary>
+	/// <returns>A task verifying both RIS records and rejection of an unresolved revision.</returns>
+	[Fact]
+	public async Task CitationLinksRemainPinnedAcrossEdits()
+	{
+		const string Source = "{{Infobox PublicationIssue Publication=Example |#| Issue=№ 12 |#| CoverDate=May 2001}}";
+		DateTimeOffset Created = await SeedArticleAsync("example", "Original", ArticleType.Article, Source);
+		string Timestamp = ArticleHistoryModel.FormatRevisionTimestamp(Created);
+		ViewModel Initial = CreateViewer("example", new StubTempDataProvider());
+		Assert.IsType<PageResult>(await Initial.OnGetAsync(default));
+		Assert.True(Initial.CanCiteIssue);
+		Assert.Equal($"/example/revision/{Timestamp}", Initial.CitationRevisionPath);
+
+		ArticleRevision Original = await Context.ArticleRevisions.SingleAsync();
+		Original.IsCurrent = false;
+		await Context.SaveChangesAsync();
+		Context.ArticleRevisions.Add(Original with { Id = 0, IsCurrent = true, Title = "Updated", DateCreated = Created.AddDays(1) });
+		await Context.SaveChangesAsync();
+
+		ViewModel Historical = CreateViewer("example", new StubTempDataProvider());
+		Historical.Revision = Timestamp;
+		Assert.IsType<PageResult>(await Historical.OnGetAsync(default));
+		Assert.False(Historical.AllowSearchEngineIndexingOfPage);
+		Assert.Null(Historical.Head);
+
+		foreach (string Kind in new[] { "issue", "page" })
+		{
+			ViewModel Export = CreateViewer("example", new StubTempDataProvider());
+			Export.Revision = Timestamp;
+			FileContentResult Result = Assert.IsType<FileContentResult>(await Export.OnGetCitationAsync(Kind, default));
+			string Ris = System.Text.Encoding.UTF8.GetString(Result.FileContents);
+			Assert.Contains("TI  - Original", Ris);
+			Assert.DoesNotContain("Updated", Ris);
+			Assert.Contains(Kind == "page" ? $"/example/revision/{Timestamp}" : "JF  - Example", Ris);
+			Assert.Equal("noindex", Export.Response.Headers["X-Robots-Tag"].ToString());
+		}
+
+		ViewModel Missing = CreateViewer("example", new StubTempDataProvider());
+		Missing.Revision = ArticleHistoryModel.FormatRevisionTimestamp(Created.AddHours(1));
+		Assert.IsType<NotFoundResult>(await Missing.OnGetCitationAsync("page", default));
+		ViewModel Latest = CreateViewer("example", new StubTempDataProvider());
+		FileContentResult Current = Assert.IsType<FileContentResult>(await Latest.OnGetCitationAsync("page", default));
+		Assert.Contains("TI  - Updated", System.Text.Encoding.UTF8.GetString(Current.FileContents));
+	}
+
+	/// <summary>Prevents a serial record from being offered or exported as a magazine issue.</summary>
+	/// <returns>A task verifying the publication and ordinary article controls.</returns>
+	[Fact]
+	public async Task OnlyIssuesOfferMagazineRecords()
+	{
+		await SeedArticleAsync("journal", "Journal", ArticleType.Article, "{{Infobox Publication Publisher=Press}}");
+		await SeedArticleAsync("story", "Story", ArticleType.Article, "Plain text.");
+		ViewModel Serial = CreateViewer("journal", new StubTempDataProvider());
+		Assert.IsType<NotFoundResult>(await Serial.OnGetCitationAsync("issue", default));
+		Assert.False(Serial.CanCiteIssue);
+		Assert.NotNull(Serial.CitationRevisionPath);
+		ViewModel Story = CreateViewer("story", new StubTempDataProvider());
+		Assert.IsType<PageResult>(await Story.OnGetAsync(default));
+		Assert.Null(Story.CitationRevisionPath);
+	}
+
 	/// <summary>
 	/// Seeds a current article revision in SQLite and returns its creation timestamp.
 	/// </summary>

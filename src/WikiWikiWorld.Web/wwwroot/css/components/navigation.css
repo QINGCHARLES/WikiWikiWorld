@@ -186,6 +186,7 @@
     white-space: normal;
 }
 
+.article-actions .cite-menu > summary,
 .article-actions > a,
 :where(#article-bookmark):not(.m3-split-button) > button,
 .article-actions .m3-split-button > :is(a, button),
@@ -235,6 +236,7 @@
     }
 }
 
+.article-actions .cite-menu > summary,
 .article-actions > a,
 :where(#article-bookmark):not(.m3-split-button) > button {
     gap: 0.48rem;
@@ -341,6 +343,38 @@
 
     &:hover {
         background-color: var(--color-paper-alt);
+    }
+}
+
+.cite-menu > .menu-content {
+    width: min(17rem, 85vw);
+    min-width: 0;
+}
+
+.cite-menu > .menu-content a {
+    display: grid;
+    gap: 0.25rem;
+    white-space: normal;
+}
+
+.cite-menu > .menu-content span {
+    font-size: 0.9em;
+    font-weight: 400;
+}
+
+/* Keep a wrapped disclosure within the toolbar, even with the signed-in bookmark split button. */
+@media (width < 40rem) {
+    .article-actions:has(.cite-menu) {
+        position: relative;
+        gap: 0.25rem;
+    }
+
+    .article-actions .cite-menu {
+        position: static;
+    }
+
+    .article-actions .cite-menu > summary {
+        padding-inline: 0.6rem;
     }
 }
 

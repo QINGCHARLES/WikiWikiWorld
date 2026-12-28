@@ -69,8 +69,11 @@ public sealed class ViewModel(
 	/// <summary>Gets the reciprocal language links for a current Magazedia article.</summary>
 	public IReadOnlyList<PublicationAlternate> LanguageAlternates { get; private set; } = [];
 
-	/// <summary>Holds the parsed publication facts for an explicit citation download request.</summary>
-	private PublicationFacts? CitationFacts;
+	/// <summary>Gets the exact revision path for both RIS links on an eligible Magazedia article.</summary>
+	public string? CitationRevisionPath { get; private set; }
+
+	/// <summary>Whether the article identifies an original issue in addition to the wiki entry.</summary>
+	public bool CanCiteIssue => CitationFacts?.IsIssue == true;
 
     /// <summary>
     /// Gets or sets the URL slug of the article.
@@ -282,8 +285,15 @@ public sealed class ViewModel(
     /// </summary>
     /// <param name="CancellationToken">A cancellation token.</param>
     /// <returns>The page or result.</returns>
-    public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken)
-    {
+	public Task<IActionResult> OnGetAsync(CancellationToken CancellationToken) =>
+		LoadAsync(ForCitation: false, CancellationToken);
+
+	/// <summary>Resolves the displayed article and its metadata, keeping historical HTML out of search engines.</summary>
+	/// <param name="ForCitation">Require an exact match for pinned exports and build metadata even for an old revision.</param>
+	/// <param name="CancellationToken">Cancels the lookup and rendering.</param>
+	/// <returns>The resolved page, a redirect or an error if the requested article is unavailable.</returns>
+	private async Task<IActionResult> LoadAsync(bool ForCitation, CancellationToken CancellationToken)
+	{
         if (SiteId < 1 || string.IsNullOrWhiteSpace(Culture) || string.IsNullOrWhiteSpace(UrlSlug))
         {
             return BadRequest("Invalid parameters.");
@@ -303,6 +313,11 @@ public sealed class ViewModel(
 			ArticleRevisionBySlugAndDateSpec SpecificSpec = new(UrlSlug, RevisionFrom, RevisionUntil);
 			SpecificRevision = await Context.EditionArticles.WithSpecification(SpecificSpec).FirstOrDefaultAsync(CancellationToken);
 		}
+		// A stale citation link must never silently cite a newer article or another edit in the same second.
+		if (ForCitation && Revision is not null && (SpecificRevision is null
+			|| !string.Equals(Revision, ArticleHistoryModel.FormatRevisionTimestamp(SpecificRevision.DateCreated), StringComparison.Ordinal)))
+			return NotFound();
+
 		if (SpecificRevision is null)
 		{
 			ArticleRevisionsBySlugSpec CurrentSpec = new(UrlSlug, IsCurrent: true);
@@ -434,14 +449,19 @@ public sealed class ViewModel(
         HeaderImageFocus = RenderedArticle.HeaderImageFocus;
         HeaderImageAltText = RenderedArticle.HeaderImageAltText ?? string.Empty;
         MetaDescription = RenderedArticle.MetaDescription ?? string.Empty;
-		if (AllowSearchEngineIndexingOfPage && RevisionToRender.Type == ArticleType.Article
+		if ((AllowSearchEngineIndexingOfPage || ForCitation) && RevisionToRender.Type == ArticleType.Article
 			&& SiteResolverService.GetSite(SiteId) is { } Site)
 		{
 			if (RenderedArticle.Publication is { } Publication)
 			{
 				Head = await PublicationHeadBuilder.BuildAsync(RevisionToRender, RenderedArticle, Publication, Site, Request, CancellationToken);
 				MetaDescription = Head.Description ?? string.Empty;
-				CitationFacts = Publication;
+				if (SiteId == MagazediaIdentity.SiteId)
+				{
+					CitationRevisionPath = ArticleUrlHelper.BuildRevisionPath(RevisionToRender,
+						ArticleHistoryModel.FormatRevisionTimestamp(RevisionToRender.DateCreated));
+					CitationFacts = Publication;
+				}
 				string ShareTitle = Head.Title;
 				string ShareDescription = Head.Description ?? SharePreview.SiteDescription(Site);
 				if (RenderedArticle.HasIssueDownload)
@@ -549,19 +569,22 @@ public sealed class ViewModel(
         return Page();
     }
 
-	/// <summary>Downloads a RIS citation for the current issue or its Magazedia entry.</summary>
+	/// <summary>Holds the source facts used to write the issue export.</summary>
+	private PublicationFacts? CitationFacts;
+
+	/// <summary>Downloads an issue or wiki RIS record for the specified revision, defaulting to the current one.</summary>
 	/// <param name="Kind">The item to cite, either issue or page.</param>
 	/// <param name="CancellationToken">Cancels resolution and rendering of the article.</param>
 	/// <returns>A RIS attachment, a canonical redirect, or a missing-item response.</returns>
 	public async Task<IActionResult> OnGetCitationAsync(string Kind, CancellationToken CancellationToken)
 	{
-		if (SiteId != 1 || Kind is not ("issue" or "page") || UrlSlug.StartsWith('@'))
+		if (SiteId != MagazediaIdentity.SiteId || Kind is not ("issue" or "page") || UrlSlug.StartsWith('@'))
 			return NotFound();
 
-		IActionResult Result = await OnGetAsync(CancellationToken);
+		IActionResult Result = await LoadAsync(ForCitation: true, CancellationToken);
 		if (Result is not Microsoft.AspNetCore.Mvc.RazorPages.PageResult) return Result;
 		if (Head is not { } Metadata || CitationFacts is not { } Facts || DisplayedRevision is not { } Article
-			|| (Kind == "issue" && !Facts.IsIssue))
+			|| CitationRevisionPath is not { } RevisionPath || (Kind == "issue" && !Facts.IsIssue))
 		{
 			return NotFound();
 		}
@@ -573,8 +596,6 @@ public sealed class ViewModel(
 		}
 		else
 		{
-			string RevisionPath = ArticleUrlHelper.BuildRevisionPath(Article,
-				ArticleHistoryModel.FormatRevisionTimestamp(Article.DateCreated));
 			string Permalink = new Uri(new Uri(Metadata.CanonicalUrl), RevisionPath).AbsoluteUri;
 			Citation = PublicationCitation.ForPage(Metadata, Article, Permalink);
 		}

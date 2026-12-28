@@ -261,7 +261,10 @@
   <data name="Choose which article to keep for each language that both groups have." xml:space="preserve"><value>اختر المقالة التي تريد إبقاءها لكل لغة موجودة في المجموعتين.</value></data>
   <data name="Choose…" xml:space="preserve"><value>اختر…</value></data>
   <data name="Citations" xml:space="preserve"><value>المراجع</value></data>
+  <data name="Cite" xml:space="preserve"><value>استشهاد</value></data>
   <data name="Cite primary sources where possible." xml:space="preserve"><value>استشهد بالمصادر الأولية متى أمكن.</value></data>
+  <data name="Cite the original publication." xml:space="preserve"><value>استشهد بالمطبوع الأصلي.</value></data>
+  <data name="Cite this version of the article." xml:space="preserve"><value>استشهد بهذه النسخة من المقالة.</value></data>
   <data name="Clear filters" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
   <data name="Clear list" xml:space="preserve"><value>إفراغ القائمة</value></data>
   <data name="Clear list…" xml:space="preserve"><value>إفراغ القائمة…</value></data>
@@ -505,7 +508,6 @@
   <data name="Error" xml:space="preserve"><value>خطأ</value></data>
   <data name="Error creating article: {0}" xml:space="preserve"><value>خطأ في إنشاء المقالة: {0}</value></data>
   <data name="Error updating article: {0}" xml:space="preserve"><value>خطأ في تحديث المقالة: {0}</value></data>
-  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>لم يُحفظ، لأن الصفحة ستعرض شيفرة خامًا أو تفقد جزءًا من النص. {0}</value></data>
   <data name="Error uploading file: {0}" xml:space="preserve"><value>خطأ في رفع الملف: {0}</value></data>
   <data name="Error." xml:space="preserve"><value>خطأ.</value></data>
   <data name="Every topic has a reply." xml:space="preserve"><value>تلقّت كل المواضيع ردودًا.</value></data>
@@ -786,6 +788,7 @@
   <data name="Magazedia: The Magazine Encyclopedia &amp; Cover Archive" xml:space="preserve"><value>Magazedia: موسوعة المجلات وأرشيف الأغلفة</value></data>
   <data name="Magazine" xml:space="preserve"><value>مجلة</value></data>
   <data name="Magazine Issue" xml:space="preserve"><value>عدد مجلة</value></data>
+  <data name="Magazine issue (RIS)" xml:space="preserve"><value>عدد المجلة (RIS)</value></data>
   <data name="Maintenance" xml:space="preserve"><value>الصيانة</value></data>
   <data name="Make private" xml:space="preserve"><value>جعلها خاصة</value></data>
   <data name="Make public" xml:space="preserve"><value>جعلها عامة</value></data>
@@ -912,6 +915,7 @@
   <data name="Nobody has written {0} yet." xml:space="preserve"><value>لم يكتب أحد {0} بعد.</value></data>
   <data name="Not assessed" xml:space="preserve"><value>لم يُقيَّم</value></data>
   <data name="Not known" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>لم يُحفظ، لأن الصفحة ستعرض شيفرة خامًا أو تفقد جزءًا من النص. {0}</value></data>
   <data name="Not set" xml:space="preserve"><value>غير محدد</value></data>
   <data name="Not used" xml:space="preserve"><value>غير مستخدم</value></data>
   <data name="Note" xml:space="preserve"><value>ملاحظة</value></data>
@@ -1457,6 +1461,7 @@
   <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>الرابط أو الرمز غير صالح أو منتهي الصلاحية أو استُخدم من قبل.</value></data>
   <data name="This link would make your message too long." xml:space="preserve"><value>سيجعل هذا الرابط رسالتك أطول من الحد المسموح به.</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>لا توجد في هذه القائمة مقالات بهذه اللغة.</value></data>
+  <data name="This Magazedia revision (RIS)" xml:space="preserve"><value>هذه النسخة من مقالة ماغازيديا (RIS)</value></data>
   <data name="This month in" xml:space="preserve"><value>هذا الشهر من عام</value></data>
   <data name="This page is published in English only." xml:space="preserve"><value>هذه الصفحة منشورة باللغة الإنجليزية فقط.</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>تُحوِّل هذه الصفحة إلى {0} (الهدف صفحة تحويل أيضًا ولا يمكن تسلسل التحويلات).</value></data>

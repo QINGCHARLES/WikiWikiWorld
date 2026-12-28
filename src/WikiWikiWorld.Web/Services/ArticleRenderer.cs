@@ -81,7 +81,7 @@ public sealed record class RenderedArticle
 	/// </summary>
 	public IReadOnlyList<string> IssueDownloadFormats { get; init; } = [];
 
-	/// <summary>Gets the facts describing a single publication or issue for public metadata.</summary>
+	/// <summary>Gets publication facts for current-page metadata and exact-revision citation exports.</summary>
 	public PublicationFacts? Publication { get; init; }
 
 	/// <summary>Gets a plain-text excerpt from the visible lead for public link previews.</summary>
@@ -181,9 +181,10 @@ public sealed class ArticleRenderer(
 
 		string? FileSourceUrl = Document.GetData(SourceExtension.UrlKey) as string;
 		bool IsCurrentArticle = Revision.Type == ArticleType.Article && Revision.IsCurrent;
-		PublicationFacts? Publication = SiteId == 1 && IsCurrentArticle ? PublicationFacts.Extract(Document) : null;
+		PublicationFacts? Publication = SiteId == MagazediaIdentity.SiteId && Revision.Type == ArticleType.Article
+			? PublicationFacts.Extract(Document) : null;
 
-		List<DownloadUrl> IssueDownloads = Publication?.IsIssue == true
+		List<DownloadUrl> IssueDownloads = IsCurrentArticle && Publication?.IsIssue == true
 			? [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.CachedDownload).OfType<DownloadUrl>()]
 			: [];
 

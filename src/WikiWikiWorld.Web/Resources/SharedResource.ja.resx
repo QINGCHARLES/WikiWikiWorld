@@ -221,7 +221,10 @@
   <data name="Choose which article to keep for each language that both groups have." xml:space="preserve"><value>両方のグループにある言語ごとに、残す記事を選んでください。</value></data>
   <data name="Choose…" xml:space="preserve"><value>選択…</value></data>
   <data name="Citations" xml:space="preserve"><value>出典</value></data>
+  <data name="Cite" xml:space="preserve"><value>引用</value></data>
   <data name="Cite primary sources where possible." xml:space="preserve"><value>可能な限り一次資料を引用しましょう。</value></data>
+  <data name="Cite the original publication." xml:space="preserve"><value>元の出版物を引用します。</value></data>
+  <data name="Cite this version of the article." xml:space="preserve"><value>この記事の現在表示している版を引用します。</value></data>
   <data name="Clear filters" xml:space="preserve"><value>絞り込みを解除</value></data>
   <data name="Clear list" xml:space="preserve"><value>リストを空にする</value></data>
   <data name="Clear list…" xml:space="preserve"><value>リストを空にする…</value></data>
@@ -450,7 +453,6 @@
   <data name="Error" xml:space="preserve"><value>エラー</value></data>
   <data name="Error creating article: {0}" xml:space="preserve"><value>記事の作成中にエラーが発生しました：{0}</value></data>
   <data name="Error updating article: {0}" xml:space="preserve"><value>記事の更新中にエラーが発生しました：{0}</value></data>
-  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>保存されませんでした。このままではページにコードがそのまま表示されるか、本文の一部が失われます。{0}</value></data>
   <data name="Error uploading file: {0}" xml:space="preserve"><value>ファイルのアップロード中にエラーが発生しました：{0}</value></data>
   <data name="Error." xml:space="preserve"><value>エラー。</value></data>
   <data name="Every topic has a reply." xml:space="preserve"><value>すべての話題に返信があります。</value></data>
@@ -661,6 +663,7 @@
   <data name="Magazedia: The Magazine Encyclopedia &amp; Cover Archive" xml:space="preserve"><value>Magazedia：雑誌百科事典と表紙アーカイブ</value></data>
   <data name="Magazine" xml:space="preserve"><value>雑誌</value></data>
   <data name="Magazine Issue" xml:space="preserve"><value>雑誌の号</value></data>
+  <data name="Magazine issue (RIS)" xml:space="preserve"><value>雑誌の号（RIS）</value></data>
   <data name="Maintenance" xml:space="preserve"><value>メンテナンス</value></data>
   <data name="Make private" xml:space="preserve"><value>非公開にする</value></data>
   <data name="Make public" xml:space="preserve"><value>公開する</value></data>
@@ -787,6 +790,7 @@
   <data name="Nobody has written {0} yet." xml:space="preserve"><value>{0} はまだ誰も書いていません。</value></data>
   <data name="Not assessed" xml:space="preserve"><value>未評価</value></data>
   <data name="Not known" xml:space="preserve"><value>不明</value></data>
+  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>保存されませんでした。このままではページにコードがそのまま表示されるか、本文の一部が失われます。{0}</value></data>
   <data name="Not set" xml:space="preserve"><value>未設定</value></data>
   <data name="Not used" xml:space="preserve"><value>未使用</value></data>
   <data name="Note" xml:space="preserve"><value>メモ</value></data>
@@ -1272,6 +1276,7 @@
   <data name="This link or code is invalid, expired or already used." xml:space="preserve"><value>リンクまたはコードが無効、期限切れ、または使用済みです。</value></data>
   <data name="This link would make your message too long." xml:space="preserve"><value>このリンクを挿入すると、メッセージが長くなりすぎます。</value></data>
   <data name="This list has no articles in this language." xml:space="preserve"><value>このリストにはこの言語の記事がありません。</value></data>
+  <data name="This Magazedia revision (RIS)" xml:space="preserve"><value>Magazedia のこの版（RIS）</value></data>
   <data name="This month in" xml:space="preserve"><value>あの年の今月</value></data>
   <data name="This page is published in English only." xml:space="preserve"><value>このページは英語でのみ公開しています。</value></data>
   <data name="This page redirects to {0} (target is also a redirect and cannot be chained)." xml:space="preserve"><value>このページは{0}へ転送されます（転送先もリダイレクトのため、連鎖できません）。</value></data>
