@@ -76,9 +76,15 @@ public sealed class CoverGridTests
 			Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
 		string Undated = Issue.Replace("June 1997", "Unknown", StringComparison.Ordinal) + Gallery.Replace("front", "new", StringComparison.Ordinal);
 		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Undated, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+
+		const string Grid = "{{CoverGrid\npaper-june |#| CoverImage=file:alternate\nsame-date\ndifferent-month\n}}";
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Grid, "paper", null, Context, Pipeline, 1, "en", default));
+		string WrongIssue = Grid.Replace("same-date", "same-date |#| CoverImage=file:alternate", StringComparison.Ordinal);
+		string Warning = Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(WrongIssue, "paper", null, Context, Pipeline, 1, "en", default));
+		Assert.Contains("/same-date", Warning, StringComparison.Ordinal);
 	}
 
-	/// <summary>Checks both save directions, including a removed grid, an unlinked tile and a former slug.</summary>
+	/// <summary>Checks both save directions, including stale images, alternate covers, unlinked tiles and former slugs.</summary>
 	/// <returns>A task that completes after querying the SQLite reference index and rendering parser.</returns>
 	[Fact]
 	public async Task GridWarningsCompareCurrentIssuesWithParsedLinks()
@@ -104,7 +110,7 @@ public sealed class CoverGridTests
 			ArticleRevisionId = Issue.Id, TargetSlug = "paper", Kind = ArticleReferenceKind.SourceLink
 		});
 		await Context.SaveChangesAsync();
-		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Build();
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Use(new CoverCarouselExtension()).Build();
 		const string Linked = "{{CoverGrid\nTitle=May\n}}\n\n{{CoverGrid\nGroup=Summer\nold-june |#| Title=June\n}}";
 		const string Broken = "{{CoverGrid\nTitle=June\n|~|\nImage=file:cover |#| Link=paper-july\n}}";
 		IssuePublication Parent = new("Paper", null, null) { Text = Linked };
@@ -115,9 +121,23 @@ public sealed class CoverGridTests
 		Assert.Contains(Warnings, w => w.Contains("paper-june", StringComparison.Ordinal));
 		Assert.Contains(Warnings, w => w.Contains("legacy", StringComparison.Ordinal));
 		CoverGridBlock Imported = Markdown.Parse(Broken, Pipeline).Descendants<CoverGridBlock>().Single();
-		Assert.Equal(["paper-july"], CoverGridExtension.ReferencedArticleSlugs(Imported));
+		Assert.Equal(["paper-july"], CoverGridExtension.LinkedTiles(Imported).Select(x => x.Article));
 		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync("Publication", "paper", null, Context, Pipeline, 1, "en", default));
 		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync("Publication", "paper", null, Context, Pipeline, 1, "ja", default));
+
+		const string Pinned = "{{CoverGrid\nTitle=May |#| CoverImage=file:may\npaper-june |#| CoverImage=file:alternate\n}}";
+		const string Gallery = "\n\n{{CoverCarousel\nCoverImage=file:front\n|~|\nCoverImage=file:alternate\n}}";
+		IssuePublication WithOverride = Parent with { Text = Pinned };
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Text + Gallery, Issue.UrlSlug, WithOverride, Context, Pipeline, 1, "en", default));
+		string Removed = Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Text, Issue.UrlSlug, WithOverride, Context, Pipeline, 1, "en", default));
+		Assert.Contains("file:alternate", Removed, StringComparison.Ordinal);
+		Assert.Contains("/paper-june", Removed, StringComparison.Ordinal);
+		Assert.Contains("CoverImage", Removed, StringComparison.Ordinal);
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Pinned, "paper", null, Context, Pipeline, 1, "en", default));
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Pinned, "paper", null, Context, Pipeline, 1, "ja", default));
+		string Renamed = Pinned.Replace("paper-june", "old-june", StringComparison.Ordinal);
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Renamed, "paper", null, Context, Pipeline, 1, "en", default));
+		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Text, Issue.UrlSlug, Parent with { Text = Renamed }, Context, Pipeline, 1, "en", default));
 	}
 
 	/// <summary>Ensures that complete link paths and captions are emitted with HTML escaping.</summary>

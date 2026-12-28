@@ -28,7 +28,8 @@ public static partial class ArticleSaveWarnings
 	/// Looks up other current issues by indexed gallery files or publication backlinks. Verify the infobox
 	/// after filtering because a link and date may also occur in a citation or navigation block.
 	/// </summary>
-	/// <param name="Text">The saved issue source.</param>
+	/// <param name="Document">The submitted issue parsed with the rendering pipeline.</param>
+	/// <param name="Covers">Normalized cover slugs from the submitted gallery.</param>
 	/// <param name="UrlSlug">The current slug to exclude from comparisons.</param>
 	/// <param name="Parent">The linked publication, if supplied.</param>
 	/// <param name="Context">The reference index and article revisions.</param>
@@ -37,14 +38,10 @@ public static partial class ArticleSaveWarnings
 	/// <param name="Culture">The saved issue's edition.</param>
 	/// <param name="CancellationToken">Cancels the candidate query.</param>
 	/// <returns>Up to five advisory comparisons. Neither shared artwork nor a matching date proves identity.</returns>
-	private static async Task<List<string>> FindIssueMatchesAsync(string Text, string UrlSlug, string? Parent,
+	private static async Task<List<string>> FindIssueMatchesAsync(MarkdownDocument Document, string[] Covers, string UrlSlug, string? Parent,
 		WikiWikiWorldDbContext Context, MarkdownPipeline Pipeline, int SiteId, string Culture, CancellationToken CancellationToken)
 	{
-		MarkdownDocument Document = Markdown.Parse(Text, Pipeline);
 		string? Date = DatedIssue(Document);
-		string[] Covers = [.. Document.Descendants<CoverCarouselBlock>()
-			.SelectMany(b => CoverCarouselExtension.ParseEntries(b.RawContent.ToString()))
-			.Select(e => ArticleReferenceExtractor.NormalizeTarget(e.Slug)).Distinct(StringComparer.Ordinal)];
 		List<string> Results = [];
 		if (Covers.Length == 0 && (Parent is null || Date is null)) return Results;
 
@@ -84,7 +81,7 @@ public static partial class ArticleSaveWarnings
 		IsIssueArticle(Text) || Text?.Contains("{{Infobox PublicationIssue", StringComparison.OrdinalIgnoreCase) == true;
 
 	/// <summary>
-	/// Checks issues for shared artwork, matching dates and missing grid entries, and publications for missing backlinks.
+	/// Checks for duplicate issues, missing links and grid overrides absent from the linked issue gallery.
 	/// Neither side writes the other. A missing article link is different from a tile with no image.
 	/// </summary>
 	/// <param name="Text">The saved article source.</param>
@@ -103,19 +100,26 @@ public static partial class ArticleSaveWarnings
 		Text ??= "";
 		bool Issue = IsGridIssue(Text);
 		string? Parent = FindPublicationSlug(Text);
-		List<string> Problems = Issue
-			? await FindIssueMatchesAsync(Text, UrlSlug, Parent, Context, Pipeline, SiteId, Culture, CancellationToken)
-			: [];
+		List<string> Problems = [];
+		string[] Covers = [];
+		if (Issue)
+		{
+			MarkdownDocument Document = Markdown.Parse(Text, Pipeline);
+			Covers = [.. Document.Descendants<CoverCarouselBlock>()
+				.SelectMany(b => CoverCarouselExtension.ParseEntries(b.RawContent.ToString()))
+				.Select(e => ArticleReferenceExtractor.NormalizeTarget(e.Slug)).Distinct(StringComparer.Ordinal)];
+			Problems = await FindIssueMatchesAsync(Document, Covers, UrlSlug, Parent, Context, Pipeline, SiteId, Culture, CancellationToken);
+		}
 		if (Issue && Publication is null)
 		{
 			if (Parent is not null) Problems.Add($"Cannot check the CoverGrid. Check the issue's publication link /{Parent}.");
 			return Problems;
 		}
 
-		HashSet<string> Expected = new(StringComparer.OrdinalIgnoreCase);
+		Dictionary<string, int> Revisions = new(StringComparer.OrdinalIgnoreCase);
 		if (Issue)
 		{
-			Expected.Add(UrlSlug);
+			Revisions.Add(UrlSlug, 0); // The submitted gallery takes precedence over the stored revision.
 		}
 		else
 		{
@@ -124,19 +128,19 @@ public static partial class ArticleSaveWarnings
 				.Where(r => r.Kind == ArticleReferenceKind.SourceLink && r.TargetSlug == Target)
 				.Join(Context.ArticleRevisions.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent
 					&& r.DateDeleted == null && r.Type == ArticleType.Article), r => r.ArticleRevisionId, r => r.Id,
-					(Link, Revision) => new { Revision.UrlSlug, Revision.Text });
+					(Link, Revision) => new { Revision.Id, Revision.UrlSlug, Revision.Text });
 			await foreach (var Source in Sources.AsAsyncEnumerable().WithCancellation(CancellationToken))
 			{
 				if (string.Equals(FindPublicationSlug(Source.Text), UrlSlug, StringComparison.OrdinalIgnoreCase)
 					&& IsGridIssue(Source.Text))
 				{
-					Expected.Add(Source.UrlSlug);
+					Revisions[Source.UrlSlug] = Source.Id;
 				}
 			}
 		}
 
 		string SourceText = Publication?.Text ?? Text;
-		if (Expected.Count == 0 && !SourceText.Contains("{{CoverGrid", StringComparison.Ordinal)) return [];
+		if (Revisions.Count == 0 && !SourceText.Contains("{{CoverGrid", StringComparison.Ordinal)) return [];
 		List<CoverGridBlock> Grids = [.. Markdown.Parse(SourceText, Pipeline).Descendants<CoverGridBlock>()];
 
 		if (Grids.Any(Grid => Grid.RawContent.ToString().Contains("|~|", StringComparison.Ordinal)
@@ -145,13 +149,47 @@ public static partial class ArticleSaveWarnings
 			Problems.Add("CoverGrid found legacy Image/Link/Caption entries. Start each line with the issue slug and remove |~| separators.");
 		}
 
-		HashSet<string> Linked = [with(StringComparer.OrdinalIgnoreCase), .. Grids.SelectMany(CoverGridExtension.ReferencedArticleSlugs)];
+		(string Article, string? Cover)[] Tiles = [.. Grids.SelectMany(CoverGridExtension.LinkedTiles)];
+		HashSet<string> Linked = [with(StringComparer.OrdinalIgnoreCase), .. Tiles.Select(t => t.Article)];
+		HashSet<string> Expected = [with(StringComparer.OrdinalIgnoreCase), .. Revisions.Keys];
 		Expected.ExceptWith(Linked);
+		Dictionary<string, CoverArticleLookup.Article> Resolved = [];
 		if (Expected.Count > 0 && Linked.Count > 0)
 		{
 			// Only pay for rename resolution when a direct comparison leaves a gap.
-			var Resolved = await CoverArticleLookup.FindArticlesAsync(Context, SiteId, Culture, Linked, CancellationToken);
+			Resolved = await CoverArticleLookup.FindArticlesAsync(Context, SiteId, Culture, Linked, CancellationToken);
 			Expected.ExceptWith(Resolved.Values.Select(r => r.Slug));
+		}
+
+		var Overrides = Tiles.Where(t => t.Cover is not null)
+			.Select(t => (Slug: Resolved.GetValueOrDefault(t.Article)?.Slug ?? t.Article,
+				File: ArticleReferenceExtractor.NormalizeTarget(t.Cover!)))
+			.Where(t => Revisions.ContainsKey(t.Slug)).Distinct().ToArray();
+		if (Overrides.Length > 0)
+		{
+			// A publication can list thousands of issues. Read just the indexed gallery references for pinned tiles.
+			HashSet<(int Revision, string File)> Gallery = [];
+			if (!Issue)
+			{
+				int[] Ids = [.. Overrides.Select(t => Revisions[t.Slug]).Distinct()];
+				var Files = Context.ArticleReferences
+					.Where(r => r.Kind == ArticleReferenceKind.CoverCarousel && Ids.Contains(r.ArticleRevisionId))
+					.Select(r => new { r.ArticleRevisionId, r.TargetSlug });
+				await foreach (var File in Files.AsAsyncEnumerable().WithCancellation(CancellationToken))
+				{
+					Gallery.Add((File.ArticleRevisionId, File.TargetSlug));
+				}
+			}
+			int Count = 0;
+			foreach ((string Slug, string File) in Overrides)
+			{
+				if (Issue ? Covers.Contains(File, StringComparer.Ordinal) : Gallery.Contains((Revisions[Slug], File)))
+				{
+					continue;
+				}
+				Problems.Add($"CoverGrid on /{Parent ?? UrlSlug} sets CoverImage=file:{File} for /{Slug}, but that file is absent from the issue gallery. Check the image or remove CoverImage to follow the issue cover.");
+				if (++Count == 5) break;
+			}
 		}
 		if (Expected.Count > 0)
 		{

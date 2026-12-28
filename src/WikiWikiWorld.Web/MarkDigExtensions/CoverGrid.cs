@@ -413,12 +413,13 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 			.Where(static Entry => Entry.CoverSlug is not null)
 			.Select(static Entry => Entry.CoverSlug!);
 
-	/// <summary>Reads link targets using the renderer's entry rules, excluding unlinked placeholders.</summary>
+	/// <summary>Pairs each linked issue with its optional image override, excluding unlinked tiles.</summary>
 	/// <param name="Block">A parsed publication grid.</param>
-	/// <returns>Normalized article references, including former slugs.</returns>
-	internal static IEnumerable<string> ReferencedArticleSlugs(CoverGridBlock Block) =>
+	/// <returns>Normalized issue and file slugs, including former issue names.</returns>
+	internal static IEnumerable<(string Article, string? Cover)> LinkedTiles(CoverGridBlock Block) =>
 		ParseEntries(Block.RawContent.ToString()).Entries
-			.Select(static Entry => Entry.ArticleSlug).OfType<string>();
+			.Where(static Entry => Entry.ArticleSlug is not null)
+			.Select(static Entry => (Entry.ArticleSlug!, Entry.CoverSlug));
 
 	/// <summary>
 	/// Reads one entry per line, with a positional article slug followed by optional properties, and the
