@@ -110,7 +110,7 @@
 		else if (Event.key === "Enter" && IsOpen() && All[ActiveIndex])
 		{
 			Event.preventDefault();
-			window.location.assign(All[ActiveIndex].href);
+			All[ActiveIndex].click();
 		}
 		else if (Event.key === "Escape" && IsOpen() && Panel()?.childElementCount)
 		{

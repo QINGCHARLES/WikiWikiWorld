@@ -18,7 +18,7 @@ else
 {
 	string Query = Model.Q.Trim();
 	string Count = Model.ResultCount.ToString("N0", CultureInfo.CurrentCulture);
-	<h1 class="search-heading">@L["Results for “{0}”", Query]</h1>
+	<h1 class="search-heading" data-results="@(Model.ResultCount switch { 0 => "0", 1 => "1", <= 10 => "2-10", _ => "11+" })" data-view="@(Model.DownloadsOnly ? "downloads" : "results")">@L["Results for “{0}”", Query]</h1>
 	<div class="search-controls">
 		@if (Model.DownloadCount > 0 || Model.DownloadsOnly)
 		{
@@ -57,7 +57,7 @@ else
 				string[] Parts = Article.Title.Split(" - ");
 				CoverImage? Cover = Article.CoverSlug is null ? null : Model.Covers.GetValueOrDefault(Article.CoverSlug);
 				<li>
-					<a href="@Article.Path">
+					<a href="@Article.Path" data-result-kind="Article">
 						<span class="cover-item">
 							<span class="cover-frame">
 								@if (Cover is not null)
@@ -83,7 +83,7 @@ else
 			@foreach (ArticleSearchResult Result in Model.SearchResults)
 			{
 				<li class="search-result-item">
-					<a href="@Result.Path">@Html.Raw(Model.HighlightTerm(Result.Title))</a>
+					<a href="@Result.Path" data-result-kind="@Result.Type">@Html.Raw(Model.HighlightTerm(Result.Title))</a>
 					@if (Result.Type == ArticleType.Redirect)
 					{
 						<span class="search-suggestion-type">@L["Redirect"]</span>

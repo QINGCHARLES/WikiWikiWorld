@@ -30,7 +30,7 @@
 						<span id="search-suggestions-downloads-label" class="search-suggestions-label">@L["Ready to download"]</span>
 						@foreach (DownloadSearchResult Result in Model.Downloads)
 						{
-							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Article.Path">
+							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Article.Path" data-result-kind="Article">
 								@{ WriteTitle(Result.Article.Title); }
 								<span class="download-format">@Result.Article.Formats</span>
 								@if (Result.Snippet is not null)
@@ -65,7 +65,7 @@
 								ArticleType.Redirect => L["Redirect"].Value,
 								_ => null
 							};
-							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Path">
+							<a id="search-suggestion-@OptionIndex" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" href="@Result.Path" data-result-kind="@Result.Type">
 								@{ WriteTitle(Result.Title); }
 								@if (TypeLabel is not null)
 								{

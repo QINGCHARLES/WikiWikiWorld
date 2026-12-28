@@ -65,7 +65,7 @@
 	@* Analytics cover public pages on the production English Magazedia host. *@
 	@if (!IsAdminWorkspace && Model is not WikiWikiWorld.Web.Pages.Account.ConfirmEmailModel && string.Equals(Context.Request.Host.Host, "en.magazedia.com", StringComparison.OrdinalIgnoreCase))
 	{
-		<script defer src="https://stats.magazedia.com/core.js" data-website-id="80f32dd9-f045-45c1-b758-ae0faee7efb6"></script>
+		<script defer src="~/js/search-measurement.js" data-website-id="80f32dd9-f045-45c1-b758-ae0faee7efb6"></script>
 	}
 
 </head>
