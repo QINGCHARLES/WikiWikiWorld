@@ -361,12 +361,22 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		return Subject.Any(char.IsLetter) && !IssueQueryRegex().IsMatch(Query) ? Subject : null;
 	}
 
+	/// <summary>Matches typographic single quotes and apostrophes without shifting snippet offsets.</summary>
+	/// <param name="Text">A phrase or the visible prose being searched.</param>
+	/// <returns>Text with each curly single quote replaced by a straight one.</returns>
+	private static string FoldSingleQuotes(string Text) => Text.Replace('‘', '\'').Replace('’', '\'');
+
 	/// <summary>Ranks repeated whole mentions ahead of incidental substrings while preserving prefix searches.</summary>
 	/// <param name="Prose">Visible text without directive metadata.</param>
 	/// <param name="Subject">The search phrase after the publication name.</param>
 	/// <returns>Zero for no match, one for a substring, then one additional point per whole phrase.</returns>
 	private static int SubjectScore(string Prose, string Subject)
 	{
+		Subject = FoldSingleQuotes(Subject);
+		if (Subject.Contains('\''))
+		{
+			Prose = FoldSingleQuotes(Prose);
+		}
 		int Index = Prose.IndexOf(Subject, StringComparison.OrdinalIgnoreCase);
 		if (Index < 0) return 0;
 		int Score = 1;
@@ -544,10 +554,12 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <returns>The snippet with ellipses at cut edges, or <see langword="null"/> without a match.</returns>
 	private static string? BuildProseSnippet(string Prose, string Query, int LeadingChars, int TrailingChars, bool AtWordStart)
 	{
-		int Index = Prose.IndexOf(Query, StringComparison.OrdinalIgnoreCase);
+		Query = FoldSingleQuotes(Query);
+		string SearchText = Query.Contains('\'') ? FoldSingleQuotes(Prose) : Prose;
+		int Index = SearchText.IndexOf(Query, StringComparison.OrdinalIgnoreCase);
 		while (AtWordStart && Index > 0 && char.IsLetterOrDigit(Prose[Index - 1]))
 		{
-			Index = Prose.IndexOf(Query, Index + 1, StringComparison.OrdinalIgnoreCase);
+			Index = SearchText.IndexOf(Query, Index + 1, StringComparison.OrdinalIgnoreCase);
 		}
 
 		if (Index < 0)

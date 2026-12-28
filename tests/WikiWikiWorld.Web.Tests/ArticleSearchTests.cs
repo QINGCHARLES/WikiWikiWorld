@@ -55,6 +55,29 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Equal("january", ArticleSearchService.SearchDownloads(Query, Issues)[0].Article.UrlSlug);
 	}
 
+	/// <summary>Checks quote variants in scoped searches without losing punctuation or exposing metadata.</summary>
+	/// <param name="Phrase">The subject as entered by the reader.</param>
+	/// <param name="Printed">The corresponding words from the issue.</param>
+	/// <returns>A task that verifies matching and original excerpts on all three surfaces.</returns>
+	[Theory]
+	[InlineData("Pan’s Labyrinth", "Pan's Labyrinth")]
+	[InlineData("Pan's Labyrinth", "Pan’s Labyrinth")]
+	[InlineData("Behind the Lines of ‘Enemy Mine’", "Behind the Lines of 'Enemy Mine'")]
+	public async Task IssueSubjectsPreserveOriginalQuotes(string Phrase, string Printed)
+	{
+		string Query = $"Cinefex {Phrase}";
+		DownloadableArticle Issue = new("Cinefex - April", "april", "PDF", 10, 200704, null, $"Feature on {Printed}.");
+		AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		AddArticle("hidden", "Cinefex - May", "{{Citation title=" + Printed + "}}");
+		AddArticle("other", "Other - April", Issue.Prose);
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Contains(Printed, Assert.Single(await Search.SearchAsync(Query, default)).Snippet);
+		Assert.Contains(Printed, Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains(Printed, Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
+	}
+
 	/// <summary>Checks title priority, scoped visible prose, paging and deduplication on SQLite.</summary>
 	/// <returns>A task that completes after both search surfaces and the count have been compared.</returns>
 	[Fact]
