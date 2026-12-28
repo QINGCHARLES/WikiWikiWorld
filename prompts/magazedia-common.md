@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 44, 27 December 2026 (speech tags in pull quotes, section 6; accusations against living people, section 4). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 45, 27 December 2026 (naming the speaker once, and joining quotations, section 4; speech tags in pull quotes, section 6). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -119,6 +119,7 @@ Write in neutral, third-person, encyclopedic prose with journalistic clarity. Av
 
 Magazedia is written for adults, and many of the publications it covers were made for adults. Write for that reader, with the frankness of a good newspaper or reference work, not the caution of a children's encyclopedia.
 
+- **Name the speaker once around a quotation.** Not: Cooper says: “You open a box,” he says, “and there's a chandelier.” Write “You open a box,” Cooper says, “and there's a chandelier,” or Cooper says, “You open a box, and there's a chandelier.” Drop the printed speech tag only when nothing but that tag stands between the two parts. If other sentences come between them, write two quotations, each with its own attribution, and never let a “she says” hide the gap.
 - **Quote people as they spoke or wrote.** When a source quotes an editor, contributor, cover subject or critic swearing, keep the words exactly as printed, in prose and pull quotes alike. Do not asterisk, abbreviate, soften or paraphrase them, or drop a quotation because of its language. A magazine or cover line whose title contains profanity is given in full.
 - **Name sexual subjects plainly.** Sexuality, sexual health, contraception, sexually transmitted infections, sex work, pornography, nudity, fetish and LGBTQ+ subjects are covered like any other subject: in accurate, plain terms, with the same sourcing and neutrality. Do not leave out a documented fact, a cover line, a feature or an issue's contents because the subject is sexual, and do not replace clear terms with euphemisms.
 - **Frankness is not gratuitousness.** Include explicit language or detail because it is the documented fact, the actual quotation or the publication's actual content, not for effect. The article's own narrative voice stays neutral and encyclopedic (above); swearing belongs in quotations and titles, not in your prose.

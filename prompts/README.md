@@ -4,7 +4,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 44 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 45 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 37 | An article about a whole publication, its issue grid and its Complete runs categories |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 44 | An article about one issue, including links to verified neighboring issues and the publication grid update |
@@ -46,6 +46,7 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 
 ## Change log
 
+- **27 December 2026 — common 45.** Thirty more *Vogue (USA)* drafts named the speaker twice around one quotation more than 120 times ("Cooper says: … he says"), and five quotations joined sentences that are not together on the page. Section 4 now shows both mistakes with the right wording.
 - **27 December 2026 — issue 44.** Several of the same ten drafts told readers which page a piece continued on. Section 4 now keeps page numbers in the citations.
 - **27 December 2026 — common 44, issue 43.** Of ten drafted *Vogue (USA)* issues, six still described the cover or its clothes in the first paragraph, and five pull quotes ran across a "she says" or were not in the prose. The opening rule now covers the whole first paragraph, with the drafts' own wording as bad examples, and the pull quote rule says to use one unbroken run of speech.
 - **27 December 2026 — common 43.** The September 2016 *Vogue (USA)* article mentioned "a 1999 accusation" against a film director without saying what it was. Section 4 now says to state the accusation and its outcome plainly, or leave it out. The same article was saved first with `||~|` separators and then with a byte-order mark, each of which showed raw code to readers; `wiki_api.py` now refuses both.
