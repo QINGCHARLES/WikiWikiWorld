@@ -322,6 +322,12 @@ public sealed class CreateEditModel(
 			return Page();
 		}
 
+		if (ArticleSaveWarnings.FindRawCode(ArticleText, MarkdownPipelineFactory.GetPipeline()) is { Count: > 0 } Faults)
+		{
+			ErrorMessage = ArticleSaveWarnings.DescribeRefusal(Faults);
+			return Page();
+		}
+
 		return IsEditMode
 			? await HandleEditAsync(CurrentUserId.Value, CancellationToken)
 			: await HandleCreateAsync(CurrentUserId.Value, CancellationToken);
@@ -333,7 +339,7 @@ public sealed class CreateEditModel(
     /// (an issue title off the house convention, Markdown emphasis in the display title, infobox errors, email
     /// addresses, raw YouTube addresses, missing carousel covers, a category page that does not list its members, or invalid issue navigation), they are left in
     /// <see cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel.TempData"/> so the article page shows them, once, to
-    /// the editor who saved. Problems never block the save.
+    /// the editor who saved. These problems never block the save; <see cref="ArticleSaveWarnings.FindRawCode"/> finds those that do.
     /// </summary>
     /// <param name="CancellationToken">The cancellation token, for reading an issue's publication.</param>
     /// <returns>A redirect to the saved article.</returns>

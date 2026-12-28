@@ -505,6 +505,7 @@
   <data name="Error" xml:space="preserve"><value>خطأ</value></data>
   <data name="Error creating article: {0}" xml:space="preserve"><value>خطأ في إنشاء المقالة: {0}</value></data>
   <data name="Error updating article: {0}" xml:space="preserve"><value>خطأ في تحديث المقالة: {0}</value></data>
+  <data name="Not saved, because the page would show raw code or lose text. {0}" xml:space="preserve"><value>لم يُحفظ، لأن الصفحة ستعرض شيفرة خامًا أو تفقد جزءًا من النص. {0}</value></data>
   <data name="Error uploading file: {0}" xml:space="preserve"><value>خطأ في رفع الملف: {0}</value></data>
   <data name="Error." xml:space="preserve"><value>خطأ.</value></data>
   <data name="Every topic has a reply." xml:space="preserve"><value>تلقّت كل المواضيع ردودًا.</value></data>
