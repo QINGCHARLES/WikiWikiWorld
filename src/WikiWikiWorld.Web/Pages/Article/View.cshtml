@@ -70,13 +70,6 @@
 	}
 </hgroup>
 
-@if (!string.IsNullOrWhiteSpace(Model.RedirectedFromTitle))
-{
-	<div class="revision-notice redirect-notice" role="status">
-		@HL["Redirected from {0}.", UiFormat.Strong(Model.RedirectedFromTitle)]
-	</div>
-}
-
 @if (!Model.IsPriorRevision && Model.SaveWarnings.Count > 0)
 {
 	<div class="revision-notice save-warnings" role="status">
@@ -292,6 +285,13 @@ else if (Model.DisplayedRevision is not null)
 				}
 			}
 		</div>
+	</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.RedirectedFromTitle))
+{
+	<div class="revision-notice redirect-notice" role="status">
+		@HL["Redirected from {0}.", UiFormat.Strong(Model.RedirectedFromTitle)]
 	</div>
 }
 

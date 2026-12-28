@@ -178,6 +178,7 @@ body:has(.hero-image) > header {
     border-color: var(--color-border);
 }
 .hatnote,
+.revision-notice,
 aside.publication-upload-cta,
 article > aside:is(.infobox, .downloads-box, .cover-carousel, .issue-credits), .file-details-card {
     background: var(--color-surface);
@@ -194,6 +195,7 @@ article > aside.issue-credits {
     --credits-separator: var(--color-primary);
 }
 .hatnote a,
+.revision-notice a,
 aside.publication-upload-cta a,
 article > aside.infobox dt, article .citation-ref a,
 article :is(p, li, dd) a:not(.button, .cover-item) { color: var(--color-hyperlinks); }
