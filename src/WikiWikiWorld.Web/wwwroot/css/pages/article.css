@@ -18,7 +18,8 @@ main > article > p:first-of-type::first-line {
 
 /* {{Hatnote}}: a short italic pointer to another article sharing this one's name, above the lead. A div, not a p,
    so the lead's first paragraph keeps the uppercase first line above. */
-.hatnote {
+.hatnote,
+.redirect-notice {
     font-style: italic;
 }
 
@@ -409,6 +410,7 @@ article > figure.video-embed
 
 /* Shared card shell for article notices, issue details, covers and downloads. */
 .hatnote,
+.revision-notice,
 aside.publication-upload-cta,
 article > aside:is(.downloads-box, .cover-carousel, .infobox) {
     box-sizing: border-box;
@@ -727,11 +729,13 @@ section.talk-subjects {
     background-color: var(--color-primary);
 }
 
+.revision-notice,
 aside.publication-upload-cta {
     margin-block-start: 1.25rem;
 }
 
 .hatnote,
+.revision-notice,
 aside.publication-upload-cta {
     padding-block: 0.75rem;
     font-family: var(--font-family-san-serif);
@@ -747,6 +751,7 @@ aside.publication-upload-cta p {
 }
 
 .hatnote a,
+.revision-notice a,
 aside.publication-upload-cta a {
     font: inherit;
     color: var(--color-primary);
