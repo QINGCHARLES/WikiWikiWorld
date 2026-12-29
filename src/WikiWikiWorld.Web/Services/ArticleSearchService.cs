@@ -353,13 +353,36 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	private static string? IssueSubject(string Title, string Query)
 	{
 		int Separator = Title.IndexOf(" - ", StringComparison.Ordinal);
-		if (Separator <= 0 || Query.Length <= Separator || !char.IsWhiteSpace(Query[Separator])
-			|| !Query.AsSpan(0, Separator).Equals(Title.AsSpan(0, Separator), StringComparison.OrdinalIgnoreCase))
-			return null;
+		if (Separator <= 0 || IssueQueryRegex().IsMatch(Query)) return null;
 
-		string Subject = Query[Separator..].TrimStart();
-		return Subject.Any(char.IsLetter) && !IssueQueryRegex().IsMatch(Query) ? Subject : null;
+		string Publication = WithoutDoubleQuotes(Title[..Separator]);
+		foreach (int End in PublicationEnds(Query))
+		{
+			string Prefix = WithoutDoubleQuotes(Query[..End]);
+			if (Prefix.Length > 0 && (Publication.Equals(Prefix, StringComparison.OrdinalIgnoreCase)
+				|| (Publication.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
+					&& Publication.AsSpan(4).Equals(Prefix, StringComparison.OrdinalIgnoreCase))))
+			{
+				return Query[End..].TrimStart();
+			}
+		}
+
+		return null;
 	}
+
+	/// <summary>Ignores double quotes in magazine names while keeping the subject's original spelling.</summary>
+	/// <param name="Name">The publication part of a query or title.</param>
+	/// <returns>The name with straight and typographic double quotes removed.</returns>
+	private static string WithoutDoubleQuotes(string Name) =>
+		Name.Replace("\"", "").Replace("“", "").Replace("”", "");
+
+	/// <summary>Shares publication boundaries between the SQLite filter and the visible prose check.</summary>
+	/// <param name="Query">The normalized search text.</param>
+	/// <returns>Bounded word breaks followed by a subject containing a letter.</returns>
+	private static IEnumerable<int> PublicationEnds(string Query) =>
+		Enumerable.Range(1, Query.Length - 1)
+			.Where(i => char.IsWhiteSpace(Query[i]) && Query[(i + 1)..].Any(char.IsLetter))
+			.Take(MaxQueryWords);
 
 	/// <summary>Matches typographic single quotes and apostrophes without shifting snippet offsets.</summary>
 	/// <param name="Text">A phrase or the visible prose being searched.</param>
@@ -402,18 +425,22 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <returns>Issues with matching prose in relevance order, excluding title matches.</returns>
 	private static async Task<List<BodyCandidate>> FindIssueMatchesAsync(IQueryable<TitleCandidate> Candidates, string Query, CancellationToken CancellationToken)
 	{
-		string[] Prefixes = [.. Enumerable.Range(1, Query.Length - 1)
-			.Where(i => char.IsWhiteSpace(Query[i]) && Query[(i + 1)..].Any(char.IsLetter))
-			.Take(MaxQueryWords).Select(i => EscapeLike(Query[..i]) + " - %")];
-		if (Prefixes.Length == 0 || IssueQueryRegex().IsMatch(Query)) return [];
+		if (IssueQueryRegex().IsMatch(Query)) return [];
 
-		string FirstWord = EscapeLike(Query.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries)[0]) + "%";
+		string[] Prefixes = [.. PublicationEnds(Query)
+			.Select(i => WithoutDoubleQuotes(Query[..i]))
+			.Where(p => p.Length > 0)
+			.SelectMany(p => new[] { EscapeLike(p) + " - %", "The " + EscapeLike(p) + " - %" })];
+		if (Prefixes.Length == 0) return [];
+
+		string FirstWord = EscapeLike(WithoutDoubleQuotes(Query.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries)[0])) + "%";
 		List<(int Score, BodyCandidate Article)> Matches = [];
 		IQueryable<BodyCandidate> Rows = Candidates
 			.Where(c => !c.IsLiteralMatch && !c.IsIssueMatch && !c.IsWordMatch)
 			.Select(c => c.Revision)
-			.Where(r => r.Type == ArticleType.Article && EF.Functions.Like(r.Title, FirstWord, LikeEscape)
-				&& Prefixes.Any(p => EF.Functions.Like(r.Title, p, LikeEscape)))
+			.Where(r => r.Type == ArticleType.Article 				&& (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
+					|| r.Title.Contains("\"") || r.Title.Contains("“") || r.Title.Contains("”"))
+				&& Prefixes.Any(p => EF.Functions.Like(r.Title.Replace("\"", "").Replace("“", "").Replace("”", ""), p, LikeEscape)))
 			.Select(r => new BodyCandidate(r.Title, r.UrlSlug, r.Type, r.Text));
 		await foreach (BodyCandidate Row in Rows.AsAsyncEnumerable().WithCancellation(CancellationToken))
 		{

@@ -55,6 +55,32 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Equal("january", ArticleSearchService.SearchDownloads(Query, Issues)[0].Article.UrlSlug);
 	}
 
+	/// <summary>Checks omitted articles and double quotes without broadening a subject to unrelated magazines.</summary>
+	/// <param name="Publication">The reader's spelling of the magazine name.</param>
+	/// <returns>A task that completes after checking both SQLite surfaces, counts and the download list.</returns>
+	[Theory]
+	[InlineData("E Ticket")]
+	[InlineData("the e ticket")]
+	[InlineData("The \"E\" Ticket")]
+	[InlineData("“E” Ticket")]
+	[InlineData("Face")]
+	public async Task IssueSubjectAllowsPublicationVariants(string Publication)
+	{
+		string Query = $"{Publication} Tony Baxter";
+		string Title = Publication == "Face" ? "The Face" : "The \"E\" Ticket";
+		DownloadableArticle Issue = new($"{Title} - № 46", "feature", "PDF", 10, 200906, null, "Interview with Tony Baxter.");
+		AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		AddArticle("hidden", $"{Title} - № 45", "{{Citation title=Tony Baxter}}");
+		AddArticle("other", $"{Title} Extra - № 46", Issue.Prose);
+		AddArticle("unrelated", "Ticket - № 46", Issue.Prose);
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Tony Baxter", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Tony Baxter", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
+	}
+
 	/// <summary>Checks quote variants in scoped searches without losing punctuation or exposing metadata.</summary>
 	/// <param name="Phrase">The subject as entered by the reader.</param>
 	/// <param name="Printed">The corresponding words from the issue.</param>
