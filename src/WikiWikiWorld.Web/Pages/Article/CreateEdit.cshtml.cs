@@ -10,6 +10,7 @@ using WikiWikiWorld.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using WikiWikiWorld.Web.Helpers;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.Services;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
@@ -26,6 +27,7 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// <param name="MarkdownPipelineFactory">Parses saved text to check its infoboxes.</param>
 /// <param name="InfoboxSchemas">The site infobox schemas the checks compare against.</param>
 /// <param name="CacheVersions">Invalidates cached references when a file replacement commits.</param>
+/// <param name="Permissions">Supplies the account's roles, which decide whether it may edit a locked article.</param>
 [Authorize]
 public sealed class CreateEditModel(
     WikiWikiWorldDbContext Context,
@@ -35,7 +37,8 @@ public sealed class CreateEditModel(
     FileUploadStorageService FileUploadStorageService,
     IMarkdownPipelineFactory MarkdownPipelineFactory,
     InfoboxSchemaCatalog InfoboxSchemas,
-    EditionCacheVersions CacheVersions)
+    EditionCacheVersions CacheVersions,
+    PermissionService Permissions)
     : BasePageModel(SiteResolverService)
 {
     /// <summary>Gets the server's video upload limit for the file picker.</summary>
@@ -144,7 +147,7 @@ public sealed class CreateEditModel(
 	/// its members with <c>{{CategoryMembers}}</c>.
 	/// </summary>
 	/// <param name="CancellationToken">Cancels article lookup and edit-state loading.</param>
-	/// <returns>The editor, a canonical redirect, or an authentication/ownership/missing-article response.</returns>
+	/// <returns>The editor, a canonical redirect, a redirect to a locked article the account may not edit, or an authentication/ownership/missing-article response.</returns>
 	public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken = default)
 	{
 		if (User.Identity?.IsAuthenticated != true) return Challenge();
@@ -183,6 +186,11 @@ public sealed class CreateEditModel(
 
 		if (ArticleUrlHelper.RequiresCanonicalRedirect(RequestedUrlSlug, CurrentArticle.Type))
 			return RedirectPermanent($"{ArticleUrlHelper.BuildArticlePath(CurrentArticle)}/edit");
+
+		// The article page explains the lock and links to Talk.
+		ArticleLock? Lock = await ArticleLockRules.FindAsync(Context, CurrentArticle.CanonicalArticleId, CancellationToken);
+		if (!await ArticleLockRules.MayEditAsync(Permissions, User, Lock, CancellationToken))
+			return Redirect(ArticleUrlHelper.BuildArticlePath(CurrentArticle));
 
 		OriginalUrlSlug = CurrentArticle.UrlSlug;
 		// Model binding may have retained a file: prefix; the form edits the database's bare slug.
@@ -228,6 +236,12 @@ public sealed class CreateEditModel(
         catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Forbidden)
         {
              return Forbid();
+        }
+        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Locked)
+        {
+             // The editor redirects to the article, whose notice names the roles that may edit.
+             UrlSlug = OriginalUrlSlug;
+             return await OnGetAsync(CancellationToken);
         }
         catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.NotFound && Ex.Message == "Article not found.")
         {
@@ -575,7 +589,7 @@ public sealed class CreateEditModel(
             {
                 return Forbid();
             }
-            catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind is ArticleRevisionWorkflowFailureKind.Conflict or ArticleRevisionWorkflowFailureKind.Invalid)
+            catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind is ArticleRevisionWorkflowFailureKind.Conflict or ArticleRevisionWorkflowFailureKind.Invalid or ArticleRevisionWorkflowFailureKind.Locked)
             {
                 ErrorMessage = Ex.Message;
                 return Page();
@@ -651,6 +665,8 @@ public sealed class CreateEditModel(
                     await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
                     throw new InvalidOperationException("Article not found.");
                 }
+
+                await ArticleLockRules.EnsureMayEditAsync(Context, ArticleToUpdate.CanonicalArticleId, CurrentUserId, CT);
 
                 if (!OriginalUrlSlug.Equals(UrlSlug, StringComparison.OrdinalIgnoreCase))
                 {
@@ -748,6 +764,12 @@ public sealed class CreateEditModel(
             return await RedirectToSavedArticleAsync(CancellationToken);
         }
         catch (InvalidOperationException Ex) when (Ex.Message.Contains("URL slug already exists"))
+        {
+            await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
+            ErrorMessage = Ex.Message;
+            return Page();
+        }
+        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Locked)
         {
             await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
             ErrorMessage = Ex.Message;

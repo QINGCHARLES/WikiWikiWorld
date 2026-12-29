@@ -1,4 +1,5 @@
 @page
+@using WikiWikiWorld.Web.Infrastructure
 @model ViewModel
 @inject WikiWikiWorld.Web.Infrastructure.PermissionService Permissions
 @{
@@ -172,6 +173,27 @@ else if(Model.DisplayedRevision is not null && !Model.IsAutomaticCategoryPage)
 	</div>
 }
 
+@{
+	bool MayEditArticle = await ArticleLockRules.MayEditAsync(Permissions, User, Model.Lock, HttpContext.RequestAborted);
+}
+@if (Model.Lock is { } ArticleLock && !Model.IsPriorRevision && User.Identity?.IsAuthenticated == true)
+{
+	<p class="revision-notice">
+		@if (MayEditArticle)
+		{
+			@L["This article is locked. Only these roles can edit it: {0}.", string.Join(", ", ArticleLockRules.EditorRoles(ArticleLock))]
+		}
+		else
+		{
+			@ArticleLockRules.Describe(ArticleLock)
+			<a href="@Model.TalkPath">@L["Go to Talk"]</a>
+		}
+		@if (ArticleLock.Reason is not null)
+		{
+			<br>@L["Reason: {0}", ArticleLock.Reason]
+		}
+	</p>
+}
 @if (Model.IsAutomaticCategoryPage && Model.DisplayedRevision is not null)
 {
 	@* Nobody has written this category's page yet; it lists the members automatically until someone does. *@
@@ -182,7 +204,9 @@ else if(Model.DisplayedRevision is not null && !Model.IsAutomaticCategoryPage)
 }
 else if (Model.DisplayedRevision is not null)
 {
-	string? SourcePath = Model.RevisionSourcePath;
+	// A locked article offers its source in place of the editor to anyone who may not edit it.
+	string? SourcePath = Model.RevisionSourcePath ?? (MayEditArticle || Model.CurrentRevision is null ? null
+		: $"{ArticleUrlHelper.BuildRevisionPath(Model.CurrentRevision, ArticleHistoryModel.FormatRevisionTimestamp(Model.CurrentRevision.DateCreated))}/source");
 	<div class="article-actions" role="toolbar" aria-label="@L["Article actions"]">
 		@if (Model.CurrentRevision is not null)
 		{
@@ -210,7 +234,9 @@ else if (Model.DisplayedRevision is not null)
 			</a>
 			@if (Model.CurrentRevision is not null)
 			{
-				bool MayDeleteCurrent = !Model.IsPriorRevision && await Permissions.MayDeleteArticleAsync(User, Model.CurrentRevision.UrlSlug, HttpContext.RequestAborted);
+				bool MayDeleteCurrent = !Model.IsPriorRevision && MayEditArticle && await Permissions.MayDeleteArticleAsync(User, Model.CurrentRevision.UrlSlug, HttpContext.RequestAborted);
+				bool MayLockCurrent = !Model.IsPriorRevision && !WikiWikiWorld.Web.Services.ArticleRevisionService.IsUserPageSlug(Model.CurrentRevision.UrlSlug)
+					&& await Permissions.HasPermissionAsync(User, Permission.LockArticles, HttpContext.RequestAborted);
 				<details name="site-menu" class="dropdown-menu">
 					<summary aria-label="@L["More article actions"]">
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -218,7 +244,7 @@ else if (Model.DisplayedRevision is not null)
 						</svg>
 					</summary>
 					<div class="menu-content">
-						@if (!Model.IsPriorRevision && Model.DisplayedRevision.Type == WikiWikiWorld.Data.Models.ArticleType.File)
+						@if (!Model.IsPriorRevision && MayEditArticle && Model.DisplayedRevision.Type == WikiWikiWorld.Data.Models.ArticleType.File)
 						{
 							<a href="@($"{Model.DisplayedArticlePath}/edit#file-upload-section")" rel="nofollow">
 								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -266,6 +292,16 @@ else if (Model.DisplayedRevision is not null)
 							</svg>
 							<span>@L["Report article"]</span>
 						</a>
+						@if (MayLockCurrent)
+						{
+							<hr />
+							<a href="@($"{Model.CurrentArticlePath}/lock")" rel="nofollow">
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+									<use href="@IconSpriteUrl#Lock"></use>
+								</svg>
+								<span>@(Model.Lock is null ? L["Lock article"] : L["Change or remove lock"])</span>
+							</a>
+						}
 						@if (MayDeleteCurrent)
 						{
 							<hr />
@@ -444,7 +480,7 @@ else if (Model.DisplayedRevision is not null)
 							<a href="@File.FileUrl" target="_blank" rel="noopener" class="button file-details-full-link" data-button-variant="primary">
 								<span>@(File.IsVideo ? L["Open original video"] : L["View Full Resolution"])</span>
 							</a>
-							@if (!Model.IsPriorRevision && User.Identity?.IsAuthenticated == true)
+							@if (!Model.IsPriorRevision && MayEditArticle && User.Identity?.IsAuthenticated == true)
 							{
 								<a href="@($"{Model.DisplayedArticlePath}/edit#file-upload-section")" class="button file-details-secondary" rel="nofollow">
 									<span>@L["Upload New Version"]</span>

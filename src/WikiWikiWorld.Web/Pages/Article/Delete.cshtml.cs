@@ -50,13 +50,15 @@ public sealed class DeleteModel(
 	/// Shows the confirmation for an article the account may delete.
 	/// </summary>
 	/// <param name="CancellationToken">The request cancellation token.</param>
-	/// <returns>The page; 404 when the article does not exist; 403 when the account may not delete it.</returns>
+	/// <returns>The page; 404 when the article does not exist; 403 when the account may not delete it; a redirect to the article when its lock does not allow the account.</returns>
 	public async Task<IActionResult> OnGetAsync(CancellationToken CancellationToken)
 	{
 		AllowSearchEngineIndexingOfPage = false;
 		ArticleRevision? Article = await FindCurrentAsync(CancellationToken);
 		if (Article is null) return NotFound();
 		if (!await Permissions.MayDeleteArticleAsync(User, Article.UrlSlug, CancellationToken)) return Forbid();
+		ArticleLock? Lock = await ArticleLockRules.FindAsync(Context, Article.CanonicalArticleId, CancellationToken);
+		if (!await ArticleLockRules.MayEditAsync(Permissions, User, Lock, CancellationToken)) return Redirect(ArticleUrlHelper.BuildArticlePath(Article));
 
 		ArticleTitle = Article.Title;
 		ArticlePath = ArticleUrlHelper.BuildArticlePath(Article);
@@ -93,6 +95,12 @@ public sealed class DeleteModel(
 		catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Forbidden)
 		{
 			return Forbid();
+		}
+
+		catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Locked)
+		{
+			// The confirmation page redirects to the article, whose notice names the roles that may edit.
+			return await OnGetAsync(CancellationToken);
 		}
 
 		return Redirect("/");

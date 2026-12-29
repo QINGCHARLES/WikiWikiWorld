@@ -645,7 +645,9 @@ App.MapMethods("/robots.txt", ReadMethods, (SiteResolverService SiteResolver, Ht
             Disallow: /Profile/Messages
             Disallow: /Article/CreateEdit
             Disallow: /Article/Delete
+            Disallow: /Article/Lock
             Disallow: /*/delete$
+            Disallow: /*/lock$
             Disallow: /*/links$
             Disallow: /*/uses$
             Disallow: /*/edit$

@@ -43,6 +43,9 @@ public enum Permission
 	/// </summary>
 	PurgeRevisions,
 
+	/// <summary>Lock an article so only chosen roles can edit it, change that lock, or unlock it.</summary>
+	LockArticles,
+
 	/// <summary>Log in to the magazedia.org collection catalogue and see its records and photos. Not used by the wikis themselves.</summary>
 	ViewCatalogue,
 
@@ -103,6 +106,7 @@ public static class AppRoles
 		Permission.ViewRestrictedTalk => [Administrator, Moderator, Vip],
 		Permission.RestrictTalkTopics => [Administrator, Moderator],
 		Permission.PurgeRevisions => [Administrator],
+		Permission.LockArticles => [Administrator],
 		Permission.ViewCatalogue => [Administrator, CatalogueEditor, CatalogueViewer],
 		Permission.EditCatalogue => [Administrator, CatalogueEditor],
 		_ => []

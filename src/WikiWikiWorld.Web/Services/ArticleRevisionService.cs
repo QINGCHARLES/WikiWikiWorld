@@ -5,6 +5,7 @@ using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Extensions;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Data.Specifications;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Web.MarkdigExtensions;
 
 namespace WikiWikiWorld.Web.Services;
@@ -354,10 +355,11 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// User pages (<c>@UserName</c>) may be edited only by <see cref="ArticleRevisionUpdateCommand.CreatedByUserId"/>
 	/// when that is the named account, and must keep their address and the User type. Ordinary pages may not move to
 	/// an <c>@</c> address or take the User type. All other pages remain open to any signed-in editor.
-	/// A File page may only stay a File or become a Redirect (see <see cref="MayChangeType"/>).
+	/// A File page may only stay a File or become a Redirect (see <see cref="MayChangeType"/>). A locked page may be
+	/// edited only with a role its lock allows (<see cref="ArticleLockRules"/>).
 	/// </remarks>
 	/// <returns>The new current article revision.</returns>
-	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be updated: not found, a slug conflict, another account's user page (<see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/>), or a slug/type mismatch (<see cref="ArticleRevisionWorkflowFailureKind.Invalid"/>).</exception>
+	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be updated: not found, a slug conflict, another account's user page (<see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/>), a locked article (<see cref="ArticleRevisionWorkflowFailureKind.Locked"/>), or a slug/type mismatch (<see cref="ArticleRevisionWorkflowFailureKind.Invalid"/>).</exception>
 	public async Task<ArticleRevision> UpdateArticleAsync(ArticleRevisionUpdateCommand Command, CancellationToken CancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(Command);
@@ -383,6 +385,8 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			{
 				throw ArticleRevisionWorkflowException.NotFound("Article not found.");
 			}
+
+			await ArticleLockRules.EnsureMayEditAsync(Context, CurrentArticle.CanonicalArticleId, Command.CreatedByUserId, CT);
 
 			if (Command.ExpectedRevisionId is int Expected && CurrentArticle.Id != Expected)
 			{
@@ -484,7 +488,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// <param name="ActingUserId">The account performing the revert.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
 	/// <returns>The restored current article revision.</returns>
-	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be reverted, including <see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/> for another account's user page.</exception>
+	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be reverted, including <see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/> for another account's user page and <see cref="ArticleRevisionWorkflowFailureKind.Locked"/> for a locked article.</exception>
 	public async Task<ArticleRevision> RevertToPreviousRevisionAsync(string UrlSlug, Guid ActingUserId, CancellationToken CancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(UrlSlug);
@@ -505,6 +509,8 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 			{
 				throw ArticleRevisionWorkflowException.NotFound("Article not found.");
 			}
+
+			await ArticleLockRules.EnsureMayEditAsync(Context, CurrentArticle.CanonicalArticleId, ActingUserId, CT);
 
 			PreviousRevision = await Context.ArticleRevisions
 				.Where(x => x.CanonicalArticleId == CurrentArticle.CanonicalArticleId && !x.IsCurrent)
@@ -542,7 +548,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 	/// <param name="ActingUserId">The account performing the deletion; only the owner may delete a user page.</param>
 	/// <param name="MayDeleteArticles">Whether the account holds the <c>DeleteArticles</c> permission (Senior Editor or Administrator), which every page other than the account's own user page requires.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be deleted, including <see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/> for another account's user page or for any other page without <paramref name="MayDeleteArticles"/>.</exception>
+	/// <exception cref="ArticleRevisionWorkflowException">Thrown when the requested article cannot be deleted, including <see cref="ArticleRevisionWorkflowFailureKind.Forbidden"/> for another account's user page or for any other page without <paramref name="MayDeleteArticles"/>, and <see cref="ArticleRevisionWorkflowFailureKind.Locked"/> for a locked article.</exception>
 	/// <returns>A task completing when all revision tombstones have been committed and the edition's home grids invalidated.</returns>
 	public async Task DeleteArticleAsync(string UrlSlug, Guid ActingUserId, bool MayDeleteArticles, CancellationToken CancellationToken)
 	{
@@ -564,6 +570,7 @@ public sealed class ArticleRevisionService(WikiWikiWorldDbContext Context, ILogg
 				throw ArticleRevisionWorkflowException.NotFound("Article not found.");
 			}
 
+			await ArticleLockRules.EnsureMayEditAsync(Context, CurrentArticle.CanonicalArticleId, ActingUserId, CT);
 			await EnsureOwnsUserPageAsync(CurrentArticle.UrlSlug, ActingUserId, CT);
 			if (!IsUserPageSlug(CurrentArticle.UrlSlug) && !MayDeleteArticles)
 			{
@@ -664,6 +671,13 @@ public sealed class ArticleRevisionWorkflowException : InvalidOperationException
 	public static ArticleRevisionWorkflowException Forbidden(string Message) => new(ArticleRevisionWorkflowFailureKind.Forbidden, Message);
 
 	/// <summary>
+	/// Creates a workflow exception for a change that the article's lock does not allow.
+	/// </summary>
+	/// <param name="Message">The message naming the roles that may edit.</param>
+	/// <returns>The workflow exception.</returns>
+	public static ArticleRevisionWorkflowException Locked(string Message) => new(ArticleRevisionWorkflowFailureKind.Locked, Message);
+
+	/// <summary>
 	/// Creates a workflow exception for a request whose slug and type combination is not allowed.
 	/// </summary>
 	/// <param name="Message">The exception message.</param>
@@ -690,6 +704,11 @@ public enum ArticleRevisionWorkflowFailureKind
 	/// The acting account may not change the article, such as another account's user page.
 	/// </summary>
 	Forbidden,
+
+	/// <summary>
+	/// The article is locked and none of the acting account's roles may edit it.
+	/// </summary>
+	Locked,
 
 	/// <summary>
 	/// The requested slug and article type combination breaks the user-page rules.

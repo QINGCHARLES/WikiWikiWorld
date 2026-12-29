@@ -117,6 +117,9 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 	/// </summary>
 	public DbSet<ArticleCultureLink> ArticleCultureLinks { get; set; } = null!;
 
+	/// <summary>Gets the locks that limit editing of articles in the current edition to chosen roles.</summary>
+	public DbSet<ArticleLock> ArticleLocks => Set<ArticleLock>();
+
 	/// <summary>
 	/// Gets or sets the download URLs.
 	/// </summary>
@@ -308,6 +311,14 @@ public class WikiWikiWorldDbContext : IdentityDbContext<User, Role, Guid>
 			b.HasIndex(e => new { e.SiteId, e.CanonicalArticleId }, "UX_ArticleCultureLinks_SiteId_CanonicalArticleId_Active")
 				.IsUnique()
 				.HasFilter("DateDeleted IS NULL");
+		});
+
+		Builder.Entity<ArticleLock>(b =>
+		{
+			b.HasKey(e => new { e.SiteId, e.Culture, e.CanonicalArticleId });
+			b.HasOne<User>().WithMany().HasForeignKey(e => e.LockedByUserId).OnDelete(DeleteBehavior.SetNull);
+			b.HasQueryFilter(SiteFilter, e => _allowCrossSiteAndCultureQueries || e.SiteId == _currentSiteId);
+			b.HasQueryFilter(CultureFilter, e => _allowCrossSiteAndCultureQueries || e.Culture == _currentCulture);
 		});
 
 		Builder.Entity<DownloadUrl>(b =>

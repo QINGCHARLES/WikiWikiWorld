@@ -7,6 +7,7 @@ using System.Security.Claims;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
 using WikiWikiWorld.Web.Helpers;
+using WikiWikiWorld.Web.Infrastructure;
 using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Data.Extensions;
 using WikiWikiWorld.Web.Services;
@@ -38,13 +39,14 @@ public sealed class FileApiController(
 	/// <param name="RevisionReason">The optional reason for the revision.</param>
 	/// <param name="Culture">The culture of the source/revision reason (required if either is provided).</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>The CanonicalFileId of the newly created file revision.</returns>
+	/// <returns>The CanonicalFileId of the newly created file revision, or 403 when the file's page is locked to roles the account lacks.</returns>
 	[HttpPost("{UrlSlug}")]
 	[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
 	[Consumes("multipart/form-data")]
 	[ProducesResponseType<FileUploadResponse>(StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+	[ProducesResponseType(typeof(string), StatusCodes.Status403Forbidden)]
 	[ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
 	public async Task<IActionResult> UploadFile(
 		string UrlSlug,
@@ -114,6 +116,8 @@ public sealed class FileApiController(
 			{
 				await using IDbContextTransaction Transaction = await Context.Database.BeginTransactionAsync(CT);
 
+				await ArticleLockRules.EnsureMayEditAsync(Context, CurrentArticle.CanonicalArticleId, ParsedUserId, CT);
+
 				FileRevision? CurrentFile = await Context.FileRevisions
 					.Where(f => f.CanonicalFileId == CanonicalFileId && f.IsCurrent == true)
 					.FirstOrDefaultAsync(CT);
@@ -176,6 +180,11 @@ public sealed class FileApiController(
 			}
 
 			return Ok(Response);
+		}
+		catch (ArticleRevisionWorkflowException Failure) when (Failure.Kind == ArticleRevisionWorkflowFailureKind.Locked)
+		{
+			await FileUploadStorageService.CleanupUncommittedUploadAsync(StagedUpload, CancellationToken);
+			return StatusCode(StatusCodes.Status403Forbidden, Failure.Message);
 		}
 		catch (VideoUploadException Failure)
 		{

@@ -150,6 +150,9 @@ public sealed class ViewModel(
     /// </summary>
     public bool IsPriorRevision { get; private set; }
 
+	/// <summary>Gets the lock on the current article, or <see langword="null"/> when anyone signed in may edit it.</summary>
+	public ArticleLock? Lock { get; private set; }
+
 	/// <summary>Gets the read-only source URL when viewing a previous revision.</summary>
 	public string? RevisionSourcePath => IsPriorRevision && DisplayedRevision is { } Previous && Revision is { } Timestamp
 		? $"{ArticleUrlHelper.BuildRevisionPath(Previous, Timestamp)}/source"
@@ -409,6 +412,7 @@ public sealed class ViewModel(
         {
             RecentAuthors = await ArticleRevisionService.GetRecentAuthorsAsync(DisplayedRevision.CanonicalArticleId, MaxRevisionDate, CancellationToken);
             ThreadCount = await ArticleRevisionService.GetThreadCountAsync(DisplayedRevision.CanonicalArticleId, CancellationToken);
+            Lock = await WikiWikiWorld.Web.Infrastructure.ArticleLockRules.FindAsync(Context, DisplayedRevision.CanonicalArticleId, CancellationToken);
         }
 
         if (IsAutomaticCategoryPage)

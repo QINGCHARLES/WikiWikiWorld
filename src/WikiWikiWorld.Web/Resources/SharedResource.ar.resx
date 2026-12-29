@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="&amp; others" xml:space="preserve"><value>وآخرون</value></data>
+  <data name="(always)" xml:space="preserve"><value>(دائمًا)</value></data>
   <data name="(required)" xml:space="preserve"><value>(مطلوب)</value></data>
   <data name="(you)" xml:space="preserve"><value>(أنت)</value></data>
   <data name="12h" xml:space="preserve"><value>12 س</value></data>
@@ -16,6 +17,7 @@
   <data name="A darker background for low light." xml:space="preserve"><value>خلفية داكنة للإضاءة الخافتة.</value></data>
   <data name="A domain such as vogue.com, or paste any address on the site." xml:space="preserve"><value>نطاق مثل vogue.com، أو الصق أي عنوان من الموقع.</value></data>
   <data name="A list by {0}" xml:space="preserve"><value>قائمة من إعداد {0}</value></data>
+  <data name="A lock stops everyone else from editing, moving, reverting or deleting this article, or replacing its file. Its Talk page stays open." xml:space="preserve"><value>يمنع القفل الآخرين من تعديل هذه المقالة أو نقلها أو استرجاعها أو حذفها أو استبدال ملفها. وتبقى صفحة نقاشها مفتوحة.</value></data>
   <data name="A member for a year." xml:space="preserve"><value>عضو منذ عام.</value></data>
   <data name="A member for five years." xml:space="preserve"><value>عضو منذ خمس سنوات.</value></data>
   <data name="A Rejected download is not offered in articles." xml:space="preserve"><value>لا يُعرض التنزيل المرفوض في المقالات.</value></data>
@@ -228,6 +230,7 @@
   <data name="Celebrity &amp; Royalty" xml:space="preserve"><value>المشاهير والعائلات المالكة</value></data>
   <data name="Center" xml:space="preserve"><value>الوسط</value></data>
   <data name="Change" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Change or remove lock" xml:space="preserve"><value>تغيير القفل أو إزالته</value></data>
   <data name="Change password" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Change picture" xml:space="preserve"><value>تغيير الصورة</value></data>
   <data name="Changed" xml:space="preserve"><value>عُدّل</value></data>
@@ -606,6 +609,7 @@
   <data name="Go to image {0}" xml:space="preserve"><value>انتقل إلى الصورة {0}</value></data>
   <data name="Go to Latest Version" xml:space="preserve"><value>انتقل إلى أحدث نسخة</value></data>
   <data name="Go to New URL" xml:space="preserve"><value>انتقل إلى العنوان الجديد</value></data>
+  <data name="Go to Talk" xml:space="preserve"><value>الانتقال إلى النقاش</value></data>
   <data name="Hashes with no download ({0})" xml:space="preserve"><value>بصمات بلا تنزيل ({0})</value></data>
   <data name="Have a copy of this publication you can legally share?" xml:space="preserve"><value>هل لديك نسخة من هذا الإصدار يمكنك مشاركتها قانونيًا؟</value></data>
   <data name="Have a question? Just reply to this email." xml:space="preserve"><value>لديك سؤال؟ ما عليك سوى الرد على هذه الرسالة.</value></data>
@@ -776,7 +780,9 @@
   <data name="Loading cultures…" xml:space="preserve"><value>جارٍ تحميل اللغات…</value></data>
   <data name="Loading editor…" xml:space="preserve"><value>جارٍ تحميل المحرر…</value></data>
   <data name="Loading preview…" xml:space="preserve"><value>جارٍ تحميل المعاينة…</value></data>
+  <data name="Lock article" xml:space="preserve"><value>قفل المقالة</value></data>
   <data name="Lock aspect" xml:space="preserve"><value>قفل النسبة</value></data>
+  <data name="Locked on {0} by {1}." xml:space="preserve"><value>قُفلت في {0} بواسطة {1}.</value></data>
   <data name="Log In" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="Log in and we'll offer to send one." xml:space="preserve"><value>سجّل الدخول وسنعرض عليك إرسال واحدة.</value></data>
   <data name="Log Out" xml:space="preserve"><value>تسجيل الخروج</value></data>
@@ -960,6 +966,7 @@
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>لا يفتح المحادثة إلا المشاركون فيها. نقاشات صفحات المستخدمين العامة منفصلة.</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>لا يقرأ هذا إلا المشاركون.</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>لا يقرأ هذا إلا من تذكرهم.</value></data>
+  <data name="Only these roles can edit it: {0}." xml:space="preserve"><value>يمكن لهذه الأدوار فقط تعديلها: {0}.</value></data>
   <data name="Only VIPs, moderators and administrators can read this topic." xml:space="preserve"><value>لا يقرأ هذا الموضوع إلا أعضاء VIP والمراقبون ومديرو الموقع.</value></data>
   <data name="Only you" xml:space="preserve"><value>أنت فقط</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>هذه الرسالة تظهر لك وحدك.</value></data>
@@ -1079,9 +1086,11 @@
   <data name="Ready to download" xml:space="preserve"><value>جاهز للتنزيل</value></data>
   <data name="Reason" xml:space="preserve"><value>السبب</value></data>
   <data name="Reason (optional)" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="Reason (optional, shown to people who can't edit)" xml:space="preserve"><value>السبب (اختياري، يظهر لمن لا يمكنهم التعديل)</value></data>
   <data name="Reason for rejecting (required to reject)" xml:space="preserve"><value>سبب الرفض (مطلوب عند الرفض)</value></data>
   <data name="Reason for withdrawing {0} (optional)" xml:space="preserve"><value>سبب سحب التوثيق من {0} (اختياري)</value></data>
   <data name="Reason given" xml:space="preserve"><value>السبب المذكور</value></data>
+  <data name="Reason: {0}" xml:space="preserve"><value>السبب: {0}</value></data>
   <data name="Received" xml:space="preserve"><value>مستلم</value></data>
   <data name="Recent activity" xml:space="preserve"><value>النشاط الأخير</value></data>
   <data name="Recent Changes" xml:space="preserve"><value>أحدث التعديلات</value></data>
@@ -1163,6 +1172,7 @@
   <data name="Role" xml:space="preserve"><value>الدور</value></data>
   <data name="Save Changes" xml:space="preserve"><value>حفظ التغييرات</value></data>
   <data name="Save introduction" xml:space="preserve"><value>حفظ المقدمة</value></data>
+  <data name="Save lock" xml:space="preserve"><value>حفظ القفل</value></data>
   <data name="Save note" xml:space="preserve"><value>حفظ الملاحظة</value></data>
   <data name="Save picture" xml:space="preserve"><value>حفظ الصورة</value></data>
   <data name="Save review" xml:space="preserve"><value>حفظ المراجعة</value></data>
@@ -1411,6 +1421,7 @@
   <data name="The previous version stays in the file history." xml:space="preserve"><value>تبقى النسخة السابقة في سجل الملف.</value></data>
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>صدر الإصدار منذ زمن بعيد بحيث انتهت حماية حقوق نشره قانونيًا، أو خصّصه مُنشئه صراحةً للملك العام.</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>أصدر الناشر أو المُنشئ هذا العدد تحديدًا بموجب رخصة تتيح إعادة التوزيع والمشاركة بحرية (مثل CC BY وCC BY-NC).</value></data>
+  <data name="The reason can be at most {1} characters." xml:space="preserve"><value>يجب ألا يتجاوز السبب {1} حرف.</value></data>
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>حُذفت المراجعة نهائيًا. عادت المراجعة السابقة لتصبح الحالية.</value></data>
   <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>قواعد استخدام هذا الموقع والمساهمة فيه، وكيفية ترخيص محتواه.</value></data>
   <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>تعذّر التأكد من حفظ المقالة. تحقّق منها قبل إعادة المحاولة.</value></data>
@@ -1442,6 +1453,8 @@
   <data name="This article is a {0}. You can improve {1} by {2}." xml:space="preserve"><value>هذه المقالة {0}. يمكنك تحسين {1} عن طريق {2}.</value></data>
   <data name="This article is already the {0} version; choose another language." xml:space="preserve"><value>هذه المقالة هي النسخة {0} بالفعل؛ اختر لغة أخرى.</value></data>
   <data name="This article is linked in every language this site has." xml:space="preserve"><value>هذه المقالة مرتبطة بكل لغات هذا الموقع.</value></data>
+  <data name="This article is locked. Only these roles can edit it: {0}." xml:space="preserve"><value>هذه المقالة مقفلة. يمكن لهذه الأدوار فقط تعديلها: {0}.</value></data>
+  <data name="This article is locked. Only these roles can edit it: {0}. Suggest changes on its Talk page." xml:space="preserve"><value>هذه المقالة مقفلة. يمكن لهذه الأدوار فقط تعديلها: {0}. اقترح التغييرات في صفحة نقاشها.</value></data>
   <data name="This article is no longer linked to any other language." xml:space="preserve"><value>لم تعد هذه المقالة مرتبطة بأي لغة أخرى.</value></data>
   <data name="This check needs JavaScript. Please turn it on for this site." xml:space="preserve"><value>يحتاج هذا التحقّق إلى JavaScript. يُرجى تفعيله لهذا الموقع.</value></data>
   <data name="This contributor has no public bookmark lists." xml:space="preserve"><value>ليس لدى هذا المساهم قوائم إشارات مرجعية عامة.</value></data>
@@ -1578,6 +1591,8 @@
   <data name="Unknown" xml:space="preserve"><value>غير معروف</value></data>
   <data name="Unknown contributor" xml:space="preserve"><value>مساهم غير معروف</value></data>
   <data name="Unlink this article from all languages" xml:space="preserve"><value>إلغاء ربط هذه المقالة بكل اللغات</value></data>
+  <data name="Unlock article" xml:space="preserve"><value>إلغاء قفل المقالة</value></data>
+  <data name="Unlocking lets any signed-in account edit this article again." xml:space="preserve"><value>يتيح إلغاء القفل لأي حساب مسجَّل الدخول تعديل هذه المقالة من جديد.</value></data>
   <data name="Unmute" xml:space="preserve"><value>إلغاء الكتم</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>إلغاء تثبيت الموضوع</value></data>
   <data name="Unread" xml:space="preserve"><value>غير مقروءة</value></data>
@@ -1656,6 +1671,7 @@
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>ما الذي تودّ تغييره في مقالة {0}؟</value></data>
   <data name="What would you like to discuss?" xml:space="preserve"><value>ما الذي تودّ مناقشته؟</value></data>
   <data name="Where to download from" xml:space="preserve"><value>مصدر التنزيل</value></data>
+  <data name="Who can edit" xml:space="preserve"><value>من يمكنه التعديل</value></data>
   <data name="Who can see it?" xml:space="preserve"><value>من يمكنه رؤيتها؟</value></data>
   <data name="Why is this in “{0}”?" xml:space="preserve"><value>لماذا هذه في «{0}»؟</value></data>
   <data name="Why should it be trusted?" xml:space="preserve"><value>لماذا يجب توثيقه؟</value></data>

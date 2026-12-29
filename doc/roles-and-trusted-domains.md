@@ -10,7 +10,7 @@ permission. Moving a permission to another role is a one-line change there.
 | Member (no role) | Edit, upload, talk, message, bookmark, **propose** trusted domains, delete their own `@user` page | |
 | Senior Editor | `DeleteArticles` | |
 | Moderator | `PinTalkTopics` | |
-| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads`, `PinTalkTopics`, `ViewCatalogue`, `EditCatalogue` | |
+| Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads`, `PinTalkTopics`, `LockArticles`, `ViewCatalogue`, `EditCatalogue` | |
 | Catalogue Viewer | `ViewCatalogue` | Only affects magazedia.org; see [central-sign-in.md](central-sign-in.md) |
 | Catalogue Editor | `ViewCatalogue`, `EditCatalogue` | Only affects magazedia.org |
 | Bot | nothing extra | Marks automation and API accounts |
@@ -20,6 +20,7 @@ permission. Moving a permission to another role is a one-line change there.
 | `PinTalkTopics` | Pin or unpin a topic from its public discussion thread. |
 | `UseAdminTools` | `/wiki:admin`, `/wiki:admin/users`, `/wiki:admin/domain-redirects`, `/wiki:admin/file-migration` (MigrateFiles also keeps its single-operator check) |
 | `DeleteArticles` | The `/{slug}/delete` confirmation page and `DELETE /api/article/{slug}`, except an account's own `@user` page. The article menu and the editor show their delete controls only to accounts that may delete that article (`PermissionService.MayDeleteArticleAsync`). Those controls, and the confirmation page's own button, open one modal "Delete …?" dialog (`Pages/Article/_DeleteArticleDialog.cshtml`, `js/confirm-dialog.js`) with Cancel focused, which posts to `/{slug}/delete`; without JavaScript they fall back to the page. |
+| `LockArticles` | `/{slug}/lock`: lock an article to chosen roles, change the lock, or unlock it. See [Locking an article](#locking-an-article). |
 | `ReviewTrustedLinkDomains` | `/wiki:admin/trusted-domains` (confirm, deny, withdraw), and the pending-count badge on the account menu |
 | `ManageDownloads` | `/wiki:admin/downloads` (download records, notes, delete and restore) and `/wiki:admin/upload-queue` (members' submissions, including their passwords); see [downloads-admin.md](downloads-admin.md) |
 | `ViewCatalogue`, `EditCatalogue` | Logging in to and changing the magazedia.org catalogue. The wikis only report these to magazedia.org. |
@@ -27,6 +28,30 @@ permission. Moving a permission to another role is a one-line change there.
 Permissions are checked against the database on every request (`PermissionService`, cached once per request). A role
 change applies to the account's next request, for cookie and API-token sign-ins alike. Tokens carry no role claims. A
 refused page answers 403, which the site's status-code page shows as its not-found page.
+
+## Locking an article
+
+An Administrator opens the article's **More** menu and chooses **Lock article**, ticks the roles that may still edit
+(Senior Editor, Moderator, VIP, Bot; Administrators always may), and can give a reason. The same page changes the lock
+or removes it. `@user` pages cannot be locked, because only their owners can edit them.
+
+While an article is locked, accounts without an allowed role cannot edit, move, revert or delete it, or replace its
+file, in the editor or through the API (403). They see **View source** in place of **Edit** and, when signed in, a
+notice with the allowed roles and the reason. An editor that was already open keeps its draft when the save is refused.
+Talk stays open, and so do the article's links to other languages. MaggieTheBot and Magzilla are VIPs, so a lock that
+leaves out VIP also stops their saves.
+
+A lock is one row in `ArticleLocks`, keyed by site, culture and canonical article ID, so it follows a move and covers one
+language only. It does not cover a publication's issue pages; lock those separately. Every path that writes a revision
+or replaces a file must call `ArticleLockRules.EnsureMayEditAsync` inside its write transaction. Only the latest lock is
+kept; locking and unlocking are also written to the application log.
+
+Before deploying the release that adds this, apply
+[`AddArticleLocks.sql`](../src/WikiWikiWorld.Data/SqliteScripts/AddArticleLocks.sql) with
+[`CheckArticleLocksBefore.sql`](../src/WikiWikiWorld.Data/SqliteScripts/CheckArticleLocksBefore.sql) and
+[`VerifyArticleLocks.sql`](../src/WikiWikiWorld.Data/SqliteScripts/VerifyArticleLocks.sql) through the
+[maintenance runner](database-maintenance.md): article pages read the table. Older builds ignore it, so rolling back
+stops enforcing locks.
 
 ## Giving out roles
 

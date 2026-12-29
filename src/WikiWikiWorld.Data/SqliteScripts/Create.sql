@@ -199,6 +199,20 @@ CREATE INDEX IX_ArticleCultureLinks_SiteId_CanonicalArticleId ON ArticleCultureL
 CREATE INDEX IX_ArticleCultureLinks_GroupId_Active ON ArticleCultureLinks (ArticleCultureLinkGroupId) WHERE DateDeleted IS NULL;
 CREATE UNIQUE INDEX UX_ArticleCultureLinks_SiteId_CanonicalArticleId_Active ON ArticleCultureLinks (SiteId, CanonicalArticleId) WHERE DateDeleted IS NULL;
 
+CREATE TABLE ArticleLocks (
+    SiteId INTEGER NOT NULL,
+    Culture TEXT NOT NULL,
+    CanonicalArticleId TEXT NOT NULL,
+    AllowedRoles TEXT NOT NULL CHECK (json_valid(AllowedRoles)),
+    Reason TEXT NULL,
+    LockedByUserId TEXT NULL,
+    DateLocked TEXT NOT NULL,
+    CONSTRAINT PK_ArticleLocks PRIMARY KEY (SiteId, Culture, CanonicalArticleId),
+    CONSTRAINT FK_ArticleLocks_Users_LockedByUserId FOREIGN KEY (LockedByUserId) REFERENCES Users (Id) ON DELETE SET NULL
+) STRICT;
+
+CREATE INDEX IX_ArticleLocks_LockedByUserId ON ArticleLocks (LockedByUserId);
+
 CREATE TABLE CopyrightStatus (
     Id INTEGER NOT NULL CONSTRAINT PK_CopyrightStatus PRIMARY KEY AUTOINCREMENT,
     Status TEXT NOT NULL

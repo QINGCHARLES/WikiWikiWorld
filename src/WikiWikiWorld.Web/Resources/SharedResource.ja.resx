@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="&amp; others" xml:space="preserve"><value>ほか</value></data>
+  <data name="(always)" xml:space="preserve"><value>（常に可）</value></data>
   <data name="(required)" xml:space="preserve"><value>（必須）</value></data>
   <data name="(you)" xml:space="preserve"><value>（あなた）</value></data>
   <data name="12h" xml:space="preserve"><value>12時間前</value></data>
@@ -16,6 +17,7 @@
   <data name="A darker background for low light." xml:space="preserve"><value>暗い場所向けの暗い背景。</value></data>
   <data name="A domain such as vogue.com, or paste any address on the site." xml:space="preserve"><value>vogue.com のようなドメイン、またはそのサイトの任意のアドレスを貼り付けてください。</value></data>
   <data name="A list by {0}" xml:space="preserve"><value>{0} のリスト</value></data>
+  <data name="A lock stops everyone else from editing, moving, reverting or deleting this article, or replacing its file. Its Talk page stays open." xml:space="preserve"><value>ロックすると、ほかの人はこの記事の編集、移動、差し戻し、削除、ファイルの差し替えができなくなります。トークページは引き続き利用できます。</value></data>
   <data name="A member for a year." xml:space="preserve"><value>メンバー歴1年。</value></data>
   <data name="A member for five years." xml:space="preserve"><value>メンバー歴5年。</value></data>
   <data name="A Rejected download is not offered in articles." xml:space="preserve"><value>「却下」のダウンロードは記事に表示されません。</value></data>
@@ -188,6 +190,7 @@
   <data name="Celebrity &amp; Royalty" xml:space="preserve"><value>セレブ・王室</value></data>
   <data name="Center" xml:space="preserve"><value>中央</value></data>
   <data name="Change" xml:space="preserve"><value>変更</value></data>
+  <data name="Change or remove lock" xml:space="preserve"><value>ロックを変更・解除</value></data>
   <data name="Change password" xml:space="preserve"><value>パスワードを変更</value></data>
   <data name="Change picture" xml:space="preserve"><value>画像を変更</value></data>
   <data name="Changed" xml:space="preserve"><value>変更</value></data>
@@ -526,6 +529,7 @@
   <data name="Go to image {0}" xml:space="preserve"><value>{0}枚目の画像へ</value></data>
   <data name="Go to Latest Version" xml:space="preserve"><value>最新版へ移動</value></data>
   <data name="Go to New URL" xml:space="preserve"><value>新しいURLへ移動</value></data>
+  <data name="Go to Talk" xml:space="preserve"><value>トークへ</value></data>
   <data name="Hashes with no download ({0})" xml:space="preserve"><value>ダウンロードのないハッシュ（{0}）</value></data>
   <data name="Have a copy of this publication you can legally share?" xml:space="preserve"><value>合法的に共有できるこの刊行物のコピーをお持ちですか？</value></data>
   <data name="Have a question? Just reply to this email." xml:space="preserve"><value>ご質問があれば、このメールにご返信ください。</value></data>
@@ -651,7 +655,9 @@
   <data name="Loading cultures…" xml:space="preserve"><value>言語を読み込んでいます…</value></data>
   <data name="Loading editor…" xml:space="preserve"><value>エディターを読み込んでいます…</value></data>
   <data name="Loading preview…" xml:space="preserve"><value>プレビューを読み込んでいます…</value></data>
+  <data name="Lock article" xml:space="preserve"><value>記事をロック</value></data>
   <data name="Lock aspect" xml:space="preserve"><value>縦横比を固定</value></data>
+  <data name="Locked on {0} by {1}." xml:space="preserve"><value>{0}に{1}がロックしました。</value></data>
   <data name="Log In" xml:space="preserve"><value>ログイン</value></data>
   <data name="Log in and we'll offer to send one." xml:space="preserve"><value>ログインすると送信をご案内します。</value></data>
   <data name="Log Out" xml:space="preserve"><value>ログアウト</value></data>
@@ -835,6 +841,7 @@
   <data name="Only participants can open a conversation. Public user-page discussions are separate." xml:space="preserve"><value>会話を開けるのは参加者だけです。利用者ページの公開ディスカッションとは別です。</value></data>
   <data name="Only the participants can read this." xml:space="preserve"><value>参加者だけが読めます。</value></data>
   <data name="Only the people you list can read this." xml:space="preserve"><value>宛先に指定した人だけが読めます。</value></data>
+  <data name="Only these roles can edit it: {0}." xml:space="preserve"><value>編集できるのは次の役割のみです: {0}。</value></data>
   <data name="Only VIPs, moderators and administrators can read this topic." xml:space="preserve"><value>この話題はVIP、モデレーター、管理者だけが閲覧できます。</value></data>
   <data name="Only you" xml:space="preserve"><value>自分だけ</value></data>
   <data name="Only you see this message." xml:space="preserve"><value>このメッセージはあなたにだけ表示されています。</value></data>
@@ -954,9 +961,11 @@
   <data name="Ready to download" xml:space="preserve"><value>ダウンロードできます</value></data>
   <data name="Reason" xml:space="preserve"><value>理由</value></data>
   <data name="Reason (optional)" xml:space="preserve"><value>理由（任意）</value></data>
+  <data name="Reason (optional, shown to people who can't edit)" xml:space="preserve"><value>理由（任意、編集できない人に表示されます）</value></data>
   <data name="Reason for rejecting (required to reject)" xml:space="preserve"><value>却下の理由（却下する場合は必須）</value></data>
   <data name="Reason for withdrawing {0} (optional)" xml:space="preserve"><value>{0} の信頼を取り消す理由（任意）</value></data>
   <data name="Reason given" xml:space="preserve"><value>伝えた理由</value></data>
+  <data name="Reason: {0}" xml:space="preserve"><value>理由: {0}</value></data>
   <data name="Received" xml:space="preserve"><value>受領</value></data>
   <data name="Recent activity" xml:space="preserve"><value>最近の活動</value></data>
   <data name="Recent Changes" xml:space="preserve"><value>最近の更新</value></data>
@@ -1038,6 +1047,7 @@
   <data name="Role" xml:space="preserve"><value>ロール</value></data>
   <data name="Save Changes" xml:space="preserve"><value>変更を保存</value></data>
   <data name="Save introduction" xml:space="preserve"><value>紹介文を保存</value></data>
+  <data name="Save lock" xml:space="preserve"><value>ロックを保存</value></data>
   <data name="Save note" xml:space="preserve"><value>メモを保存</value></data>
   <data name="Save picture" xml:space="preserve"><value>画像を保存</value></data>
   <data name="Save review" xml:space="preserve"><value>審査を保存</value></data>
@@ -1226,6 +1236,7 @@
   <data name="The previous version stays in the file history." xml:space="preserve"><value>以前の版はファイル履歴に残ります。</value></data>
   <data name="The publication was issued so long ago that its copyright protection has legally expired, or the creator explicitly dedicated it to the public domain." xml:space="preserve"><value>この刊行物は発行から長い年月がたち、著作権の保護期間が法的に終了しているか、制作者が明示的にパブリックドメインに提供しています。</value></data>
   <data name="The publisher or creator released this specific issue under a license that allows for free redistribution and sharing (e.g., CC BY, CC BY-NC)." xml:space="preserve"><value>発行者または制作者が、この号を自由な再配布と共有を認めるライセンス（例：CC BY、CC BY-NC）で公開しています。</value></data>
+  <data name="The reason can be at most {1} characters." xml:space="preserve"><value>理由は{1}文字以内で入力してください。</value></data>
   <data name="The revision was permanently deleted. The previous revision is current again." xml:space="preserve"><value>版を完全に削除しました。一つ前の版が現在の版に戻りました。</value></data>
   <data name="The rules for using and contributing to this site, and how its content is licensed." xml:space="preserve"><value>このサイトの利用と投稿に関するルール、およびコンテンツのライセンスについて説明します。</value></data>
   <data name="The save could not be confirmed. Check the article before trying again." xml:space="preserve"><value>保存を確認できませんでした。再試行する前に記事を確認してください。</value></data>
@@ -1257,6 +1268,8 @@
   <data name="This article is a {0}. You can improve {1} by {2}." xml:space="preserve"><value>この記事は{0}です。{2}ことで{1}の改善に協力できます。</value></data>
   <data name="This article is already the {0} version; choose another language." xml:space="preserve"><value>この記事はすでに{0}版です。別の言語を選んでください。</value></data>
   <data name="This article is linked in every language this site has." xml:space="preserve"><value>この記事はこのサイトのすべての言語にリンクされています。</value></data>
+  <data name="This article is locked. Only these roles can edit it: {0}." xml:space="preserve"><value>この記事はロックされています。編集できるのは次の役割のみです: {0}。</value></data>
+  <data name="This article is locked. Only these roles can edit it: {0}. Suggest changes on its Talk page." xml:space="preserve"><value>この記事はロックされています。編集できるのは次の役割のみです: {0}。変更はトークページで提案してください。</value></data>
   <data name="This article is no longer linked to any other language." xml:space="preserve"><value>この記事は他の言語とリンクされなくなりました。</value></data>
   <data name="This check needs JavaScript. Please turn it on for this site." xml:space="preserve"><value>この確認にはJavaScriptが必要です。このサイトでJavaScriptを有効にしてください。</value></data>
   <data name="This contributor has no public bookmark lists." xml:space="preserve"><value>この投稿者には公開ブックマークリストがありません。</value></data>
@@ -1358,6 +1371,8 @@
   <data name="Unknown" xml:space="preserve"><value>不明</value></data>
   <data name="Unknown contributor" xml:space="preserve"><value>不明な投稿者</value></data>
   <data name="Unlink this article from all languages" xml:space="preserve"><value>この記事をすべての言語からリンク解除</value></data>
+  <data name="Unlock article" xml:space="preserve"><value>記事のロックを解除</value></data>
+  <data name="Unlocking lets any signed-in account edit this article again." xml:space="preserve"><value>ロックを解除すると、ログイン中のすべてのアカウントが再びこの記事を編集できます。</value></data>
   <data name="Unmute" xml:space="preserve"><value>ミュートを解除</value></data>
   <data name="Unpin topic" xml:space="preserve"><value>固定を解除</value></data>
   <data name="Unread" xml:space="preserve"><value>未読</value></data>
@@ -1436,6 +1451,7 @@
   <data name="What would you change in the article about {0}?" xml:space="preserve"><value>「{0}」の記事で変更したいところはありますか？</value></data>
   <data name="What would you like to discuss?" xml:space="preserve"><value>何について話し合いたいですか？</value></data>
   <data name="Where to download from" xml:space="preserve"><value>ダウンロード元</value></data>
+  <data name="Who can edit" xml:space="preserve"><value>編集できる人</value></data>
   <data name="Who can see it?" xml:space="preserve"><value>公開範囲</value></data>
   <data name="Why is this in “{0}”?" xml:space="preserve"><value>なぜ「{0}」に入れたのですか？</value></data>
   <data name="Why should it be trusted?" xml:space="preserve"><value>信頼すべき理由</value></data>

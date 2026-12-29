@@ -351,7 +351,7 @@ public sealed class FileUploadRecoveryTests : IDisposable
 			using UserStore<User, Role, WikiWikiWorldDbContext, Guid> Store = new(Context);
 			using UserManager<User> Users = new(Store, Options.Create(new IdentityOptions()), new PasswordHasher<User>(),
 				[], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!, NullLogger<UserManager<User>>.Instance);
-			CreateEditModel Page = new(Context, Users, Resolver, Revisions, Storage, new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog, Versions)
+			CreateEditModel Page = new(Context, Users, Resolver, Revisions, Storage, new MarkdownPipelineFactory(new TrustedLinkDomainList()), TestInfoboxSchemas.Catalog, Versions, new(Context))
 			{
 				PageContext = new() { HttpContext = Http, RouteData = new(), ActionDescriptor = new() }, UrlSlug = Slug, Title = "Picture", ArticleText = "New picture",
 				OriginalUrlSlug = EntryPoint == "razor-replace" ? Slug : string.Empty, SelectedType = ArticleType.File, UploadedFile = Upload

@@ -188,7 +188,7 @@ Slashes get optional break points automatically. After saving, `GET` the article
 - **Responses**:
   - `200 OK`: Article deleted successfully.
   - `401 Unauthorized`: Missing or invalid token.
-  - `403 Forbidden`: Another account's user page, or the caller lacks the `DeleteArticles` permission.
+  - `403 Forbidden`: Another account's user page, the caller lacks the `DeleteArticles` permission, or the article is [locked](roles-and-trusted-domains.md#locking-an-article) (which also refuses updates and file uploads).
   - `404 Not Found`: Article not found.
 
 ---

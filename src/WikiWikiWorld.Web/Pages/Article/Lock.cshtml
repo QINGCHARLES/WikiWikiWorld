@@ -1,0 +1,100 @@
+@page
+@using WikiWikiWorld.Web.Infrastructure
+@model WikiWikiWorld.Web.Pages.Article.LockModel
+@{
+	bool IsLocked = Model.CurrentLock is not null;
+	string Heading = IsLocked ? L["Change or remove lock"] : L["Lock article"];
+	string LockPath = ArticleUrlHelper.BuildRelativePath(Model.Article, "lock");
+	ViewData["Title"] = Heading;
+	// Shown by LockModel.Reason's length check. l10n: "The reason can be at most {1} characters."
+}
+
+<figure></figure>
+<hgroup>
+	<h1>@Heading</h1>
+</hgroup>
+
+<article class="lock-article">
+	<h2>@Model.Article.Title</h2>
+	@if (Model.CurrentLock is { } Current)
+	{
+		<p>
+			@L["Locked on {0} by {1}.", UiFormat.Date(Current.DateLocked, "dd MMMM yyyy"), Model.LockedByUserName ?? "—"]
+			@L["Only these roles can edit it: {0}.", string.Join(", ", ArticleLockRules.EditorRoles(Current))]
+		</p>
+	}
+	<p>@L["A lock stops everyone else from editing, moving, reverting or deleting this article, or replacing its file. Its Talk page stays open."]</p>
+
+	<form method="post" action="@LockPath" asp-antiforgery="true">
+		<fieldset>
+			<legend>@L["Who can edit"]</legend>
+			<label><input type="checkbox" checked disabled /> @AppRoles.Administrator <small>@L["(always)"]</small></label>
+			@foreach (string Role in ArticleLockRules.SelectableRoles)
+			{
+				<label><input type="checkbox" name="AllowedRoles" value="@Role" checked="@Model.AllowedRoles.Contains(Role)" /> @Role</label>
+			}
+		</fieldset>
+		<label asp-for="Reason">@L["Reason (optional, shown to people who can't edit)"]</label>
+		<input asp-for="Reason" maxlength="@LockModel.MaxReasonLength" autocomplete="off" aria-describedby="lock-reason-error" />
+		<span id="lock-reason-error" class="field-validation-error" asp-validation-for="Reason"></span>
+		<div class="form-actions">
+			<button type="submit" class="button" data-button-variant="primary">@(IsLocked ? L["Save lock"] : L["Lock article"])</button>
+			<a href="@ArticleUrlHelper.BuildArticlePath(Model.Article)" class="button" data-button-variant="ghost">@L["Cancel"]</a>
+		</div>
+	</form>
+
+	@if (IsLocked)
+	{
+		<form method="post" action="@($"{LockPath}?handler=Unlock")" asp-antiforgery="true" class="unlock">
+			<p>@L["Unlocking lets any signed-in account edit this article again."]</p>
+			<button type="submit" class="button" data-button-variant="warning">@L["Unlock article"]</button>
+		</form>
+	}
+</article>
+
+<style>
+	.lock-article fieldset {
+		display: grid;
+		gap: 0.6rem;
+		margin-block: 1.25rem;
+	}
+
+	.lock-article fieldset label {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.lock-article input[type="checkbox"] {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+	}
+
+	/* This is a form, not an article: keep the article lead's capitals off its first paragraph. */
+	main > article.lock-article > p::first-line {
+		text-transform: none;
+	}
+
+	.lock-article label[for="Reason"] {
+		display: block;
+		margin-block-end: 0.4rem;
+	}
+
+	.lock-article #Reason {
+		box-sizing: border-box;
+		inline-size: 100%;
+		padding: 0.6rem 0.8rem;
+		font: inherit;
+	}
+
+	.lock-article .form-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-block-start: 1.5rem;
+	}
+
+	.lock-article .unlock {
+		margin-block-start: 2.5rem;
+	}
+</style>

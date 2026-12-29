@@ -164,7 +164,7 @@ public class ArticleApiController(
         {
             return Conflict(Ex.Message);
         }
-        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Forbidden)
+        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind is ArticleRevisionWorkflowFailureKind.Forbidden or ArticleRevisionWorkflowFailureKind.Locked)
         {
             return StatusCode(StatusCodes.Status403Forbidden, Ex.Message);
         }
@@ -472,7 +472,7 @@ public class ArticleApiController(
         {
             return NotFound("Article not found.");
         }
-        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind == ArticleRevisionWorkflowFailureKind.Forbidden)
+        catch (ArticleRevisionWorkflowException Ex) when (Ex.Kind is ArticleRevisionWorkflowFailureKind.Forbidden or ArticleRevisionWorkflowFailureKind.Locked)
         {
             return StatusCode(StatusCodes.Status403Forbidden, Ex.Message);
         }
