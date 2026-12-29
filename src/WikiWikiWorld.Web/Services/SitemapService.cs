@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Xml;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -216,6 +217,10 @@ public sealed class SitemapService : ISitemapService
 	private readonly SiteConfiguration SiteConfiguration;
 	private readonly int MaxXmlUrlsPerFile;
 
+	/// <summary>Uncompressed UTF-8 limit for each sitemap, including its document wrapper.</summary>
+	internal const int DefaultMaxXmlSizeBytes = 50 * 1024 * 1024;
+	private readonly int MaxXmlSizeBytes;
+
 	/// <summary>
 	/// Initializes a new instance of the <see cref="SitemapService"/> class.
 	/// </summary>
@@ -243,13 +248,15 @@ public sealed class SitemapService : ISitemapService
 	/// <param name="HttpContextAccessor">The HTTP context accessor.</param>
 	/// <param name="SiteConfigurationOptions">The configured site definitions.</param>
 	/// <param name="MaxXmlUrlsPerFile">The maximum number of URLs per XML sitemap file.</param>
+	/// <param name="MaxXmlSizeBytes">Uncompressed document limit, reduced for byte-boundary tests.</param>
 	internal SitemapService(
 		WikiWikiWorldDbContext Context,
 		SiteResolverService SiteResolver,
 		IMemoryCache MemoryCache,
 		IHttpContextAccessor HttpContextAccessor,
 		IOptions<SiteConfiguration> SiteConfigurationOptions,
-		int MaxXmlUrlsPerFile)
+		int MaxXmlUrlsPerFile,
+		int MaxXmlSizeBytes = DefaultMaxXmlSizeBytes)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan(MaxXmlUrlsPerFile, 1);
 
@@ -259,6 +266,8 @@ public sealed class SitemapService : ISitemapService
 		this.HttpContextAccessor = HttpContextAccessor;
 		this.SiteConfiguration = SiteConfigurationOptions.Value;
 		this.MaxXmlUrlsPerFile = MaxXmlUrlsPerFile;
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(MaxXmlSizeBytes);
+		this.MaxXmlSizeBytes = MaxXmlSizeBytes;
 	}
 
 	/// <summary>
@@ -312,21 +321,43 @@ public sealed class SitemapService : ISitemapService
 				return BuildRootUrlSetXml(BaseUrl);
 			}
 
-			string CacheKey = $"Sitemap_Xml_Root_{SiteId}_{Culture}_{BaseUrl}_{MaxXmlUrlsPerFile}";
-			if (MemoryCache.TryGetValue(CacheKey, out string? CachedXml) && CachedXml is not null)
+			string CacheKey = $"Sitemap_Xml_Root_{SiteId}_{Culture}_{BaseUrl}_{MaxXmlUrlsPerFile}_{MaxXmlSizeBytes}";
+			// An index can gain a page after a single edit. Replace the previous cache entry
+			// rather than retaining an entire XML document for each revision.
+			var Edition = await Context.ArticleRevisions.AsNoTracking()
+				.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent)
+				.GroupBy(r => r.SiteId)
+				.Select(g => new { Count = g.Count(), Latest = g.Max(r => r.Id) })
+				.SingleOrDefaultAsync(CancellationToken);
+			(int Count, int Latest) Version = (Edition?.Count ?? 0, Edition?.Latest ?? 0);
+			if (MemoryCache.TryGetValue(CacheKey, out ((int, int) Version, string Xml) Cached) && Cached.Version == Version)
 			{
-				return CachedXml;
+				return Cached.Xml;
 			}
 
 			Dictionary<ArticleType, int> CountsByType = await GetArticleCountsByTypeAsync(SiteId, Culture, IncludeNonXmlSections: false, CancellationToken);
-			int TotalArticleCount = CountsByType.Values.Sum();
-			int TotalUrlCount = StaticUtilityLinks.Count + TotalArticleCount;
-
-			string GeneratedXml = TotalUrlCount <= MaxXmlUrlsPerFile
+			int TotalUrlCount = StaticUtilityLinks.Count(x => x.IncludeInXml) + CountsByType.Values.Sum();
+			string? GeneratedXml = TotalUrlCount <= MaxXmlUrlsPerFile
 				? await BuildSingleUrlSetXmlAsync(SiteId, Culture, BaseUrl, CancellationToken)
-				: BuildSitemapIndexXml(BaseUrl, CountsByType);
+				: null;
+			if (GeneratedXml is null)
+			{
+				Dictionary<ArticleType, int> Pages = [];
+				foreach (SitemapSectionInfo Section in OrderedSections.Where(x => x.IncludeInXml && CountsByType.ContainsKey(x.ArticleType)))
+				{
+					int Count = 0;
+					await foreach (string _ in SectionDocumentsAsync(SiteId, Culture, BaseUrl, Section.ArticleType, CancellationToken))
+					{
+						Count++;
+					}
 
-			MemoryCache.Set(CacheKey, GeneratedXml, new MemoryCacheEntryOptions
+					Pages.Add(Section.ArticleType, Count);
+				}
+
+				GeneratedXml = BuildSitemapIndexXml(BaseUrl, Pages);
+			}
+
+			MemoryCache.Set(CacheKey, (Version, GeneratedXml), new MemoryCacheEntryOptions
 			{
 				AbsoluteExpirationRelativeToNow = XmlCacheDuration,
 				Priority = CacheItemPriority.Normal
@@ -394,38 +425,21 @@ public sealed class SitemapService : ISitemapService
 				return null;
 			}
 
-			// An edit replaces a revision with one at the end of the ID order. A cached range can
-			// lose the old revision and exclude its replacement, leaving the URL out of every chunk.
-			long Offset = (long)(PageNumber - 1) * MaxXmlUrlsPerFile;
-			if (Offset > int.MaxValue)
+			// Every page needs at least one entry. Reject impossible page numbers before
+			// loading image references or serializing earlier documents.
+			if (PageNumber > 1 && PageNumber > await Context.ArticleRevisions.CountAsync(
+				r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == Section.ArticleType, CancellationToken))
 			{
 				return null;
 			}
 
-			List<XmlArticleProjection> Items = await Context.ArticleRevisions
-				.AsNoTracking()
-				.Where(r => r.SiteId == SiteId
-					&& r.Culture == Culture
-					&& r.IsCurrent
-					&& r.Type == Section.ArticleType
-					&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)))
-				.OrderBy(r => r.Id)
-				.Skip((int)Offset)
-				.Take(MaxXmlUrlsPerFile)
-				.Select(r => new XmlArticleProjection(r.Id, r.UrlSlug, r.Type, r.DateCreated))
-				.ToListAsync(CancellationToken);
-
-			if (Items.Count == 0)
+			await foreach (string Document in SectionDocumentsAsync(SiteId, Culture, BaseUrl, Section.ArticleType, CancellationToken))
 			{
-				return null;
+				if (--PageNumber == 0)
+					return Document;
 			}
 
-			XmlChunkBoundary Range = new(Items[0].Id, Items[^1].Id);
-			// Only articles have covers, so the other sections skip the lookup.
-			ILookup<int, string> CoverUrls = Section.ArticleType == ArticleType.Article
-				? await LoadCoverUrlsAsync(SiteId, Culture, Range, CancellationToken)
-				: Array.Empty<string>().ToLookup(_ => 0);
-			return BuildArticleUrlSetXml(BaseUrl, Items, CoverUrls);
+			return null;
 		}
 		catch (InvalidOperationException)
 		{
@@ -627,14 +641,14 @@ public sealed class SitemapService : ISitemapService
 	}
 
 	/// <summary>
-	/// Builds a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current indexable articles (excluding user, file, redirect, and maintenance category pages).
+	/// Attempts a single XML <c>&lt;urlset&gt;</c> containing static utility links and all current indexable articles (excluding user, file, redirect, and maintenance category pages).
 	/// </summary>
 	/// <param name="SiteId">The site ID.</param>
 	/// <param name="Culture">The culture code.</param>
 	/// <param name="BaseUrl">The scheme and host prefix.</param>
 	/// <param name="CancellationToken">The cancellation token.</param>
-	/// <returns>The serialized XML document.</returns>
-	private async Task<string> BuildSingleUrlSetXmlAsync(int SiteId, string Culture, string BaseUrl, CancellationToken CancellationToken)
+	/// <returns>The document or null when an index is required.</returns>
+	private async Task<string?> BuildSingleUrlSetXmlAsync(int SiteId, string Culture, string BaseUrl, CancellationToken CancellationToken)
 	{
 		List<XmlArticleProjection> Entries = await Context.ArticleRevisions
 			.AsNoTracking()
@@ -650,21 +664,55 @@ public sealed class SitemapService : ISitemapService
 			.ToListAsync(CancellationToken);
 		ILookup<int, string> CoverUrls = await LoadCoverUrlsAsync(SiteId, Culture, Range: null, CancellationToken);
 
-		return WriteXml(Writer =>
+		if (Entries.Count + StaticUtilityLinks.Count(x => x.IncludeInXml) > MaxXmlUrlsPerFile)
+			return null;
+
+		(string Xml, int Consumed) = WritePage(BaseUrl, Entries, CoverUrls, 0, IncludeStatic: true);
+		return Consumed == Entries.Count ? Xml : null;
+	}
+
+	/// <summary>
+	/// Reads current revisions in ID order. Both the index and section handlers use the same
+	/// page breaks so a large set of covers cannot push a URL out of the index.
+	/// </summary>
+	/// <param name="SiteId">Site owning the edition.</param>
+	/// <param name="Culture">Edition language.</param>
+	/// <param name="BaseUrl">Public origin used in the serialized locations.</param>
+	/// <param name="Type">Section to enumerate.</param>
+	/// <param name="CancellationToken">Request cancellation.</param>
+	/// <returns>Complete XML documents in section page order.</returns>
+	private async IAsyncEnumerable<string> SectionDocumentsAsync(int SiteId, string Culture, string BaseUrl,
+		ArticleType Type, [EnumeratorCancellation] CancellationToken CancellationToken)
+	{
+		int LastId = 0;
+		while (true)
 		{
-			WriteUrlSetStart(Writer);
-			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks.Where(Link => Link.IncludeInXml))
+			List<XmlArticleProjection> Items = await Context.ArticleRevisions.AsNoTracking()
+				.Where(r => r.SiteId == SiteId && r.Culture == Culture && r.IsCurrent && r.Type == Type && r.Id > LastId
+					&& !(r.Type == ArticleType.Category && MaintenanceCategories.Slugs.Contains(r.UrlSlug)))
+				.OrderBy(r => r.Id)
+				.Take(MaxXmlUrlsPerFile)
+				.Select(r => new XmlArticleProjection(r.Id, r.UrlSlug, r.Type, r.DateCreated))
+				.ToListAsync(CancellationToken);
+			if (Items.Count == 0)
+				yield break;
+
+			LastId = Items[^1].Id;
+			ILookup<int, string> Covers = Type == ArticleType.Article
+				? await LoadCoverUrlsAsync(SiteId, Culture, new(Items[0].Id, LastId), CancellationToken)
+				: Array.Empty<string>().ToLookup(_ => 0);
+			int Start = 0;
+			while (Start < Items.Count)
 			{
-				WriteStaticUrlElement(Writer, BaseUrl, StaticLink.Path);
+				CancellationToken.ThrowIfCancellationRequested();
+				(string Xml, int Consumed) = WritePage(BaseUrl, Items, Covers, Start, IncludeStatic: false);
+				Start += Consumed;
+				yield return Xml;
 			}
 
-			foreach (XmlArticleProjection Entry in Entries)
-			{
-				WriteArticleUrlElement(Writer, BaseUrl, Entry, CoverUrls[Entry.Id]);
-			}
-
-			Writer.WriteEndElement();
-		});
+			if (Items.Count < MaxXmlUrlsPerFile)
+				yield break;
+		}
 	}
 
 	/// <summary>
@@ -719,30 +767,18 @@ public sealed class SitemapService : ISitemapService
 	/// Builds a <c>&lt;sitemapindex&gt;</c> pointing to <c>/sitemaps/static.xml</c> and per-section chunk files.
 	/// </summary>
 	/// <param name="BaseUrl">The scheme and host prefix.</param>
-	/// <param name="CountsByType">Current counts per article type.</param>
+	/// <param name="Pages">Number of complete XML documents per section.</param>
 	/// <returns>The serialized XML sitemap index document.</returns>
-	private string BuildSitemapIndexXml(string BaseUrl, IReadOnlyDictionary<ArticleType, int> CountsByType)
+	private static string BuildSitemapIndexXml(string BaseUrl, IReadOnlyDictionary<ArticleType, int> Pages)
 	{
-		return WriteXml(Writer =>
+		return WriteXml((Writer, _) =>
 		{
 			Writer.WriteStartElement("sitemapindex", SitemapNamespace);
-
 			WriteSitemapLocElement(Writer, $"{BaseUrl}/sitemaps/static.xml");
 
 			foreach (SitemapSectionInfo Section in OrderedSections)
 			{
-				if (!Section.IncludeInXml)
-				{
-					continue;
-				}
-
-				int Count = CountsByType.GetValueOrDefault(Section.ArticleType, 0);
-				if (Count == 0)
-				{
-					continue;
-				}
-
-				int ChunkCount = (Count + MaxXmlUrlsPerFile - 1) / MaxXmlUrlsPerFile;
+				int ChunkCount = Pages.GetValueOrDefault(Section.ArticleType);
 				for (int Chunk = 1; Chunk <= ChunkCount; Chunk++)
 				{
 					WriteSitemapLocElement(Writer, $"{BaseUrl}/sitemaps/{Section.Slug}-{Chunk.ToString(CultureInfo.InvariantCulture)}.xml");
@@ -760,7 +796,7 @@ public sealed class SitemapService : ISitemapService
 	/// <returns>The serialized XML document.</returns>
 	private static string BuildRootUrlSetXml(string BaseUrl)
 	{
-		return WriteXml(Writer =>
+		return WriteXml((Writer, _) =>
 		{
 			Writer.WriteStartElement("urlset", SitemapNamespace);
 			WriteStaticUrlElement(Writer, BaseUrl, "/");
@@ -775,7 +811,7 @@ public sealed class SitemapService : ISitemapService
 	/// <returns>The serialized XML document.</returns>
 	private static string BuildStaticUrlSetXml(string BaseUrl)
 	{
-		return WriteXml(Writer =>
+		return WriteXml((Writer, _) =>
 		{
 			Writer.WriteStartElement("urlset", SitemapNamespace);
 			foreach (SitemapStaticLink StaticLink in StaticUtilityLinks.Where(Link => Link.IncludeInXml))
@@ -788,24 +824,56 @@ public sealed class SitemapService : ISitemapService
 	}
 
 	/// <summary>
-	/// Builds an XML <c>&lt;urlset&gt;</c> for a slice of article entries.
+	/// Writes whole URL elements, measuring the actual escaped UTF-8 output including images.
 	/// </summary>
-	/// <param name="BaseUrl">The base URL.</param>
-	/// <param name="Entries">The projected article entries.</param>
-	/// <param name="CoverUrls">Site-relative cover URLs by article revision ID.</param>
-	/// <returns>The serialized XML document.</returns>
-	private static string BuildArticleUrlSetXml(string BaseUrl, IReadOnlyList<XmlArticleProjection> Entries, ILookup<int, string> CoverUrls)
+	/// <param name="BaseUrl">The public origin.</param>
+	/// <param name="Entries">Revision batch in ID order.</param>
+	/// <param name="CoverUrls">Images indexed by revision ID.</param>
+	/// <param name="Start">First unconsumed entry in this batch.</param>
+	/// <param name="IncludeStatic">Whether this is a single-document root candidate.</param>
+	/// <returns>The document and number of article entries included.</returns>
+	/// <exception cref="InvalidDataException">A single URL cannot fit in its own document.</exception>
+	private (string Xml, int Consumed) WritePage(string BaseUrl, IReadOnlyList<XmlArticleProjection> Entries,
+		ILookup<int, string> CoverUrls, int Start, bool IncludeStatic)
 	{
-		return WriteXml(Writer =>
+		int Consumed = 0;
+		string Xml = WriteXml((Writer, Buffer) =>
 		{
 			WriteUrlSetStart(Writer);
-			foreach (XmlArticleProjection Entry in Entries)
+			if (IncludeStatic)
 			{
+				foreach (SitemapStaticLink Link in StaticUtilityLinks.Where(x => x.IncludeInXml))
+				{
+					WriteStaticUrlElement(Writer, BaseUrl, Link.Path);
+				}
+			}
+
+			Writer.Flush();
+			for (int i = Start; i < Entries.Count; i++)
+			{
+				long Before = Buffer.Position;
+				XmlArticleProjection Entry = Entries[i];
 				WriteArticleUrlElement(Writer, BaseUrl, Entry, CoverUrls[Entry.Id]);
+				Writer.Flush();
+				if (Buffer.Length + "</urlset>"u8.Length > MaxXmlSizeBytes)
+				{
+					if (Consumed == 0 && !IncludeStatic)
+					{
+						throw new InvalidDataException("A single sitemap entry exceeds the document size limit.");
+					}
+
+					// The writer is back at the parent after the complete child. Remove only
+					// that child and start the next document with the same revision.
+					Buffer.SetLength(Before);
+					break;
+				}
+
+				Consumed++;
 			}
 
 			Writer.WriteEndElement();
 		});
+		return (Xml, Consumed);
 	}
 
 	/// <summary>
@@ -905,7 +973,7 @@ public sealed class SitemapService : ISitemapService
 	/// </summary>
 	/// <param name="WriteBody">Callback emitting the root element and children.</param>
 	/// <returns>The serialized XML document.</returns>
-	private static string WriteXml(Action<XmlWriter> WriteBody)
+	private static string WriteXml(Action<XmlWriter, MemoryStream> WriteBody)
 	{
 		using MemoryStream Buffer = new();
 		XmlWriterSettings Settings = new()
@@ -918,7 +986,7 @@ public sealed class SitemapService : ISitemapService
 		using (XmlWriter Writer = XmlWriter.Create(Buffer, Settings))
 		{
 			Writer.WriteStartDocument();
-			WriteBody(Writer);
+			WriteBody(Writer, Buffer);
 			Writer.WriteEndDocument();
 		}
 

@@ -271,6 +271,111 @@ public sealed class SitemapTests
 	}
 
 	/// <summary>
+	/// Exercises both sides of the real URL limit with a warm root cache. Only the three
+	/// published utility links count, and a newly saved issue must appear in the index.
+	/// </summary>
+	/// <returns>A task that completes after checking each generated document.</returns>
+	[Fact]
+	public async Task RootSwitchesOnlyAfterFiftyThousandPublishedLocations()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:");
+		await Connection.OpenAsync();
+		Execute(Connection, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "SqliteScripts", "Create.sql")));
+		await using WikiWikiWorldDbContext Context = CreateContext(Connection);
+		Guid AuthorId = await SeedUserAsync(Context);
+		Context.ArticleRevisions.Add(MakeRevision(AuthorId, "First", "first", ArticleType.Article));
+		await Context.SaveChangesAsync();
+		Execute(Connection, """
+			WITH RECURSIVE Numbers(n) AS (VALUES(2) UNION ALL SELECT n + 1 FROM Numbers WHERE n < 49996)
+			INSERT INTO ArticleRevisions (CanonicalArticleId, SiteId, Culture, Title, UrlSlug, IsCurrent, Type,
+				Text, RevisionReason, CreatedByUserId, DateCreated)
+			SELECT printf('00000000-0000-0000-0000-%012d', n), SiteId, Culture, 'Issue ' || n, 'issue-' || n,
+				IsCurrent, Type, Text, RevisionReason, CreatedByUserId, DateCreated
+			FROM Numbers CROSS JOIN ArticleRevisions WHERE UrlSlug = 'first'
+			""");
+
+		using MemoryCache Cache = new(new MemoryCacheOptions());
+		SitemapService Service = CreateService(Context, Cache, "https", "en.magazedia.com");
+		foreach (int Count in new[] { 49_999, 50_000 })
+		{
+			XDocument Document = XDocument.Parse(await Service.GenerateSitemapAsync());
+			Assert.Equal(Count, Document.Elements(SitemapNs + "urlset").Elements(SitemapNs + "url").Count());
+			Context.ArticleRevisions.Add(MakeRevision(AuthorId, $"Next {Count}", $"next-{Count}", ArticleType.Article));
+			await Context.SaveChangesAsync();
+		}
+
+		XDocument Index = XDocument.Parse(await Service.GenerateSitemapAsync());
+		Assert.Equal(2, Index.Descendants(SitemapNs + "sitemap").Count());
+		string? Articles = await Service.GenerateSectionSitemapAsync("articles", 1);
+		Assert.NotNull(Articles);
+		Assert.Contains("/next-50000</loc>", Articles);
+		Assert.Equal(49_998, XDocument.Parse(Articles).Descendants(SitemapNs + "loc").Select(x => x.Value).Distinct().Count());
+		Assert.Null(await Service.GenerateSectionSitemapAsync("articles", 2));
+	}
+
+	/// <summary>
+	/// Forces byte splits with real SQLite cover references and a reduced byte budget.
+	/// A URL and all its images must move together, including at an exact byte boundary.
+	/// </summary>
+	/// <returns>A task that completes after comparing the index and every referenced page.</returns>
+	[Fact]
+	public async Task ImageHeavyDocumentsSplitWithoutDroppingOrRepeatingLocations()
+	{
+		await using SqliteConnection Connection = new("Data Source=:memory:");
+		await Connection.OpenAsync();
+		Execute(Connection, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "SqliteScripts", "Create.sql")));
+		await using WikiWikiWorldDbContext Context = CreateContext(Connection);
+		Guid AuthorId = await SeedUserAsync(Context);
+		List<ArticleRevision> Issues = [.. Enumerable.Range(1, 5).Select(i => MakeRevision(AuthorId, $"Issue {i}", $"issue-{i}", ArticleType.Article))];
+		Context.ArticleRevisions.AddRange(Issues);
+		for (int i = 0; i < 40; i++)
+		{
+			Guid FileId = Guid.NewGuid();
+			string Slug = $"art-{i}";
+			ArticleRevision FilePage = MakeRevision(AuthorId, $"Cover {i}", Slug, ArticleType.File);
+			Context.ArticleRevisions.Add(FilePage).Property(r => r.CanonicalFileId).CurrentValue = FileId;
+			Context.FileRevisions.Add(new FileRevision
+			{
+				CanonicalFileId = FileId, Type = FileType.Image2D, Filename = "cover.jpg", MimeType = "image/jpeg",
+				IsCurrent = true, CreatedByUserId = AuthorId, DateCreated = DateTimeOffset.UtcNow,
+				RevisionReason = "Sitemap fixture", SourceAndRevisionReasonCulture = "en"
+			});
+			foreach (ArticleRevision Issue in Issues)
+			{
+				Issue.References.Add(new ArticleReference { TargetSlug = Slug, Kind = ArticleReferenceKind.CoverCarousel });
+			}
+		}
+
+		await Context.SaveChangesAsync();
+		using MemoryCache Cache = new(new MemoryCacheOptions());
+		SitemapService Pair = CreateService(Context, Cache, "https", "en.magazedia.com", maxXmlUrlsPerFile: 2);
+		string? TwoUrls = await Pair.GenerateSectionSitemapAsync("articles", 1);
+		Assert.NotNull(TwoUrls);
+		int BudgetBytes = System.Text.Encoding.UTF8.GetByteCount(TwoUrls);
+		SitemapService Service = CreateService(Context, Cache, "https", "en.magazedia.com", MaxXmlSizeBytes: BudgetBytes);
+		XDocument Index = XDocument.Parse(await Service.GenerateSitemapAsync());
+		Assert.Equal(4, Index.Descendants(SitemapNs + "sitemap").Count());
+		List<string> Locations = [];
+		XNamespace Images = "http://www.google.com/schemas/sitemap-image/1.1";
+		for (int i = 1; i <= 3; i++)
+		{
+			string? Page = await Service.GenerateSectionSitemapAsync("articles", i);
+			Assert.NotNull(Page);
+			Assert.True(System.Text.Encoding.UTF8.GetByteCount(Page) <= BudgetBytes);
+			foreach (XElement Url in XDocument.Parse(Page).Descendants(SitemapNs + "url"))
+			{
+				Locations.Add(Url.Element(SitemapNs + "loc")!.Value);
+				Assert.Equal(40, Url.Descendants(Images + "loc").Select(x => x.Value).Distinct().Count());
+			}
+		}
+
+		Assert.Equal(Issues.OrderBy(x => x.Id).Select(x => $"https://en.magazedia.com/{x.UrlSlug}"), Locations);
+		Assert.Null(await Service.GenerateSectionSitemapAsync("articles", 4));
+		SitemapService Smaller = CreateService(Context, Cache, "https", "en.magazedia.com", MaxXmlSizeBytes: BudgetBytes - 1);
+		Assert.Equal(6, XDocument.Parse(await Smaller.GenerateSitemapAsync()).Descendants(SitemapNs + "sitemap").Count());
+	}
+
+	/// <summary>
 	/// Checks that replacing a revision after a section request keeps the URL in the current set of pages.
 	/// </summary>
 	/// <returns>A task that completes after the SQLite-backed sitemap checks.</returns>
@@ -382,18 +487,20 @@ public sealed class SitemapTests
 	/// <param name="Scheme">The request scheme.</param>
 	/// <param name="Host">The request host.</param>
 	/// <param name="maxXmlUrlsPerFile">The maximum URLs per XML chunk.</param>
+	/// <param name="MaxXmlSizeBytes">The maximum uncompressed size of a URL set.</param>
 	/// <returns>The initialized sitemap service.</returns>
 	private static SitemapService CreateService(
 		WikiWikiWorldDbContext Context,
 		IMemoryCache Cache,
 		string Scheme,
 		string Host,
-		int maxXmlUrlsPerFile = SitemapService.DefaultMaxXmlUrlsPerFile)
+		int maxXmlUrlsPerFile = SitemapService.DefaultMaxXmlUrlsPerFile,
+		int MaxXmlSizeBytes = SitemapService.DefaultMaxXmlSizeBytes)
 	{
 		IOptions<SiteConfiguration> SiteOptions = CreateSiteOptions();
 		IHttpContextAccessor Accessor = CreateAccessor(Scheme, Host);
 		SiteResolverService Resolver = new(SiteOptions, Accessor);
-		return new SitemapService(Context, Resolver, Cache, Accessor, SiteOptions, maxXmlUrlsPerFile);
+		return new SitemapService(Context, Resolver, Cache, Accessor, SiteOptions, maxXmlUrlsPerFile, MaxXmlSizeBytes);
 	}
 
 	/// <summary>
