@@ -17,14 +17,18 @@ writing, such as category pages or mechanical repairs. An English Magazedia publ
 warnings (no topic, a retired genre category, an issue lacking its publication's topics); they are advice and the save
 goes ahead. An update that cuts a large part of an article, or a save that adds research wording such as "the inspected
 issues", is refused unless --override gives the reason (common prompt, sections 1 and 11). So is an issue article with a
-page preview or a removed stub marker but little prose, or with a garbled contents list (issue prompt, section 1).
+page preview or a removed stub marker but little prose, or with a garbled contents list (issue prompt, section 1), and
+a new or rewritten issue article with page numbers in the prose, no quotation, a masthead in its opening, the same
+headings as a neighbouring issue, or an uncited contents list (issue prompt, sections 1, 4 and 6).
   python scripts/wiki_api.py request prod PUT api/article/old-slug --json body.json   # body with "NewUrlSlug": "new-slug" renames
   python scripts/wiki_api.py request prod POST api/file/some-file-slug --file File=pic.webp --form Culture=en
 """
 
 import argparse
 import base64
+from collections.abc import Callable
 from datetime import datetime, timezone
+import difflib
 import getpass
 import json
 import mimetypes
@@ -593,6 +597,79 @@ def UnwrittenIssueProblem(Current: str, New: str) -> str | None:
             "reason\" only when the user has agreed to this article being short, or the odd titles are printed that way.")
 
 
+MaxPageReferences = 3
+MinStaffInOpening = 3
+MinSharedHeadings = 3
+RewrittenBelow = 0.80
+PageReference = re.compile(r"\bpp?\.\s*\d|\bpages?\s+\d", re.IGNORECASE)
+# Five or more words, so that a quoted title or nickname does not count as quoting somebody.
+QuotedSpeech = re.compile(r"[“\"„«](?:[^\s“”\"„«»]+\s+){4,}[^“”\"„«»]*[”\"“»]|[「『][^」』]{12,}[」』]")
+StaffRole = re.compile(r"\beditor|\bpublisher\b|\bdesigner\b|\bstaff writer\b|\b(?:art|creative|design) director\b", re.IGNORECASE)
+
+
+def IsRewritten(Current: str, New: str) -> bool:
+    """Return whether a save writes an article's prose afresh, rather than making a small edit to it."""
+    Before, After = Prose(Current).split(), Prose(New).split()
+    return difflib.SequenceMatcher(None, Before, After, autojunk=False).ratio() < RewrittenBelow
+
+
+def Headings(Text: str) -> set[str]:
+    """Return an article's section headings in lower case."""
+    return {Heading.strip().lower() for Heading in re.findall(r"^##[ \t]+(.+?)[ \t#]*$", Prose(Text), re.MULTILINE)}
+
+
+def StaffNames(Text: str) -> set[str]:
+    """Return the people an article's IssueCredits block credits with a masthead role such as editor or designer."""
+    Block = re.search(r"\{\{IssueCredits\b(.*?)\}\}", Text, re.DOTALL)
+    Names = set()
+    for Item in Block.group(1).split("|~|") if Block else []:
+        Fields = [Field.partition("=") for Field in Item.split("|#|")]
+        if any(Key.strip().lower() == "role" and StaffRole.search(Value) for Key, _, Value in Fields):
+            Names |= {re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", Value).strip(" *\n")
+                      for Key, _, Value in Fields if Key.strip().lower() == "name"}
+    return Names - {""}
+
+
+def IssueStyleProblem(Current: str, New: str, FetchText: Callable[[str], str]) -> str | None:
+    """Return a message when a new or rewritten issue article reads as a filled-in template, or None.
+
+    Checks page references in the prose, quotations (in an article of full length), staff named in the first paragraph, headings shared with the
+    issues in IssueNavigation, and a citation after the contents list. Stubs are exempt, since they are written without
+    the issue at hand, and so are small edits to an article already published. FetchText returns the text of the article
+    at a slug, or an empty string when there is none.
+    """
+    New, Current = New.replace("\r\n", "\n"), Current.replace("\r\n", "\n")
+    if (not IssueInfobox.search(New) or "{{Stub}}" in New
+            or ("{{Stub}}" not in Current and Current and not IsRewritten(Current, New))):
+        return None
+    Text = Prose(New)
+    Problems = []
+    References = len(PageReference.findall(Text))
+    if References > MaxPageReferences:
+        Problems.append(f"the prose has {References} page references; keep page numbers in the citations")
+    if ProseWords(New) >= MinIssueWords and not QuotedSpeech.search(Text):
+        Problems.append("nobody is quoted; quote what people in the issue say, copied exactly from the page")
+    Opening = next((Paragraph for Paragraph in re.split(r"\n\s*\n", Text) if Paragraph.strip()), "")
+    Staff = sorted(Name for Name in StaffNames(New) if Name in Opening)
+    if len(Staff) >= MinStaffInOpening:
+        Problems.append("the first paragraph lists staff (" + ", ".join(Staff) + "); leave them to IssueCredits")
+    Contents = re.search(r"\{\{IssueContents\b.*?\}\}", New, re.DOTALL)
+    if Contents and not New[Contents.end():].lstrip().startswith("{{Citation "):
+        Problems.append("the contents list has no citation straight after it")
+    Navigation = re.search(r"\{\{IssueNavigation\b(.*?)\}\}", New, re.DOTALL)
+    Own = Headings(New)
+    if Navigation and len(Own) >= MinSharedHeadings:
+        for Slug in re.findall(r"\b(?:Previous|Next)\s*=\s*([^\s|}]+)", Navigation.group(1)):
+            if Headings(FetchText(Slug)) == Own:
+                Problems.append(f"its section headings are the same as those of {Slug}")
+    if not Problems:
+        return None
+    return ("This issue article reads as a filled-in template: " + "; ".join(Problems) + ". Nothing was sent. Go back to the "
+            "pages and rewrite it (issue prompt, section 4, and section 6, \"Write for a reader\"). Never invent a quotation "
+            "to pass. If a point is wrong for this issue, such as a wordless issue with nothing to quote, pass --override "
+            "\"the reason\".")
+
+
 def Main() -> int:
     """Parse the subcommand and run it."""
     # Article text is UTF-8; without this, Windows writes redirected output in the ANSI code page.
@@ -633,7 +710,7 @@ def Main() -> int:
 
     RequestCommand.add_argument(
         "--override", metavar="REASON",
-        help="save despite the large-cut, research-wording and unwritten-issue checks, giving the reason (also give it in the RevisionReason)")
+        help="save despite the large-cut, research-wording, unwritten-issue and issue-style checks, giving the reason (also give it in the RevisionReason)")
 
     Arguments = Parser.parse_args()
     HostOverride = getattr(Arguments, "subcommand_host", None) or Arguments.host
@@ -670,7 +747,10 @@ def Main() -> int:
             CurrentText = (Current or {}).get("Text") or ""
             for Problem in (CutProblem(CurrentText, NewText), ResearchWordingProblem(CurrentText, NewText),
                             BrokenMarkupProblem(CurrentText, NewText),
-                            UnwrittenIssueProblem(CurrentText, NewText)):
+                            UnwrittenIssueProblem(CurrentText, NewText),
+                            IssueStyleProblem(CurrentText, NewText,
+                                              lambda Slug: (CurrentArticle(Arguments.environment, f"api/article/{Slug}",
+                                                                           HostOverride) or {}).get("Text") or "")):
                 if Problem:
                     print(Problem, file=sys.stderr)
                     return 2
