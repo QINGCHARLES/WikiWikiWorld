@@ -229,6 +229,7 @@ Builder.Services.AddDbContext<WikiWikiWorldDbContext>((Services, Options) =>
 Builder.Services.AddScoped<SiteResolverService>();
 Builder.Services.AddScoped<ISiteContextService, SiteContextService>();
 Builder.Services.AddScoped<ArticleRevisionService>();
+Builder.Services.AddScoped<ArticleLockService>();
 Builder.Services.AddScoped<BookmarkService>();
 Builder.Services.AddScoped<FileUsageService>();
 Builder.Services.AddScoped<ProfileService>();

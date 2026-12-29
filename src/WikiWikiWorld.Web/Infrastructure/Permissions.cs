@@ -76,7 +76,7 @@ public static class AppRoles
 	/// <summary>Takes part in VIP-only discussion topics and may start them.</summary>
 	public const string Vip = "VIP";
 
-	/// <summary>Marks an automation or API account. Holds no extra permission.</summary>
+	/// <summary>Marks a trusted automation or API account, which may lock and unlock articles.</summary>
 	public const string Bot = "Bot";
 
 	/// <summary>May log in to the magazedia.org catalogue and view it.</summary>
@@ -106,7 +106,7 @@ public static class AppRoles
 		Permission.ViewRestrictedTalk => [Administrator, Moderator, Vip],
 		Permission.RestrictTalkTopics => [Administrator, Moderator],
 		Permission.PurgeRevisions => [Administrator],
-		Permission.LockArticles => [Administrator],
+		Permission.LockArticles => [Administrator, Bot],
 		Permission.ViewCatalogue => [Administrator, CatalogueEditor, CatalogueViewer],
 		Permission.EditCatalogue => [Administrator, CatalogueEditor],
 		_ => []

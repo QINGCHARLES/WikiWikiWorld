@@ -21,6 +21,8 @@ page preview or a removed stub marker but little prose, or with a garbled conten
 a new or rewritten issue article with page numbers in the prose, no quotation, a masthead in its opening, the same
 headings as a neighbouring issue, or an uncited contents list (issue prompt, sections 1, 4 and 6).
   python scripts/wiki_api.py request prod PUT api/article/old-slug --json body.json   # body with "NewUrlSlug": "new-slug" renames
+  python scripts/wiki_api.py request prod PUT api/article/some-slug/lock --json lock.json   # {"AllowedRoles": ["VIP"], "Reason": "..."}
+  python scripts/wiki_api.py request prod DELETE api/article/some-slug/lock                # unlocks
   python scripts/wiki_api.py request prod POST api/file/some-file-slug --file File=pic.webp --form Culture=en
 """
 
@@ -288,7 +290,7 @@ def CheckPromptVersions(Declared: str | None) -> str | None:
 def IsArticleSave(Method: str, Path_: str, HostOverride: str | None) -> bool:
     """True for a create or update of a Magazedia article, the saves that must follow the current prompts."""
     Host = HostOverride or os.environ.get("WIKI_API_HOST") or "magazedia"
-    return (Method.upper() in {"POST", "PUT"} and re.match(r"/?api/article/", Path_) is not None
+    return (Method.upper() in {"POST", "PUT"} and re.match(r"/?api/article/(?!.*/lock/?$)", Path_) is not None
             and "magazedia" in Host.lower())
 
 

@@ -13,14 +13,14 @@ permission. Moving a permission to another role is a one-line change there.
 | Administrator | `UseAdminTools`, `DeleteArticles`, `ReviewTrustedLinkDomains`, `ManageDownloads`, `PinTalkTopics`, `LockArticles`, `ViewCatalogue`, `EditCatalogue` | |
 | Catalogue Viewer | `ViewCatalogue` | Only affects magazedia.org; see [central-sign-in.md](central-sign-in.md) |
 | Catalogue Editor | `ViewCatalogue`, `EditCatalogue` | Only affects magazedia.org |
-| Bot | nothing extra | Marks automation and API accounts |
+| Bot | `LockArticles` | Marks trusted automation and API accounts. Give it only to accounts that may unlock any article |
 
 | Permission | Gates |
 |---|---|
 | `PinTalkTopics` | Pin or unpin a topic from its public discussion thread. |
 | `UseAdminTools` | `/wiki:admin`, `/wiki:admin/users`, `/wiki:admin/domain-redirects`, `/wiki:admin/file-migration` (MigrateFiles also keeps its single-operator check) |
 | `DeleteArticles` | The `/{slug}/delete` confirmation page and `DELETE /api/article/{slug}`, except an account's own `@user` page. The article menu and the editor show their delete controls only to accounts that may delete that article (`PermissionService.MayDeleteArticleAsync`). Those controls, and the confirmation page's own button, open one modal "Delete …?" dialog (`Pages/Article/_DeleteArticleDialog.cshtml`, `js/confirm-dialog.js`) with Cancel focused, which posts to `/{slug}/delete`; without JavaScript they fall back to the page. |
-| `LockArticles` | `/{slug}/lock`: lock an article to chosen roles, change the lock, or unlock it. See [Locking an article](#locking-an-article). |
+| `LockArticles` | `/{slug}/lock` and [`/api/article/{slug}/lock`](api.md#article-locks): lock an article to chosen roles, change the lock, or unlock it. See [Locking an article](#locking-an-article). |
 | `ReviewTrustedLinkDomains` | `/wiki:admin/trusted-domains` (confirm, deny, withdraw), and the pending-count badge on the account menu |
 | `ManageDownloads` | `/wiki:admin/downloads` (download records, notes, delete and restore) and `/wiki:admin/upload-queue` (members' submissions, including their passwords); see [downloads-admin.md](downloads-admin.md) |
 | `ViewCatalogue`, `EditCatalogue` | Logging in to and changing the magazedia.org catalogue. The wikis only report these to magazedia.org. |
@@ -31,9 +31,11 @@ refused page answers 403, which the site's status-code page shows as its not-fou
 
 ## Locking an article
 
-An Administrator opens the article's **More** menu and chooses **Lock article**, ticks the roles that may still edit
+An Administrator or Bot opens the article's **More** menu and chooses **Lock article**, ticks the roles that may still edit
 (Senior Editor, Moderator, VIP, Bot; Administrators always may), and can give a reason. The same page changes the lock
-or removes it. `@user` pages cannot be locked, because only their owners can edit them.
+or removes it. `@user` pages cannot be locked, because only their owners can edit them. API clients use
+[the lock endpoints](api.md#article-locks). A Bot can always change or remove a lock, but can edit the locked article only
+if the lock allows one of its roles.
 
 While an article is locked, accounts without an allowed role cannot edit, move, revert or delete it, or replace its
 file, in the editor or through the API (403). They see **View source** in place of **Edit** and, when signed in, a

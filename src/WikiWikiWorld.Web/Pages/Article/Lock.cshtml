@@ -35,7 +35,7 @@
 			}
 		</fieldset>
 		<label asp-for="Reason">@L["Reason (optional, shown to people who can't edit)"]</label>
-		<input asp-for="Reason" maxlength="@LockModel.MaxReasonLength" autocomplete="off" aria-describedby="lock-reason-error" />
+		<input asp-for="Reason" maxlength="@ArticleLockService.MaxReasonLength" autocomplete="off" aria-describedby="lock-reason-error" />
 		<span id="lock-reason-error" class="field-validation-error" asp-validation-for="Reason"></span>
 		<div class="form-actions">
 			<button type="submit" class="button" data-button-variant="primary">@(IsLocked ? L["Save lock"] : L["Lock article"])</button>

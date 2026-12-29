@@ -1,8 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using WikiWikiWorld.Data.Extensions;
-using WikiWikiWorld.Data.Specifications;
 using WikiWikiWorld.Web.Infrastructure;
 
 namespace WikiWikiWorld.Web.Pages.Article;
@@ -13,16 +10,13 @@ namespace WikiWikiWorld.Web.Pages.Article;
 /// </summary>
 /// <param name="SiteResolverService">The site resolver service.</param>
 /// <param name="Context">The site- and culture-filtered database context.</param>
-/// <param name="Logger">Records who locked and unlocked which article.</param>
+/// <param name="Locks">Finds, locks and unlocks the article.</param>
 [Authorize(Policy = nameof(Permission.LockArticles))]
 public sealed class LockModel(
 	SiteResolverService SiteResolverService,
 	WikiWikiWorldDbContext Context,
-	ILogger<LockModel> Logger) : BasePageModel(SiteResolverService)
+	ArticleLockService Locks) : BasePageModel(SiteResolverService)
 {
-	/// <summary>The longest reason accepted, in characters.</summary>
-	public const int MaxReasonLength = 300;
-
 	/// <summary>Gets or sets the article's slug from the route, with or without its <c>file:</c> prefix.</summary>
 	[BindProperty(SupportsGet = true)]
 	public string UrlSlug { get; set; } = string.Empty;
@@ -33,7 +27,7 @@ public sealed class LockModel(
 
 	/// <summary>Gets or sets the optional reason shown to people who cannot edit.</summary>
 	[BindProperty]
-	[StringLength(MaxReasonLength, ErrorMessage = "The reason can be at most {1} characters.")]
+	[StringLength(ArticleLockService.MaxReasonLength, ErrorMessage = "The reason can be at most {1} characters.")]
 	public string? Reason { get; set; }
 
 	/// <summary>Gets the article being locked or unlocked.</summary>
@@ -64,22 +58,7 @@ public sealed class LockModel(
 		if (!await LoadAsync(CancellationToken)) return NotFound();
 		if (!ModelState.IsValid) return Page();
 
-		// Only offered roles are stored; anything else in the form is ignored.
-		List<string> Roles = [.. ArticleLockRules.SelectableRoles.Where(Role => AllowedRoles.Contains(Role, StringComparer.Ordinal))];
-		ArticleLock? Lock = await Context.ArticleLocks.FirstOrDefaultAsync(Row => Row.CanonicalArticleId == Article.CanonicalArticleId, CancellationToken);
-		if (Lock is null)
-		{
-			Lock = new() { SiteId = SiteId, Culture = Culture, CanonicalArticleId = Article.CanonicalArticleId };
-			Context.ArticleLocks.Add(Lock);
-		}
-		Lock.AllowedRoles = Roles;
-		Lock.Reason = string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim();
-		Lock.LockedByUserId = PermissionService.GetUserId(User);
-		Lock.DateLocked = DateTimeOffset.UtcNow;
-		await Context.SaveChangesAsync(CancellationToken);
-
-		Logger.LogInformation("{UserId} locked article {CanonicalArticleId} ({UrlSlug}) to Administrator and [{Roles}].",
-			Lock.LockedByUserId, Article.CanonicalArticleId, Article.UrlSlug, string.Join(", ", Roles));
+		await Locks.LockAsync(Article, AllowedRoles, Reason, PermissionService.GetUserId(User), CancellationToken);
 		return Redirect(ArticleUrlHelper.BuildArticlePath(Article));
 	}
 
@@ -90,9 +69,7 @@ public sealed class LockModel(
 	{
 		if (!await LoadAsync(CancellationToken)) return NotFound();
 
-		await Context.ArticleLocks.Where(Row => Row.CanonicalArticleId == Article.CanonicalArticleId).ExecuteDeleteAsync(CancellationToken);
-		Logger.LogInformation("{UserId} unlocked article {CanonicalArticleId} ({UrlSlug}).",
-			PermissionService.GetUserId(User), Article.CanonicalArticleId, Article.UrlSlug);
+		await Locks.UnlockAsync(Article, PermissionService.GetUserId(User), CancellationToken);
 		return Redirect(ArticleUrlHelper.BuildArticlePath(Article));
 	}
 
@@ -102,21 +79,11 @@ public sealed class LockModel(
 	private async Task<bool> LoadAsync(CancellationToken CancellationToken)
 	{
 		AllowSearchEngineIndexingOfPage = false;
-		if (string.IsNullOrWhiteSpace(UrlSlug)) return false;
-
-		ArticleRevision? Found = await Context.EditionArticles
-			.WithSpecification(new ArticleRevisionsBySlugSpec(ArticleUrlHelper.NormalizeLookupSlug(UrlSlug), IsCurrent: true))
-			.AsNoTracking()
-			.FirstOrDefaultAsync(CancellationToken);
-		if (Found is null || ArticleRevisionService.IsUserPageSlug(Found.UrlSlug)) return false;
+		if (await Locks.FindLockableAsync(UrlSlug, CancellationToken) is not { } Found) return false;
 
 		Article = Found;
 		CurrentLock = await ArticleLockRules.FindAsync(Context, Found.CanonicalArticleId, CancellationToken);
-		if (CurrentLock?.LockedByUserId is Guid LockedBy)
-		{
-			LockedByUserName = await Context.Users.Where(Account => Account.Id == LockedBy)
-				.Select(Account => Account.UserName).FirstOrDefaultAsync(CancellationToken);
-		}
+		LockedByUserName = await Locks.FindLockedByAsync(CurrentLock, CancellationToken);
 		return true;
 	}
 }

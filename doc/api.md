@@ -191,6 +191,17 @@ Slashes get optional break points automatically. After saving, `GET` the article
   - `403 Forbidden`: Another account's user page, the caller lacks the `DeleteArticles` permission, or the article is [locked](roles-and-trusted-domains.md#locking-an-article) (which also refuses updates and file uploads).
   - `404 Not Found`: Article not found.
 
+### Article Locks
+- **Endpoints**: `GET`, `PUT` and `DELETE /api/article/{UrlSlug}/lock` read, set and remove an article's [lock](roles-and-trusted-domains.md#locking-an-article).
+- **Authorization**: Requires Bearer Token and the `LockArticles` permission (Administrator or Bot).
+- **Body** for `PUT` (`application/json`): `{ "AllowedRoles": ["VIP", "Bot"], "Reason": "Repeated conflicted edits" }`. It replaces any current lock. `AllowedRoles` is required and takes `Senior Editor`, `Moderator`, `VIP` and `Bot`; `[]` means Administrators only. Include one of your own roles to keep editing. `Reason` is optional, at most 300 characters, and shown to signed-in people who cannot edit.
+- **Response** `200 OK`, for all three. `EditorRoles` is empty when the article is unlocked:
+  ```json
+  { "IsLocked": true, "EditorRoles": ["Administrator", "VIP", "Bot"], "Reason": "Repeated conflicted edits", "LockedBy": "MaggieTheBot", "DateLocked": "2026-12-29T22:30:00+00:00" }
+  ```
+- **Errors**: `400 Bad Request` for an unknown role, missing `AllowedRoles` or a long reason; `401 Unauthorized`; `403 Forbidden` without the permission; `404 Not Found` for a missing article or a user page.
+- Unlocking an article that is not locked succeeds. With `scripts/wiki_api.py` these calls need no `--prompts`.
+
 ---
 
 ## Trusted Domains API
