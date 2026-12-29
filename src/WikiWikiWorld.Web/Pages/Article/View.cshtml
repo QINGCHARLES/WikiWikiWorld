@@ -307,6 +307,13 @@ else if (Model.DisplayedRevision is not null)
 	</div>
 }
 
+@if (Model.IssueGrid is { } Grid)
+{
+	<div class="issue-grid-jump">
+		<a href="#@Grid.Anchor">@L["Browse issues · {0} linked", Grid.Count.ToString("N0", CultureInfo.CurrentCulture)] <span aria-hidden="true">↓</span></a>
+	</div>
+}
+
 @if (!string.IsNullOrWhiteSpace(Model.RedirectedFromTitle))
 {
 	<div class="revision-notice redirect-notice" role="status">

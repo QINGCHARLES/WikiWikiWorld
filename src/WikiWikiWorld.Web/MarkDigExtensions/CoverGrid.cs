@@ -30,6 +30,15 @@ public sealed class CoverGridBlock(BlockParser Parser) : LeafBlock(Parser)
 	/// first one) and how many of <see cref="CachedCoverImages"/> it holds. Empty when the grid has no groups.
 	/// </summary>
 	public List<(string? Label, int TileCount)> Groups { get; } = [];
+
+	/// <summary>Counts distinct resolved articles, excluding static tiles and standalone file links.</summary>
+	internal int LinkedArticleCount { get; set; }
+
+	/// <summary>Identifies the main issue grid when the publication has one unambiguous destination.</summary>
+	internal string? NavigationId { get; set; }
+
+	/// <summary>Maps labeled groups to collision-free fragment identifiers by source position.</summary>
+	internal Dictionary<int, string> GroupIds { get; } = [];
 }
 
 /// <summary>
@@ -143,19 +152,39 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 		List<(string? Label, int TileCount)> Groups = Block.Groups.Sum(x => x.TileCount) == Tiles.Count && Block.Groups.Count > 0
 			? Block.Groups
 			: [(null, Tiles.Count)];
+		if (Block.NavigationId is { } NavigationId)
+		{
+			Renderer.Write("<div id=\"").WriteEscape(NavigationId).Write("\" class=\"issue-grid-target\" tabindex=\"-1\">");
+			if (Block.GroupIds.Count > 1)
+			{
+				Renderer.Write("<nav class=\"issue-group-links\" aria-label=\"").WriteEscape(SharedResource.Text("Issue groups")).Write("\">");
+				foreach ((int Index, string Id) in Block.GroupIds)
+				{
+					Renderer.Write("<a href=\"#").WriteEscape(Id).Write("\">").WriteEscape(Groups[Index].Label!).Write("</a>");
+				}
+				Renderer.Write("</nav>");
+			}
+		}
+
 		bool Fold = Tiles.Count > FoldAfterTiles;
 		if (!Fold && Groups is [(null, _)])
 		{
 			RenderTiles(Renderer, Tiles, SharedPrefix, IsPeek: false);
-			return;
+		}
+		else
+		{
+			int Start = 0;
+			for (int i = 0; i < Groups.Count; i++)
+			{
+				(string? Label, int TileCount) = Groups[i];
+				RenderGroup(Renderer, Label, Tiles.GetRange(Start, TileCount), SharedPrefix, Fold, Block.GroupIds.GetValueOrDefault(i));
+				Start += TileCount;
+			}
 		}
 
-		int Start = 0;
-		foreach ((string? Label, int TileCount) in Groups)
+		if (Block.NavigationId is not null)
 		{
-			List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> GroupTiles = Tiles.GetRange(Start, TileCount);
-			Start += TileCount;
-			RenderGroup(Renderer, Label, GroupTiles, SharedPrefix, Fold);
+			Renderer.Write("</div>");
 		}
 	}
 
@@ -175,10 +204,16 @@ public sealed class CoverGridRenderer : HtmlObjectRenderer<CoverGridBlock>
 	/// <param name="Tiles">The group's tiles in authored order.</param>
 	/// <param name="SharedPrefix">The publication name to drop from every caption, or null to keep captions whole.</param>
 	/// <param name="Fold">Whether the grid is long enough to fold.</param>
+	/// <param name="GroupId">The navigation target, if this group has a shortcut.</param>
 	private static void RenderGroup(HtmlRenderer Renderer, string? Label, List<(string? ImageUrl, string? SrcSet, string Title, string? LinkPath)> Tiles,
-		string? SharedPrefix, bool Fold)
+		string? SharedPrefix, bool Fold, string? GroupId)
 	{
-		Renderer.Write("<div class=\"cover-grid-group\">");
+		Renderer.Write("<div class=\"cover-grid-group\"");
+		if (GroupId is not null)
+		{
+			Renderer.Write(" id=\"").WriteEscape(GroupId).Write("\" tabindex=\"-1\"");
+		}
+		Renderer.Write('>');
 		if (Label is not null)
 		{
 			Renderer.Write("<p class=\"cover-grid-group-label\">").WriteEscape(Label).Write("</p>");
@@ -375,12 +410,14 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 
 		foreach ((CoverGridBlock Block, List<CoverGridEntry> Entries, List<(string? Label, int TileCount)> Groups) in Grids)
 		{
+			HashSet<Guid> LinkedArticles = [];
 			Block.CachedCoverImages.Clear();
 			Block.Groups.Clear();
 			Block.Groups.AddRange(Groups);
 			foreach (CoverGridEntry Entry in Entries)
 			{
 				CoverArticleLookup.Article? Article = Entry.ArticleSlug is null ? null : ArticleLookup.GetValueOrDefault(Entry.ArticleSlug);
+				if (Article is { Type: ArticleType.Article }) LinkedArticles.Add(Article.Id);
 				string? CoverSlug = Entry.CoverSlug ??
 					(Article is null ? null : ArticleCoverSlugs.GetValueOrDefault(Article.Slug));
 				CoverArticleLookup.Cover? Cover = CoverSlug is null ? null : CoverLookup.GetValueOrDefault(CoverSlug);
@@ -399,7 +436,26 @@ public sealed partial class CoverGridExtension : IMarkdownExtension
 					Block.CachedCoverImages.Add((null, null, Caption, LinkPath));
 				}
 			}
+			Block.LinkedArticleCount = LinkedArticles.Count;
 		}
+	}
+
+	/// <summary>Prepares ordinary fragment links for a publication with one populated top-level grid.</summary>
+	/// <param name="Document">The enriched publication, including authored heading identifiers.</param>
+	/// <returns>The jump target and number of distinct linked articles, or null for empty or ambiguous runs.</returns>
+	internal static (string Anchor, int Count)? PrepareNavigation(MarkdownDocument Document)
+	{
+		if (Document.OfType<CoverGridBlock>().ToArray() is not [{ LinkedArticleCount: > 0 } Grid])
+			return null;
+
+		Grid.NavigationId = HeadingAnchorExtension.ReserveId(Document, "issue-grid");
+		for (int i = 0; i < Grid.Groups.Count; i++)
+		{
+			if (Grid.Groups[i].Label is not { } Label) continue;
+			string Slug = SlugHelper.NormalizeReference(Label);
+			Grid.GroupIds[i] = HeadingAnchorExtension.ReserveId(Document, Slug.Length == 0 ? "issues-group" : $"issues-{Slug}");
+		}
+		return (Grid.NavigationId, Grid.LinkedArticleCount);
 	}
 
 	/// <summary>

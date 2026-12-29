@@ -63,6 +63,9 @@ public sealed class ViewModel(
 	/// <summary>Gets the metadata for a current publication or issue article.</summary>
 	public PublicationHead? Head { get; private set; }
 
+	/// <summary>Gets the jump destination and count for a publication with a single issue grid.</summary>
+	public (string Anchor, int Count)? IssueGrid { get; private set; }
+
 	/// <summary>Gets the HTML-safe JSON-LD of an indexable category page, or <see langword="null"/> for any other page.</summary>
 	public string? CategoryJsonLd { get; private set; }
 
@@ -442,6 +445,7 @@ public sealed class ViewModel(
 		BrowserTitle = string.IsNullOrEmpty(RenderedArticle.TitleSuffix)
 			? PlainTextTitle
 			: $"{PlainTextTitle} • {RenderedArticle.TitleSuffix}";
+		IssueGrid = RenderedArticle.IssueGrid;
         ArticleRevisionHtml = RenderedArticle.Html;
         Categories = RenderedArticle.Categories;
         HeaderImage = RenderedArticle.HeaderImage;

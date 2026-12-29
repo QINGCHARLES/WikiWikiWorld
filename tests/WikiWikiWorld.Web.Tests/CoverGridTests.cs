@@ -140,6 +140,48 @@ public sealed class CoverGridTests
 		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Text, Issue.UrlSlug, Parent with { Text = Renamed }, Context, Pipeline, 1, "en", default));
 	}
 
+	/// <summary>Protects authored headings, duplicate group labels and escaped fragment link text.</summary>
+	[Fact]
+	public void GroupLinksTargetUniqueVisibleSections()
+	{
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Build();
+		MarkdownDocument Document = Markdown.Parse("{{CoverGrid\nfirst\nsecond\nthird\n}}", Pipeline);
+		CoverGridBlock Grid = Document.OfType<CoverGridBlock>().Single();
+		Grid.LinkedArticleCount = 3;
+		Grid.Groups.AddRange([(null, 1), ("1990s & <special>", 1), ("1990s & <special>", 1)]);
+		foreach (string Slug in new[] { "first", "second", "third" })
+		{
+			Grid.CachedCoverImages.Add((null, null, Slug, "/" + Slug));
+		}
+		HeadingAnchorExtension.ReserveId(Document, "issue-grid");
+		Assert.Equal(("issue-grid-1", 3), CoverGridExtension.PrepareNavigation(Document));
+		using IDocument Html = new HtmlParser().ParseDocument(Render(Document, Pipeline));
+		IHtmlCollection<IElement> Links = Html.QuerySelectorAll("#issue-grid-1 nav a");
+		Assert.Equal(2, Links.Length);
+		Assert.NotEqual(Links[0].GetAttribute("href"), Links[1].GetAttribute("href"));
+		Assert.All(Links, Link =>
+		{
+			Assert.Equal("1990s & <special>", Link.TextContent);
+			IElement Target = Assert.Single(Html.QuerySelectorAll(Link.GetAttribute("href")!));
+			Assert.Equal(Link.TextContent, Target.QuerySelector(".cover-grid-group-label")!.TextContent);
+		});
+		Assert.Equal(3, Html.QuerySelectorAll(".cover-grid a").Length);
+	}
+
+	/// <summary>Skips ambiguous pages instead of treating a partial grid as a publication total.</summary>
+	[Fact]
+	public void MultipleGridsHaveNoCombinedJump()
+	{
+		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new CoverGridExtension()).Build();
+		MarkdownDocument Document = Markdown.Parse("{{CoverGrid\nfirst\n}}\n\n{{CoverGrid\nsecond\n}}", Pipeline);
+		Assert.Equal(2, Document.OfType<CoverGridBlock>().Count());
+		foreach (CoverGridBlock Block in Document.OfType<CoverGridBlock>())
+		{
+			Block.LinkedArticleCount = 1;
+		}
+		Assert.Null(CoverGridExtension.PrepareNavigation(Document));
+	}
+
 	/// <summary>Ensures that complete link paths and captions are emitted with HTML escaping.</summary>
 	[Fact]
 	public void CoverLinksUseRootRelativeArticlePaths()
@@ -229,6 +271,7 @@ public sealed class CoverGridTests
 			}}
 			""", Pipeline);
 		await CoverGridExtension.EnrichAsync(Document, Context, 1, "ja");
+		Assert.Equal(("issue-grid", 2), CoverGridExtension.PrepareNavigation(Document));
 
 		using IDocument Html = new HtmlParser().ParseDocument(Render(Document, Pipeline));
 		IHtmlCollection<IElement> Tiles = Html.QuerySelectorAll(".cover-grid > *");
@@ -247,6 +290,7 @@ public sealed class CoverGridTests
 
 		MarkdownDocument TitleOnly = Markdown.Parse("{{CoverGrid\nTitle=October–November\n}}", Pipeline);
 		await CoverGridExtension.EnrichAsync(TitleOnly, Context, 1, "ja");
+		Assert.Null(CoverGridExtension.PrepareNavigation(TitleOnly));
 		using IDocument TitleOnlyHtml = new HtmlParser().ParseDocument(Render(TitleOnly, Pipeline));
 		Assert.Equal("October–November", TitleOnlyHtml.QuerySelector(".cover-grid > figure figcaption")?.TextContent);
 	}

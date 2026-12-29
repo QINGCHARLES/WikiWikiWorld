@@ -84,6 +84,9 @@ public sealed record class RenderedArticle
 	/// <summary>Gets publication facts for current-page metadata and exact-revision citation exports.</summary>
 	public PublicationFacts? Publication { get; init; }
 
+	/// <summary>Gets the issue grid jump target and distinct article count for a current publication.</summary>
+	public (string Anchor, int Count)? IssueGrid { get; init; }
+
 	/// <summary>Gets a plain-text excerpt from the visible lead for public link previews.</summary>
 	public string? ShareLead { get; init; }
 
@@ -188,8 +191,11 @@ public sealed class ArticleRenderer(
 			? [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.CachedDownload).OfType<DownloadUrl>()]
 			: [];
 
+		(string Anchor, int Count)? IssueGrid = IsCurrentArticle && Publication is { IsIssue: false } && IncludeHeadingAnchors
+			? CoverGridExtension.PrepareNavigation(Document) : null;
 		return new RenderedArticle
 		{
+			IssueGrid = IssueGrid,
 			Html = CleanupAndStyleArticle(RenderHtml(Document, Pipeline)),
 			Categories = Categories,
 			HeaderImage = Document.GetData(HeaderImageExtension.DocumentKey) as string,

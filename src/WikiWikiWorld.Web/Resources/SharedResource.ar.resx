@@ -204,6 +204,7 @@
   <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
   <data name="Browse all sections, categories, files, and pages on {0} ({1})." xml:space="preserve"><value>تصفّح كل الأقسام والتصنيفات والملفات والصفحات في {0} ({1}).</value></data>
   <data name="Browse files" xml:space="preserve"><value>استعراض الملفات</value></data>
+  <data name="Browse issues · {0} linked" xml:space="preserve"><value>تصفّح الأعداد · عدد الروابط {0}</value></data>
   <data name="Browse {0} indexed entries on {1} ({2}), or fetch the machine-readable {3}." xml:space="preserve"><value>تصفّح {0} مدخلًا مفهرسًا في {1} ({2})، أو احصل على {3} المقروءة آليًا.</value></data>
   <data name="Browse {0} on {1} ({2})." xml:space="preserve"><value>تصفّح {0} في {1} ({2}).</value></data>
   <data name="Browsing earlier changes" xml:space="preserve"><value>تتصفح تعديلات سابقة</value></data>
@@ -699,6 +700,7 @@
   <data name="Invalid username or password." xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
   <data name="IP addresses cannot be trusted. Enter the site's domain name." xml:space="preserve"><value>لا يمكن توثيق عناوين IP. أدخل اسم نطاق الموقع.</value></data>
   <data name="Is there a gap on our shelf?" xml:space="preserve"><value>هل ينقص رفّنا شيء؟</value></data>
+  <data name="Issue groups" xml:space="preserve"><value>مجموعات الأعداد</value></data>
   <data name="Issue pages" xml:space="preserve"><value>صفحات العدد</value></data>
   <data name="IssuePages.ShowAllPages|few" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>
   <data name="IssuePages.ShowAllPages|many" xml:space="preserve"><value>عرض كل الصفحات ({0})</value></data>

@@ -817,6 +817,33 @@ aside.publication-upload-cta a {
     margin-block-end: 1.5rem;
 }
 
+.issue-grid-jump,
+.issue-group-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    font: 600 1rem/1.4 var(--font-family-san-serif);
+    margin-block-end: 1rem;
+}
+
+.issue-grid-jump {
+    justify-content: center;
+}
+
+:is(.issue-grid-jump, .issue-group-links) a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.75rem;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+}
+
+.issue-grid-target,
+.cover-grid-group[id] {
+    scroll-margin-block-start: 1rem;
+}
+
 .cover-grid-group-label {
     margin-block: 0 0.75rem;
     font-weight: 600;
