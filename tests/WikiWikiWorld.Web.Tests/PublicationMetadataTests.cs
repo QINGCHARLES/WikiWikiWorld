@@ -92,6 +92,44 @@ public sealed class PublicationMetadataTests
 		Assert.Equal(2, Facts.Fields.Count(Fact => Fact.Key == "ISSN"));
 	}
 
+	/// <summary>Preserves the serial designation and exports the separately labelled issue within the volume.</summary>
+	[Fact]
+	public void SerialAndVolumeNumberingRemainDistinct()
+	{
+		PublicationFacts Facts = Assert.IsType<PublicationFacts>(Parse("""
+			{{Infobox PublicationIssue Publication=[*Adbusters*](/adbusters) |#| Issue=№ 129 - Vol. 24 Issue 4 |#| CoverDate=2016}}
+			"""));
+		const string Url = "https://en.example.test/issue";
+		PublicationHead Head = new(Url, "Adbusters - № 129 - Vol. 24 Issue 4", null, "Magazedia", new PublicationShareImage(Url, "Cover"), string.Empty);
+		string Ris = PublicationCitation.ForIssue(Head, Facts).Ris;
+		Assert.Contains("VL  - 24\r\nIS  - 4\r\n", Ris);
+		Assert.Contains("N1  - № 129 - Vol. 24 Issue 4 · 2016\r\n", Ris);
+		CitationMetadata Citation = CitationMetadata.Create(Head, CreateRevision(), Facts, null);
+		Dictionary<string, string> Tags = Citation.GetMetaTags().ToDictionary(Tag => Tag.Name, Tag => Tag.Content);
+		Assert.Equal("24", Tags["citation_volume"]);
+		Assert.Equal("4", Tags["citation_issue"]);
+		var Keys = QueryHelpers.ParseQuery(Citation.BuildContextObject());
+		Assert.Equal("24", Keys["rft.volume"]);
+		Assert.Equal("4", Keys["rft.issue"]);
+	}
+
+	/// <summary>Leaves competing serial numbers and incomplete volume labels in notes only.</summary>
+	/// <param name="Designation">A designation without a clear issue within a volume.</param>
+	[Theory]
+	[InlineData("№ 129 - № 4")]
+	[InlineData("№ 129 - Vol. 24")]
+	[InlineData("№ 129 - Vol. 24 Issue 4 supplement")]
+	public void IncompleteDualNumberingDoesNotGuessAnIssue(string Designation)
+	{
+		PublicationFacts Facts = Assert.IsType<PublicationFacts>(Parse("{{Infobox PublicationIssue Publication=Example |#| Issue=" + Designation + "}}"));
+		const string Url = "https://en.example.test/example";
+		PublicationHead Head = new(Url, "Example", null, "Magazedia", new PublicationShareImage(Url, "Cover"), string.Empty);
+		string Ris = PublicationCitation.ForIssue(Head, Facts).Ris;
+		Assert.Contains("N1  - " + Designation, Ris);
+		Assert.DoesNotContain("IS  - ", Ris);
+		Assert.DoesNotContain("VL  - ", Ris);
+	}
+
 	/// <summary>Protects the edition-specific RIS output and a revision permalink on a whole minute.</summary>
 	[Fact]
 	public void CitationsPreserveSeasonAndRevisionAtAWholeMinute()

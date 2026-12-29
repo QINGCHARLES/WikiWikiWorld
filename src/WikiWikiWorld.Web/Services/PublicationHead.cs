@@ -334,12 +334,18 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			.Select(Fact => Issn().Match(Fact.Value)).Where(Match => Match.Success)
 			.Select(Match => Match.Groups[1].Value.ToUpperInvariant()).Where(IsValidIssn).Distinct(StringComparer.Ordinal)];
 
-	/// <summary>Separates a printed volume and issue where the designation can be read unambiguously.</summary>
+	/// <summary>Extracts the issue within its volume when a separate serial number also appears in the designation.</summary>
 	/// <param name="Facts">The issue's visible facts.</param>
 	/// <returns>The volume and issue numbers, with nulls for absent or ambiguous values.</returns>
 	internal static (string? Volume, string? Number) GetIssueNumber(PublicationFacts Facts)
 	{
-		if (Facts.Single("Issue")?.Value is not { } Designation || IssueNumber().Match(Designation) is not { Success: true } Match)
+		if (Facts.Single("Issue")?.Value is not { } Designation) return (null, null);
+		Match Match = IssueNumber().Match(Designation);
+		if (!Match.Success)
+		{
+			Match = SerialAndVolumeIssue().Match(Designation);
+		}
+		if (!Match.Success)
 			return (null, null);
 		return (Match.Groups["volume"].Success ? Match.Groups["volume"].Value : null, Match.Groups["issue"].Value);
 	}
@@ -384,6 +390,11 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 	/// <returns>A matcher for numeric, combined and explicitly labelled issue numbers.</returns>
 	[GeneratedRegex(@"^(?:(?:vol(?:ume)?\.?\s+)(?<volume>[0-9]+)\s*(?:[,–-]\s*)?)?(?:(?:issue|no\.?|number|№|#)\s*)?(?<issue>[0-9]+(?:\s*[-–/]\s*[0-9]+)?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex IssueNumber();
+
+	/// <summary>Requires both labels before interpreting a second numbering scheme on the same issue.</summary>
+	/// <returns>A matcher that captures the volume and its issue, leaving the overall number in the original designation.</returns>
+	[GeneratedRegex(@"^№\s*[0-9]+\s+-\s+Vol\.\s+(?<volume>[0-9]+)\s+Issue\s+(?<issue>[0-9]+)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex SerialAndVolumeIssue();
 
 	/// <summary>Captures an ISSN without its optional medium label.</summary>
 	/// <returns>A matcher for one hyphenated ISSN with an optional parenthetical qualifier.</returns>
