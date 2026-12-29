@@ -16,6 +16,10 @@ When the designation explicitly gives both an overall serial number and the issu
 - Replaying 60 production citation URLs yielded 59 byte-identical records. Only the combined Adbusters issue changed, gaining VL and IS. A separate check of the nine combined pairs through the [Zotero RIS translator](https://github.com/zotero/translators/blob/master/RIS.js) in offline Chrome confirmed the two new fields and otherwise identical imported items. The test supplied host callbacks and field lists. It does not verify desktop library storage or bibliography rendering.
 - The host build used `--resource memory=1300m --resource cpu-quota=130000`. Publishing took 195.8 seconds. Memory pressure rose during compilation. The sampled Adbusters page responded with 200. The release and latest digests agreed. The container started with UID 1654 and zero restarts. The English and Japanese sites, bare domain and English Cinepedia returned 200. The anonymous downloads API returned 401. The startup log check found no failure, critical or unhandled exception entries.
 
+## Full numbering check on 29 December 2026
+
+The opening and closing production snapshots agreed on all 853 English issue revisions with a running number followed by volume and issue. These included the 753 previously identified and 100 Acoustic Guitar entries. Across ten publications, all 853 public pages passed the citation tag, COinS, JSON-LD and revision-specific RIS checks. Zotero’s RIS translator in an offline browser harness imported each as one magazine article with the expected volume, issue, URL and full designation in the note. Desktop library import and rendered bibliographies remain untested.
+
 ## Rollback
 
 ```sh
