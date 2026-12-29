@@ -20,6 +20,10 @@
 	<link rel="stylesheet" href="~/css/components/downloads-switch.css" />
 	<link rel="stylesheet" href="~/css/pages/home.css" />
 	<link rel="stylesheet" href="~/css/pages/home-features.css" />
+	@if (Model.ShowsDirectoryListings)
+	{
+		<link rel="stylesheet" href="~/css/pages/home-listings.css" />
+	}
 	@if (Model.HomeJsonLd is { } HomeJsonLd)
 	{
 		<script type="application/ld+json">@Html.Raw(HomeJsonLd)</script>

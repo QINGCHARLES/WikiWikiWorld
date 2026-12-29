@@ -1,0 +1,41 @@
+@{
+	// Directories that list Magazedia in return for a link back. Links and badge images are exactly as each one supplied
+	// them. Every link is in the HTML whether or not the panel is open; the images load only once it opens.
+	// Shown on English Magazedia's home page only (IndexModel.ShowsDirectoryListings), styled by css/pages/home-listings.css.
+	(string Name, string Url, string Badge, string Alt, int Width, int Height)[] Listings =
+	[
+		("Twelve Tools", "https://twelve.tools", "https://twelve.tools/badge0-dark.svg", "Featured on Twelve Tools", 200, 54),
+		("Startup Fame", "https://startupfa.me/s/magazedia?utm_source=en.magazedia.com", "https://startupfa.me/badges/featured-badge-small.webp", "Magazedia - Featured on Startup Fame", 224, 36),
+		("Findly.tools", "https://findly.tools/magazedia?utm_source=magazedia&utm_medium=badge", "https://findly.tools/badges/findly-tools-badge-light.svg", "Featured on Findly.tools", 175, 55),
+		("Turbo0", "https://turbo0.com/item/magazedia", "https://img.turbo0.com/badge-listed-light.svg", "Listed on Turbo0", 0, 54),
+		("ScrollLaunch", "https://www.scrolllaunch.com/products/magazedia?ref=badge", "https://www.scrolllaunch.com/api/badge/magazedia?variant=launched&theme=light", "Magazedia - Featured on ScrollLaunch", 188, 48),
+		("Uno Directory", "https://uno.directory", "https://uno.directory/uno-directory.svg", "Listed on Uno Directory", 120, 30),
+		("SumoDir", "https://sumodir.com", "https://sumodir.com/badge.png", "Featured on SumoDir", 200, 54),
+		("DailyPings", "https://dailypings.com/p/magazedia", "https://dailypings.com/badge.svg", "Featured on DailyPings", 179, 32),
+		("FWFW", "https://fwfw.app/item/magazedia", "https://fwfw.app/badge-white.svg", "Featured on FWFW", 250, 54),
+		("ShowMySites", "https://www.showmysites.com", "", "", 0, 0),
+	];
+}
+<li>
+	@* The dropdown-menu class gives it the site's click-outside and Escape handling. *@
+	<details id="footer-listings" class="dropdown-menu footer-listings">
+		<summary>Directory listings</summary>
+		<ul>
+			@foreach ((string Name, string Url, string Badge, string Alt, int Width, int Height) in Listings)
+			{
+				<li>
+					<a href="@Url" target="_blank" rel="noopener">
+						@if (Badge.Length > 0)
+						{
+							<img src="@Badge" alt="@Alt" width="@(Width > 0 ? Width : null)" height="@Height" loading="lazy" decoding="async" />
+						}
+						else
+						{
+							@Name
+						}
+					</a>
+				</li>
+			}
+		</ul>
+	</details>
+</li>

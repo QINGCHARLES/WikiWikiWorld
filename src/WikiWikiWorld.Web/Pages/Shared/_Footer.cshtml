@@ -139,6 +139,10 @@
 					}
 					<li><a href="/info:sitemap">@L["Sitemap"]</a></li>
 					<li><a href="/firehose:">@L["Firehose"]</a></li>
+					@if (Model is IndexModel { ShowsDirectoryListings: true })
+					{
+						<partial name="~/Pages/Shared/_FooterListings.cshtml" />
+					}
 				</ul>
 			</li>
 			<li class="footer-column">

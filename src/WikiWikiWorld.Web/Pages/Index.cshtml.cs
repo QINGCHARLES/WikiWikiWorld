@@ -101,6 +101,16 @@ public sealed class IndexModel(
 	];
 
 	/// <summary>
+	/// Gets whether the shared footer lists the directories that link to Magazedia in return for a link back.
+	/// </summary>
+	/// <remarks>
+	/// Only English Magazedia's plain home page qualifies. Its filtered views (<c>/?category=…</c>, <c>/?downloads=1</c>)
+	/// are separate addresses, and repeating exchanged links across many pages risks looking like link spam to search engines.
+	/// </remarks>
+	public bool ShowsDirectoryListings =>
+		SiteId == MagazediaIdentity.SiteId && Culture == "en" && SelectedCategory is null && !DownloadsOnly;
+
+	/// <summary>
 	/// Gets the list of articles with their resolved cover information to display.
 	/// </summary>
 	public List<ArticleWithCover> ArticlesWithCovers { get; private set; } = [];
