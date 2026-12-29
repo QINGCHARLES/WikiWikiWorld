@@ -291,7 +291,7 @@ public sealed class ViewModel(
 	public Task<IActionResult> OnGetAsync(CancellationToken CancellationToken) =>
 		LoadAsync(ForCitation: false, CancellationToken);
 
-	/// <summary>Resolves the displayed article and its metadata, keeping historical HTML out of search engines.</summary>
+	/// <summary>Resolves the article and metadata, redirects out-of-range category pages and keeps historical HTML out of search engines.</summary>
 	/// <param name="ForCitation">Require an exact match for pinned exports and build metadata even for an old revision.</param>
 	/// <param name="CancellationToken">Cancels the lookup and rendering.</param>
 	/// <returns>The resolved page, a redirect or an error if the requested article is unavailable.</returns>
@@ -441,7 +441,17 @@ public sealed class ViewModel(
         DisplayTitleFitStyle = DisplayTitleHelper.BuildFitStyle(RevisionToRender.DisplayTitle, RevisionToRender.Title);
 
         string EditUrl = IsPriorRevision ? string.Empty : ArticleUrlHelper.BuildRelativePath(RevisionToRender, "edit");
-        RenderedArticle RenderedArticle = await ArticleRenderer.RenderAsync(RevisionToRender, SiteId, Culture, EditUrl, CancellationToken, CategoryPage);
+		RenderedArticle RenderedArticle = await ArticleRenderer.RenderAsync(RevisionToRender, SiteId, Culture, EditUrl, CancellationToken, CategoryPage);
+		if (RevisionToRender.Type == ArticleType.Category && string.IsNullOrWhiteSpace(Revision)
+			&& CategoryPage > RenderedArticle.CategoryPageCount)
+		{
+			// The member list already clamps to the last page. Its URL can change as the category grows.
+			string Path = ArticleUrlHelper.BuildArticlePath(RevisionToRender);
+			return Redirect(RenderedArticle.CategoryPageCount == 1
+				? Path
+				: $"{Path}?categorypage={RenderedArticle.CategoryPageCount.ToString(CultureInfo.InvariantCulture)}");
+		}
+
 		BrowserTitle = string.IsNullOrEmpty(RenderedArticle.TitleSuffix)
 			? PlainTextTitle
 			: $"{PlainTextTitle} • {RenderedArticle.TitleSuffix}";

@@ -87,6 +87,11 @@ public sealed record class RenderedArticle
 	/// <summary>Gets the issue grid jump target and distinct article count for a current publication.</summary>
 	public (string Anchor, int Count)? IssueGrid { get; init; }
 
+	/// <summary>
+	/// Gets the last available member page across the category's lists. Categories without a list have only page one.
+	/// </summary>
+	public int CategoryPageCount { get; init; } = 1;
+
 	/// <summary>Gets a plain-text excerpt from the visible lead for public link previews.</summary>
 	public string? ShareLead { get; init; }
 
@@ -196,6 +201,9 @@ public sealed class ArticleRenderer(
 		return new RenderedArticle
 		{
 			IssueGrid = IssueGrid,
+			CategoryPageCount = Revision.Type == ArticleType.Category
+				? Document.Descendants<CategoryMembersBlock>().Select(x => x.PageCount).DefaultIfEmpty(1).Max()
+				: 1,
 			Html = CleanupAndStyleArticle(RenderHtml(Document, Pipeline)),
 			Categories = Categories,
 			HeaderImage = Document.GetData(HeaderImageExtension.DocumentKey) as string,

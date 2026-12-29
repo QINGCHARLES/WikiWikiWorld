@@ -299,7 +299,7 @@ public sealed class RedirectTests : IDisposable
 	}
 
 	/// <summary>
-	/// Verifies category pages 301-redirect explicit page 1 query strings and emit canonical URLs for page 1 and paginated pages.
+	/// Checks canonical links for real pages and temporary redirects when the requested member page exceeds the last page.
 	/// </summary>
 	/// <returns>A task that completes when category canonical assertions finish.</returns>
 	[Fact]
@@ -323,6 +323,34 @@ public sealed class RedirectTests : IDisposable
 		Assert.True(CleanViewer.AllowSearchEngineIndexingOfPage);
 		Assert.Equal("https://en.example.test/category:fashion", CleanViewer.CanonicalUrl);
 
+		ViewModel EmptyViewer = CreateViewer("category:fashion", TempDataStore);
+		EmptyViewer.PageContext.HttpContext.Request.QueryString = new("?categorypage=2");
+		EmptyViewer.CategoryPage = 2;
+		RedirectResult EmptyRedirect = Assert.IsType<RedirectResult>(await EmptyViewer.OnGetAsync(default));
+		Assert.False(EmptyRedirect.Permanent);
+		Assert.Equal("/category:fashion", EmptyRedirect.Url);
+
+		// The formerly invalid page becomes valid when the list grows past the first hundred.
+		for (int i = 1; i <= 101; i++)
+		{
+			Context.ArticleRevisions.Add(new ArticleRevision
+			{
+				CanonicalArticleId = Guid.NewGuid(),
+				SiteId = 1,
+				Culture = "en",
+				Title = $"Issue {i}",
+				UrlSlug = $"issue-{i}",
+				Type = ArticleType.Article,
+				Text = "Issue",
+				IsCurrent = true,
+				RevisionReason = "Seeded",
+				CreatedByUserId = EditorUser.Id,
+				DateCreated = DateTimeOffset.UtcNow,
+				CategoryMemberships = [new() { CategorySlug = "fashion" }]
+			});
+		}
+		await Context.SaveChangesAsync();
+
 		// 3) Page 2 (even with legacy mixed-case query) -> lowercase canonical URL
 		ViewModel PageTwoViewer = CreateViewer("category:fashion", TempDataStore);
 		PageTwoViewer.PageContext.HttpContext.Request.QueryString = new("?CategoryPage=2");
@@ -330,6 +358,27 @@ public sealed class RedirectTests : IDisposable
 		Assert.IsType<PageResult>(await PageTwoViewer.OnGetAsync(default));
 		Assert.True(PageTwoViewer.AllowSearchEngineIndexingOfPage);
 		Assert.Equal("https://en.example.test/category:fashion?categorypage=2", PageTwoViewer.CanonicalUrl);
+
+		ViewModel Beyond = CreateViewer("category:fashion", TempDataStore);
+		Beyond.PageContext.HttpContext.Request.QueryString = new("?categorypage=1000000");
+		Beyond.CategoryPage = 1_000_000;
+		RedirectResult Last = Assert.IsType<RedirectResult>(await Beyond.OnGetAsync(default));
+		Assert.False(Last.Permanent);
+		Assert.Equal("/category:fashion?categorypage=2", Last.Url);
+	}
+
+	/// <summary>Checks that an editorial category without a member list cannot publish numbered copies.</summary>
+	/// <returns>A task completing after the redirect target is checked.</returns>
+	[Fact]
+	public async Task UnpaginatedCategoryRedirectsToItsBasePath()
+	{
+		await SeedArticleAsync("category:art", "Art", ArticleType.Category, "An introduction.");
+		ViewModel Viewer = CreateViewer("category:art", new StubTempDataProvider());
+		Viewer.PageContext.HttpContext.Request.QueryString = new("?categorypage=3");
+		Viewer.CategoryPage = 3;
+		RedirectResult Result = Assert.IsType<RedirectResult>(await Viewer.OnGetAsync(default));
+		Assert.False(Result.Permanent);
+		Assert.Equal("/category:art", Result.Url);
 	}
 
 	/// <summary>
