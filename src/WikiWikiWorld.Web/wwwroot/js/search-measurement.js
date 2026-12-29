@@ -34,6 +34,21 @@
 	});
 	document.head.append(Script);
 
+	// Use the public source page already recorded by Umami. Never send the destination or link text.
+	document.addEventListener("click", Event => {
+		const Link = Event.target.closest("article .cover-grid > a, article .issue-neighbors > a");
+		if (!Link) return;
+		const Placement = Link.rel === "prev" ? "previous" : Link.rel === "next" ? "next" : "grid";
+		window.umami?.track("Issue navigation", { placement: Placement });
+	}, true);
+
+	// Native toggle also covers keyboard activation. Ignore closures and unrelated disclosures.
+	document.addEventListener("toggle", Event => {
+		if (Event.target.open && Event.target.matches("article .issue-pages > details")) {
+			window.umami?.track("Issue preview");
+		}
+	}, true);
+
 	// Delegate to include freshly replaced suggestion lists. Tracking must never delay navigation.
 	document.addEventListener("click", Event => {
 		const Link = Event.target.closest("a[data-result-kind]");
