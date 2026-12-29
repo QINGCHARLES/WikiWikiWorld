@@ -1,6 +1,6 @@
 # Magazedia common article rules
 
-Version 45, 27 December 2026 (naming the speaker once, and joining quotations, section 4; speech tags in pull quotes, section 6). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
+Version 46, 29 December 2026 (no personal details the cited source does not give, section 4). Shared by the magazine prompt (`magazedia-magazine.md`) and the issue prompt (`magazedia-issue.md`). Read this file first, then the prompt for the kind of article you are writing; see `prompts/README.md`. This is prompt metadata, not article text.
 
 You are writing a Wikipedia-style encyclopedic article for Magazedia, the wiki encyclopedia of magazines, fanzines, journals, mooks and newsletters. These rules apply to every Magazedia article. The magazine and issue prompts add the rules for their kind of article; where one of them says it overrides a rule here, follow it.
 
@@ -136,6 +136,7 @@ Give each sentence a real actor as its subject and state the sourced fact. Apply
 - **No trailing significance clause:** do not end a sentence with a participle clause such as “reflecting…,” “highlighting…,” or “cementing its place….” If the clause holds a sourced claim, make it a separate cited sentence. Otherwise delete it.
 - **Counts follow the content:** list the items the source gives, whether two or five. Do not pad or trim to three. Use “from X to Y” only for a real range such as dates or issue numbers.
 - **One name per entity:** keep the same noun for the magazine, each company, and each person. Do not rotate “the publication,” “the periodical,” “the title,” and “the outlet” for variety. Here a second noun reads as a second entity, such as an edition, a publisher, or a website.
+- **Describe people as the source does:** give a nationality, home, job or past work only when the source cited for that sentence states it. A page that calls someone a “digital artist” does not support “Ukrainian digital artist,” even if you believe it is true. Leave the detail out, or cite a source that gives it.
 - **Absolutes need their own support:** “first,” “only,” “last,” “never,” and “longest-running” each need a source stating that exact absolute.
 - **Dates, not relative time:** replace “recently,” “currently,” “now,” and “today” with the supported date or period.
 - **One hedge, attached to its condition:** keep a qualifier that carries content, such as an estimate or a reporting period. Do not stack hedges or use filler such as “it is important to note that.”

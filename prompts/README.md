@@ -4,10 +4,10 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 
 | File | Version | Use it for |
 | --- | --- | --- |
-| [magazedia-common.md](magazedia-common.md) | 45 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
+| [magazedia-common.md](magazedia-common.md) | 46 | Every article. Article-only output, titles, sources, prose (including adult readers), romanization, Markdown and formatting (code, websites, where to find copies, YouTube, Instagram, email), top lines and display title, infoboxes, citations, end matter and categories, publishing, revising an existing article, Notes for the editor, shared final checks |
 | [magazedia-magazine.md](magazedia-magazine.md) | 37 | An article about a whole publication, its issue grid and its Complete runs categories |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
-| [magazedia-issue.md](magazedia-issue.md) | 45 | An article about one issue, including links to verified neighboring issues and the publication grid update |
+| [magazedia-issue.md](magazedia-issue.md) | 46 | An article about one issue, including links to verified neighboring issues and the publication grid update |
 | [write-issue.md](write-issue.md) | 13 | The procedure every agent follows for issue articles from scans or PDFs, including publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 16 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 5 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
@@ -46,6 +46,7 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 
 ## Change log
 
+- **29 December 2026 — common 46, issue 46.** The first article written under issue 45, *3D World* № 237, quoted accurately but gave two reasons for a review's lost mark when the reviewer gave one, turned “less likely to suit other devices” into a remark about desks, and called an artist Ukrainian when the issue does not. It also ended with 13 contributors, the printer and the distributor. Common section 4 now limits personal details to what the cited source says; issue section 4 keeps reviewers' reasons as stated, and section 6 bars the closing list.
 - **29 December 2026 — issue 45.** Four *3D World* issues from 2018 (№ 236, 237, 238 and 240) were each about 600 words under the same six headings, opened with the same six staff names, held 34 to 41 page references and quoted nobody. They named who was interviewed but not what was said, and gave review scores without reasons. Section 4 now says to choose four to six pieces, say what each found, quote people and give reviewers' reasons, with a worked example. Section 6 keeps the masthead out of the opening and bars a repeated outline. `wiki_api.py` refuses a new or rewritten issue article with these faults, or with an uncited contents list.
 - **27 December 2026 — common 45.** Thirty more *Vogue (USA)* drafts named the speaker twice around one quotation more than 120 times ("Cooper says: … he says"), and five quotations joined sentences that are not together on the page. Section 4 now shows both mistakes with the right wording.
 - **27 December 2026 — issue 44.** Several of the same ten drafts told readers which page a piece continued on. Section 4 now keeps page numbers in the citations.
