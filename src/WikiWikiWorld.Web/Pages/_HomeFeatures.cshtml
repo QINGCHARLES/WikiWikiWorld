@@ -107,6 +107,10 @@
 			<div>
 				<p>@Pick.Reason</p>
 				<a href="/@Pick.ReadSlug">@Pick.ReadLabel</a>
+				@if (Pick.Run is { } Run)
+				{
+					<div><a href="/@(Run.Slug)#issue-grid" data-umami-event="Home collection" data-umami-event-publication="@Run.Slug">@Run.Label</a></div>
+				}
 			</div>
 		</div>
 	</section>

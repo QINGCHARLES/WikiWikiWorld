@@ -160,7 +160,7 @@ public sealed class HomeFeaturesRefresher(
 	/// The week's pick, or the next one along whose cover and article both exist; <see langword="null"/> before the
 	/// first week or when none is usable.
 	/// </returns>
-	private static HomeEditorsPick? ChooseEditorsPick(HomeEditionOptions Edition, List<ArticleName> Names, Dictionary<string, HomeIssue> Issues, DateOnly Today)
+	internal static HomeEditorsPick? ChooseEditorsPick(HomeEditionOptions Edition, List<ArticleName> Names, Dictionary<string, HomeIssue> Issues, DateOnly Today)
 	{
 		HomeEditorsPickOptions[] Picks = Edition.EditorsPicks;
 		int DaysSinceStart = Today.DayNumber - Edition.EditorsPicksStart.DayNumber;
@@ -171,7 +171,11 @@ public sealed class HomeFeaturesRefresher(
 		{
 			if (Issues.TryGetValue(Pick.Issue, out HomeIssue? Issue) && Names.Any(x => x.UrlSlug == Pick.ReadSlug))
 			{
-				return new(Issue, Pick.Reason, Pick.ReadSlug, Pick.ReadLabel);
+				return new(Issue, Pick.Reason, Pick.ReadSlug, Pick.ReadLabel)
+				{
+					Run = !string.IsNullOrWhiteSpace(Pick.RunLabel) && Names.Any(x => x.UrlSlug == Pick.RunSlug)
+						? (Pick.RunSlug, Pick.RunLabel) : null
+				};
 			}
 		}
 
@@ -364,7 +368,7 @@ public sealed class HomeFeaturesRefresher(
 	/// <summary>An article's slug and title.</summary>
 	/// <param name="UrlSlug">The URL slug.</param>
 	/// <param name="Title">The title.</param>
-	private sealed record ArticleName(string UrlSlug, string Title)
+	internal sealed record ArticleName(string UrlSlug, string Title)
 	{
 		/// <summary>Gets the title's first part, the publication's name.</summary>
 		public string Publication => Title.Split(" - ")[0];

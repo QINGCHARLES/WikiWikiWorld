@@ -57,6 +57,12 @@ public sealed class HomeEditorsPickOptions
 
 	/// <summary>Gets or sets the words of the link to that article, in the edition's language.</summary>
 	public string ReadLabel { get; set; } = "";
+
+	/// <summary>Gets or sets a second publication to browse with this pick. Choose one with a single issue grid.</summary>
+	public string RunSlug { get; set; } = "";
+
+	/// <summary>Gets or sets the localised link text identifying the collection and its scope.</summary>
+	public string RunLabel { get; set; } = "";
 }
 
 /// <summary>One Talk topic chosen for the home page, with the words to show large.</summary>

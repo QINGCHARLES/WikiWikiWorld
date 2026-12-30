@@ -21,6 +21,33 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class HomePageTests : IDisposable
 {
+	/// <summary>Checks the Monday switch and that losing the collection never suppresses the chosen issue.</summary>
+	[Fact]
+	public void WeeklyCollectionFollowsPickAndRequiresLivePublicationAndLabel()
+	{
+		DateOnly Start = new(2026, 12, 21);
+		HomeEditorsPickOptions Second = new() { Issue = "second", ReadSlug = "story", RunSlug = "cinefex", RunLabel = "Browse Cinefex" };
+		HomeEditionOptions Edition = new()
+		{
+			EditorsPicksStart = Start,
+			EditorsPicks = [new() { Issue = "first", ReadSlug = "story" }, Second]
+		};
+		Dictionary<string, HomeIssue> Issues = new()
+		{
+			["first"] = new("First", "first", null),
+			["second"] = new("Second", "second", null)
+		};
+		List<HomeFeaturesRefresher.ArticleName> Names = [new("story", "Story"), new("cinefex", "Cinefex")];
+		Assert.Null(HomeFeaturesRefresher.ChooseEditorsPick(Edition, Names, Issues, Start.AddDays(6))!.Run);
+		DateOnly Monday = Start.AddDays(7);
+		Assert.Equal(("cinefex", "Browse Cinefex"), HomeFeaturesRefresher.ChooseEditorsPick(Edition, Names, Issues, Monday)!.Run);
+		HomeEditorsPick Pick = HomeFeaturesRefresher.ChooseEditorsPick(Edition, [Names[0]], Issues, Monday)!;
+		Assert.Equal("second", Pick.Issue.UrlSlug);
+		Assert.Null(Pick.Run);
+		Second.RunLabel = " ";
+		Assert.Null(HomeFeaturesRefresher.ChooseEditorsPick(Edition, Names, Issues, Monday)!.Run);
+	}
+
 	private readonly SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
 	private readonly WikiWikiWorldDbContext Context;
 	private readonly MemoryCache GridCache = new(new MemoryCacheOptions());
