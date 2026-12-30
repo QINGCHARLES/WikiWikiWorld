@@ -25,3 +25,14 @@ The ten font files are not in the commit. They were added to the build context a
 ssh magazedia '/home/deploy/update.sh ghcr.io/qingcharles/wikiwikiworld:rollback-before-release-20261230T062539Z-38308e20fb61'
 ssh magazedia 'docker buildx imagetools create --prefer-index=false --tag ghcr.io/qingcharles/wikiwikiworld:latest ghcr.io/qingcharles/wikiwikiworld@sha256:147b13a21ccaa918e336f9b15f80ff6a4bcd24fadf4a3f430f0f9f75a0830efb'
 ```
+
+## Follow-up: footer apostrophes
+
+Commit `d4531b94e5cbb1912b1826789644569e2bb44828` started at 07:08:13 UTC on 30 December 2026 as `release-20261230T070330Z-d4531b94e5cb` (`sha256:e154d19d5cb6d47b8ec3f55afb346824e11b0a5c053a5ced7a493f4968b761d0`). It curls the apostrophes in the footer's description and its “Women’s Interest” link. All 738 tests passed, the image held the ten fonts, and the live footer, status codes and log were checked as above.
+
+To return to the first typography release:
+
+```sh
+ssh magazedia '/home/deploy/update.sh ghcr.io/qingcharles/wikiwikiworld:rollback-before-release-20261230T070330Z-d4531b94e5cb'
+ssh magazedia 'docker buildx imagetools create --prefer-index=false --tag ghcr.io/qingcharles/wikiwikiworld:latest ghcr.io/qingcharles/wikiwikiworld@sha256:990652757c947675c4ead2dd316a937bb831604bfda07c893aec53a4d209a2e0'
+```
