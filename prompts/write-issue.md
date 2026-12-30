@@ -1,6 +1,6 @@
 # Procedure: write a Magazedia issue article from scans or PDF
 
-Version 13, 27 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 14, 29 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -70,7 +70,7 @@ The ledgers tell you where to look; they are never evidence. Before writing abou
 1. Reconcile the ledgers into one page map (issue prompt, section 2). Check them against the contents pages you viewed: titles and printed page numbers should match. Where they do not, view those pages yourself.
 2. View every page the article will cite or describe: the covers; the masthead and credits pages; every page, continuations included, of each feature, editorial, interview, review, story, comic or portfolio summarised in the prose; and any page behind a sentence about departments, letters or advertising.
 3. Transcribe `{{IssueContents}}` from the contents page images and their crops. Check every group, title, description, credit, translation and page label character by character (issue prompt, section 8, "IssueContents").
-4. Copy every quotation, including pull quotes, from the page image, not from a ledger (common rules, section 6). As you reread, write each fact and quotation you will use into `.local/issue-work/<run-id>/notes.md` with its printed page number, and draft only from those notes. Contact sheets are for finding pages; read at full size any page a sentence rests on.
+4. Copy every quotation, including pull quotes, from the page image, not from a ledger (common rules, section 6). As you reread, write each fact and quotation you will use into `.local/issue-work/<run-id>/notes.md` with its printed page number, and draft only from those notes. Record a fact in the page's own words, not already paraphrased: a slip made in the notes passes into the article. Contact sheets are for finding pages; read at full size any page a sentence rests on.
 5. Cite printed page numbers. For unnumbered pages, use a descriptive locator such as `(front cover)` or `(unnumbered masthead)`. Where a file name is needed (common rules, section 3), give the PDF page number, such as `(PDF page 4)`, because the rendered files are deleted at the end.
 
 ## 7. Research beyond the issue
@@ -80,7 +80,7 @@ Search the web (`search_web`) for what was written about this issue when it appe
 ## 8. Covers, draft, check, and publish
 
 1. **Covers:** unless the user asked for a draft only, upload the front cover and any alternate or flip-book front covers before drafting the `CoverCarousel`, exactly as issue prompt section 8, "Covers from the supplied copy", describes: title "Cover of [issue title]", path `api/article/cover-of-[issue slug]` with no `file:`, then check the `GET api/file/…` result. From a PDF, make the image with `scripts/extract_cover.py` as that section says, never with `pdfimages` and never from `pages/`, which is resized; compare it with the same page in `pages/` before uploading. Otherwise use the supplied file. In a draft, propose the cover File articles under "Files" in the Notes for the editor instead (issue prompt, section 10).
-2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13). Before the first save, compare every sentence of prose with its page image: names letter by letter, quotations word for word, and who wears, photographed or styled what.
+2. Draft the article under both prompts, then silently run every final check in the issue prompt (section 9) and the common rules (section 13). Then run the page check described at the end of this section and correct what it finds. Do not save until it is finished.
 3. Write the files with Python, using `encoding="utf-8"` and `newline="\n"`, never PowerShell `Get-Content` or `Set-Content`:
    - `.local/issue-work/<run-id>/article.md`: the article;
    - `.local/issue-work/<run-id>/display_title.txt`: the display title under issue prompt section 2, "Display title" and "Logo", with real newlines and no trailing newline. For a new or retitled issue, use the display title `scripts/issue_titles.py` printed in step 4. For a prose-only update, use the stored display title.
@@ -88,13 +88,32 @@ Search the web (`search_web`) for what was written about this issue when it appe
 5. **Create** (the issue slug returned 404 in step 4):
    `python scripts/wiki_api.py request <prod|dev> POST api/article/<slug> --form Title="<Title>" --form-file DisplayTitle=".local/issue-work/<run-id>/display_title.txt" --form Type=Article --form-file Text=".local/issue-work/<run-id>/article.md" --form RevisionReason="Create issue article" --prompts common=<N>,issue=<M>`
    A `409 Conflict` means the article has been created since step 4: stop and ask the user.
-6. **Update** (the user asked to update an existing article), and **every later save**, including fixes for save warnings: follow "Update" in common rules, section 11. `GET` the article; write `.local/issue-work/<run-id>/update.json` with Python, holding `CanonicalArticleId`, `Title`, `DisplayTitle`, `Type`, `Text` and a `RevisionReason` that says what changed; `GET` again just before saving and merge if the revision changed; then run
+6. **Update** (the user asked to update an existing article), and **every later save**, including fixes for save warnings: follow "Update" in common rules, section 11. `GET` the article; write `.local/issue-work/<run-id>/update.json` with Python, holding `CanonicalArticleId`, `Title`, `DisplayTitle`, `Type`, `Text` and a `RevisionReason` that says what changed; run the page check on every sentence you added or changed; `GET` again just before saving and merge if the revision changed; then run
    `python scripts/wiki_api.py request <prod|dev> PUT api/article/<slug> --json ".local/issue-work/<run-id>/update.json" --prompts common=<N>,issue=<M>`
    Never `POST` to an existing slug, and never combine `--json` with `--form` or `--form-file`.
 7. Read `Warnings` in every response and fix each one with another update (common rules, section 11, "Save warnings").
 8. Load the published page and check that everything renders where the issue prompt places it (section 6, and section 8, "End matter and full article order"): the display title and any Subtitle, the order of the DownloadsBox (when present), CoverCarousel and infobox, `IssueContents` at the end of the lead with its translations, `IssueCredits` beside early body text, pull quotes, each box's Sources footer, IssueNavigation immediately before Citations when present, and citations and categories, with no raw directive text. Follow each navigation card to verify its full title and issue destination. If the issue has a preview, check the sheet, fold-out tabs and captions under the IssuePages instructions in section 8. Reconcile the stub against the source (issue prompt, section 1, "Stub is decided by the source, not by extraction trouble", and final check 14): a preview means interior pages were supplied, so the article must be written in full from them (issue prompt, section 1, "Read the issue; do not generate the article"), and a cover-only stub must have no preview. Before reporting a batch done, list every stub on the worklist and re-verify its source type.
 9. **Publication grid for every newly published issue:** follow issue prompt section 9, “Update the publication's CoverGrid,” and magazine prompt section 4, “CoverGrid.” Fetch the publication again in the issue's environment. Update or start the correct grid with the issue's current slug. Use the publication update form of the API command with `--prompts common=<N>,magazine=<M>`, then check the saved publication page. If a retry starts here, reuse the published issue slug and the latest publication revision.
 10. Propose the article's eligible official domains (common rules, section 11, "Trusted domains").
+
+### Page check
+
+The writer is the wrong person to check the draft, because the writer reads what they meant. Give the finished draft to a fresh subagent that has not seen your notes, the ledgers or this conversation, and can view images. If you cannot start one, do the check yourself after the draft is finished: open each cited page again, and use nothing from memory or `notes.md`.
+
+1. The brief stands alone. It gives the path of `article.md`, the folder of page images, how printed page numbers match the filenames, and the instructions below. It forbids `notes.md`, the ledgers and extracted text, and says that the checker reports faults and does not edit the draft.
+2. The checker opens every cited page at full size, with crops for small print, and goes through the lead, the body, the pull quotes, the infobox, the credits and the ShortDescription one sentence at a time. A sentence that makes several claims is checked claim by claim.
+3. For each claim it writes one line in `.local/issue-work/<run-id>/page-check.md`: the claim, the printed page, the words on the page that support it, copied exactly, and `supported` or `wrong`. A claim with no words to copy is `wrong`, even when it seems likely.
+4. It looks especially for these faults, all found in published articles whose quotations were nearly all correct:
+   - two separate statements joined into one, or given a cause, purpose or order the page does not give;
+   - something said of one part applied to the whole, such as a matte painting of one object described as the whole set;
+   - an action, tool or date moved to another step, such as “animated in” for “built in”;
+   - the magazine's own statement credited to a person, or one person's to another;
+   - a complaint made stronger, narrower or more general than the reviewer made it;
+   - a quotation that merges the body text with a display quote, or drops words the page prints in square brackets;
+   - a name, job or background worked out from an email address or from general knowledge;
+   - a citation to a page that does not contain the fact.
+5. Correct every `wrong` line in the draft from the page image, or remove the claim, then have the corrected sentences checked again. Repeat until none is left.
+6. In the report, give the number of claims checked, each fault found with its correction, and who made the check: a separate agent or the writer. If the check was not done, say so; never report it from memory.
 
 ## 9. Clean up and report
 
