@@ -75,7 +75,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		List<BodyCandidate> BodyMatches = await QueryBodiesAsync(Candidates, Trimmed, RemainingSlots * 3, CancellationToken);
 		foreach (BodyCandidate Candidate in BodyMatches)
 		{
-			string? Snippet = BuildSnippet(Candidate.Text, Candidate.Type == ArticleType.Article ? IssueSubject(Candidate.Title, Trimmed) ?? Trimmed : Trimmed, LeadingChars: 24, TrailingChars: 90);
+			string? Snippet = BuildSnippet(Candidate.Text, Candidate.Subject ?? Trimmed, LeadingChars: 24, TrailingChars: 90);
 			if (Snippet is null)
 			{
 				continue;
@@ -118,7 +118,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		List<BodyCandidate> BodyMatches = await QueryBodiesAsync(Candidates, Trimmed, Take - Results.Count, CancellationToken, BodySkip);
 		foreach (BodyCandidate Candidate in BodyMatches)
 		{
-			string? Snippet = BuildSnippet(Candidate.Text, Candidate.Type == ArticleType.Article ? IssueSubject(Candidate.Title, Trimmed) ?? Trimmed : Trimmed, LeadingChars: 80, TrailingChars: 80);
+			string? Snippet = BuildSnippet(Candidate.Text, Candidate.Subject ?? Trimmed, LeadingChars: 80, TrailingChars: 80);
 			Results.Add(new ArticleSearchResult(Candidate.Title, Candidate.UrlSlug, Candidate.Type, IsTitleMatch: false, Snippet));
 		}
 
@@ -163,7 +163,16 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		string[] Words = SplitWords(Trimmed);
 		List<DownloadSearchResult> Titles = [];
 		List<DownloadSearchResult> Bodies = [];
-		foreach (DownloadableArticle Article in Articles)
+		IReadOnlyCollection<DownloadableArticle> Available = Articles as IReadOnlyCollection<DownloadableArticle> ?? [.. Articles];
+		(string Name, string Subject)? Shorthand = null;
+		if (CanShorten(Trimmed))
+		{
+			string Start = PublicationStart(Trimmed);
+			Shorthand = ResolvePublication(Trimmed, Available
+				.Where(a => a.Title.StartsWith(Start, StringComparison.OrdinalIgnoreCase))
+				.Select(a => a.Title.Split(" - ", 2)[0]));
+		}
+		foreach (DownloadableArticle Article in Available)
 		{
 			if (Article.Title.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
 				|| (Words.Length > 1 && Words.All(w => ContainsWord(Article.Title, w))))
@@ -171,14 +180,14 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 				Titles.Add(new(Article, null));
 			}
 			else if (Trimmed.Length >= MinBodySuggestionQueryLength
-				&& BuildProseSnippet(Article.Prose, IssueSubject(Article.Title, Trimmed) ?? Trimmed, LeadingChars: 24, TrailingChars: 90, AtWordStart: true) is { } Snippet)
+				&& BuildProseSnippet(Article.Prose, IssueSubject(Article.Title, Trimmed, Shorthand) ?? Trimmed, LeadingChars: 24, TrailingChars: 90, AtWordStart: true) is { } Snippet)
 			{
 				Bodies.Add(new(Article, Snippet));
 			}
 		}
 
 		return [.. NewestFirst(Titles), .. NewestFirst(Bodies).OrderByDescending(r =>
-			IssueSubject(r.Article.Title, Trimmed) is { } Subject ? SubjectScore(r.Article.Prose, Subject) : 0)];
+			IssueSubject(r.Article.Title, Trimmed, Shorthand) is { } Subject ? SubjectScore(r.Article.Prose, Subject) : 0)];
 
 		static IEnumerable<DownloadSearchResult> NewestFirst(List<DownloadSearchResult> Results) => Results
 			.OrderByDescending(r => r.Article.SortMonth)
@@ -345,23 +354,29 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 
 	/// <summary>
 	/// Finds the subject following a publication name in a query such as "The Face Daft Punk".
+	/// Readers may omit parentheses around a trailing edition, but must supply its full name.
 	/// Numeric designations remain subject to the title search's whole-number rules.
 	/// </summary>
 	/// <param name="Title">The candidate issue title.</param>
 	/// <param name="Query">The normalized search text.</param>
+	/// <param name="Shorthand">An optional unambiguous name and the remaining subject from the reader.</param>
 	/// <returns>The phrase to find in prose, or null when the publication does not match.</returns>
-	private static string? IssueSubject(string Title, string Query)
+	private static string? IssueSubject(string Title, string Query, (string Name, string Subject)? Shorthand = null)
 	{
 		int Separator = Title.IndexOf(" - ", StringComparison.Ordinal);
 		if (Separator <= 0 || IssueQueryRegex().IsMatch(Query)) return null;
 
+		if (Shorthand is { } Alias && Title.AsSpan(0, Separator).Equals(Alias.Name, StringComparison.OrdinalIgnoreCase))
+			return Alias.Subject;
+
 		string Publication = WithoutDoubleQuotes(Title[..Separator]);
+		int Edition = Publication.EndsWith(')') ? Publication.LastIndexOf(" (", StringComparison.Ordinal) : -1;
+		string? Unwrapped = Edition > 0 ? Publication[..(Edition + 1)] + Publication[(Edition + 2)..^1] : null;
 		foreach (int End in PublicationEnds(Query))
 		{
 			string Prefix = WithoutDoubleQuotes(Query[..End]);
-			if (Prefix.Length > 0 && (Publication.Equals(Prefix, StringComparison.OrdinalIgnoreCase)
-				|| (Publication.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
-					&& Publication.AsSpan(4).Equals(Prefix, StringComparison.OrdinalIgnoreCase))))
+			if (Prefix.Length > 0 && (MatchesPublication(Publication, Prefix)
+				|| (Unwrapped is not null && MatchesPublication(Unwrapped, Prefix))))
 			{
 				return Query[End..].TrimStart();
 			}
@@ -369,6 +384,15 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 
 		return null;
 	}
+
+	/// <summary>Matches a whole publication name, allowing the reader to omit a leading definite article.</summary>
+	/// <param name="Publication">The candidate title before its issue designation.</param>
+	/// <param name="Prefix">The portion of the query preceding the proposed subject.</param>
+	/// <returns>True only for an exact name match with or without a leading The.</returns>
+	private static bool MatchesPublication(string Publication, string Prefix) =>
+		Publication.Equals(Prefix, StringComparison.OrdinalIgnoreCase)
+		|| (Publication.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
+			&& Publication.AsSpan(4).Equals(Prefix, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>Ignores double quotes in magazine names while keeping the subject's original spelling.</summary>
 	/// <param name="Name">The publication part of a query or title.</param>
@@ -415,8 +439,49 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		return Score;
 	}
 
+	/// <summary>Restricts shorthand lookup to a multiword name followed by a nonnumeric subject.</summary>
+	/// <param name="Query">The normalized reader query.</param>
+	/// <returns>Whether two publication words and a subject are possible.</returns>
+	private static bool CanShorten(string Query) =>
+		char.IsLetterOrDigit(Query[0]) && !IssueQueryRegex().IsMatch(Query) && PublicationEnds(Query).Skip(1).Any();
+
+	/// <summary>Limits title lookup to the first word, stopping before a possessive that may follow an omitted exclamation point.</summary>
+	/// <param name="Query">A query eligible for publication shorthand.</param>
+	/// <returns>The literal start shared by the candidate names.</returns>
+	private static string PublicationStart(string Query) => Query.Split([' ', '\'', '’'], 2)[0];
+
 	/// <summary>
-	/// Restricts prose extraction to candidate publication titles. Resolve visible matches before counting or
+	/// Expands only unambiguous multiword names. A literal publication takes precedence over a
+	/// subtitle or punctuation variant. The subject is copied from the original query.
+	/// </summary>
+	/// <param name="Query">The normalized reader query.</param>
+	/// <param name="Names">Publication names in the current search scope.</param>
+	/// <returns>The complete publication and remaining subject, or null when the name is exact, ambiguous or unknown.</returns>
+	private static (string Name, string Subject)? ResolvePublication(string Query, IEnumerable<string> Names)
+	{
+		HashSet<string> Publications = Names.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		foreach (int End in PublicationEnds(Query).Skip(1).Reverse())
+		{
+			string Prefix = Query[..End];
+			if (Publications.Contains(Prefix)) return null;
+			string? Match = null;
+			foreach (string Name in Publications)
+			{
+				int Colon = Name.IndexOf(": ", StringComparison.Ordinal);
+				string Short = Colon > 0 && !Name.Contains('(') ? Name[..Colon] : Name;
+				Short = Short.Replace('-', ' ').Replace(" & ", " and ").Replace("!'s", "'s", StringComparison.OrdinalIgnoreCase);
+				if (!Short.Equals(Prefix, StringComparison.OrdinalIgnoreCase)) continue;
+				if (Match is not null) return null;
+				Match = Name;
+			}
+			if (Match is not null) return (Match, Query[End..].TrimStart());
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// SQLite ignores parentheses in the title prefilter. IssueSubject then checks the full publication
+	/// and edition before extracting prose. Resolve visible matches before counting or
 	/// paging so a phrase in a citation, image filename or other hidden field cannot consume a result slot.
 	/// </summary>
 	/// <param name="Query">The normalized search text.</param>
@@ -428,25 +493,49 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		if (IssueQueryRegex().IsMatch(Query)) return [];
 
 		string[] Prefixes = [.. PublicationEnds(Query)
-			.Select(i => WithoutDoubleQuotes(Query[..i]))
+			.Select(i => WithoutDoubleQuotes(Query[..i]).Replace("(", "").Replace(")", ""))
 			.Where(p => p.Length > 0)
 			.SelectMany(p => new[] { EscapeLike(p) + " - %", "The " + EscapeLike(p) + " - %" })];
 		if (Prefixes.Length == 0) return [];
 
 		string FirstWord = EscapeLike(WithoutDoubleQuotes(Query.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries)[0])) + "%";
 		List<(int Score, BodyCandidate Article)> Matches = [];
-		IQueryable<BodyCandidate> Rows = Candidates
+		IQueryable<ArticleRevision> Eligible = Candidates
 			.Where(c => !c.IsLiteralMatch && !c.IsIssueMatch && !c.IsWordMatch)
 			.Select(c => c.Revision)
-			.Where(r => r.Type == ArticleType.Article 				&& (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
+			.Where(r => r.Type == ArticleType.Article);
+		IQueryable<BodyCandidate> Rows = Eligible
+			.Where(r => (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
 					|| r.Title.Contains("\"") || r.Title.Contains("“") || r.Title.Contains("”"))
-				&& Prefixes.Any(p => EF.Functions.Like(r.Title.Replace("\"", "").Replace("“", "").Replace("”", ""), p, LikeEscape)))
+				&& Prefixes.Any(p => EF.Functions.Like(r.Title.Replace("\"", "").Replace("“", "").Replace("”", "").Replace("(", "").Replace(")", ""), p, LikeEscape)))
 			.Select(r => new BodyCandidate(r.Title, r.UrlSlug, r.Type, r.Text));
 		await foreach (BodyCandidate Row in Rows.AsAsyncEnumerable().WithCancellation(CancellationToken))
 		{
 			if (IssueSubject(Row.Title, Query) is not { } Subject) continue;
 			int Score = SubjectScore(ToPlainProse(Row.Text), Subject);
-			if (Score > 0) Matches.Add((Score, Row));
+			if (Score > 0) Matches.Add((Score, Row with { Subject = Subject }));
+		}
+		if (Matches.Count == 0 && CanShorten(Query))
+		{
+			// Read only titles sharing the opening word. A possessive can follow an omitted exclamation point.
+			string Start = EscapeLike(PublicationStart(Query)) + "%";
+			List<string> Names = await Candidates.Select(c => c.Revision)
+				.Where(r => r.Type == ArticleType.Article && EF.Functions.Like(r.Title, Start, LikeEscape))
+				.Select(r => r.Title.Contains(" - ") ? r.Title.Substring(0, r.Title.IndexOf(" - ")) : r.Title)
+				.Distinct()
+				.ToListAsync(CancellationToken);
+			if (ResolvePublication(Query, Names) is { } Alias)
+			{
+				string Pattern = EscapeLike(Alias.Name) + " - %";
+				IQueryable<BodyCandidate> Issues = Eligible
+					.Where(r => EF.Functions.Like(r.Title, Pattern, LikeEscape))
+					.Select(r => new BodyCandidate(r.Title, r.UrlSlug, r.Type, r.Text));
+				await foreach (BodyCandidate Row in Issues.AsAsyncEnumerable().WithCancellation(CancellationToken))
+				{
+					int Score = SubjectScore(ToPlainProse(Row.Text), Alias.Subject);
+					if (Score > 0) Matches.Add((Score, Row with { Subject = Alias.Subject }));
+				}
+			}
 		}
 		return [.. Matches.OrderByDescending(m => m.Score).ThenBy(m => m.Article.Title.Length)
 			.ThenBy(m => m.Article.Title, StringComparer.OrdinalIgnoreCase).ThenBy(m => m.Article.UrlSlug, StringComparer.Ordinal)
@@ -739,7 +828,11 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <param name="UrlSlug">The article slug.</param>
 	/// <param name="Type">The article type.</param>
 	/// <param name="Text">The article's wiki source.</param>
-	private sealed record BodyCandidate(string Title, string UrlSlug, ArticleType Type, string Text);
+	private sealed record BodyCandidate(string Title, string UrlSlug, ArticleType Type, string Text)
+	{
+		/// <summary>The matched phrase for issue snippets, excluding the publication name entered by the reader.</summary>
+		public string? Subject { get; init; }
+	}
 }
 
 /// <summary>

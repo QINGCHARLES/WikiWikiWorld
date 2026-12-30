@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -33,6 +38,43 @@ public sealed class ArticleSearchTests : IDisposable
 	{
 		Context.Dispose();
 		Connection.Dispose();
+	}
+
+	/// <summary>Verifies when the first page establishes the total without counting matches again.</summary>
+	/// <param name="Matches">The number of seeded results, split between title and body matches.</param>
+	/// <param name="Requested">The page number supplied by the reader.</param>
+	/// <param name="ExpectedPage">The page after clamping to the available results.</param>
+	/// <param name="ExpectedRows">The number of rows on that page.</param>
+	/// <param name="ExpectCount">Whether SQLite must count matches to determine pagination.</param>
+	/// <returns>Completes after checking page boundaries, row order and the database commands.</returns>
+	[Theory]
+	[InlineData(0, 1, 1, 0, false)]
+	[InlineData(1, 0, 1, 1, false)]
+	[InlineData(49, 1, 1, 49, false)]
+	[InlineData(50, 1, 1, 50, true)]
+	[InlineData(51, 1, 1, 50, true)]
+	[InlineData(51, 99, 2, 1, true)]
+	[InlineData(2, 99, 1, 2, true)]
+	public async Task FirstPageCount(int Matches, int Requested, int ExpectedPage, int ExpectedRows, bool ExpectCount)
+	{
+		for (int i = 0; i < Matches; i++)
+		{
+			AddArticle($"match-{i}", i % 2 == 0 ? $"Needle {i}" : $"Other {i}", "Needle");
+		}
+		await Context.SaveChangesAsync();
+		List<string> Commands = [];
+		await using WikiWikiWorldDbContext SearchContext = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).LogTo(Commands.Add, [Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.CommandExecuted]).Options);
+		using MemoryCache Cache = new(new MemoryCacheOptions());
+		SiteResolverService Resolver = new(Options.Create(new SiteConfiguration()), new HttpContextAccessor());
+		SearchModel Page = new(SearchContext, new(SearchContext), new(Context, Cache, new()), Resolver) { Q = "Needle" };
+		await Page.OnGetAsync(null, Requested, default);
+		Assert.Equal(Matches, Page.ResultCount);
+		Assert.Equal(ExpectedPage, Page.PageNumber);
+		Assert.Equal(Matches > 50 ? 2 : 1, Page.PageCount);
+		Assert.Equal(ExpectedRows, Page.SearchResults.Count);
+		Assert.Equal(ExpectCount, Commands.Any(c => c.Contains("COUNT(*)", StringComparison.OrdinalIgnoreCase)));
+		Assert.Equal(await new ArticleSearchService(Context).SearchAsync("Needle", default, (ExpectedPage - 1) * 50, 50), Page.SearchResults);
 	}
 
 	/// <summary>Protects the order shared by suggestions, downloads and full results for subject searches.</summary>
@@ -79,6 +121,73 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
 		Assert.Contains("Tony Baxter", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
 		Assert.Contains("Tony Baxter", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
+	}
+
+	/// <summary>Verifies that optional edition punctuation keeps the country and literal subject intact.</summary>
+	/// <param name="Publication">A reader spelling of the same regional edition.</param>
+	/// <returns>Completes after checking the SQLite queries and the download list.</returns>
+	[Theory]
+	[InlineData("Vogue USA")]
+	[InlineData("Vogue (USA)")]
+	[InlineData("vogue usa")]
+	public async Task EditionSubjectKeepsCountryAndSubjectPunctuation(string Publication)
+	{
+		string Query = $"{Publication} Portrait (Part II)";
+		DownloadableArticle Feature = new("Vogue (USA) - November 2017", "feature", "PDF", 10, 201711, null, "Portrait (Part II) appeared here.");
+		DownloadableArticle Other = Feature with { Title = "Vogue (UK) - November 2017", UrlSlug = "other" };
+		AddArticle(Feature.UrlSlug, Feature.Title, Feature.Prose);
+		AddArticle(Other.UrlSlug, Other.Title, Other.Prose);
+		AddArticle("partial", "Vogue (USA) - May 2017", "Portrait Part II appeared here.");
+		AddArticle("hidden", "Vogue (USA) - July 2017", "{{Citation title=Portrait (Part II)}}");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Portrait (Part II)", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Portrait (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Feature, Other])).Snippet);
+	}
+
+	/// <summary>Exercises multiword publication shorthands and preserves literal subject punctuation.</summary>
+	/// <param name="Name">The publication name used in stored titles.</param>
+	/// <param name="Short">The reader's spelling.</param>
+	/// <returns>Completes after checking counts, results, suggestions and downloads.</returns>
+	[Theory]
+	[InlineData("The Lion King: A Nature Fun and Learn Series", "The Lion King")]
+	[InlineData("4-Wheel & Off-Road", "4 Wheel and Off Road")]
+	[InlineData("Compute!'s Gazette", "Compute's Gazette")]
+	public async Task UniquePublicationShorthand(string Name, string Short)
+	{
+		string Query = $"{Short} Silver (Part II)";
+		DownloadableArticle Issue = new($"{Name} - № 3", "feature", "PDF", 10, 201711, null, "Read Silver (Part II) here.");
+		AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		AddArticle("hidden", $"{Name} - № 4", "{{Citation title=Silver (Part II)}}");
+		AddArticle("similar", $"{Name} - № 5", "Silver Part II");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Silver (Part II)", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Silver (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
+	}
+
+	/// <summary>Prevents a shortened title from selecting multiple series or overriding an exact publication.</summary>
+	/// <returns>Completes after checking ambiguous and explicit publication searches.</returns>
+	[Fact]
+	public async Task AmbiguousPublicationShorthand()
+	{
+		AddArticle("first", "City Life: Sports - № 1", "Ballooning");
+		AddArticle("second", "City Life: Leisure - № 1", "Ballooning");
+		AddArticle("exact", "Night Life - № 1", "Ballooning");
+		AddArticle("longer", "Night Life: Sports - № 1", "Ballooning");
+		AddArticle("edition", "Town Life: Monthly (USA) - № 1", "Ballooning");
+		AddArticle("initials", "AR: Absolute Return - № 1", "Ballooning");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Empty(await Search.SearchAsync("City Life Ballooning", default));
+		Assert.Empty(await Search.SearchAsync("AR Ballooning", default));
+		Assert.Empty(await Search.SearchAsync("Town Life Ballooning", default));
+		Assert.Equal("/exact", Assert.Single(await Search.SearchAsync("Night Life Ballooning", default)).Path);
+		Assert.Equal("/first", Assert.Single(await Search.SearchAsync("City Life: Sports Ballooning", default)).Path);
 	}
 
 	/// <summary>Checks quote variants in scoped searches without losing punctuation or exposing metadata.</summary>
