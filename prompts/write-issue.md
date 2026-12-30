@@ -1,6 +1,6 @@
 # Procedure: write a Magazedia issue article from scans or PDF
 
-Version 14, 29 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
+Version 15, 29 December 2026. How any agent with the scans (Antigravity, Muse, Codex, Claude or another; the tool names below are Antigravity's, so use your own equivalents) renders, inspects and publishes an issue article and updates the publication's CoverGrid. This procedure points to the article rules in `magazedia-common.md`, `magazedia-issue.md` and `magazedia-magazine.md`. This is procedure metadata, not article text.
 
 Follow every step below in order for the PDF file or scan folder named in the user's message, with any metadata or instructions the user supplied. Never use extracted text in place of viewing the page images: that is the failure this procedure exists to prevent.
 
@@ -98,11 +98,15 @@ Search the web (`search_web`) for what was written about this issue when it appe
 
 ### Page check
 
-The writer is the wrong person to check the draft, because the writer reads what they meant. Give the finished draft to a fresh subagent that has not seen your notes, the ledgers or this conversation, and can view images. If you cannot start one, do the check yourself after the draft is finished: open each cited page again, and use nothing from memory or `notes.md`.
+The writer is the wrong person to check the draft, because the writer reads what they meant. Give the finished draft to a fresh subagent that has not seen your notes, the ledgers or this conversation, and can view images. Run the checker on the most capable image-reading model you can choose, never a smaller or faster one than the writer's: matching words is easy, and noticing that they answer a different question is not. If you cannot start one, do the check yourself after the draft is finished: open each cited page again, and use nothing from memory or `notes.md`.
 
 1. The brief stands alone. It gives the path of `article.md`, the folder of page images, how printed page numbers match the filenames, and the instructions below. It forbids `notes.md`, the ledgers and extracted text, and says that the checker reports faults and does not edit the draft.
 2. The checker opens every cited page at full size, with crops for small print, and goes through the lead, the body, the pull quotes, the infobox, the credits and the ShortDescription one sentence at a time. A sentence that makes several claims is checked claim by claim.
 3. For each claim it writes one line in `.local/issue-work/<run-id>/page-check.md`: the claim, the printed page, the words on the page that support it, copied exactly, and `supported` or `wrong`. A claim with no words to copy is `wrong`, even when it seems likely.
+   - Finding the quoted words is not enough. Read the paragraph around them, and the question in an interview, and check that the sentence introducing the quotation describes what the speaker was talking about there. An article said a designer had thought a film of bricks would be easy, “only to discover” that “the geometry is … very complex”. The words were printed, but what the designer said turned out hard was the lighting and the building; the geometry remark came later, about rebuilding each brick.
+   - Copy the words that limit a statement: “sometimes”, “most”, “on a few occasions”, “in conjunction with”. When a caption, headline or display quote says more than the main text, the main text decides. A caption said animators worked on every third or fourth frame; the interview beside it said they “sometimes” did.
+   - Check the verbs and nouns that seem too small to matter: a writer who was told something did not “visit”, and a plug-in is not a “toolset”.
+   - Mark a value `other evidence`, not `wrong`, when it is an infobox value that no cited page prints but the issue prompt lets the writer establish another way, such as `Pages` from a complete copy or an `ISSN` verified elsewhere. The writer confirms it under that prompt's rule and removes it only if that fails. A capital letter changed to fit a quotation into its sentence is not a fault.
 4. It looks especially for these faults, all found in published articles whose quotations were nearly all correct:
    - two separate statements joined into one, or given a cause, purpose or order the page does not give;
    - something said of one part applied to the whole, such as a matte painting of one object described as the whole set;
@@ -112,8 +116,8 @@ The writer is the wrong person to check the draft, because the writer reads what
    - a quotation that merges the body text with a display quote, or drops words the page prints in square brackets;
    - a name, job or background worked out from an email address or from general knowledge;
    - a citation to a page that does not contain the fact.
-5. Correct every `wrong` line in the draft from the page image, or remove the claim, then have the corrected sentences checked again. Repeat until none is left.
-6. In the report, give the number of claims checked, each fault found with its correction, and who made the check: a separate agent or the writer. If the check was not done, say so; never report it from memory.
+5. Correct every `wrong` line in the draft from the page image, or remove the claim, then have the corrected sentences checked again, against the whole passage and the checker's own first note on them. A correction can bring in a new fault, or leave a quotation that no longer follows from the words before it. Check the same way any sentence or pull quote changed later, including for a save warning. Repeat until none is left.
+6. In the report, give the number of claims checked, each fault found with its correction, any `other evidence` value with what established it, and who made the check: a separate agent, with its model, or the writer. If the check was not done, say so; never report it from memory.
 
 ## 9. Clean up and report
 
