@@ -8,7 +8,7 @@ These are the only prompts for writing Magazedia articles. Every agent that writ
 | [magazedia-magazine.md](magazedia-magazine.md) | 37 | An article about a whole publication, its issue grid and its Complete runs categories |
 | [magazedia-brand.md](magazedia-brand.md) | 3 | Added to the magazine prompt for an article about a brand with several national editions, titled by its bare name (*GQ*): editions table, brand infobox, edition hatnotes |
 | [magazedia-issue.md](magazedia-issue.md) | 47 | An article about one issue, including links to verified neighboring issues and the publication grid update |
-| [write-issue.md](write-issue.md) | 15 | The procedure every agent follows for issue articles from scans or PDFs, including a separate check of the draft against the pages, publishing the issue, updating the publication grid, and checking both pages |
+| [write-issue.md](write-issue.md) | 16 | The procedure every agent follows for issue articles from scans or PDFs, including a separate check of the draft against the pages, publishing the issue, updating the publication grid, and checking both pages |
 | [magazedia-batch-handoff.md](magazedia-batch-handoff.md) | 16 | How an agent that cannot publish hands over drafted magazine articles: one JSON file per article, the Husni citation, and what `scripts/publish_unpublished_articles.py` holds back |
 | [add-cover-grids.md](add-cover-grids.md) | 5 | Antigravity's procedure for adding or completing the `## Issues` CoverGrid on every publication article that has issue articles, using `scripts/cover_grid_worklist.py` |
 
@@ -45,6 +45,8 @@ The prompts describe the site's actual behaviour. When any of these change, upda
 - Commit the change; the Git history is the archive of earlier versions. Do not leave dated copies in other folders.
 
 ## Change log
+
+- **30 December 2026 — write-issue 16.** A rewrite of *3D World* № 215 matched its pages, but it dropped a correct ISSN without saying so and put five subjects into one paragraph of 205 words. Section 8 now has the writer count each paragraph's words, compare the infobox with the stored one, and report every field removed or changed. The page check also covers section headings and the words that lead into a quotation, where the last loose claims were.
 
 - **29 December 2026 — write-issue 15.** The first separate page check, on *3D World* № 183, found five misstatements in the draft but approved others. It passed a quotation introduced as the answer to a different point, and a caption's “every third or fourth frame” over the interview's “sometimes”, which it had itself copied in its first pass. It also had a correct page count and ISSN removed because no cited page prints them. The check now reads the passage around each quotation, lets the main text overrule captions, marks such infobox values `other evidence`, rechecks corrections against the whole passage, and runs on the most capable model available.
 - **29 December 2026 — issue 47, write-issue 14.** *3D World* № 60 and № 141, written under issue 46, quoted people almost perfectly but misstated a dozen facts: a remark about the desert joined to one about water effects, characters “animated in” software they were only built in, a magazine's statement credited to an interviewee. The agent's log showed no page opened after either draft was written, and two of the faults were already in its notes. Write-issue section 8 now ends with a page check by a separate agent, which copies the supporting words for every claim before the save. Issue final check 5 requires it.
