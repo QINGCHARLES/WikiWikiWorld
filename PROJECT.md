@@ -244,6 +244,7 @@ A login form sent twice, or again after Back, goes on to the return address when
 
 ## Search
 
+- Issue saves warn when another current issue of the same linked publication uses a matching download hash. Deployed 2026-12-30 as `release-20261230T172501Z-039a93df4bf7`. See [verification and rollback](doc/release-shared-downloads-2026-12-30.md).
 - Both save paths flag possible duplicate issues by gallery file or exact publication and cover date. Primary cover changes refresh cached grids after commit. Deployed 2026-12-27 as `release-20261227T090104Z-41156368fe7e`. See [verification and rollback](doc/release-issue-checks-2026-12-27.md). Both save paths also warn when a grid pins a file outside the linked issue gallery. Deployed 2026-12-28 as `release-20261228T153843Z-c911916aa746`. See [verification and rollback](doc/release-grid-images-2026-12-28.md).
 
 - A publication name followed by a subject can match the issue title prefix and visible prose separately. Whole phrase mentions rank issues before pagination and download suggestions. Both save paths now check issue links in publication grids and flag legacy importer rows. Deployed 2026-12-26 as `release-20261226T150708Z-143091801526`. See [verification and rollback](doc/release-catalogue-2026-12-26.md).
