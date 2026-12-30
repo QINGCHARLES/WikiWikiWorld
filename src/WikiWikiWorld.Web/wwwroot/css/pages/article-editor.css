@@ -1,7 +1,7 @@
 /* Keep the article's wide measure, with its source and details on the same baseline. */
 .article-editor {
 	container: editor / inline-size;
-	inline-size: min(var(--content-max-width), 100% - 2 * var(--grid-gutter));
+	inline-size: min(70rem, 100% - 2 * var(--grid-gutter));
 	margin: clamp(.5rem, 1.5vw, 1.5rem) auto var(--grid-gutter);
 	font: 1rem/1.4 var(--font-family-san-serif);
 	overflow-wrap: anywhere;

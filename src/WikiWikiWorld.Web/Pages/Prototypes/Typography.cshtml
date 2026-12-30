@@ -1,0 +1,26 @@
+@page "/prototypes/typography"
+@model TypographyModel
+@{
+	ViewData["Title"] = $"Prototype: Body text — {Model.PlainTextTitle}";
+}
+
+@section PageHead {
+	<link rel="stylesheet" href="~/css/prototypes/typography.css" />
+}
+
+<h1 class="visually-hidden">Body text comparison: @Model.PlainTextTitle</h1>
+
+<article id="typography-sample" data-typography="current" data-icon-sprite="@Url.Asset("icons.svg")">
+	@Html.Raw(Model.ArticleHtml)
+</article>
+
+<div class="typography-picker" role="group" aria-label="Body text version" data-ignore="true">
+	<button type="button" value="compare" aria-pressed="false">Side by side</button>
+	<button type="button" value="current" aria-pressed="false">Old</button>
+	<button type="button" value="revised" aria-pressed="false">New</button>
+</div>
+
+@section Scripts {
+	<script defer src="~/js/article-view.js"></script>
+	<script defer src="~/js/prototypes/typography.js"></script>
+}

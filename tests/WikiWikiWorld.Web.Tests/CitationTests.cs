@@ -256,7 +256,9 @@ public sealed class CitationTests
 		});
 		await Middleware.Invoke(Http);
 		using IDocument Document = new HtmlParser().ParseDocument(Encoding.UTF8.GetString(Output.ToArray()));
-		Assert.Contains(Payload, Document.QuerySelector(".citation-item")!.TextContent);
+		// Article pages curl the quotes in English text; the payload must otherwise read exactly as written.
+		string Shown = Document.QuerySelector(".citation-item")!.TextContent;
+		Assert.Contains(Payload, Shown.Replace('‘', '\'').Replace('’', '\'').Replace('“', '"').Replace('”', '"'));
 		AssertInert(Document);
 	}
 

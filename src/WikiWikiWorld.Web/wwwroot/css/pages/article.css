@@ -313,6 +313,24 @@ sup.citation-ref {
     line-height: 0;
 }
 
+/* The marks sit back from the sentence until hovered or focused. Mixing from the surrounding text colour
+   suits both themes and the dark boxes. */
+sup.citation-ref:not(.box-sources *) > a {
+    color: color-mix(in oklab, currentColor 75%, transparent);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-hyperlinks);
+        text-decoration: underline;
+    }
+}
+
+/* Marks for the same statement stay on one line (ArticleTypography.cs). */
+.citation-group {
+    white-space: nowrap;
+}
+
 sup.citation-ref:target {
     border-radius: var(--shape-xs);
     background-color: var(--color-brand-lime-surface);
@@ -345,9 +363,9 @@ sup.citation-ref:target {
     }
 }
 
-/* How far floated asides pull into the right margin. --grid-max-width is in ch, and ch resolves
-   in each element's own font, so asides that switch to the sans font used to float to a different
-   right edge than serif ones. Registering the property makes it compute once on the article (in
+/* How far floated asides pull into the right margin. --grid-max-width is in em, which
+   follows each element's own font size, so asides with a different size would float to a different
+   right edge. Registering the property makes it compute once on the article (in
    the body font that main is measured in) and inherit as a plain length, so every aside shares one
    edge. Without @property support each aside resolves the calc itself, as before. */
 @property --aside-outset {

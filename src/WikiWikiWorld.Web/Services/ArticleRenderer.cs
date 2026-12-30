@@ -204,7 +204,7 @@ public sealed class ArticleRenderer(
 			CategoryPageCount = Revision.Type == ArticleType.Category
 				? Document.Descendants<CategoryMembersBlock>().Select(x => x.PageCount).DefaultIfEmpty(1).Max()
 				: 1,
-			Html = CleanupAndStyleArticle(RenderHtml(Document, Pipeline)),
+			Html = ArticleTypography.Apply(CleanupAndStyleArticle(RenderHtml(Document, Pipeline)), Culture),
 			Categories = Categories,
 			HeaderImage = Document.GetData(HeaderImageExtension.DocumentKey) as string,
 			HeaderImageSrcSet = Document.GetData(HeaderImageExtension.SrcSetDocumentKey) as string,

@@ -185,7 +185,9 @@ html[data-theme="light"] { color-scheme: light; }
 }
 
 :root {
-    --grid-max-width: 65ch;
+    /* About 65 characters of Lyon Text. In em, not ch: ch follows the width of the font's zero, which
+       differs between the full and cut-down Lyon files, so the column would change with the font. */
+    --grid-max-width: 39em;
     --content-max-width: calc(2 * var(--grid-max-width));
     --grid-gutter: var(--space-s-l, clamp(1rem, 0.5625rem + 2.5vw, 2.5rem));
     --grid-columns: 12;

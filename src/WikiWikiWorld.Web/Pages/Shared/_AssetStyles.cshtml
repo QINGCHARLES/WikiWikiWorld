@@ -1,5 +1,57 @@
+@inject IWebHostEnvironment HostEnvironment
 @* Stylesheet dependencies use the same published URLs as Razor preloads. *@
+@{
+	bool HasLicensedLyon = WikiWikiWorld.Web.Infrastructure.LicensedFonts.AreAvailable(Context.Request.Host, HostEnvironment);
+
+	// IsText adds lining figures: Lyon Text defaults to old-style figures, and lnum keeps the lining
+	// ones used in dates and issue numbers. Regular No. 2 is the body weight; Display Black is for headings.
+	(string File, string Family, int Weight, string Style, bool IsText)[] LyonFaces =
+	[
+		("LyonText-RegularNo2", "Lyon Custom", 400, "normal", true),
+		("LyonText-RegularNo2Italic", "Lyon Custom", 400, "italic", true),
+		("LyonText-Bold", "Lyon Custom", 700, "normal", true),
+		("LyonText-BoldItalic", "Lyon Custom", 700, "italic", true),
+		("LyonDisplay-Black", "Lyon Custom Headings", 900, "normal", false),
+	];
+
+	// Must match RANGES in scripts/split_lyon_fonts.py. Latin comes last so it wins for the accents both files share.
+	(string Name, string Range)[] LyonParts =
+	[
+		("greek-cyrillic", "U+0300-036F, U+0370-052F, U+1F00-1FFF"),
+		("latin", "U+0000-036F, U+1E00-1EFF, U+2000-2BFF, U+FB00-FB06"),
+	];
+}
 <style>
+@if (HasLicensedLyon)
+{
+<text>
+/* The complete Lyon, licensed for magazedia.com and its subdomains, split so that most pages download only the Latin files. */
+</text>
+	foreach (var Face in LyonFaces)
+	{
+		foreach (var Part in LyonParts)
+		{
+<text>
+@@font-face {
+  font-family: '@Face.Family';
+  src: url('@Url.Asset($"fonts/licensed/{Face.File}-Cy-Gr-Web.{Part.Name}.woff2")') format('woff2');
+  font-weight: @Face.Weight;
+  font-style: @Face.Style;
+  font-display: swap;
+@if (Face.IsText)
+{
+<text>  font-feature-settings: "lnum" 1;
+</text>
+}
+  unicode-range: @Html.Raw(Part.Range);
+}
+</text>
+		}
+	}
+}
+else
+{
+<text>
 /* Main Paragraph Body: Map Regular No. 2 to weight 400 */
 @@font-face {
   font-family: 'Lyon Custom';
@@ -25,6 +77,8 @@
   font-weight: 900;
   font-style: normal;
   font-display: swap;
+}
+</text>
 }
 
 /* Wide grotesque for pull-quote emphasis: Archivo variable (OFL, see /fonts/Archivo-OFL.txt), width 62-125%, weight 100-900 */

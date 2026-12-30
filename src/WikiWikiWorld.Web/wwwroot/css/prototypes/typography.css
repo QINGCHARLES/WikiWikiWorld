@@ -1,0 +1,112 @@
+/* Development comparison of article body text (/prototypes/typography). "revised" is the text as article
+   pages now show it. "current" puts back the cut-down Lyon files and the old citation marks, and
+   typography.js puts back the straight quotes. */
+
+/* ---- Old: the cut-down files, with the browser's imitation bold ---- */
+
+@font-face {
+	font-family: "Lyon Before";
+	src: url("../../fonts/LyonTextWeb-RegularNoTwo.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Lyon Before";
+	src: url("../../fonts/LyonTextWeb-RegularNoTwoItalic.woff2") format("woff2");
+	font-style: italic;
+}
+
+@font-face {
+	font-family: "Lyon Before Headings";
+	src: url("../../fonts/LyonDisplayWeb-Black.woff2") format("woff2");
+	font-weight: 900;
+}
+
+article[data-typography="current"] {
+	--font-family-serif: "Lyon Before", Georgia, Charter, serif;
+
+	font-family: var(--font-family-serif);
+
+	& :is(h2, h3, h4, .issue-credits-group-featured ul > li) {
+		font-family: "Lyon Before Headings", Georgia, serif;
+	}
+}
+
+/* The marks as they were: underlined, in ink on light pages and the link colour on dark ones, and free to split across lines. */
+article[data-typography="current"] {
+	& sup.citation-ref:not(.box-sources *) > a {
+		color: light-dark(var(--color-foreground), var(--color-hyperlinks));
+		text-decoration: underline;
+	}
+
+	& .citation-group {
+		white-space: normal;
+	}
+}
+
+/* ---- Side by side ---- */
+
+/* Each section of the article is one row, so the two versions restart level at every subhead. The
+   columns reach the live site's 53.5rem measure on wide windows and narrow together on smaller ones. */
+main[data-view="compare"] {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 53.5rem));
+	column-gap: clamp(2rem, 3vw, 4rem);
+	justify-content: center;
+	max-inline-size: none;
+
+	& > #typography-sample {
+		display: none;
+	}
+
+	/* Only the article's opening line is set in capitals, not the first line of every row. */
+	& > article:not([data-section="0"]) > p:first-of-type::first-line {
+		text-transform: none;
+	}
+}
+
+.typography-label {
+	margin: 0;
+	font: 600 0.875rem/1.4 var(--font-family-san-serif);
+	color: var(--color-muted);
+}
+
+/* ---- Switch ---- */
+
+.typography-picker {
+	position: fixed;
+	inset-block-end: 1.5rem;
+	inset-inline: 0;
+	z-index: 100;
+	display: flex;
+	gap: 0.25rem;
+	inline-size: fit-content;
+	margin-inline: auto;
+	padding: 0.25rem;
+	border-radius: 0.75rem;
+	background: #1b1b1b;
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+
+	& button {
+		min-block-size: 2.75rem;
+		padding-inline: 1rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: none;
+		color: #cccccc;
+		font: 500 0.875rem/1 var(--font-family-san-serif);
+		cursor: pointer;
+
+		&:hover { color: #ffffff; }
+		&[aria-pressed="true"] { background: #ffffff; color: #1b1b1b; }
+		&:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+	}
+}
+
+body {
+	padding-block-end: 5rem;
+}
+
+/* Two columns are too narrow to judge below this width. */
+@media (max-width: 59.99rem) {
+	.typography-picker button[value="compare"] { display: none; }
+}
