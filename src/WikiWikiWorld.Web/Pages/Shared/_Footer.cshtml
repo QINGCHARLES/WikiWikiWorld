@@ -29,7 +29,7 @@
 			("Sport & Fitness", "sport-fitness"),
 			("Transport & Vehicles", "transport-vehicles"),
 			("Travel & Outdoors", "travel-outdoors"),
-			("Women's Interest", "womens-interest"),
+			("Women’s Interest", "womens-interest"),
 		]
 		: [];
 }
@@ -65,7 +65,7 @@
 				}
 				else
 				{
-					@L["Magazedia is the world's largest encyclopedia of magazines, fanzines, journals, mooks and newsletters"]
+					@ArticleTypography.ApplyToPlainText(L["Magazedia is the world's largest encyclopedia of magazines, fanzines, journals, mooks and newsletters"].Value, CultureInfo.CurrentUICulture.Name)
 					@* Icons: https://github.com/tabler/tabler-icons. TikTok (@magazedia: "Couldn't find this account") and Flickr
 					   (410 Gone) were removed on 2026-12-02 because those accounts do not exist; add them back when they do.
 					   The profile URLs live in MagazediaIdentity, which also lists them in the home page's structured data. *@
