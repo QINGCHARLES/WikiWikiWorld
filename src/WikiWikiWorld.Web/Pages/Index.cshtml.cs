@@ -389,7 +389,7 @@ public sealed class IndexModel(
 					Cover.Url,
 					Candidate.DateCreated,
 					Candidate.Kind,
-					DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos),
+					DisplayTitleHelper.RenderHtml(Candidate.DisplayTitle, Candidate.Title, Logos, Culture),
 					DisplayTitleHelper.BuildFitStyle(Candidate.DisplayTitle, Candidate.Title),
 					SrcSet: Cover.SrcSet));
 			}

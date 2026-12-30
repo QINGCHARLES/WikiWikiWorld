@@ -196,7 +196,7 @@ public static partial class DisplayTitleHelper
 			: DisplayTitle;
 
 		Dictionary<string, ResolvedLogoFile> ResolvedLogos = await LoadLogosAsync([Source], Context, SiteId, Culture, CancellationToken);
-		return RenderHtml(DisplayTitle, FallbackTitle, ResolvedLogos);
+		return RenderHtml(DisplayTitle, FallbackTitle, ResolvedLogos, Culture);
 	}
 
 	/// <summary>Resolves all logo tokens for a set of titles with one batch per table.</summary>
@@ -269,11 +269,13 @@ public static partial class DisplayTitleHelper
 	/// <param name="DisplayTitle">The optional title containing logo tokens or line breaks.</param>
 	/// <param name="FallbackTitle">The canonical title used when the display title is empty.</param>
 	/// <param name="ResolvedLogos">The existing lookup of files referenced by logo tokens.</param>
+	/// <param name="Culture">The article's language; straight quotes in English titles are shown curled.</param>
 	/// <returns>Safe title markup with fallback text for unresolved or malformed logo tokens.</returns>
-	internal static string RenderHtml(string? DisplayTitle, string? FallbackTitle, Dictionary<string, ResolvedLogoFile> ResolvedLogos)
+	internal static string RenderHtml(string? DisplayTitle, string? FallbackTitle, Dictionary<string, ResolvedLogoFile> ResolvedLogos, string Culture)
 	{
 		string Source = string.IsNullOrWhiteSpace(DisplayTitle) ? (FallbackTitle ?? string.Empty) : DisplayTitle;
 		if (string.IsNullOrWhiteSpace(Source)) return string.Empty;
+		Source = CurlQuotes(Source, Culture);
 
 		string[] Lines = Source.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
 		StringBuilder Builder = new();
@@ -309,6 +311,24 @@ public static partial class DisplayTitleHelper
 		}
 
 		return Builder.ToString();
+	}
+
+	/// <summary>Curls the quotes in an English title but leaves logo file names as written, so they still match their files.</summary>
+	/// <param name="Source">The authored title, which may contain logo tokens.</param>
+	/// <param name="Culture">The article's language.</param>
+	/// <returns>The title with typographic quotes where the language allows.</returns>
+	private static string CurlQuotes(string Source, string Culture)
+	{
+		string Curled = ArticleTypography.ApplyToPlainText(Source, Culture);
+		if (Curled == Source) return Source;
+
+		StringBuilder Result = new(Curled);
+		foreach (Match TokenMatch in LogoTokenRegex().Matches(Source))
+		{
+			Group Options = TokenMatch.Groups["options"];
+			Result.Remove(Options.Index, Options.Length).Insert(Options.Index, Options.Value);
+		}
+		return Result.ToString();
 	}
 
 	/// <summary>

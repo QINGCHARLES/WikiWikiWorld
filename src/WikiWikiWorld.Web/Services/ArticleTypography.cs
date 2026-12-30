@@ -37,11 +37,28 @@ public static partial class ArticleTypography
 		IElement Body = Document.Body!;
 		Body.InnerHtml = Html;
 
-		if (Culture.Equals("en", StringComparison.OrdinalIgnoreCase) || Culture.StartsWith("en-", StringComparison.OrdinalIgnoreCase))
+		if (IsEnglish(Culture))
 			CurlQuotes(Body);
 		GroupCitations(Body);
 		return Body.InnerHtml;
 	}
+
+	/// <summary>Curls the quotes in a title or subtitle, using the same rules as the article body.</summary>
+	/// <param name="Text">The plain text, before HTML encoding.</param>
+	/// <param name="Culture">The article's language. Only English text changes.</param>
+	/// <returns>Text of the same length, so positions within the original still apply.</returns>
+	public static string ApplyToPlainText(string Text, string Culture)
+	{
+		ArgumentNullException.ThrowIfNull(Text);
+		ArgumentNullException.ThrowIfNull(Culture);
+		return IsEnglish(Culture) ? CurlQuotes(Text) : Text;
+	}
+
+	/// <summary>Checks whether English quotation rules apply to a language.</summary>
+	/// <param name="Culture">The language code, with or without a region.</param>
+	/// <returns><see langword="true"/> for English and its regional forms.</returns>
+	private static bool IsEnglish(string Culture) =>
+		Culture.Equals("en", StringComparison.OrdinalIgnoreCase) || Culture.StartsWith("en-", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>Curls the quotes in each block, reading across links and italics so marks around them face the right way.</summary>
 	/// <param name="Body">The article content, changed in place.</param>

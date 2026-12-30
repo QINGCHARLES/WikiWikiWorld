@@ -220,7 +220,9 @@ public sealed class ArticleRenderer(
 			MetaDescription = Document.GetData(ShortDescriptionExtension.DocumentKey) as string,
 			EyebrowLabel = Document.GetData(EyebrowExtension.DocumentKey) as string,
 			Eyebrow = Document.GetData(EyebrowExtension.TypeDocumentKey) as EyebrowType?,
-			SubtitleText = Document.GetData(SubtitleExtension.DocumentKey) as string,
+			SubtitleText = Document.GetData(SubtitleExtension.DocumentKey) is string Subtitle
+				? ArticleTypography.ApplyToPlainText(Subtitle, Culture)
+				: null,
 			FileSourceText = Document.GetData(SourceExtension.TextKey) as string,
 			FileSourceUrl = FileSourceUrl,
 			IsFileSourceApprovedDomain = FileSourceUrl is not null

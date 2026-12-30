@@ -204,7 +204,7 @@ public sealed class HomeFeaturesRefresher(
 			.Max();
 		return Pick with
 		{
-			TitleHtml = DisplayTitleHelper.RenderHtml(DisplayTitle, PlainTitle, Logos),
+			TitleHtml = DisplayTitleHelper.RenderHtml(DisplayTitle, PlainTitle, Logos, Culture),
 			TitleFitStyle = $"--title-line-chars: {Math.Max(1, LongestLine)}; {DisplayTitleHelper.BuildFitStyle(DisplayTitle, PlainTitle)}"
 		};
 	}

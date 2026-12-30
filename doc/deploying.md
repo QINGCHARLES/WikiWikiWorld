@@ -51,10 +51,17 @@ newest three `rollback-before-*` images on the host. GHCR keeps all of them.
 ## 4. Build on the host and push
 
 ```sh
-git archive --format=tar "$SHA" | ssh magazedia "docker buildx build --platform linux/amd64 \
+F=src/WikiWikiWorld.Web/wwwroot/fonts/licensed
+ls $F/*.woff2 | wc -l      # must be 10
+git archive --format=tar --prefix=$F/ $(printf -- '--add-file=%s ' $F/*.woff2) --prefix= "$SHA" | ssh magazedia "docker buildx build --platform linux/amd64 \
   -f deploy/Dockerfile --label org.opencontainers.image.revision=$SHA \
   --tag $R:$REL --tag $R:latest --push -"
 ```
+
+Run this in the checkout that holds the licensed Lyon fonts. They are the one thing in the image that is not in the
+commit: this repository is public and the licence does not allow publishing them, so `git archive` adds them as extra
+files. If they are missing, make them with `python scripts/split_lyon_fonts.py`. A build without them succeeds, but
+Magazedia goes back to the cut-down fonts. The GHCR package must stay private for the same reason.
 
 The trailing `-` reads the build context from standard input. Note the manifest digest that the push reports, for the
 release note.
@@ -75,6 +82,7 @@ ssh magazedia 'docker inspect --format "{{.Image}} {{.State.Status}} restarts={{
 ssh magazedia 'docker logs --since 5m wikiwikiworld 2>&1 | grep -E "fail:|crit:|Unhandled"'   # expect nothing
 for u in https://en.magazedia.com/ https://ja.magazedia.com/ https://magazedia.com/ https://en.cinepedia.wiki/ https://en.magazedia.com/api/downloads; do
   printf "%s %s\n" "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done   # 200s; api/downloads 401
+curl -s https://en.magazedia.com/ | grep -c 'fonts/licensed/'   # more than 0; 0 means the build left out the fonts
 ```
 
 Expect UID 1654, zero restarts and the right revision. Then check the change itself on a live page that exercises it.
