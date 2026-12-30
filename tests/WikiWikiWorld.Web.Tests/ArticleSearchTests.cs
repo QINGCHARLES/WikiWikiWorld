@@ -105,6 +105,49 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Contains("Portrait (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Feature, Other])).Snippet);
 	}
 
+	/// <summary>Exercises multiword publication shorthands and preserves literal subject punctuation.</summary>
+	/// <param name="Name">The publication name used in stored titles.</param>
+	/// <param name="Short">The reader's spelling.</param>
+	/// <returns>Completes after checking counts, results, suggestions and downloads.</returns>
+	[Theory]
+	[InlineData("The Lion King: A Nature Fun and Learn Series", "The Lion King")]
+	[InlineData("4-Wheel & Off-Road", "4 Wheel and Off Road")]
+	[InlineData("Compute!'s Gazette", "Compute's Gazette")]
+	public async Task UniquePublicationShorthand(string Name, string Short)
+	{
+		string Query = $"{Short} Silver (Part II)";
+		DownloadableArticle Issue = new($"{Name} - № 3", "feature", "PDF", 10, 201711, null, "Read Silver (Part II) here.");
+		AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		AddArticle("hidden", $"{Name} - № 4", "{{Citation title=Silver (Part II)}}");
+		AddArticle("similar", $"{Name} - № 5", "Silver Part II");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Silver (Part II)", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Silver (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
+	}
+
+	/// <summary>Prevents a shortened title from selecting multiple series or overriding an exact publication.</summary>
+	/// <returns>Completes after checking ambiguous and explicit publication searches.</returns>
+	[Fact]
+	public async Task AmbiguousPublicationShorthand()
+	{
+		AddArticle("first", "City Life: Sports - № 1", "Ballooning");
+		AddArticle("second", "City Life: Leisure - № 1", "Ballooning");
+		AddArticle("exact", "Night Life - № 1", "Ballooning");
+		AddArticle("longer", "Night Life: Sports - № 1", "Ballooning");
+		AddArticle("edition", "Town Life: Monthly (USA) - № 1", "Ballooning");
+		AddArticle("initials", "AR: Absolute Return - № 1", "Ballooning");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Empty(await Search.SearchAsync("City Life Ballooning", default));
+		Assert.Empty(await Search.SearchAsync("AR Ballooning", default));
+		Assert.Empty(await Search.SearchAsync("Town Life Ballooning", default));
+		Assert.Equal("/exact", Assert.Single(await Search.SearchAsync("Night Life Ballooning", default)).Path);
+		Assert.Equal("/first", Assert.Single(await Search.SearchAsync("City Life: Sports Ballooning", default)).Path);
+	}
+
 	/// <summary>Checks quote variants in scoped searches without losing punctuation or exposing metadata.</summary>
 	/// <param name="Phrase">The subject as entered by the reader.</param>
 	/// <param name="Printed">The corresponding words from the issue.</param>
