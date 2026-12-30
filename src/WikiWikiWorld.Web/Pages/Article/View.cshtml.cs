@@ -4,6 +4,7 @@ using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using WikiWikiWorld.Web.Helpers;
 using WikiWikiWorld.Web.MarkdigExtensions;
 using WikiWikiWorld.Web.Services;
@@ -593,13 +594,22 @@ public sealed class ViewModel(
 	/// <summary>Downloads an issue or wiki RIS record for the specified revision, defaulting to the current one.</summary>
 	/// <param name="Kind">The item to cite, either issue or page.</param>
 	/// <param name="CancellationToken">Cancels resolution and rendering of the article.</param>
-	/// <returns>A RIS attachment, a canonical redirect, or a missing-item response.</returns>
+	/// <returns>A RIS attachment, a redirect retaining the requested citation type, or a missing-item response.</returns>
 	public async Task<IActionResult> OnGetCitationAsync(string Kind, CancellationToken CancellationToken)
 	{
 		if (SiteId != MagazediaIdentity.SiteId || Kind is not ("issue" or "page") || UrlSlug.StartsWith('@'))
 			return NotFound();
 
 		IActionResult Result = await LoadAsync(ForCitation: true, CancellationToken);
+		if (Result is RedirectResult Target)
+		{
+			Target.Url = QueryHelpers.AddQueryString(Target.Url, new Dictionary<string, string?>
+			{
+				["handler"] = "citation",
+				["kind"] = Kind
+			});
+			return Target;
+		}
 		if (Result is not Microsoft.AspNetCore.Mvc.RazorPages.PageResult) return Result;
 		if (Head is not { } Metadata || CitationFacts is not { } Facts || DisplayedRevision is not { } Article
 			|| CitationRevisionPath is not { } RevisionPath || (Kind == "issue" && !Facts.IsIssue))

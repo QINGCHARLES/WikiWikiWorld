@@ -482,6 +482,22 @@ public sealed class RedirectTests : IDisposable
 		Assert.Equal(ArticleType.Article, TargetHit.Type);
 	}
 
+	/// <summary>Checks that a former citation URL still requests a file when the article redirects to a section.</summary>
+	/// <param name="Kind">The requested citation type.</param>
+	/// <returns>A task verifying the target, handler and validated citation kind.</returns>
+	[Theory]
+	[InlineData("issue")]
+	[InlineData("page")]
+	public async Task CitationRedirectKeepsExportRequest(string Kind)
+	{
+		await SeedArticleAsync("target-issue", "Target Issue", ArticleType.Article, "{{Infobox PublicationIssue Publication=Example |#| CoverDate=March 1960}}");
+		await SeedArticleAsync("old-issue", "Old Issue", ArticleType.Redirect, "{{Redirect /target-issue#history}}");
+		ViewModel Export = CreateViewer("old-issue", new StubTempDataProvider());
+		RedirectResult Target = Assert.IsType<RedirectResult>(await Export.OnGetCitationAsync(Kind, default));
+		Assert.False(Target.Permanent);
+		Assert.Equal($"/target-issue?handler=citation&kind={Kind}#history", Target.Url);
+	}
+
 	/// <summary>Ensures citation links still export the displayed revision after an intervening edit.</summary>
 	/// <returns>A task verifying both RIS records and rejection of an unresolved revision.</returns>
 	[Fact]
