@@ -18,7 +18,7 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class CoverGridTests
 {
-	/// <summary>Checks real indexed references, variant covers and publication identity across editions.</summary>
+	/// <summary>Checks indexed references, variant covers, shared downloads and publication identity across editions.</summary>
 	/// <returns>A task completing after the SQLite queries for dated and undated issues.</returns>
 	[Fact]
 	public async Task IssueWarningsDistinguishSharedCoversFromMatchingPublicationDates()
@@ -31,28 +31,30 @@ public sealed class CoverGridTests
 		Guid EditorId = Guid.NewGuid();
 		Context.Users.Add(new User { Id = EditorId, UserName = "Editor", NormalizedUserName = "EDITOR" });
 		MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().Use(new InfoboxExtension())
-			.Use(new CoverCarouselExtension()).Use(new CoverGridExtension()).Build();
+			.Use(new CoverCarouselExtension()).Use(new CoverGridExtension()).Use(new DownloadsBoxExtension([])).Build();
 		const string Issue = "{{Infobox PublicationIssue\nPublication=[Paper](/paper) |#|\nCoverDate=June 1997\n}}";
+		const string Hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+		const string File = "\n\n{{DownloadsBox " + Hash + "}}";
 		const string Gallery = "\n\n{{CoverCarousel\nCoverImage=file:front\n|~|\nCoverImage=file:alternate\n}}";
 		const string Other = "{{Infobox PublicationIssue\nPublication=[Other](/other) |#|\nCoverDate=June 1997\n}}\n\n[Paper](/paper)";
 		ArticleRevision Current = new()
 		{
 			CanonicalArticleId = Guid.NewGuid(), SiteId = 1, Culture = "en", Title = "Paper - June 1997",
-			UrlSlug = "paper-june", Type = ArticleType.Article, Text = Issue + Gallery, IsCurrent = true,
+			UrlSlug = "paper-june", Type = ArticleType.Article, Text = Issue + Gallery + File, IsCurrent = true,
 			RevisionReason = "Test issue", CreatedByUserId = EditorId, DateCreated = DateTimeOffset.UtcNow
 		};
 		ArticleRevision[] Articles =
 		[
 			Current,
 			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-cover", Text = Other + Gallery },
-			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "same-date", Text = Issue },
-			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-title", Text = Other },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "same-date", Text = Issue + "\n\n```" + File + "\n```" },
+			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-title", Text = Other + File },
 			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-language", Culture = "ja" },
 			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "other-site", SiteId = 2 },
 			Current with { IsCurrent = false, UrlSlug = "earlier", DateCreated = Current.DateCreated.AddDays(-1) },
 			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "deleted", DateDeleted = Current.DateCreated },
 			Current with { CanonicalArticleId = Guid.NewGuid(), UrlSlug = "different-month",
-				Text = Issue.Replace("June", "July", StringComparison.Ordinal) + "\n\nSee June 1997." }
+				Text = Issue.Replace("June", "July", StringComparison.Ordinal) + "\n\nSee June 1997." + File }
 		];
 		Context.ArticleRevisions.AddRange(Articles);
 		await Context.SaveChangesAsync();
@@ -70,12 +72,20 @@ public sealed class CoverGridTests
 			Parent, Context, Pipeline, 1, "en", default);
 		Assert.Collection(Results,
 			x => Assert.Contains("/other-cover uses the same cover file", x, StringComparison.Ordinal),
+			x => Assert.Contains("/different-month also links to this download", x, StringComparison.Ordinal),
 			x => Assert.Contains("/same-date has the same publication", x, StringComparison.Ordinal));
 		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Issue, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
 		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Issue.Replace("June ", "", StringComparison.Ordinal),
 			Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
 		string Undated = Issue.Replace("June 1997", "Unknown", StringComparison.Ordinal) + Gallery.Replace("front", "new", StringComparison.Ordinal);
 		Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Undated, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+
+		string NoDate = Issue.Replace("June 1997", "Unknown", StringComparison.Ordinal);
+		string Different = File.Replace(Hash, new string('b', 64), StringComparison.Ordinal);
+		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(NoDate + Different, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+		string Shared = NoDate + Different + File.Replace(Hash, Hash.ToUpperInvariant(), StringComparison.Ordinal);
+		string Notice = Assert.Single(await ArticleSaveWarnings.FindGridProblemsAsync(Shared, Current.UrlSlug, Parent, Context, Pipeline, 1, "en", default));
+		Assert.Contains("/different-month also links to this download (SHA-256 starts with 0123456789ab)", Notice, StringComparison.Ordinal);
 
 		const string Grid = "{{CoverGrid\npaper-june |#| CoverImage=file:alternate\nsame-date\ndifferent-month\n}}";
 		Assert.Empty(await ArticleSaveWarnings.FindGridProblemsAsync(Grid, "paper", null, Context, Pipeline, 1, "en", default));

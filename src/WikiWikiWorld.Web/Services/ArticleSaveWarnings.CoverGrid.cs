@@ -26,7 +26,7 @@ public static partial class ArticleSaveWarnings
 
 	/// <summary>
 	/// Looks up other current issues by indexed gallery files or publication backlinks. Verify the infobox
-	/// after filtering because a link and date may also occur in a citation or navigation block.
+	/// and parsed download boxes after filtering because dates and file hashes can also appear in prose or examples.
 	/// </summary>
 	/// <param name="Document">The submitted issue parsed with the rendering pipeline.</param>
 	/// <param name="Covers">Normalized cover slugs from the submitted gallery.</param>
@@ -37,24 +37,28 @@ public static partial class ArticleSaveWarnings
 	/// <param name="SiteId">The saved issue's site.</param>
 	/// <param name="Culture">The saved issue's edition.</param>
 	/// <param name="CancellationToken">Cancels the candidate query.</param>
-	/// <returns>Up to five advisory comparisons. Neither shared artwork nor a matching date proves identity.</returns>
+	/// <returns>Up to five advisory comparisons. Shared files and matching dates do not establish identity.</returns>
 	private static async Task<List<string>> FindIssueMatchesAsync(MarkdownDocument Document, string[] Covers, string UrlSlug, string? Parent,
 		WikiWikiWorldDbContext Context, MarkdownPipeline Pipeline, int SiteId, string Culture, CancellationToken CancellationToken)
 	{
 		string? Date = DatedIssue(Document);
 		List<string> Results = [];
-		if (Covers.Length == 0 && (Parent is null || Date is null)) return Results;
+		string[] Downloads = [.. Document.Descendants<DownloadsBoxBlock>().Select(b => b.Hash)
+			.Where(h => h.Length == 64 && h.All(char.IsAsciiHexDigit)).Distinct(StringComparer.OrdinalIgnoreCase)];
+		bool CheckPublication = Parent is not null && (Date is not null || Downloads.Length > 0);
+		if (Covers.Length == 0 && !CheckPublication) return Results;
 
 		string? Target = Parent is null ? null : ArticleReferenceExtractor.NormalizeTarget(Parent);
 		var References = Context.ArticleReferences.Where(r =>
 			(r.Kind == ArticleReferenceKind.CoverCarousel && Covers.Contains(r.TargetSlug))
-			|| (Date != null && r.Kind == ArticleReferenceKind.SourceLink && r.TargetSlug == Target))
+			|| (CheckPublication && r.Kind == ArticleReferenceKind.SourceLink && r.TargetSlug == Target))
 			.GroupBy(r => r.ArticleRevisionId)
 			.Select(g => new { RevisionId = g.Key, Shared = g.Any(r => r.Kind == ArticleReferenceKind.CoverCarousel) });
 		var Candidates = References.Join(Context.ArticleRevisions.Where(r => r.SiteId == SiteId && r.Culture == Culture
 				&& r.IsCurrent && r.DateDeleted == null && r.Type == ArticleType.Article && r.UrlSlug != UrlSlug),
 				x => x.RevisionId, r => r.Id, (x, r) => new { x.Shared, r.UrlSlug, r.Text })
-			.Where(x => x.Shared || (Date != null && x.Text.Contains(Date)))
+			.Where(x => x.Shared || (Date != null && x.Text.Contains(Date))
+				|| Downloads.Any(h => EF.Functions.Like(x.Text, "%" + h + "%")))
 			.OrderByDescending(x => x.Shared).ThenBy(x => x.UrlSlug);
 		await foreach (var Candidate in Candidates.AsAsyncEnumerable().WithCancellation(CancellationToken))
 		{
@@ -62,13 +66,21 @@ public static partial class ArticleSaveWarnings
 			{
 				continue;
 			}
-			if (!Candidate.Shared && (!string.Equals(FindPublicationSlug(Candidate.Text), Parent, StringComparison.OrdinalIgnoreCase)
-				|| DatedIssue(Markdown.Parse(Candidate.Text, Pipeline)) != Date))
+			bool SamePublication = CheckPublication && string.Equals(FindPublicationSlug(Candidate.Text), Parent, StringComparison.OrdinalIgnoreCase);
+			if (!Candidate.Shared && !SamePublication) continue;
+
+			MarkdownDocument? Other = SamePublication && (!Candidate.Shared || Downloads.Length > 0)
+				? Markdown.Parse(Candidate.Text, Pipeline) : null;
+			if (Other is not null && Downloads.Length > 0 && Other.Descendants<DownloadsBoxBlock>()
+				.Select(b => b.Hash).FirstOrDefault(h => Downloads.Contains(h, StringComparer.OrdinalIgnoreCase)) is { } SharedHash)
 			{
-				continue;
+				Results.Add($"/{Candidate.UrlSlug} also links to this download (SHA-256 starts with {SharedHash[..12]}). Check that the file contains both issues.");
 			}
-			string Reason = Candidate.Shared ? "uses the same cover file" : "has the same publication and cover date";
-			Results.Add($"Possible duplicate issue. /{Candidate.UrlSlug} {Reason}. Check the numbering, edition and cover variants before combining articles.");
+			if (Results.Count < 5 && (Candidate.Shared || (Other is not null && Date is not null && DatedIssue(Other) == Date)))
+			{
+				string Reason = Candidate.Shared ? "uses the same cover file" : "has the same publication and cover date";
+				Results.Add($"Possible duplicate issue. /{Candidate.UrlSlug} {Reason}. Check the numbering, edition and cover variants before combining articles.");
+			}
 			if (Results.Count == 5) break;
 		}
 		return Results;
@@ -81,7 +93,7 @@ public static partial class ArticleSaveWarnings
 		IsIssueArticle(Text) || Text?.Contains("{{Infobox PublicationIssue", StringComparison.OrdinalIgnoreCase) == true;
 
 	/// <summary>
-	/// Checks for duplicate issues, missing links and grid overrides absent from the linked issue gallery.
+	/// Checks for duplicate issues, shared downloads, missing links and grid overrides absent from the linked issue gallery.
 	/// Neither side writes the other. A missing article link is different from a tile with no image.
 	/// </summary>
 	/// <param name="Text">The saved article source.</param>
