@@ -345,6 +345,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 
 	/// <summary>
 	/// Finds the subject following a publication name in a query such as "The Face Daft Punk".
+	/// Readers may omit parentheses around a trailing edition, but must supply its full name.
 	/// Numeric designations remain subject to the title search's whole-number rules.
 	/// </summary>
 	/// <param name="Title">The candidate issue title.</param>
@@ -356,12 +357,13 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		if (Separator <= 0 || IssueQueryRegex().IsMatch(Query)) return null;
 
 		string Publication = WithoutDoubleQuotes(Title[..Separator]);
+		int Edition = Publication.EndsWith(')') ? Publication.LastIndexOf(" (", StringComparison.Ordinal) : -1;
+		string? Unwrapped = Edition > 0 ? Publication[..(Edition + 1)] + Publication[(Edition + 2)..^1] : null;
 		foreach (int End in PublicationEnds(Query))
 		{
 			string Prefix = WithoutDoubleQuotes(Query[..End]);
-			if (Prefix.Length > 0 && (Publication.Equals(Prefix, StringComparison.OrdinalIgnoreCase)
-				|| (Publication.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
-					&& Publication.AsSpan(4).Equals(Prefix, StringComparison.OrdinalIgnoreCase))))
+			if (Prefix.Length > 0 && (MatchesPublication(Publication, Prefix)
+				|| (Unwrapped is not null && MatchesPublication(Unwrapped, Prefix))))
 			{
 				return Query[End..].TrimStart();
 			}
@@ -369,6 +371,15 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 
 		return null;
 	}
+
+	/// <summary>Matches a whole publication name, allowing the reader to omit a leading definite article.</summary>
+	/// <param name="Publication">The candidate title before its issue designation.</param>
+	/// <param name="Prefix">The portion of the query preceding the proposed subject.</param>
+	/// <returns>True only for an exact name match with or without a leading The.</returns>
+	private static bool MatchesPublication(string Publication, string Prefix) =>
+		Publication.Equals(Prefix, StringComparison.OrdinalIgnoreCase)
+		|| (Publication.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
+			&& Publication.AsSpan(4).Equals(Prefix, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>Ignores double quotes in magazine names while keeping the subject's original spelling.</summary>
 	/// <param name="Name">The publication part of a query or title.</param>
@@ -416,7 +427,8 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	}
 
 	/// <summary>
-	/// Restricts prose extraction to candidate publication titles. Resolve visible matches before counting or
+	/// SQLite ignores parentheses in the title prefilter. IssueSubject then checks the full publication
+	/// and edition before extracting prose. Resolve visible matches before counting or
 	/// paging so a phrase in a citation, image filename or other hidden field cannot consume a result slot.
 	/// </summary>
 	/// <param name="Query">The normalized search text.</param>
@@ -428,7 +440,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		if (IssueQueryRegex().IsMatch(Query)) return [];
 
 		string[] Prefixes = [.. PublicationEnds(Query)
-			.Select(i => WithoutDoubleQuotes(Query[..i]))
+			.Select(i => WithoutDoubleQuotes(Query[..i]).Replace("(", "").Replace(")", ""))
 			.Where(p => p.Length > 0)
 			.SelectMany(p => new[] { EscapeLike(p) + " - %", "The " + EscapeLike(p) + " - %" })];
 		if (Prefixes.Length == 0) return [];
@@ -438,9 +450,10 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		IQueryable<BodyCandidate> Rows = Candidates
 			.Where(c => !c.IsLiteralMatch && !c.IsIssueMatch && !c.IsWordMatch)
 			.Select(c => c.Revision)
-			.Where(r => r.Type == ArticleType.Article 				&& (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
+			.Where(r => r.Type == ArticleType.Article
+				&& (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
 					|| r.Title.Contains("\"") || r.Title.Contains("“") || r.Title.Contains("”"))
-				&& Prefixes.Any(p => EF.Functions.Like(r.Title.Replace("\"", "").Replace("“", "").Replace("”", ""), p, LikeEscape)))
+				&& Prefixes.Any(p => EF.Functions.Like(r.Title.Replace("\"", "").Replace("“", "").Replace("”", "").Replace("(", "").Replace(")", ""), p, LikeEscape)))
 			.Select(r => new BodyCandidate(r.Title, r.UrlSlug, r.Type, r.Text));
 		await foreach (BodyCandidate Row in Rows.AsAsyncEnumerable().WithCancellation(CancellationToken))
 		{

@@ -81,6 +81,30 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Contains("Tony Baxter", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Issue])).Snippet);
 	}
 
+	/// <summary>Verifies that optional edition punctuation keeps the country and literal subject intact.</summary>
+	/// <param name="Publication">A reader spelling of the same regional edition.</param>
+	/// <returns>Completes after checking the SQLite queries and the download list.</returns>
+	[Theory]
+	[InlineData("Vogue USA")]
+	[InlineData("Vogue (USA)")]
+	[InlineData("vogue usa")]
+	public async Task EditionSubjectKeepsCountryAndSubjectPunctuation(string Publication)
+	{
+		string Query = $"{Publication} Portrait (Part II)";
+		DownloadableArticle Feature = new("Vogue (USA) - November 2017", "feature", "PDF", 10, 201711, null, "Portrait (Part II) appeared here.");
+		DownloadableArticle Other = Feature with { Title = "Vogue (UK) - November 2017", UrlSlug = "other" };
+		AddArticle(Feature.UrlSlug, Feature.Title, Feature.Prose);
+		AddArticle(Other.UrlSlug, Other.Title, Other.Prose);
+		AddArticle("partial", "Vogue (USA) - May 2017", "Portrait Part II appeared here.");
+		AddArticle("hidden", "Vogue (USA) - July 2017", "{{Citation title=Portrait (Part II)}}");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Portrait (Part II)", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Portrait (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Feature, Other])).Snippet);
+	}
+
 	/// <summary>Checks quote variants in scoped searches without losing punctuation or exposing metadata.</summary>
 	/// <param name="Phrase">The subject as entered by the reader.</param>
 	/// <param name="Printed">The corresponding words from the issue.</param>
