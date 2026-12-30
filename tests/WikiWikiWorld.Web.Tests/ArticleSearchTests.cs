@@ -17,6 +17,26 @@ namespace WikiWikiWorld.Web.Tests;
 /// </summary>
 public sealed class ArticleSearchTests : IDisposable
 {
+	/// <summary>Checks issue identity ahead of newer date and volume matches, retaining date order for broad queries.</summary>
+	/// <param name="Query">An issue lookup using one of the supported number markers.</param>
+	/// <param name="Title">The stored issue title, with or without a date.</param>
+	[Theory]
+	[InlineData("1994 #29", "1994 - № 29 - February 1983")]
+	[InlineData("1994 No. 29", "1994 - Issue #29")]
+	[InlineData("1994 29", "1994 - Issue 29 - February 1983")]
+	public void ExactIssueLeadsDownloads(string Query, string Title)
+	{
+		DownloadableArticle[] Issues =
+		[
+			new("Paper - Vol. 29 - December 1994", "december", "PDF", 10, 199412, null, ""),
+			new("Paper - Vol. 29 - October 1994", "october", "PDF", 10, 199410, null, ""),
+			new("1994 - № 290", "longer", "PDF", 10, 200001, null, ""),
+			new(Title, "exact", "PDF", 10, 198302, null, "")
+		];
+		Assert.Equal("exact", ArticleSearchService.SearchDownloads(Query, Issues)[0].Article.UrlSlug);
+		Assert.Equal(["december", "october"], ArticleSearchService.SearchDownloads("Paper", Issues).Select(r => r.Article.UrlSlug));
+	}
+
 	private readonly SqliteConnection Connection = new("Data Source=:memory:;Foreign Keys=True");
 	private readonly WikiWikiWorldDbContext Context;
 	private readonly Guid EditorId = Guid.NewGuid();

@@ -151,7 +151,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// </summary>
 	/// <param name="Query">The raw query typed by the reader.</param>
 	/// <param name="Articles">The articles to search.</param>
-	/// <returns>The matches, each with its article: titles first, then bodies, newest cover date first within both.</returns>
+	/// <returns>Exact numbered issues first, then other title matches, then prose matches. Cover date breaks ties.</returns>
 	public static IReadOnlyList<DownloadSearchResult> SearchDownloads(string? Query, IEnumerable<DownloadableArticle> Articles)
 	{
 		string Trimmed = NormalizeQuery(Query);
@@ -161,6 +161,8 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		}
 
 		string[] Words = SplitWords(Trimmed);
+		Match Issue = IssueQueryRegex().Match(Trimmed);
+		List<DownloadSearchResult> ExactIssues = [];
 		List<DownloadSearchResult> Titles = [];
 		List<DownloadSearchResult> Bodies = [];
 		IReadOnlyCollection<DownloadableArticle> Available = Articles as IReadOnlyCollection<DownloadableArticle> ?? [.. Articles];
@@ -172,9 +174,16 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 				.Where(a => a.Title.StartsWith(Start, StringComparison.OrdinalIgnoreCase))
 				.Select(a => a.Title.Split(" - ", 2)[0]));
 		}
+		(string Sign, string Word, string Hash) = Issue.Success
+			? IssueTitles(Issue.Groups["Publication"].Value, Issue.Groups["Number"].Value)
+			: (string.Empty, string.Empty, string.Empty);
 		foreach (DownloadableArticle Article in Available)
 		{
-			if (Article.Title.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
+			if (Issue.Success && (MatchesIssue(Article.Title, Sign) || MatchesIssue(Article.Title, Word) || MatchesIssue(Article.Title, Hash)))
+			{
+				ExactIssues.Add(new(Article, null));
+			}
+			else if (Article.Title.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
 				|| (Words.Length > 1 && Words.All(w => ContainsWord(Article.Title, w))))
 			{
 				Titles.Add(new(Article, null));
@@ -186,13 +195,28 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			}
 		}
 
-		return [.. NewestFirst(Titles), .. NewestFirst(Bodies).OrderByDescending(r =>
+		return [.. NewestFirst(ExactIssues), .. NewestFirst(Titles), .. NewestFirst(Bodies).OrderByDescending(r =>
 			IssueSubject(r.Article.Title, Trimmed, Shorthand) is { } Subject ? SubjectScore(r.Article.Prose, Subject) : 0)];
 
 		static IEnumerable<DownloadSearchResult> NewestFirst(List<DownloadSearchResult> Results) => Results
 			.OrderByDescending(r => r.Article.SortMonth)
 			.ThenBy(r => r.Article.Title, StringComparer.OrdinalIgnoreCase);
 	}
+
+	/// <summary>Requires the complete issue designation before any date or subtitle.</summary>
+	/// <param name="Title">The indexed title.</param>
+	/// <param name="Prefix">A publication and issue designation.</param>
+	/// <returns>Whether the title ends or starts a new field at the boundary.</returns>
+	private static bool MatchesIssue(string Title, string Prefix) =>
+		Title.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
+		&& (Title.Length == Prefix.Length || Title.AsSpan(Prefix.Length).StartsWith(" - ", StringComparison.Ordinal));
+
+	/// <summary>Shares the numbered issue title forms between database and download searches.</summary>
+	/// <param name="Publication">The publication name, already escaped for a LIKE query when applicable.</param>
+	/// <param name="Number">The issue number or range from the query.</param>
+	/// <returns>The three stored designations without an optional date or subtitle.</returns>
+	private static (string Sign, string Word, string Hash) IssueTitles(string Publication, string Number) =>
+		($"{Publication} - № {Number}", $"{Publication} - Issue {Number}", $"{Publication} - Issue #{Number}");
 
 	/// <summary>
 	/// Checks a title for one word of a query by the rules of <see cref="QueryTitleCandidates"/>: text matches
@@ -305,9 +329,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		{
 			string Publication = EscapeLike(Issue.Groups["Publication"].Value);
 			string Number = Issue.Groups["Number"].Value;
-			string NumberSignTitle = $"{Publication} - № {Number}";
-			string IssueWordTitle = $"{Publication} - Issue {Number}";
-			string IssueHashTitle = $"{Publication} - Issue #{Number}";
+			(string NumberSignTitle, string IssueWordTitle, string IssueHashTitle) = IssueTitles(Publication, Number);
 			NumberSignPattern = $"{NumberSignTitle} - %";
 			IssueWordPattern = $"{IssueWordTitle} - %";
 			IssueHashPattern = $"{IssueHashTitle} - %";
