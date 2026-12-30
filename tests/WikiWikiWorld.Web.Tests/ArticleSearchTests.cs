@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using WikiWikiWorld.Data;
 using WikiWikiWorld.Data.Models;
+using WikiWikiWorld.Web.Configuration;
+using WikiWikiWorld.Web.Pages;
 using WikiWikiWorld.Web.Services;
 using Xunit;
 
@@ -33,6 +38,43 @@ public sealed class ArticleSearchTests : IDisposable
 	{
 		Context.Dispose();
 		Connection.Dispose();
+	}
+
+	/// <summary>Verifies when the first page establishes the total without counting matches again.</summary>
+	/// <param name="Matches">The number of seeded results, split between title and body matches.</param>
+	/// <param name="Requested">The page number supplied by the reader.</param>
+	/// <param name="ExpectedPage">The page after clamping to the available results.</param>
+	/// <param name="ExpectedRows">The number of rows on that page.</param>
+	/// <param name="ExpectCount">Whether SQLite must count matches to determine pagination.</param>
+	/// <returns>Completes after checking page boundaries, row order and the database commands.</returns>
+	[Theory]
+	[InlineData(0, 1, 1, 0, false)]
+	[InlineData(1, 0, 1, 1, false)]
+	[InlineData(49, 1, 1, 49, false)]
+	[InlineData(50, 1, 1, 50, true)]
+	[InlineData(51, 1, 1, 50, true)]
+	[InlineData(51, 99, 2, 1, true)]
+	[InlineData(2, 99, 1, 2, true)]
+	public async Task FirstPageCount(int Matches, int Requested, int ExpectedPage, int ExpectedRows, bool ExpectCount)
+	{
+		for (int i = 0; i < Matches; i++)
+		{
+			AddArticle($"match-{i}", i % 2 == 0 ? $"Needle {i}" : $"Other {i}", "Needle");
+		}
+		await Context.SaveChangesAsync();
+		List<string> Commands = [];
+		await using WikiWikiWorldDbContext SearchContext = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).LogTo(Commands.Add, [Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.CommandExecuted]).Options);
+		using MemoryCache Cache = new(new MemoryCacheOptions());
+		SiteResolverService Resolver = new(Options.Create(new SiteConfiguration()), new HttpContextAccessor());
+		SearchModel Page = new(SearchContext, new(SearchContext), new(Context, Cache, new()), Resolver) { Q = "Needle" };
+		await Page.OnGetAsync(null, Requested, default);
+		Assert.Equal(Matches, Page.ResultCount);
+		Assert.Equal(ExpectedPage, Page.PageNumber);
+		Assert.Equal(Matches > 50 ? 2 : 1, Page.PageCount);
+		Assert.Equal(ExpectedRows, Page.SearchResults.Count);
+		Assert.Equal(ExpectCount, Commands.Any(c => c.Contains("COUNT(*)", StringComparison.OrdinalIgnoreCase)));
+		Assert.Equal(await new ArticleSearchService(Context).SearchAsync("Needle", default, (ExpectedPage - 1) * 50, 50), Page.SearchResults);
 	}
 
 	/// <summary>Protects the order shared by suggestions, downloads and full results for subject searches.</summary>

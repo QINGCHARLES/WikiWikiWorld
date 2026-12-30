@@ -61,7 +61,7 @@ public sealed class SearchModel(
 	public IReadOnlyDictionary<string, CoverImage> Covers { get; private set; } = new Dictionary<string, CoverImage>();
 
 	/// <summary>
-	/// Runs the full search for one page of results.
+	/// Runs the full search for one page of results. A short first page gives the exact total without a second scan.
 	/// </summary>
 	/// <param name="Downloads">When <c>1</c> or <c>true</c> (query <c>downloads</c>), lists only articles with a download.</param>
 	/// <param name="PageNumber">The page of results (query <c>pagenumber</c>); out-of-range values show the nearest page.</param>
@@ -80,6 +80,18 @@ public sealed class SearchModel(
 		Catalogue = await DownloadCatalogue.GetAsync(SiteId, Culture, CancellationToken);
 		IReadOnlyList<DownloadSearchResult> AllDownloads = ArticleSearchService.SearchDownloads(Q, Catalogue.Values);
 		DownloadCount = AllDownloads.Count;
+		IReadOnlyList<ArticleSearchResult>? FirstPage = null;
+		if (!DownloadsOnly && PageNumber <= 1)
+		{
+			FirstPage = await SearchService.SearchAsync(Q, CancellationToken, Take: ResultsPerPage);
+			if (FirstPage.Count < ResultsPerPage)
+			{
+				SearchResults = FirstPage;
+				ResultCount = FirstPage.Count;
+				return;
+			}
+		}
+
 		ResultCount = DownloadsOnly ? DownloadCount : await SearchService.CountAsync(Q, CancellationToken);
 		int PageSize = DownloadsOnly ? DownloadsPerPage : ResultsPerPage;
 		PageCount = Math.Max(1, (ResultCount + PageSize - 1) / PageSize);
@@ -87,7 +99,7 @@ public sealed class SearchModel(
 		int Skip = (this.PageNumber - 1) * PageSize;
 		if (!DownloadsOnly)
 		{
-			SearchResults = await SearchService.SearchAsync(Q, CancellationToken, Skip, PageSize);
+			SearchResults = FirstPage ?? await SearchService.SearchAsync(Q, CancellationToken, Skip, PageSize);
 			return;
 		}
 
