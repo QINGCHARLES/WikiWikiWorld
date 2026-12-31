@@ -261,7 +261,7 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 		if (Facts.IsIssue)
 		{
 			if (Facts.Cover is { } Cover) Subject["image"] = new Uri(Canonical, Cover.ImageUrl).AbsoluteUri;
-			(string? Volume, string? Number) = GetIssueNumber(Facts);
+			(string? Volume, string? Number, _) = GetIssueDetails(Facts);
 			if (Number is not null) Subject["issueNumber"] = Number;
 			if (Parent is not null)
 			{
@@ -334,21 +334,41 @@ public sealed partial class PublicationHeadBuilder(WikiWikiWorldDbContext Contex
 			.Select(Fact => Issn().Match(Fact.Value)).Where(Match => Match.Success)
 			.Select(Match => Match.Groups[1].Value.ToUpperInvariant()).Where(IsValidIssn).Distinct(StringComparer.Ordinal)];
 
-	/// <summary>Extracts the issue within its volume when a separate serial number also appears in the designation.</summary>
-	/// <param name="Facts">The issue's visible facts.</param>
-	/// <returns>The volume and issue numbers, with nulls for absent or ambiguous values.</returns>
-	internal static (string? Volume, string? Number) GetIssueNumber(PublicationFacts Facts)
+	/// <summary>Reads structured numbering and the cover date without changing the printed designation.</summary>
+	/// <param name="Facts">The issue's visible fields. A separate issue field takes precedence, even if ambiguous.</param>
+	/// <returns>The volume, issue and cover date, leaving unrecognized dates intact for normal date validation.</returns>
+	internal static (string? Volume, string? Number, string? CoverDate) GetIssueDetails(PublicationFacts Facts)
 	{
-		if (Facts.Single("Issue")?.Value is not { } Designation) return (null, null);
-		Match Match = IssueNumber().Match(Designation);
-		if (!Match.Success)
+		string? CoverDate = Facts.Single("CoverDate")?.Value;
+		Match Match;
+		if (Facts.Single("Issue")?.Value is { } Designation)
 		{
-			Match = SerialAndVolumeIssue().Match(Designation);
+			Match = IssueNumber().Match(Designation);
+			if (!Match.Success)
+			{
+				Match = SerialAndVolumeIssue().Match(Designation);
+			}
 		}
-		if (!Match.Success)
-			return (null, null);
-		return (Match.Groups["volume"].Success ? Match.Groups["volume"].Value : null, Match.Groups["issue"].Value);
+		else
+		{
+			// Older imports put the complete designation in CoverDate. Never read a bare year as an issue.
+			if (CoverDate is null || Facts.Fields.Any(x => x.Key.Equals("Issue", StringComparison.OrdinalIgnoreCase)))
+				return (null, null, CoverDate);
+
+			Match = NumberedCoverDate().Match(CoverDate);
+			if (Match.Success)
+			{
+				CoverDate = Match.Groups["date"].Success ? Match.Groups["date"].Value : null;
+			}
+		}
+		if (!Match.Success) return (null, null, CoverDate);
+		return (Match.Groups["volume"].Success ? Match.Groups["volume"].Value : null, Match.Groups["issue"].Value, CoverDate);
 	}
+
+	/// <summary>Recognizes explicitly labelled numbers in a combined cover designation, with an optional dated suffix.</summary>
+	/// <returns>A matcher that excludes alternate numbering labels and keeps compact issue ranges together.</returns>
+	[GeneratedRegex(@"^(?:Vol\. (?<volume>[0-9]+)(?: - |,? ))?(?:№|Issue|No\.) (?<issue>[0-9]+(?:[-/][0-9]+)?)(?: - (?<date>(?!.*\b(?:Issue|Vol|No|Number)\b)(?:[A-Za-z0-9 ,./–-]*[ ,/-])?[12][0-9]{3}))?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex NumberedCoverDate();
 
 	/// <summary>Gets an independently entered, precise release date shared by the documented formats.</summary>
 	/// <param name="Facts">The issue's visible facts.</param>

@@ -14,6 +14,54 @@ namespace WikiWikiWorld.Web.Tests;
 /// <summary>Protects the catalogue facts and header authoring syntax consumed by the article head.</summary>
 public sealed class PublicationMetadataTests
 {
+	/// <summary>Checks labelled imports across RIS and metadata while retaining the complete printed cover designation.</summary>
+	/// <param name="Cover">The original cover field, including any numbering.</param>
+	/// <param name="Volume">Expected volume, if explicit.</param>
+	/// <param name="Number">Expected issue identifier, if unambiguous.</param>
+	/// <param name="Date">Expected date at its original precision.</param>
+	[Theory]
+	[InlineData("Vol. 100 Issue 1 - July 1907", "100", "1", "1907-07")]
+	[InlineData("Vol. 33 - № 13 - 18 February 2011", "33", "13", "2011-02-18")]
+	[InlineData("Vol. 34 No. 6 - January 2011", "34", "6", "2011-01")]
+	[InlineData("Vol. 1 Issue 2 - January 3, 1918", "1", "2", "1918-01-03")]
+	[InlineData("№ 002 - 2019", null, "002", "2019")]
+	[InlineData("№ 13/14 - Spring 2022", null, "13/14", "2022")]
+	[InlineData("Issue 0 - 5 - 11 February 2011", null, "0", null)]
+	[InlineData("№ 29", null, "29", null)]
+	[InlineData("2019", null, null, "2019")]
+	[InlineData("23 - July 1907", null, null, null)]
+	[InlineData("№ 12 - Vol. 5 Issue 4 - 2010", null, null, null)]
+	[InlineData("Vol. 6 Issue 22A - June 1945", null, null, null)]
+	[InlineData("№ 10 - 12", null, null, null)]
+	public void NumberedCoverFieldsPreserveTheirMeaning(string Cover, string? Volume, string? Number, string? Date)
+	{
+		PublicationFacts Facts = Assert.IsType<PublicationFacts>(Parse("{{Infobox PublicationIssue Publication=Example |#| CoverDate=" + Cover + "}}"));
+		const string Url = "https://en.example.test/issue";
+		PublicationHead Head = new(Url, "Example", null, "Magazedia", new PublicationShareImage(Url, "Cover"), string.Empty);
+		CitationMetadata Citation = CitationMetadata.Create(Head, CreateRevision(), Facts);
+		Assert.Equal(Volume, Citation.Volume);
+		Assert.Equal(Number, Citation.Issue);
+		Assert.Equal(Date, Citation.Date);
+		string Ris = PublicationCitation.ForIssue(Head, Facts).Ris;
+		Assert.Contains("N1  - " + Cover + "\r\n", Ris);
+		Assert.DoesNotContain("DA  - ", Ris);
+		Assert.Equal(Volume is not null, Ris.Contains("VL  - " + Volume, StringComparison.Ordinal));
+		Assert.Equal(Number is not null, Ris.Contains("IS  - " + Number, StringComparison.Ordinal));
+	}
+
+	/// <summary>Explicit issue fields win and conflicting entries do not silently fall back to a cover number.</summary>
+	[Fact]
+	public void CoverNumberDoesNotOverrideAnIssueField()
+	{
+		PublicationFact Cover = new("CoverDate", "Vol. 1 Issue 2 - July 1990", null);
+		PublicationFact Issue = new("Issue", "№ 44", null);
+		PublicationFacts Facts = new(true, null, [Cover, Issue], null);
+		Assert.Equal("44", PublicationHeadBuilder.GetIssueDetails(Facts).Number);
+		Assert.Null(PublicationHeadBuilder.GetIssueDetails(Facts with { Fields = [Cover, Issue, Issue] }).Number);
+		Assert.Null(PublicationHeadBuilder.GetIssueDetails(Facts with { Fields = [Cover, Cover] }).Number);
+		Assert.Null(PublicationHeadBuilder.GetIssueDetails(Facts with { Fields = [Cover, Issue with { Value = "Special" }] }).Number);
+	}
+
 	/// <summary>Checks that the three alt-text states and helper-encoded punctuation survive parsing.</summary>
 	/// <param name="Source">One whole header directive.</param>
 	/// <param name="ExpectedAlt">The authored text, empty marker or absence.</param>

@@ -28,14 +28,14 @@ public sealed partial record CitationMetadata(string Title, string? JournalTitle
 	{
 		if (Facts.IsIssue)
 		{
-			(string? Volume, string? Issue) = PublicationHeadBuilder.GetIssueNumber(Facts);
+			(string? Volume, string? Issue, string? CoverDate) = PublicationHeadBuilder.GetIssueDetails(Facts);
 			string[] Issns = PublicationHeadBuilder.GetIssns(Facts);
 			if (Issns.Length == 0 && ParentFacts is not null)
 			{
 				Issns = PublicationHeadBuilder.GetIssns(ParentFacts);
 			}
 			return new CitationMetadata(Head.Title, ParentTitle ?? Facts.Single("Publication")?.Value,
-				null, GetIssueDate(Facts),
+				null, GetIssueDate(Facts, CoverDate),
 				Volume, Issue, null, Head.CanonicalUrl, Issns);
 		}
 
@@ -86,15 +86,16 @@ public sealed partial record CitationMetadata(string Title, string? JournalTitle
 
 	/// <summary>Uses an agreed release date, with the cover date as the fallback issue designation.</summary>
 	/// <param name="Facts">The issue's explicitly authored dates.</param>
+	/// <param name="CoverDate">The cover date without any explicit volume and issue prefix.</param>
 	/// <returns>An ISO date at the recorded precision, or null for an unknown or ambiguous date.</returns>
-	private static string? GetIssueDate(PublicationFacts Facts)
+	private static string? GetIssueDate(PublicationFacts Facts, string? CoverDate)
 	{
 		string? Print = Facts.Single("PrintPublicationDate")?.Value;
 		string? Digital = Facts.Single("ElectronicPublicationDate")?.Value;
 		string? PrintDate = NormalizeDate(Print);
 		string? DigitalDate = NormalizeDate(Digital);
 		string? ReleaseDate = Print is null ? DigitalDate : Digital is null || PrintDate == DigitalDate ? PrintDate : null;
-		return ReleaseDate ?? NormalizeDate(Facts.Single("CoverDate")?.Value);
+		return ReleaseDate ?? NormalizeDate(CoverDate);
 	}
 
 	/// <summary>Normalizes calendar dates and keeps a single-year seasonal designation at year precision.</summary>

@@ -16,7 +16,7 @@ public sealed partial record PublicationCitation(string Text, string Ris)
 		string? Publication = Facts.Single("Publication")?.Value;
 		string? Designation = Facts.Single("Issue")?.Value;
 		string? CoverDate = Facts.Single("CoverDate")?.Value;
-		(string? Volume, string? Number) = PublicationHeadBuilder.GetIssueNumber(Facts);
+		(string? Volume, string? Number, _) = PublicationHeadBuilder.GetIssueDetails(Facts);
 		string? ReleaseDate = PublicationHeadBuilder.GetReleaseDate(Facts)?.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture);
 		string Text = string.Join(" · ", new[] { Head.Title, Publication, Designation, CoverDate, Head.CanonicalUrl }
 			.OfType<string>().Distinct(StringComparer.Ordinal));
