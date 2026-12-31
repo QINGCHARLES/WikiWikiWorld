@@ -377,7 +377,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <summary>
 	/// Finds the subject following a publication name in a query such as "The Face Daft Punk".
 	/// Readers may omit parentheses around a trailing edition, but must supply its full name.
-	/// Numeric designations remain subject to the title search's whole-number rules.
+	/// A date beside the subject must match the issue designation. Explicit issue numbers remain title searches.
 	/// </summary>
 	/// <param name="Title">The candidate issue title.</param>
 	/// <param name="Query">The normalized search text.</param>
@@ -386,10 +386,10 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	private static string? IssueSubject(string Title, string Query, (string Name, string Subject)? Shorthand = null)
 	{
 		int Separator = Title.IndexOf(" - ", StringComparison.Ordinal);
-		if (Separator <= 0 || IssueQueryRegex().IsMatch(Query)) return null;
+		if (Separator <= 0 || IsNumberLookup(Query)) return null;
 
 		if (Shorthand is { } Alias && Title.AsSpan(0, Separator).Equals(Alias.Name, StringComparison.OrdinalIgnoreCase))
-			return Alias.Subject;
+			return SubjectForIssue(Title, Alias.Subject);
 
 		string Publication = WithoutDoubleQuotes(Title[..Separator]);
 		int Edition = Publication.EndsWith(')') ? Publication.LastIndexOf(" (", StringComparison.Ordinal) : -1;
@@ -400,11 +400,42 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			if (Prefix.Length > 0 && (MatchesPublication(Publication, Prefix)
 				|| (Unwrapped is not null && MatchesPublication(Unwrapped, Prefix))))
 			{
-				return Query[End..].TrimStart();
+				return SubjectForIssue(Title, Query[End..].TrimStart());
 			}
 		}
 
 		return null;
+	}
+
+	/// <summary>Keeps numbered lookups out of prose search unless a bare final year can qualify a subject.</summary>
+	/// <param name="Query">The trimmed reader query.</param>
+	/// <returns>True for an explicit issue marker or a final number outside the year range.</returns>
+	private static bool IsNumberLookup(string Query)
+	{
+		Match Issue = IssueQueryRegex().Match(Query);
+		return Issue.Success && (Issue.Groups["Marker"].Success || !YearRegex().IsMatch(Issue.Groups["Number"].Value));
+	}
+
+	/// <summary>Separates an optional date at either end of a subject from the phrase to find in prose.</summary>
+	/// <param name="Title">The stored issue title, including its publication and designation.</param>
+	/// <param name="Subject">The words after the matched publication name.</param>
+	/// <returns>The prose phrase, or null for a different cover date or a date without a subject.</returns>
+	private static string? SubjectForIssue(string Title, string Subject)
+	{
+		Match Date = SubjectDateRegex().Match(Subject);
+		if (!Date.Success) return Subject;
+
+		string Designation = Title[(Title.LastIndexOf(" - ", StringComparison.Ordinal) + 3)..];
+		string Requested = Date.Groups["Date"].Value;
+		if (!Designation.Equals(Requested, StringComparison.OrdinalIgnoreCase)
+			&& (!Designation.EndsWith(" " + Requested, StringComparison.OrdinalIgnoreCase)
+				|| !DatedDesignationRegex().IsMatch(Designation)))
+		{
+			return null;
+		}
+
+		string Phrase = Subject.Remove(Date.Index, Date.Length).Trim();
+		return Phrase.Any(char.IsLetter) ? Phrase : null;
 	}
 
 	/// <summary>Matches a whole publication name, allowing the reader to omit a leading definite article.</summary>
@@ -424,11 +455,12 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 
 	/// <summary>Shares publication boundaries between the SQLite filter and the visible prose check.</summary>
 	/// <param name="Query">The normalized search text.</param>
-	/// <returns>Bounded word breaks followed by a subject containing a letter.</returns>
+	/// <returns>Bounded word breaks followed by a subject containing a letter, excluding a date alone.</returns>
 	private static IEnumerable<int> PublicationEnds(string Query) =>
 		Enumerable.Range(1, Query.Length - 1)
 			.Where(i => char.IsWhiteSpace(Query[i]) && Query[(i + 1)..].Any(char.IsLetter))
-			.Take(MaxQueryWords);
+			.Take(MaxQueryWords)
+			.Where(i => !char.IsAsciiDigit(Query[^1]) || SubjectDateRegex().Match(Query[(i + 1)..]).Length != Query.Length - i - 1);
 
 	/// <summary>Matches typographic single quotes and apostrophes without shifting snippet offsets.</summary>
 	/// <param name="Text">A phrase or the visible prose being searched.</param>
@@ -465,7 +497,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <param name="Query">The normalized reader query.</param>
 	/// <returns>Whether two publication words and a subject are possible.</returns>
 	private static bool CanShorten(string Query) =>
-		char.IsLetterOrDigit(Query[0]) && !IssueQueryRegex().IsMatch(Query) && PublicationEnds(Query).Skip(1).Any();
+		char.IsLetterOrDigit(Query[0]) && !IsNumberLookup(Query) && PublicationEnds(Query).Skip(1).Any();
 
 	/// <summary>Limits title lookup to the first word, stopping before a possessive that may follow an omitted exclamation point.</summary>
 	/// <param name="Query">A query eligible for publication shorthand.</param>
@@ -512,7 +544,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <returns>Issues with matching prose in relevance order, excluding title matches.</returns>
 	private static async Task<List<BodyCandidate>> FindIssueMatchesAsync(IQueryable<TitleCandidate> Candidates, string Query, CancellationToken CancellationToken)
 	{
-		if (IssueQueryRegex().IsMatch(Query)) return [];
+		if (IsNumberLookup(Query)) return [];
 
 		string[] Prefixes = [.. PublicationEnds(Query)
 			.Select(i => WithoutDoubleQuotes(Query[..i]).Replace("(", "").Replace(")", ""))
@@ -526,6 +558,12 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			.Where(c => !c.IsLiteralMatch && !c.IsIssueMatch && !c.IsWordMatch)
 			.Select(c => c.Revision)
 			.Where(r => r.Type == ArticleType.Article);
+		// A trailing year must appear in the title. Leave other years alone, including those in publication names.
+		if (Query.Length > 4 && char.IsWhiteSpace(Query[^5]) && YearRegex().IsMatch(Query[^4..]))
+		{
+			string Year = Query[^4..];
+			Eligible = Eligible.Where(r => r.Title.EndsWith(Year));
+		}
 		IQueryable<BodyCandidate> Rows = Eligible
 			.Where(r => (EF.Functions.Like(r.Title, FirstWord, LikeEscape) || EF.Functions.Like(r.Title, "The " + FirstWord, LikeEscape)
 					|| r.Title.Contains("\"") || r.Title.Contains("“") || r.Title.Contains("”"))
@@ -554,8 +592,9 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 					.Select(r => new BodyCandidate(r.Title, r.UrlSlug, r.Type, r.Text));
 				await foreach (BodyCandidate Row in Issues.AsAsyncEnumerable().WithCancellation(CancellationToken))
 				{
-					int Score = SubjectScore(ToPlainProse(Row.Text), Alias.Subject);
-					if (Score > 0) Matches.Add((Score, Row with { Subject = Alias.Subject }));
+					if (SubjectForIssue(Row.Title, Alias.Subject) is not { } Subject) continue;
+					int Score = SubjectScore(ToPlainProse(Row.Text), Subject);
+					if (Score > 0) Matches.Add((Score, Row with { Subject = Subject }));
 				}
 			}
 		}
@@ -801,7 +840,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// Captures a publication name followed by a running issue number, including the number's printed padding,
 	/// decimal, or range. The title convention permits a separator and the reader can include an issue marker.
 	/// </summary>
-	[GeneratedRegex(@"^(?<Publication>.+?)\s+(?:-\s+)?(?:№\s*|No\.?\s+|#\s*|Issue\s+#?\s*)?(?<Number>[0-9]+(?:\.[0-9]+)?(?:-[0-9]+(?:\.[0-9]+)?)?)$",
+	[GeneratedRegex(@"^(?<Publication>.+?)\s+(?:-\s+)?(?<Marker>№\s*|No\.?\s+|#\s*|Issue\s+#?\s*)?(?<Number>[0-9]+(?:\.[0-9]+)?(?:-[0-9]+(?:\.[0-9]+)?)?)$",
 		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex IssueQueryRegex();
 
@@ -810,6 +849,20 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// </summary>
 	[GeneratedRegex(@"^[0-9]+(?:[.-][0-9]+)*$", RegexOptions.CultureInvariant)]
 	private static partial Regex NumberRegex();
+
+	private const string DateNames = "January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Fall|Autumn|Winter";
+
+	/// <summary>Identifies a dated title field without treating a four-digit issue number as a year.</summary>
+	/// <returns>A matcher for named months and seasons before the final year.</returns>
+	[GeneratedRegex(@"\b(?:" + DateNames + ") [0-9]{4}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex DatedDesignationRegex();
+
+	private const string SubjectDate = @"(?<Date>(?:(?:" + DateNames + ") )?(?:1[6-9]|20)[0-9]{2})";
+
+	/// <summary>Recognises an English month or season with a year or bare year next to a publication subject.</summary>
+	/// <returns>A matcher anchored to word boundaries at the start or end of the subject.</returns>
+	[GeneratedRegex("^" + SubjectDate + @"(?:\s|$)|\s" + SubjectDate + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex SubjectDateRegex();
 
 	/// <summary>
 	/// Matches a query word that reads as a year.

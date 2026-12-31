@@ -167,6 +167,73 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Contains("Portrait (Part II)", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Feature, Other])).Snippet);
 	}
 
+	/// <summary>Combines a cover date in the title with a person in the visible issue text.</summary>
+	/// <param name="Query">The edition, name and date as entered in the search box.</param>
+	/// <returns>Completes after checking results, snippets, counts and the downloads filter.</returns>
+	[Theory]
+	[InlineData("Vogue UK Dakota Johnson 2016")]
+	[InlineData("Vogue (UK) 2016 Dakota Johnson")]
+	[InlineData("Vogue UK Dakota Johnson february 2016")]
+	[InlineData("Vogue UK February 2016 Dakota Johnson")]
+	public async Task IssueSubjectWithCoverDate(string Query)
+	{
+		DownloadableArticle Feature = new("Vogue (UK) - February 2016", "feature", "PDF", 10, 201602, null, "An interview with Dakota Johnson.");
+		DownloadableArticle[] Issues =
+		[
+			Feature,
+			Feature with { Title = "Vogue (USA) - February 2016", UrlSlug = "us" },
+			Feature with { Title = "Vogue (UK) - February 2017", UrlSlug = "later" },
+			Feature with { Title = "Vogue (UK) - № 2016 - February 2018", UrlSlug = "number" },
+			Feature with { Title = "Vogue (UK) - February 2016", UrlSlug = "partial", Prose = "Dakota and Johnson." }
+		];
+		foreach (DownloadableArticle Issue in Issues)
+		{
+			AddArticle(Issue.UrlSlug, Issue.Title, Issue.Prose);
+		}
+		AddArticle("hidden", Feature.Title, "{{Citation title=Dakota Johnson}}");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(1, await Search.CountAsync(Query, default));
+		Assert.Equal("/feature", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Contains("Dakota Johnson", Assert.Single(await Search.SuggestAsync(Query, default)).Snippet);
+		Assert.Contains("Dakota Johnson", Assert.Single(ArticleSearchService.SearchDownloads(Query, Issues)).Snippet);
+	}
+
+	/// <summary>Checks that a year alone can return two months but selecting a month narrows the results.</summary>
+	/// <returns>Completes after checking the two dates and a numbered issue in the same publication.</returns>
+	[Fact]
+	public async Task SubjectMonthRestrictsIssueYear()
+	{
+		AddArticle("spring", "Cinefex - № 1 - March 1980", "Effects by John Dykstra.");
+		AddArticle("summer", "Cinefex - № 2 - August 1980", "Effects by John Dykstra.");
+		AddArticle("number", "Cinefex - № 1980", "Effects by John Dykstra.");
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal(2, await Search.CountAsync("Cinefex John Dykstra 1980", default));
+		Assert.Equal("/summer", Assert.Single(await Search.SearchAsync("Cinefex John Dykstra August 1980", default)).Path);
+		Assert.Empty(await Search.SearchAsync("Cinefex April 1980 John Dykstra", default));
+		IReadOnlyList<ArticleSearchResult> Numbered = await Search.SearchAsync("Cinefex #1980", default);
+		Assert.Equal("/number", Numbered[0].Path);
+		Assert.All(Numbered, Result => Assert.True(Result.IsTitleMatch));
+	}
+
+	/// <summary>Verifies that shortening the publication name preserves the requested season and year.</summary>
+	/// <returns>Completes after checking database results and in-memory download suggestions.</returns>
+	[Fact]
+	public async Task DatedSubjectWithPublicationShorthand()
+	{
+		const string Query = "4 Wheel and Off Road Sahara Winter 2013";
+		DownloadableArticle Winter = new("4-Wheel & Off-Road - Winter 2013", "winter", "PDF", 10, 201312, null, "A Sahara expedition.");
+		DownloadableArticle Summer = Winter with { Title = "4-Wheel & Off-Road - Summer 2013", UrlSlug = "summer" };
+		AddArticle(Winter.UrlSlug, Winter.Title, Winter.Prose);
+		AddArticle(Summer.UrlSlug, Summer.Title, Summer.Prose);
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		Assert.Equal("/winter", Assert.Single(await Search.SearchAsync(Query, default)).Path);
+		Assert.Equal("/winter", Assert.Single(await Search.SuggestAsync(Query, default)).Path);
+		Assert.Contains("Sahara", Assert.Single(ArticleSearchService.SearchDownloads(Query, [Winter, Summer])).Snippet);
+	}
+
 	/// <summary>Exercises multiword publication shorthands and preserves literal subject punctuation.</summary>
 	/// <param name="Name">The publication name used in stored titles.</param>
 	/// <param name="Short">The reader's spelling.</param>
