@@ -252,6 +252,7 @@ A login form sent twice, or again after Back, goes on to the return address when
 
 - Exact numbered issues lead download suggestions and the downloads view. Deployed 2026-12-30 as `release-20261230T081558Z-c33a05c8cffe`. See [verification and rollback](doc/release-search-number-2026-12-30.md).
 - Issue subject searches accept a trailing edition name with or without parentheses. Deployed 2026-12-30 as `release-20261230T021511Z-fd7f7adcc3e3`. See [verification and rollback](doc/release-search-editions-2026-12-30.md).
+- Publication and subject searches accept a cover year or an English month or season with a year before or after the subject. Deployed 2026-12-31 as `release-20261231T010910Z-ef58955a3e8f`. See [verification and rollback](doc/release-dated-search-2026-12-31.md).
 - The full search page skips a separate count when the first page contains fewer than 50 matches. Deployed 2026-12-30 as `release-20261230T024712Z-a1c559a4f3ef`. See [verification and rollback](doc/release-search-count-2026-12-30.md).
 - Issue subject searches recognize unambiguous multiword publication shorthand. Deployed 2026-12-30 as `release-20261230T022648Z-ded6a53cc60c`. See [verification and rollback](doc/release-search-shorthand-2026-12-30.md).
 - Issue subject searches accept omitted double quotes and an omitted leading “The” in publication names. Deployed 2026-12-29 as `release-20261229T055030Z-4517616d5872`. See [verification and rollback](doc/release-search-publications-2026-12-29.md).
