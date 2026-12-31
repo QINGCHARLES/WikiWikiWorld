@@ -322,6 +322,53 @@ public sealed class ArticleSearchTests : IDisposable
 		Assert.Equal(Results.Select(r => r.Path), (await Search.SuggestAsync(Query, default)).Select(r => r.Path));
 	}
 
+	/// <summary>Ensures a number cannot mark part of an encoded apostrophe or introduce markup.</summary>
+	[Fact]
+	public void HighlightEncodesOriginalTextAroundPrintedDigits()
+	{
+		Assert.Equal("&lt;&#39;<mark>٣٩</mark>&gt;", ArticleSearchService.Highlight("<'٣٩>", "39"));
+		Assert.Equal("<mark>&lt;１２７&gt;</mark>", ArticleSearchService.Highlight("<１２７>", "<127>"));
+	}
+
+	/// <summary>Checks numeric equivalence without rewriting titles or broadening issue ranges.</summary>
+	/// <param name="Name">The printed publication name.</param>
+	/// <param name="Printed">The stored issue digits.</param>
+	/// <param name="Typed">The same number entered with a different keyboard.</param>
+	/// <returns>Completion after SQLite and download results have been compared.</returns>
+	[Theory]
+	[InlineData("Cinefex", "127", "１２７")]
+	[InlineData("シネフェックス", "１２７", "127")]
+	[InlineData("سينيفكس", "١٢٧", "127")]
+	[InlineData("Cinefex", "127", "١٢٧")]
+	[InlineData("Cinefex", "۱۲۷", "１２７")]
+	[InlineData("[A]*?_%", "１２７", "١٢٧")]
+	public async Task IssueDigitsMatchAcrossKeyboards(string Name, string Printed, string Typed)
+	{
+		string Title = $"{Name} - № {Printed}";
+		DownloadableArticle Issue = new(Title, "target", "PDF", 10, 201110, null, "");
+		List<DownloadableArticle> Downloads = [Issue];
+		AddArticle("target", Title);
+		foreach (string Suffix in new[] { "0", "٠", ".5", "-128" })
+		{
+			string Slug = $"other-{Downloads.Count}";
+			AddArticle(Slug, Title + Suffix);
+			Downloads.Add(Issue with { Title = Title + Suffix, UrlSlug = Slug });
+		}
+		await Context.SaveChangesAsync();
+		ArticleSearchService Search = new(Context);
+		foreach (string Query in new[] { $"{Name} {Typed}", $"{Name} No. {Typed}", $"{Name} - № {Typed}" })
+		{
+			Assert.Equal(1, await Search.CountAsync(Query, default));
+			Assert.Equal(Title, Assert.Single(await Search.SearchAsync(Query, default)).Title);
+			Assert.Equal(Title, Assert.Single(await Search.SuggestAsync(Query, default)).Title);
+			Assert.Equal(Title, Assert.Single(ArticleSearchService.SearchDownloads(Query, Downloads)).Article.Title);
+		}
+		Assert.Contains(await Search.SearchAsync(Typed, default), r => r.Title == Title);
+		Assert.Contains(await Search.SuggestAsync(Typed, default), r => r.Title == Title);
+		Assert.Contains(ArticleSearchService.SearchDownloads(Typed, Downloads), r => r.Article.Title == Title);
+		Assert.Equal($"<mark>{Printed}</mark>", ArticleSearchService.Highlight(Printed, Typed));
+	}
+
 	/// <summary>
 	/// Verifies issue shorthand identifies the same title in both search surfaces, with a whole-number match and
 	/// a single result even when the article body contains the query.

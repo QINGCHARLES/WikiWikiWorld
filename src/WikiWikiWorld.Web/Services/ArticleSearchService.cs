@@ -1,3 +1,4 @@
+using System.Text;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -160,8 +161,9 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			return [];
 		}
 
-		string[] Words = SplitWords(Trimmed);
-		Match Issue = IssueQueryRegex().Match(Trimmed);
+		string Lookup = FoldDigits(Trimmed);
+		string[] Words = SplitWords(Lookup);
+		Match Issue = IssueQueryRegex().Match(Lookup);
 		List<DownloadSearchResult> ExactIssues = [];
 		List<DownloadSearchResult> Titles = [];
 		List<DownloadSearchResult> Bodies = [];
@@ -177,14 +179,18 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		(string Sign, string Word, string Hash) = Issue.Success
 			? IssueTitles(Issue.Groups["Publication"].Value, Issue.Groups["Number"].Value)
 			: (string.Empty, string.Empty, string.Empty);
+		bool UsesStoredIssuePrefix = Issue.Success && IsStoredDesignation(Lookup, Sign, Word, Hash);
+		bool HasDigits = Lookup.Any(char.IsAsciiDigit);
 		foreach (DownloadableArticle Article in Available)
 		{
-			if (Issue.Success && (MatchesIssue(Article.Title, Sign) || MatchesIssue(Article.Title, Word) || MatchesIssue(Article.Title, Hash)))
+			string Title = HasDigits ? FoldDigits(Article.Title) : Article.Title;
+			if (Issue.Success && (MatchesIssue(Title, Sign) || MatchesIssue(Title, Word) || MatchesIssue(Title, Hash)))
 			{
 				ExactIssues.Add(new(Article, null));
 			}
-			else if (Article.Title.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
-				|| (Words.Length > 1 && Words.All(w => ContainsWord(Article.Title, w))))
+			else if ((Title.Contains(Lookup, StringComparison.OrdinalIgnoreCase)
+				&& (!UsesStoredIssuePrefix || !Title.StartsWith(Lookup, StringComparison.OrdinalIgnoreCase)))
+				|| (Words.Length > 1 && Words.All(w => ContainsWord(Title, w))))
 			{
 				Titles.Add(new(Article, null));
 			}
@@ -203,6 +209,17 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			.ThenBy(r => r.Article.Title, StringComparer.OrdinalIgnoreCase);
 	}
 
+	/// <summary>Detects a pasted issue title whose literal prefix could otherwise match a longer number.</summary>
+	/// <param name="Query">The folded lookup text.</param>
+	/// <param name="Sign">The numero sign form.</param>
+	/// <param name="Word">The issue word form.</param>
+	/// <param name="Hash">The issue word and hash form.</param>
+	/// <returns>Whether the lookup uses a stored title format.</returns>
+	private static bool IsStoredDesignation(string Query, string Sign, string Word, string Hash) =>
+		Query.Equals(Sign, StringComparison.OrdinalIgnoreCase)
+		|| Query.Equals(Word, StringComparison.OrdinalIgnoreCase)
+		|| Query.Equals(Hash, StringComparison.OrdinalIgnoreCase);
+
 	/// <summary>Requires the complete issue designation before any date or subtitle.</summary>
 	/// <param name="Title">The indexed title.</param>
 	/// <param name="Prefix">A publication and issue designation.</param>
@@ -212,7 +229,7 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		&& (Title.Length == Prefix.Length || Title.AsSpan(Prefix.Length).StartsWith(" - ", StringComparison.Ordinal));
 
 	/// <summary>Shares the numbered issue title forms between database and download searches.</summary>
-	/// <param name="Publication">The publication name, already escaped for a LIKE query when applicable.</param>
+	/// <param name="Publication">The publication name before pattern escaping.</param>
 	/// <param name="Number">The issue number or range from the query.</param>
 	/// <returns>The three stored designations without an optional date or subtitle.</returns>
 	private static (string Sign, string Word, string Hash) IssueTitles(string Publication, string Number) =>
@@ -247,6 +264,46 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		bool ContinuesNumber(char c) => char.IsAsciiDigit(c) || (!IsYear && c is ('.' or '-'));
 	}
 
+	/// <summary>Maps keyboard variants to ASCII for comparison while keeping offsets into the printed text.</summary>
+	/// <param name="Text">A query or a displayed title.</param>
+	/// <returns>The original string when no full-width or Arabic-Indic digits occur.</returns>
+	private static string FoldDigits(string Text) =>
+		KeyboardDigitRegex().Replace(Text, m => char.GetNumericValue(m.ValueSpan[0]).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+	/// <summary>Restricts digit equivalence to the same three additional sets used in SQLite patterns.</summary>
+	/// <returns>A matcher for full-width and both Arabic-Indic digit sets.</returns>
+	[GeneratedRegex("[٠-٩۰-۹０-９]", RegexOptions.CultureInvariant)]
+	private static partial Regex KeyboardDigitRegex();
+
+	/// <summary>Builds a SQLite GLOB literal with the same ASCII case handling as LIKE and equivalent digits.</summary>
+	/// <param name="Text">A folded title prefix or numeric token, before adding wildcards.</param>
+	/// <returns>A pattern in which user-supplied brackets and wildcards match literally.</returns>
+	private static string TitleGlob(string Text)
+	{
+		StringBuilder Pattern = new();
+		foreach (char c in Text)
+		{
+			if (char.IsAsciiDigit(c))
+			{
+				int Digit = c - '0';
+				Pattern.Append('[').Append(c).Append((char)('٠' + Digit)).Append((char)('۰' + Digit)).Append((char)('０' + Digit)).Append(']');
+			}
+			else if (char.IsAsciiLetter(c))
+			{
+				Pattern.Append('[').Append(char.ToLowerInvariant(c)).Append(char.ToUpperInvariant(c)).Append(']');
+			}
+			else if (c is '[' or '*' or '?')
+			{
+				Pattern.Append('[').Append(c).Append(']');
+			}
+			else
+			{
+				Pattern.Append(c);
+			}
+		}
+		return Pattern.ToString();
+	}
+
 	/// <summary>
 	/// HTML-encodes text and wraps each case-insensitive occurrence of the query in <c>&lt;mark&gt;</c>. When the
 	/// text does not contain the whole query, its separate words are marked instead.
@@ -256,27 +313,31 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <returns>Encoded HTML safe for <c>Html.Raw</c>.</returns>
 	public static string Highlight(string? Text, string? Query)
 	{
-		string Encoded = WebUtility.HtmlEncode(Text ?? string.Empty);
-		string Trimmed = NormalizeQuery(Query);
-		if (Trimmed.Length == 0 || Encoded.Length == 0)
+		string Trimmed = FoldDigits(NormalizeQuery(Query));
+		if (Trimmed.Length == 0 || string.IsNullOrEmpty(Text))
 		{
-			return Encoded;
+			return WebUtility.HtmlEncode(Text ?? string.Empty);
 		}
 
-		string EncodedQuery = WebUtility.HtmlEncode(Trimmed);
-		string Pattern = Encoded.Contains(EncodedQuery, StringComparison.OrdinalIgnoreCase)
-			? Regex.Escape(EncodedQuery)
-			: string.Join('|', SplitWords(Trimmed).Where(w => w.Length > 1).OrderByDescending(w => w.Length).Select(w => Regex.Escape(WebUtility.HtmlEncode(w))));
+		// Match before encoding so a numeric lookup cannot split an HTML character reference.
+		string Comparable = FoldDigits(Text);
+		string Pattern = Comparable.Contains(Trimmed, StringComparison.OrdinalIgnoreCase)
+			? Regex.Escape(Trimmed)
+			: string.Join('|', SplitWords(Trimmed).Where(w => w.Length > 1).OrderByDescending(w => w.Length).Select(Regex.Escape));
 		if (Pattern.Length == 0)
 		{
-			return Encoded;
+			return WebUtility.HtmlEncode(Text);
 		}
 
-		return Regex.Replace(
-			Encoded,
-			Pattern,
-			Match => $"<mark>{Match.Value}</mark>",
-			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		StringBuilder Result = new();
+		int Start = 0;
+		foreach (Match Hit in Regex.Matches(Comparable, Pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+		{
+			Result.Append(WebUtility.HtmlEncode(Text[Start..Hit.Index]));
+			Result.Append("<mark>").Append(WebUtility.HtmlEncode(Text.Substring(Hit.Index, Hit.Length))).Append("</mark>");
+			Start = Hit.Index + Hit.Length;
+		}
+		return Result.Append(WebUtility.HtmlEncode(Text[Start..])).ToString();
 	}
 
 	/// <summary>
@@ -320,31 +381,34 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 		string Escaped = EscapeLike(Query);
 		string ContainsPattern = $"%{Escaped}%";
 		string PrefixPattern = $"{Escaped}%";
-		Match Issue = IssueQueryRegex().Match(Query);
+		string Lookup = FoldDigits(Query);
+		Match Issue = IssueQueryRegex().Match(Lookup);
 		string? NumberSignPattern = null;
 		string? IssueWordPattern = null;
 		string? IssueHashPattern = null;
 		bool UsesStoredIssuePrefix = false;
 		if (Issue.Success)
 		{
-			string Publication = EscapeLike(Issue.Groups["Publication"].Value);
+			string Publication = Issue.Groups["Publication"].Value;
 			string Number = Issue.Groups["Number"].Value;
 			(string NumberSignTitle, string IssueWordTitle, string IssueHashTitle) = IssueTitles(Publication, Number);
-			NumberSignPattern = $"{NumberSignTitle} - %";
-			IssueWordPattern = $"{IssueWordTitle} - %";
-			IssueHashPattern = $"{IssueHashTitle} - %";
-			UsesStoredIssuePrefix = Escaped.Equals(NumberSignTitle, StringComparison.OrdinalIgnoreCase)
-				|| Escaped.Equals(IssueWordTitle, StringComparison.OrdinalIgnoreCase)
-				|| Escaped.Equals(IssueHashTitle, StringComparison.OrdinalIgnoreCase);
+			NumberSignPattern = $"{TitleGlob(NumberSignTitle)} - *";
+			IssueWordPattern = $"{TitleGlob(IssueWordTitle)} - *";
+			IssueHashPattern = $"{TitleGlob(IssueHashTitle)} - *";
+			UsesStoredIssuePrefix = IsStoredDesignation(Lookup, NumberSignTitle, IssueWordTitle, IssueHashTitle);
 		}
 
 		// Words match anywhere, but a number must be complete, so "cinefex 12" does not find № 127. A year may be one end
 		// of a range ("Winter 2026-2027"); any other number may not, since № 127-128 is a different issue from № 127.
 		string[] Words = SplitWords(Query);
+		string? NumericLiteral = NumberRegex().IsMatch(Lookup) ? $"*{TitleGlob(Lookup)}*" : null;
 		bool HasSeveralWords = Words.Length > 1;
-		string[] TextPatterns = [.. Words.Where(w => !NumberRegex().IsMatch(w)).Select(w => $"%{EscapeLike(w)}%")];
-		string[] NumberPatterns = [.. Words.Where(w => NumberRegex().IsMatch(w))
-			.Select(w => YearRegex().IsMatch(w) ? $"*[^0-9]{w}[^0-9]*" : $"*[^0-9.-]{w}[^0-9.-]*")];
+		string[] TextPatterns = [.. Words.Where(w => !NumberRegex().IsMatch(FoldDigits(w))).Select(w => $"%{EscapeLike(w)}%")];
+		string[] NumberPatterns = [.. Words.Select(FoldDigits).Where(w => NumberRegex().IsMatch(w)).Select(w =>
+		{
+			string Boundary = YearRegex().IsMatch(w) ? "[^0-9٠-٩۰-۹０-９]" : "[^0-9٠-٩۰-۹０-９.-]";
+			return $"*{Boundary}{TitleGlob(w)}{Boundary}*";
+		})];
 
 		return Context.EditionArticles
 			.AsNoTracking()
@@ -353,13 +417,14 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 			{
 				Revision = R,
 				// A formatted issue query also goes through the whole-number check for article titles starting with it.
-				IsLiteralMatch = EF.Functions.Like(R.Title, ContainsPattern, LikeEscape)
+				IsLiteralMatch = NumericLiteral != null ? EF.Functions.Glob(R.Title, NumericLiteral)
+					: EF.Functions.Like(R.Title, ContainsPattern, LikeEscape)
 					&& (!UsesStoredIssuePrefix || R.Type != ArticleType.Article || !EF.Functions.Like(R.Title, PrefixPattern, LikeEscape)),
 				// A title can end at the issue number. Appending a separator lets both forms require a complete number.
 				IsIssueMatch = NumberSignPattern != null && R.Type == ArticleType.Article
-					&& (EF.Functions.Like(R.Title + " - ", NumberSignPattern!, LikeEscape)
-						|| EF.Functions.Like(R.Title + " - ", IssueWordPattern!, LikeEscape)
-						|| EF.Functions.Like(R.Title + " - ", IssueHashPattern!, LikeEscape)),
+					&& (EF.Functions.Glob(R.Title + " - ", NumberSignPattern!)
+						|| EF.Functions.Glob(R.Title + " - ", IssueWordPattern!)
+						|| EF.Functions.Glob(R.Title + " - ", IssueHashPattern!)),
 				IsWordMatch = HasSeveralWords
 					&& TextPatterns.All(P => EF.Functions.Like(R.Title, P, LikeEscape))
 					&& NumberPatterns.All(P => EF.Functions.Glob(" " + R.Title + " ", P))
@@ -412,7 +477,8 @@ public sealed partial class ArticleSearchService(WikiWikiWorldDbContext Context)
 	/// <returns>True for an explicit issue marker or a final number outside the year range.</returns>
 	private static bool IsNumberLookup(string Query)
 	{
-		Match Issue = IssueQueryRegex().Match(Query);
+		string Lookup = FoldDigits(Query);
+		Match Issue = IssueQueryRegex().Match(Lookup);
 		return Issue.Success && (Issue.Groups["Marker"].Success || !YearRegex().IsMatch(Issue.Groups["Number"].Value));
 	}
 
