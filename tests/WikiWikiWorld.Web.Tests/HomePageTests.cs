@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 using Microsoft.Data.Sqlite;
@@ -82,6 +83,87 @@ public sealed class HomePageTests : IDisposable
 		GridCache.Dispose();
 		Context.Dispose();
 		Connection.Dispose();
+	}
+
+	/// <summary>Pauses the first cold catalogue read so another scope can request the same edition.</summary>
+	private sealed class CatalogueReadProbe : DbCommandInterceptor
+	{
+		/// <summary>Signals that the first query for downloadable article text has reached SQLite.</summary>
+		public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>Lets the test release the paused query after starting a concurrent read.</summary>
+		public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>Counts full text reads across the two independent database contexts.</summary>
+		public int Reads { get; private set; }
+
+		/// <inheritdoc/>
+		public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand Command,
+			CommandEventData EventData, InterceptionResult<DbDataReader> Result, CancellationToken CancellationToken = default)
+		{
+			if (Command.CommandText.Contains("DownloadsBox", StringComparison.Ordinal) && ++Reads == 1)
+			{
+				Started.SetResult();
+				await Resume.Task.WaitAsync(CancellationToken);
+			}
+			return Result;
+		}
+	}
+
+	/// <summary>Checks that a cold request shares startup parsing, even when another waiter cancels.</summary>
+	/// <returns>Completes when the request, refresh, cancellation and subsequent forced refresh have been checked.</returns>
+	[Fact]
+	public async Task SearchSharesColdCatalogueWithBackgroundRefresh()
+	{
+		string Hash = new('a', 64);
+		Context.DownloadUrls.Add(new DownloadUrl
+		{
+			SiteId = 1, HashSha256 = Hash, Filename = "issue.pdf", OriginalFilename = "issue.pdf",
+			MimeType = "application/pdf", FileSizeBytes = 2048, DownloadUrls = "https://example.test/issue.pdf",
+			UploadedByUserId = EditorId, DateCreated = DateTimeOffset.UtcNow
+		});
+		AddArticle(1, "en", "issue", "Issue", $"{{{{DownloadsBox {Hash}}}}}\n\nFeature text.", DateTimeOffset.UtcNow);
+		await Context.SaveChangesAsync();
+		using SqliteConnection Copy = new("Data Source=:memory:");
+		Copy.Open();
+		Connection.BackupDatabase(Copy);
+		CatalogueReadProbe Probe = new();
+		using WikiWikiWorldDbContext First = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Connection).AddInterceptors(Probe).Options);
+		using WikiWikiWorldDbContext Second = new(new DbContextOptionsBuilder<WikiWikiWorldDbContext>()
+			.UseSqlite(Copy).AddInterceptors(Probe).Options);
+		DownloadCatalogue Background = new(First, GridCache, GridVersions);
+		DownloadCatalogue Reader = new(Second, GridCache, GridVersions);
+		using CancellationTokenSource Timeout = new(TimeSpan.FromSeconds(15));
+		Task Refresh = Background.RefreshAsync(1, "en", Timeout.Token);
+		await Probe.Started.Task.WaitAsync(Timeout.Token);
+		using CancellationTokenSource Cancel = CancellationTokenSource.CreateLinkedTokenSource(Timeout.Token);
+		Task<IReadOnlyDictionary<string, DownloadableArticle>> Cancelled = Reader.GetAsync(1, "en", Cancel.Token);
+		Cancel.Cancel();
+		Task<IReadOnlyDictionary<string, DownloadableArticle>> Waiting;
+		try
+		{
+			await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Cancelled);
+			Waiting = Reader.GetAsync(1, "en", Timeout.Token);
+			Assert.False(Waiting.IsCompleted);
+		}
+		finally
+		{
+			Probe.Resume.TrySetResult();
+		}
+		IReadOnlyDictionary<string, DownloadableArticle> Result = await Waiting;
+		await Refresh;
+		Assert.Equal(1, Probe.Reads);
+		Assert.Contains("Feature text", Result["issue"].Prose);
+		Assert.Same(Result, await Background.GetAsync(1, "en", Timeout.Token));
+
+		AddArticle(1, "en", "second", "Second", $"{{{{DownloadsBox {Hash}}}}}", DateTimeOffset.UtcNow);
+		await Context.SaveChangesAsync(Timeout.Token);
+		GridVersions.Invalidate(1, "en");
+		Assert.Equal(2, (await Background.GetAsync(1, "en", Timeout.Token)).Count);
+		Assert.Equal(2, Probe.Reads);
+		await Background.RefreshAsync(1, "en", Timeout.Token);
+		Assert.Equal(3, Probe.Reads);
 	}
 
 	/// <summary>Checks that a warm grid retains its cursor and cards together and stays within its site and culture.</summary>

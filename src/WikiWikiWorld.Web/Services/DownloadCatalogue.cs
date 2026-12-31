@@ -33,6 +33,9 @@ public sealed record DownloadableArticle(string Title, string UrlSlug, string Fo
 /// <param name="Versions">Renews an edition's list at once when one of its articles changes.</param>
 public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IMemoryCache MemoryCache, EditionCacheVersions Versions)
 {
+	// Catalogue misses are shared across request scopes, separately for each site and edition.
+	private static readonly ConcurrentDictionary<(int SiteId, string Culture), SemaphoreSlim> LoadGates = new();
+
 	/// <summary>Month and season names in English titles, with the month each sorts as. A winter dated to one year opens it.</summary>
 	private static readonly Dictionary<string, int> PeriodMonths = new(StringComparer.Ordinal)
 	{
@@ -54,13 +57,26 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 			return Cached;
 		}
 
-		IReadOnlyDictionary<string, DownloadableArticle> Loaded = await LoadAsync(SiteId, Culture, CancellationToken);
-		return MemoryCache.Set(CacheKey, Loaded, TimeSpan.FromMinutes(1));
+		SemaphoreSlim Gate = LoadGates.GetOrAdd((SiteId, Culture), static _ => new(1, 1));
+		await Gate.WaitAsync(CancellationToken);
+		try
+		{
+			// A save may have changed the edition while this request waited for another scope's load.
+			CacheKey = (typeof(DownloadCatalogue), SiteId, Culture, Versions.GetVersion(SiteId, Culture));
+			if (MemoryCache.TryGetValue(CacheKey, out Cached) && Cached is not null) return Cached;
+
+			IReadOnlyDictionary<string, DownloadableArticle> Loaded = await LoadAsync(SiteId, Culture, CancellationToken);
+			return MemoryCache.Set(CacheKey, Loaded, TimeSpan.FromMinutes(1));
+		}
+		finally
+		{
+			Gate.Release();
+		}
 	}
 
 	/// <summary>
-	/// Reads every downloadable article's text again and renews the list. <see cref="CatalogueCountsRefresher"/> does
-	/// this at startup and every half hour, so no reader waits for the seconds it takes.
+	/// Warms an empty catalogue or reparses existing revisions ahead of the next list renewal. <see cref="CatalogueCountsRefresher"/> does
+	/// this at startup and every half hour. Readers can use the previous parsed revisions during a scheduled refresh.
 	/// </summary>
 	/// <param name="SiteId">The site to read.</param>
 	/// <param name="Culture">The edition to read.</param>
@@ -68,7 +84,11 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 	/// <returns>A task that completes once the list is ready.</returns>
 	public async Task RefreshAsync(int SiteId, string Culture, CancellationToken CancellationToken)
 	{
-		await ParseNewRevisionsAsync(SiteId, Culture, CancellationToken, StartOver: true);
+		// An empty edition needs only the normal shared load. Reparse an existing store off the request path.
+		if (MemoryCache.TryGetValue((typeof(ParsedRevision), SiteId, Culture), out _))
+		{
+			await ParseNewRevisionsAsync(SiteId, Culture, CancellationToken, StartOver: true);
+		}
 		await GetAsync(SiteId, Culture, CancellationToken);
 	}
 
@@ -171,6 +191,7 @@ public sealed partial class DownloadCatalogue(WikiWikiWorldDbContext Context, IM
 			.ToListAsync(CancellationToken);
 		foreach (var Revision in Texts)
 		{
+			CancellationToken.ThrowIfCancellationRequested();
 			MarkdownDocument Document = Markdown.Parse(Revision.Text, IndexModel.PublicationPipeline);
 			string? CoverReference = ArticleCoverReference.Extract(Revision.Text);
 			Parsed[Revision.Id] = new(
