@@ -130,7 +130,7 @@ nav.header .header-b a.button {
 }
 
 /* Brand-lime contribution CTA aligned with site-wide primary button tokens. */
-nav.header .header-b a.button[href="/Account/Register"] {
+nav.header .header-b a.button.contribute {
     --button-bg: var(--color-brand-lime);
     --button-color: var(--color-brand-ink);
     --button-border-color: var(--color-brand-lime);

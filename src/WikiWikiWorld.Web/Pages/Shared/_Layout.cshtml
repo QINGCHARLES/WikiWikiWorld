@@ -100,8 +100,12 @@ else
 				}
 				else
 				{
-					<a class="button" href="/Account/Login" data-button-variant="naked">@L["Log In"]</a>
-					<a class="button" href="/Account/Register">@L["Contribute"]</a>
+					@* Carry the canonical article path through sign-in, without copying query parameters. *@
+					string ReturnQuery = Model is Article.ViewModel { IsViewingCurrentRevision: true, DisplayedRevision.Type: ArticleType.Article } ArticlePage
+						? $"?returnurl={Uri.EscapeDataString(ArticlePage.DisplayedArticlePath)}"
+						: string.Empty;
+					<a class="button" href="/Account/Login@(ReturnQuery)" data-button-variant="naked">@L["Log In"]</a>
+					<a class="button contribute" href="/Account/Register@(ReturnQuery)">@L["Contribute"]</a>
 				}
 @* 				<partial name="_LoginPartial" /> *@
 			</div>
