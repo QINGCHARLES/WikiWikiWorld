@@ -162,6 +162,10 @@
 - Delivery runs in the background with a bounded, in-memory queue and one attempt per event. Timeouts, rejected submissions and a full queue are recorded in the container logs. Pending events may be lost when the process stops. Events cover 500s handled by the app's request pipeline.
 - From the checkout, run `pwsh -File deploy/set-logweb-api-key.ps1` to enter the key at a masked prompt. The script uses the existing `magazedia` SSH alias to set `LogWeb__ApiKey` in `/home/deploy/secrets/wikiwikiworld.env`. The [normal production deployment](doc/server-rebuild.md) recreates the container and loads the file. Running the installer again replaces the key for the next deployment.
 
+## Returning to an article after sign-in
+
+On current article pages the anonymous header carries the canonical local article path into login and registration. Keep query parameters out of this destination. Deployed 2026-12-31 as `release-20261231T080640Z-c835313527de`. See [verification and rollback](doc/release-contributor-return-2026-12-31.md).
+
 ## Sign-up and sign-in abuse limits
 
 - Deployed 2026-12-13 as `release-20261214T052809Z-22b96a428c62`; see [verification and rollback](doc/release-auth-rate-limits-2026-12-13.md). Phase 1 of the [account security plan](doc/account-security-plan.md); email verification, captcha and password reset come later.
