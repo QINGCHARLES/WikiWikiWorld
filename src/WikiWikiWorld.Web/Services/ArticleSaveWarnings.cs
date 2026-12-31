@@ -21,7 +21,7 @@ namespace WikiWikiWorld.Web.Services;
 /// <c>{{IssueCredits}}</c> boxes that cannot be read and show their raw source (<see cref="IssueContentsExtension.FindProblems"/>,
 /// <see cref="IssueCreditsExtension.FindProblems"/>), Eyebrows that show no label or are not in canonical form, and
 /// issue infoboxes with no issue Eyebrow (<see cref="EyebrowExtension.FindProblems"/>), and <c>{{CategoryMembers}}</c> markers that show as text or
-/// repeat (<see cref="CategoryMembersExtension.FindProblems"/>), it reports MediaWiki syntax that shows as text
+/// repeat (<see cref="CategoryMembersExtension.FindProblems"/>), it reports citations without a bibliography and MediaWiki syntax that shows as text
 /// (<see cref="FindMediaWikiSyntax"/>), layout problems (<see cref="FindLayoutProblems"/>: a heading above a block that prints its own, and an
 /// issue article's contents listing or credits box out of place), catalogue numbers written into the text (ISSN, ISBN, postal registration, LCCN, OCLC, company number),
 /// email addresses (which
@@ -92,6 +92,16 @@ public static partial class ArticleSaveWarnings
 			.. IssueCreditsExtension.FindProblems(Document),
 			.. EyebrowExtension.FindProblems(Document, IssueChecks)
 		];
+
+		if (!Document.Descendants<CitationsBlock>().Any())
+		{
+			// The renderer also numbers citations inside the displayed footnotes.
+			FootnoteExtension.ReprocessFootnotes(Document, Pipeline);
+			if (Document.Descendants<CitationInline>().Any())
+			{
+				Warnings.Add("The citation numbers have no bibliography to link to. Add {{Citations}} on its own line near the end of the article.");
+			}
+		}
 
 		// Masking with spaces keeps every remaining character at its original position, so line numbers stay right.
 		char[] Prose = Text.ToCharArray();
